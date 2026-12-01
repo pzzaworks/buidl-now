@@ -121,14 +121,46 @@ function normalizeDescription(value: string): string {
 }
 
 function lowerFirst(value: string): string {
+  // Leave acronyms and initialisms alone: "JSON" must not become "jSON".
+  if (/^\p{Lu}{2}/u.test(value)) return value;
   return value.charAt(0).toLowerCase() + value.slice(1);
 }
 
-function truncateAtWord(value: string, maxLength: number): string {
+// Locales that capitalize every noun, where a description cannot be
+// lower-cased after the action phrase ("JSON-Daten", "Text" stay as written).
+const nounCapitalizingLocales = new Set(["de"]);
+
+// Sentence terminators: ASCII ones count only when followed by whitespace (so
+// "v1.2" or "e.g" inside a word do not), full-width CJK ones always do.
+const sentenceEndPattern = /[.!?](?=\s)|[。！？]/g;
+
+// Closes a sentence with a period unless it already ends in a terminator
+// (e.g. a CJK "。"), so descriptions never end in "。.".
+function endSentence(text: string): string {
+  return /[.!?。！？]$/.test(text) ? text : `${text}.`;
+}
+
+/**
+ * Length-guards a description without leaving half a sentence behind: it keeps
+ * as many whole sentences as fit, and only when even the first sentence is too
+ * long does it cut at the last word boundary.
+ */
+export function truncateAtBoundary(value: string, maxLength: number): string {
   const text = normalizeDescription(value);
 
-  if (text.length <= maxLength) {
-    return `${text}.`;
+  // The closing period counts toward the limit.
+  const whole = endSentence(text);
+  if (whole.length <= maxLength) {
+    return whole;
+  }
+
+  let lastSentenceEnd = -1;
+  for (const match of text.matchAll(sentenceEndPattern)) {
+    if (match.index >= maxLength) break;
+    lastSentenceEnd = match.index;
+  }
+  if (lastSentenceEnd > 0) {
+    return text.slice(0, lastSentenceEnd + 1);
   }
 
   const truncated = text.slice(0, maxLength - 1);
@@ -138,7 +170,7 @@ function truncateAtWord(value: string, maxLength: number): string {
       ? truncated.slice(0, lastSpace)
       : truncated;
 
-  return `${clean.replace(/[.,;:!?-]+$/g, "")}.`;
+  return endSentence(clean.replace(/[.,;:!?-]+$/g, ""));
 }
 
 export function buildToolSeoDescription(
@@ -151,7 +183,7 @@ export function buildToolSeoDescription(
 
   // A long, hand-written override is already meta-ready; just length-guard it.
   if (baseDescription.length >= minimumMetaDescriptionLength) {
-    return truncateAtWord(baseDescription, maximumMetaDescriptionLength);
+    return truncateAtBoundary(baseDescription, maximumMetaDescriptionLength);
   }
 
   // Lead with the action so the description reads as a clear, clickable
@@ -208,7 +240,7 @@ export function buildToolSeoDescription(
   }
 
   // The intent alone already exceeds the max; word-safe truncate it.
-  return truncateAtWord(intent, maximumMetaDescriptionLength);
+  return truncateAtBoundary(intent, maximumMetaDescriptionLength);
 }
 
 const stopWords = new Set([
@@ -296,6 +328,8 @@ export function buildToolSeoKeywords(
 }
 
 export interface LocalizedToolSeoInput {
+  /** Active locale, for language-specific casing rules. */
+  locale: string;
   category: Tool["category"];
   /** Localized tool name. */
   name: string;
@@ -340,17 +374,19 @@ export function buildLocalizedToolSeo(input: LocalizedToolSeoInput): {
   const base = normalizeDescription(input.description);
   let description: string;
   if (base.length >= minimumMetaDescriptionLength) {
-    description = truncateAtWord(base, maximumMetaDescriptionLength);
+    description = truncateAtBoundary(base, maximumMetaDescriptionLength);
   } else {
     const firstActionWord = input.actionPhrase.split(/[\s,]/)[0].toLowerCase();
     const intent = base.toLowerCase().startsWith(firstActionWord)
       ? normalizeDescription(base)
-      : normalizeDescription(`${input.actionPhrase}: ${lowerFirst(base)}`);
+      : normalizeDescription(
+          `${input.actionPhrase}: ${nounCapitalizingLocales.has(input.locale) ? base : lowerFirst(base)}`,
+        );
     const candidate = `${intent}. ${input.closing}`;
     description =
       candidate.length <= maximumMetaDescriptionLength
-        ? normalizeDescription(candidate) + "."
-        : truncateAtWord(candidate, maximumMetaDescriptionLength);
+        ? endSentence(normalizeDescription(candidate))
+        : truncateAtBoundary(candidate, maximumMetaDescriptionLength);
   }
 
   const nameLower = name.toLowerCase();

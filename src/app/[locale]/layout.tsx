@@ -36,11 +36,11 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 const shouldLoadAnalytics = process.env.NODE_ENV === "production";
 
+// No maximum-scale / user-scalable lock: pinch-zoom must stay available
+// (WCAG 1.4.4 Resize Text).
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export function generateStaticParams() {
@@ -60,10 +60,12 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL("https://buidlnow.com"),
+    // iOS ignores SVG touch icons, so the apple icon is a 180x180 PNG, served
+    // at the root path iOS also probes on its own.
     icons: {
       icon: "/buildnow.svg",
       shortcut: "/buildnow.svg",
-      apple: "/buildnow.svg",
+      apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     },
     title: {
       default: `${title} | Buidl Now!`,

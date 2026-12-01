@@ -47,6 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? tMeta(`${id}.description`)
       : tool.description;
     const seo = buildLocalizedToolSeo({
+      locale,
       category: tool.category,
       name,
       description: localizedDescription,
