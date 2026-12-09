@@ -27,7 +27,7 @@ import { FaqAccordion } from "@/components/faq-accordion";
 import { tools } from "@/lib/tools-list";
 import { externalLinkRel } from "@/lib/seo";
 import { getToolById } from "@/tools";
-import { Copyright } from "@/components/copyright";
+import { copyrightYear, PzzaworksLogo, studioUrl } from "@/components/copyright";
 import { type Tool } from "@/types/tools";
 
 interface SiteAction {
@@ -1592,19 +1592,33 @@ export function HomePageClient({
               className="mt-10 grid grid-cols-1 gap-y-12 border-t border-[#202020] pt-10 lg:grid-cols-[minmax(0,760px)_240px] lg:justify-between lg:gap-x-10 lg:pt-14"
               variants={shouldReduceMotion ? undefined : fadeUpVariants}
             >
-              <div>
-                <h2
-                  className="max-w-[760px] text-[40px] font-medium leading-[46px] tracking-[-2.5px] text-[#202020]"
-                  style={sansStyle}
+              {/* Studio brand block: pzzaworks logo, product slogan, and the footer's only copyright line. */}
+              <div className="flex flex-col">
+                <a
+                  href={studioUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="pzza.works"
+                  className="flex w-fit text-[#202020]"
                 >
-                  {t("footerHeading")}
-                </h2>
-
+                  <PzzaworksLogo className="h-14" />
+                </a>
                 <p
-                  className="mt-8 max-w-[560px] text-[18px] leading-8 text-[#202020]"
+                  className="mt-4 max-w-[560px] text-[15px] leading-6 text-[#202020]/68"
                   style={sansStyle}
                 >
-                  {t("footerBody")}
+                  {t("footerTagline")}
+                </p>
+                <p className="mt-2 text-[13px] text-[#202020]/55" style={monoStyle}>
+                  &copy; {copyrightYear}{" "}
+                  <a
+                    href={studioUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="transition-colors hover:text-[#202020]"
+                  >
+                    pzza.works
+                  </a>
                 </p>
               </div>
 
@@ -1618,25 +1632,6 @@ export function HomePageClient({
                   />
                 ))}
               </div>
-            </motion.div>
-
-            <motion.div
-              className="mt-16 flex flex-col gap-4 border-t border-[#202020] pt-6 sm:flex-row sm:items-center sm:justify-between"
-              variants={shouldReduceMotion ? undefined : fadeUpVariants}
-            >
-              <span
-                className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
-                style={monoStyle}
-              >
-                {t("footerTagline")}
-              </span>
-
-              <span
-                className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
-                style={monoStyle}
-              >
-                <Copyright />
-              </span>
             </motion.div>
           </RevealSection>
         </footer>

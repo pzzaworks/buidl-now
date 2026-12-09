@@ -45,13 +45,13 @@ export function Footer() {
       </div>
 
       {/* Desktop Footer - Left: Built by, Right: GitHub */}
-      <div className="hidden lg:block fixed bottom-10 left-10 z-50">
+      <div className="hidden lg:flex fixed bottom-10 left-10 z-50 h-8 items-center">
         <span className="text-sm text-foreground font-semibold" style={{ fontFamily: 'var(--font-turret), sans-serif' }}>
           <Copyright />
         </span>
       </div>
 
-      <div className="hidden lg:block fixed bottom-10 right-10 z-50">
+      <div className="hidden lg:flex fixed bottom-10 right-10 z-50 h-8 items-center">
         <a
           href="https://github.com/pzzaworks/buidl-now"
           target="_blank"
