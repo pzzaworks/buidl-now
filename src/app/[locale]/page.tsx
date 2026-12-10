@@ -126,6 +126,19 @@ const fadeUpVariants = {
   },
 };
 
+/**
+ * The hero heading is the page's LCP element, so its entrance only slides it: an opacity fade
+ * would keep it invisible until hydration finishes, and the browser does not count an invisible
+ * element as painted, which pushed mobile LCP past 4 seconds.
+ */
+const heroHeadingVariants = {
+  hidden: { y: 32 },
+  visible: {
+    y: 0,
+    transition: fadeUpVariants.visible.transition,
+  },
+};
+
 const toolSwapTransition = {
   duration: 0.34,
   ease: [0.22, 1, 0.36, 1] as const,
@@ -1288,7 +1301,7 @@ export function HomePageClient({
                           y: heroHeadingY,
                         }
                   }
-                  variants={shouldReduceMotion ? undefined : fadeUpVariants}
+                  variants={shouldReduceMotion ? undefined : heroHeadingVariants}
                 >
                   {t("heroHeading")}
                 </HeroHeading>
