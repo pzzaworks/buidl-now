@@ -1,94 +1,94 @@
 {
   "src/app/[locale]/page.tsx": {
-    "modified": "2026-12-10T18:49:14.704Z",
-    "sha256": "886c67425c465fe89cf125194e087872b2b8e97ed5c873f4aecb3400b94b6d68"
+    "modified": "2026-12-10T19:17:24.000Z",
+    "sha256": "e3fd982d38f334493aed4c2d115a3f170f56523b294c4fa94fe5e1c3181eece9"
   },
   "src/app/[locale]/web3/page.tsx": {
-    "modified": "2026-12-10T19:10:04.731Z",
-    "sha256": "2feaedbda19d657173253d09fd31039b65213ab2f40ce6a003cb2ea80ed129d7"
+    "modified": "2026-12-10T19:17:24.000Z",
+    "sha256": "73c7f2304f35f011ef8ce47bf84f1225c9dfc97f35c608a68d1cf49c556b3765"
   },
   "src/guides/blocks.tsx": {
-    "modified": "2026-12-10T18:47:43.946Z",
-    "sha256": "4bff8fe364a7861e11362d6f2ef0dec21ec509ed3d8bcae968e1737c37ab7d29"
+    "modified": "2026-12-10T19:17:24.000Z",
+    "sha256": "3ff5c3386e766b833310225dacbf0a88a46e4f550c30ba3f4df7542fe0ec2a1a"
   },
   "src/guides/en/binary-text.tsx": {
-    "modified": "2026-12-10T19:06:01.011Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d8db52db7a50186911ae73ac0a4a174f162953794608f1c5e369127deaa249ca"
   },
   "src/guides/en/contract-storage-slot.tsx": {
-    "modified": "2026-12-10T19:12:17.117Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "e41cda10d11fcf667115a63622aefb164e01d7319d54df99c3f54db1c6ecfbc7"
   },
   "src/guides/en/create2-address-predictor.tsx": {
-    "modified": "2026-12-10T19:10:04.301Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "840e5f925a5c6ac2a900b1c5e8e1c8fdc746c8e367f8b79c7eca8a29c3025aca"
   },
   "src/guides/en/cron-parser.tsx": {
-    "modified": "2026-12-10T18:56:00.454Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "7308832182af75e9beef2cf2db1c3280fe7d0b737264a688ce231a8475cba0cf"
   },
   "src/guides/en/eip712-hasher.tsx": {
-    "modified": "2026-12-10T19:11:06.760Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "f84a1a0bd7ac464052d2049958825d97a723a895a8613756b1acb2154bc53081"
   },
   "src/guides/en/epoch-converter.tsx": {
-    "modified": "2026-12-10T19:00:21.650Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "f0728587447a134a73f445a5a55afba6e5a4acaa0e5200fb09d37a11243f0cac"
   },
   "src/guides/en/json-formatter.tsx": {
-    "modified": "2026-12-10T19:03:04.269Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "957e0aa17dc6d52371272cd9ce3d820290102a57cafa122b53f6aa0dd6c56289"
   },
   "src/guides/en/list-comparer.tsx": {
-    "modified": "2026-12-10T19:01:49.629Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "1326be9d3cffbed95f92fe3f56e682683fce59838a9dde0113ca8a25a7f6a0ae"
   },
   "src/guides/en/mnemonic-generator.tsx": {
-    "modified": "2026-12-10T18:57:49.213Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "24c9d4dc7da7ccc6889c1d8f0520a1f846a22090ba929ff4abd83dd52d33a802"
   },
   "src/guides/en/proxy-implementation-checker.tsx": {
-    "modified": "2026-12-10T19:11:06.693Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d062826ca546e47bf7a2774deea0371d7d96f9099ad8050ea4f8a254fffaaac0"
   },
   "src/guides/en/revert-reason-decoder.tsx": {
-    "modified": "2026-12-10T19:09:43.326Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "5e382a0ab2910d7ba1896e00e245b1af0c17db95fd79c0c603d64d8da31f142f"
   },
   "src/guides/en/rot13.tsx": {
-    "modified": "2026-12-10T18:55:41.543Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d0d15eb567529bbab4fd817b21f4d7e92cdc1f160bccd3fa1c7bc5a30d9a7c9e"
   },
   "src/guides/en/text-comparer.tsx": {
-    "modified": "2026-12-10T19:01:18.729Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "875db70592edfb3f78b698d85c36c0a1300bca55ff91ef6ba1daa859a5ec2f39"
   },
   "src/guides/en/uuid-generator.tsx": {
-    "modified": "2026-12-10T18:57:17.425Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "03819821c5db18751f13eb11084b20cccb7fb11f673d97fd46efa0899ca47ebe"
   },
   "src/guides/en/xml-formatter.tsx": {
-    "modified": "2026-12-10T19:04:00.674Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "f2a09abe56a177f30c822910cfdad528f0ff3c33c93f972b66025287290d990a"
   },
   "src/guides/es/password-generator.tsx": {
-    "modified": "2026-12-10T19:00:00.590Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "217521b051bebf9b25e64564617e9c16f6bc2783218d2583223cd39da682dd4b"
   },
   "src/guides/index.ts": {
-    "modified": "2026-12-10T18:48:06.548Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "748bcdb8b0ca67d3e8a83894d0b6ba742f76a8a1877c15a3791bcb4f8208b5f1"
   },
   "src/guides/related-links.ts": {
-    "modified": "2026-12-10T18:48:29.128Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "74154bb130f20d8c5bc93d45a34c120266b4a672e853a909e278b18393387acb"
   },
   "src/guides/types.ts": {
-    "modified": "2026-12-10T18:47:26.750Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "fb8ce4fd720b6823aa224cdd4026342e4523eeee35f23739a100c8c65d43ae60"
   },
   "src/lib/web3-hub.ts": {
-    "modified": "2026-12-10T19:09:21.827Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "2abc209dd4db2ee77d341fad1e8cc915a572f6596ca435a9d2f9620100b23c9f"
   },
   "src/tools/__tests__/abi-encoder.test.tsx": {
@@ -116,7 +116,7 @@
     "sha256": "85d86601e2eca9cb32ed06979c070a42912bb522bcd6f6949ef7af8267868418"
   },
   "src/tools/__tests__/binary-text.test.tsx": {
-    "modified": "2026-12-10T19:05:48.104Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "4818f84fa99febb2163fb247d3f3e8790e7646f2ae7cf23f7ec354ab113223b0"
   },
   "src/tools/__tests__/block-timestamp-converter.test.tsx": {
@@ -160,7 +160,7 @@
     "sha256": "71ade7f48472ea3ce552e1eb1b1342bd191b8acc34138122767098a3a15b15b8"
   },
   "src/tools/__tests__/contract-storage-slot.test.tsx": {
-    "modified": "2026-12-10T19:03:44.870Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "ef1e96b5a4051098aeef568e18ebcf33b664a4d77c5e68094490c80815fd034d"
   },
   "src/tools/__tests__/create2-address-predictor.test.tsx": {
@@ -172,7 +172,7 @@
     "sha256": "864406444d66f596890b44c0e858343b22ed852065865fb9dffde97ab0a7ed38"
   },
   "src/tools/__tests__/cron-parser.test.tsx": {
-    "modified": "2026-12-10T18:56:00.477Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "45f9b28ef6fc828c832c0de72b50e2784762d7b932371cbdbf2efd51390471bc"
   },
   "src/tools/__tests__/crontab-guru.test.tsx": {
@@ -200,7 +200,7 @@
     "sha256": "6ca10b86324c27944a55d00e8c61a5ba67b3dbda3ab0d1e306ffcd344208998e"
   },
   "src/tools/__tests__/eip712-hasher.test.tsx": {
-    "modified": "2026-12-10T18:53:31.908Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "895e5e2db92dec405b59b751225dd3dd571de70a0617c2f89e8294c57444299e"
   },
   "src/tools/__tests__/ens-resolver.test.tsx": {
@@ -208,7 +208,7 @@
     "sha256": "bf4d86723e5bc7f1783e11ff19617d86a03e133c9eeb27d1a28fa5538a0a455c"
   },
   "src/tools/__tests__/epoch-converter.test.tsx": {
-    "modified": "2026-12-10T18:59:23.892Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d72bd5c14e63de0c70b9f7bd21935a00b4196d0d50775cae2042e620aada9a8a"
   },
   "src/tools/__tests__/erc20-permit-generator.test.tsx": {
@@ -292,7 +292,7 @@
     "sha256": "a705280717a360bccb01d6d009a5b70b21646606067ccac5d710508951e66d05"
   },
   "src/tools/__tests__/json-formatter.test.tsx": {
-    "modified": "2026-12-10T19:03:00.080Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "1af252f4f01c2005baa63c0fb8b79650e0a046023621c2256380ad3e40d0327f"
   },
   "src/tools/__tests__/json-path.test.tsx": {
@@ -328,7 +328,7 @@
     "sha256": "1aba6694081cd46e43dc81f6ee57a349df3edbaab01a92cacbc40222160a9010"
   },
   "src/tools/__tests__/list-comparer.test.tsx": {
-    "modified": "2026-12-10T19:02:01.707Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "e6b5da2c251a5330b2be97f17a0cf561bd683b0be15e6fdd7e46937333c91a48"
   },
   "src/tools/__tests__/lorem-ipsum.test.tsx": {
@@ -372,7 +372,7 @@
     "sha256": "14cb80004b1ef9535f07559012bb2d0b96dc416af4416ee138003108a89e978f"
   },
   "src/tools/__tests__/password-generator.test.tsx": {
-    "modified": "2026-12-10T19:00:06.403Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "8d2bae8f13c264712404c0f8262b6f3c4482211bc84247d396ec50d3aeb060a2"
   },
   "src/tools/__tests__/private-key-to-address.test.tsx": {
@@ -384,7 +384,7 @@
     "sha256": "c0d7787c4c7c5378cbce678e616bc57ba32a57e5cb864687ea2839a0a889011b"
   },
   "src/tools/__tests__/proxy-implementation-checker.test.tsx": {
-    "modified": "2026-12-10T19:00:18.806Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "91dd964816bdfc84c9c888943d1f779b24ad59d3d794b5c41fbc4afa02239488"
   },
   "src/tools/__tests__/punycode.test.tsx": {
@@ -420,11 +420,11 @@
     "sha256": "8ec61ecd5a8aab56816c4cacbd7cf8ee426f71e385c53595c3c0dfa527f8849a"
   },
   "src/tools/__tests__/revert-reason-decoder.test.tsx": {
-    "modified": "2026-12-10T18:58:49.859Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "bb03f50223ded40de827f7c56070c0915db049cb5245567fa5250a8fdc3316fb"
   },
   "src/tools/__tests__/rot13.test.tsx": {
-    "modified": "2026-12-10T18:55:45.118Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "8f1acb8e4ae7d422766e9400dd032a20378be4a5b0bbce18e133ce4a8a9a90aa"
   },
   "src/tools/__tests__/safe-batch-builder.test.tsx": {
@@ -456,7 +456,7 @@
     "sha256": "c6bfd37f6bb0cee285575f97926b019a1624988183188ec7ccea74992d4140db"
   },
   "src/tools/__tests__/text-comparer.test.tsx": {
-    "modified": "2026-12-10T18:56:43.919Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "20a06904096e71fece2556824926909e37ffeaf155a4d9d21696df32d18d0a58"
   },
   "src/tools/__tests__/timelock-transaction-builder.test.tsx": {
@@ -504,7 +504,7 @@
     "sha256": "ae469b18e1a807b8c82cd95f890a1775c78b80d3d554caa2ea1823908dcdc78d"
   },
   "src/tools/__tests__/uuid-generator.test.tsx": {
-    "modified": "2026-12-10T18:56:34.181Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "13acb735fecbd4c304c238886569acb204f01d61ec7150794a4940564e5d2966"
   },
   "src/tools/__tests__/whitespace-remover.test.tsx": {
@@ -516,7 +516,7 @@
     "sha256": "54617f5cb0d4f5fd589839efd158322a72de01ca444f5cfb32a21b87df7e3f5f"
   },
   "src/tools/__tests__/xml-formatter.test.tsx": {
-    "modified": "2026-12-10T19:04:14.368Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "aecb0320d52d8c8b9164d6b7954ef48aaae6076b984c42bbf8dde76c68e025c6"
   },
   "src/tools/__tests__/xml-json.test.tsx": {
@@ -528,167 +528,167 @@
     "sha256": "41575a06123b6edeeb3913361608584200ce796a88f1c45883375a23b8c87bdf"
   },
   "src/tools/abi-encoder.tsx": {
-    "modified": "2026-12-10T18:24:58.063Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "29b8541dc9a72a2cfea13a01c9b09ddaa816cff766d6a7bbd3118a9c0264fc23"
   },
   "src/tools/access-control-visualizer.tsx": {
-    "modified": "2026-12-10T18:24:58.064Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "7dd00ab41dfd1f66df7d90263af48844b922348fb45c65f99115dae66bacd363"
   },
   "src/tools/address-checksum.tsx": {
-    "modified": "2026-12-10T18:24:58.064Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "63bbc829a24c1ead390fbbd9f2c71b25f218e6df101d403175e4b5df228711c0"
   },
   "src/tools/ascii-art.tsx": {
-    "modified": "2026-12-10T18:24:58.064Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "e90127123ddc4d182b43b158ce7968fd9b804afe64a030f14309f3d97318ab82"
   },
   "src/tools/ascii-table.tsx": {
-    "modified": "2026-12-10T18:24:58.064Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "3258f1e08446aff788a71e375f814175e846046d926268d6c61a1e4665a8eff6"
   },
   "src/tools/base64-text.tsx": {
-    "modified": "2026-12-10T18:24:58.064Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "6039af88aa35afaaee0b4504053c7637d4a8214b550bef94d100e20fd7c16625"
   },
   "src/tools/binary-text.tsx": {
-    "modified": "2026-12-10T19:05:48.103Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "f50bc503e32e6c49e84901a97a078adc25c4aba8ad23a16af18a7a5ee548b8f6"
   },
   "src/tools/block-timestamp-converter.tsx": {
-    "modified": "2026-12-10T18:24:58.064Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "704b386e9323db4c74852f3b9f4aca2232f72eb4fb7ef4c9e1ad53adda17acfc"
   },
   "src/tools/border-radius-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.065Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "1b52e14621b5205652321b9fd9498f2ff0ad66a989ea5fd7de6f0a98bbbf2a4e"
   },
   "src/tools/box-shadow-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.065Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "ddebfe640a277ad5a1fcc7d619ce6232a57773ca771514c0435771dd4545ba7d"
   },
   "src/tools/bytecode-differ.tsx": {
-    "modified": "2026-12-10T18:24:58.065Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "f69fa00b689a4970aeb2442f94e98d7a214931758043c45826c1e288b2ceb1a9"
   },
   "src/tools/case-converter.tsx": {
-    "modified": "2026-12-10T18:24:58.065Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "43a59b6fcc2ded6a3f691c9007a7f25c5aaedbb939161701eaa7b9a9ccf33d9f"
   },
   "src/tools/chmod-calculator.tsx": {
-    "modified": "2026-12-10T18:24:58.065Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d4f9c0a2fb5430be700935d8aae71d74652043139ead2a4c95ba899dcbb5debb"
   },
   "src/tools/cidr-calculator.tsx": {
-    "modified": "2026-12-10T18:24:58.065Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "55191a1b15f5a1bd90bfb9f7b8ac272fad8213104ebfb5f5d4d4adc0b22810cc"
   },
   "src/tools/color-converter.tsx": {
-    "modified": "2026-12-10T18:24:58.065Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "5993f5576d3a139d00a807f96253556c79f28f3fd7cac1ad6868f4f2f9c1f36e"
   },
   "src/tools/color-palette-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.065Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "006678cc5950b50b6be49b25d3369f1dd210dcc50f9696c30b0aaf89b3064d77"
   },
   "src/tools/contract-size-calculator.tsx": {
-    "modified": "2026-12-10T18:24:58.066Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "1bb28b2d8791dd4e815150743ddd952ff27c5888a67d51b1b657a0d5188fbc9a"
   },
   "src/tools/contract-storage-slot.tsx": {
-    "modified": "2026-12-10T18:56:24.972Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "cb1c38c2b34b30c0ea0b1098ba108d06f30ea4a612bd8911126f04bc318564e7"
   },
   "src/tools/create2-address-predictor.tsx": {
-    "modified": "2026-12-10T18:54:21.215Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "257c93aba0e85a7f590f34b93a686e48a042b24ae0dce92a80e62b32ddb5c632"
   },
   "src/tools/cron-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.066Z",
-    "sha256": "49b2ad59ad3cacb7c135fefc1f1c669ac5ffdb90b8ef4549a75fc6073fb3b990"
+    "modified": "2026-12-10T19:17:24.000Z",
+    "sha256": "8a494c20c420017c74faabbf757e6e36e923da876c4af81176374d60433d2699"
   },
   "src/tools/cron-parser.tsx": {
-    "modified": "2026-12-10T18:53:37.455Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "b7679f1961bad700a75885734e85e27ad97d474c8829154be6bc648e3eef5a83"
   },
   "src/tools/crontab-guru.tsx": {
-    "modified": "2026-12-10T18:24:58.066Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "2ab848eaaf720e6f2ead1ccac9c5cdf14a5bf21a316ec22381b04469b299d274"
   },
   "src/tools/css-formatter.tsx": {
-    "modified": "2026-12-10T18:24:58.066Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "c194ec86bfe9fa8345357e3038ca83764ceaaa9a61b0fff30302cedee71f9fc1"
   },
   "src/tools/csv-json.tsx": {
-    "modified": "2026-12-10T18:24:58.066Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "db68bd66ecd737db0e5cfc5fc4c19e9e4725fee43be59aa44b7465709d1705c6"
   },
   "src/tools/delegatecall-analyzer.tsx": {
-    "modified": "2026-12-10T18:24:58.067Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "15217eef23319856fa69cfbd2be5d3742e8c81bddd1d6c056c8f129aab4d84e2"
   },
   "src/tools/diff-viewer.tsx": {
-    "modified": "2026-12-10T19:06:17.025Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "c3e9a430a506e31389c1356ed715d7226d911daa264fad21e98cbee63e9a1a71"
   },
   "src/tools/ecdsa-signature.tsx": {
-    "modified": "2026-12-10T18:24:58.067Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "58b9f27f216184a11738844e31d9a7e277ac4a0e0e6fe915a774c8a7bad638ca"
   },
   "src/tools/eip712-hasher.tsx": {
-    "modified": "2026-12-10T18:53:26.307Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "97298838614458aea43ac5e3afbaf33add23dc9db1c5da730e88136a93ec5b29"
   },
   "src/tools/ens-resolver.tsx": {
-    "modified": "2026-12-10T18:24:58.067Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "15f65742b296695445ac0ae83876bac1d25b7f19c699be569283e87edc92c468"
   },
   "src/tools/epoch-converter.tsx": {
-    "modified": "2026-12-10T19:05:06.916Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "c348110d4fcc4643a825a9a3a1c2a5df17b643dcb390ab7d9514de60cb2af121"
   },
   "src/tools/erc20-permit-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.067Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "eeb7b86f5ee6beea78aea9c8355e3f399f8b83efb51d925bcbe2c74e0c35ed72"
   },
   "src/tools/escape-unescape.tsx": {
-    "modified": "2026-12-10T18:24:58.067Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "75e3a33cc3d93afd61d326e89eec9a12b9fdac4bf92079c0b66d390cbcacbdd8"
   },
   "src/tools/eth-unit-converter.tsx": {
-    "modified": "2026-12-10T18:24:58.067Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "c11332c7475e12e21cd4bddd4bd1353718179f9b96de0972ddde1cf8b467334e"
   },
   "src/tools/event-topic.tsx": {
-    "modified": "2026-12-10T18:24:58.067Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "99daca9a295e0654031766aa4662d034b5c79ab501a59649087510577f991fc1"
   },
   "src/tools/favicon-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.067Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "7be0b55beeadc6d5a01345e7d8bfd9a8edda5ec1b237056497cf0b298c55ee89"
   },
   "src/tools/foundry-cheatcode-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "83b3dcad19819a9e698902b281e8343655fcb55b2cf158418eb65aa07a081a0b"
   },
   "src/tools/function-selector.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "611dc2330fa49b88cb382a6d3ad2d897a0403fca9f2ba81d44c24c2802954d56"
   },
   "src/tools/gas-estimator.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d44c2992e4643e32c5be8186c9de5d0df6ee9fc804c25a9a2f6fc0eb880c7512"
   },
   "src/tools/gitignore-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "809a962d64c11b93c4fb7ea320ad8352fc185330591b9e2d546e4d8634d33bd9"
   },
   "src/tools/gradient-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "b25828f21b268e6028aacecf380f77902c60624292b70fe8f5135b3ff85ed575"
   },
   "src/tools/graphql-formatter.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d0ddf2d6112d77c8195aa05e4a794692f1a40fc9df228789870ee407f5fa5385"
   },
   "src/tools/hash-generator.tsx": {
@@ -696,27 +696,27 @@
     "sha256": "a0c6e87b7954e6881989327569730a87dabb5b0018a536a8935c8a78c275c8b4"
   },
   "src/tools/hex-text.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "283e6828f6cb881f994ba01dd98de1fba5b9c25b3972610df70eec15a8649ad0"
   },
   "src/tools/html-encoder.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "08df28b256f8cb443b6150167b871260c7a4ff1668c5375ce6d3b2fd5e80f409"
   },
   "src/tools/html-formatter.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "ce000d1d8cf0ef9d324c5e133c5672eb54db776ac36401a7c071845c18dfab8c"
   },
   "src/tools/http-status.tsx": {
-    "modified": "2026-12-10T18:24:58.068Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "3db637d83d70fbf0288144feab98774565bad0dcfcdd0b4d431514733a508ac8"
   },
   "src/tools/image-base64.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "0d88c66d9f40092aad5d7a4192df7d368fac9516afbf81332de44e0d8e879ef1"
   },
   "src/tools/image-color-picker.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "c48f6402ff9d13033df4295dde07065e02b34799592ef5e09e05b4cb529e7dc9"
   },
   "src/tools/index.ts": {
@@ -724,31 +724,31 @@
     "sha256": "670977f78e4383d2b88f77c1a611ac39d301169168f640a1285ca84803000aa3"
   },
   "src/tools/ip-calculator.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d38597c2bd08df201aa8ec107eeeab6e0c1996a98abf5f890369e82ac3de4e8d"
   },
   "src/tools/js-formatter.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "9a55069dcff0a8b8469be93d3b3d1c2f6556fc94b8f0fc8c0ea1aaf50d3ea54d"
   },
   "src/tools/json-formatter.tsx": {
-    "modified": "2026-12-10T18:57:33.508Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "dc292b795e219c78061d58fffeeb93b47621ad5ab8cef62ef0b0327402f6e37e"
   },
   "src/tools/json-path.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "e9cd65ff1f00c2dc57a76fed3c21218421e2ae3e9343da0d0c8ceb346ba03d8d"
   },
   "src/tools/json-to-table.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "95eae05b869443d598df9b7ea72492d8849c7c9b6321cd6967b8663b846ca8e7"
   },
   "src/tools/json-toon.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "4865fb60d1db09e1a39d8c2cb10222c77c53c9b0f2eb2532c34ae73dba4cdd61"
   },
   "src/tools/json-yaml.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "0762a1bfb8eca4287dedc7a63ab016b65b2372e83ae232665b780e153be6687e"
   },
   "src/tools/jwt-decoder.tsx": {
@@ -756,215 +756,215 @@
     "sha256": "5453912b9a186519f4a642017d4c19776fd6d800b6a8d841258960312e28ad38"
   },
   "src/tools/keccak-hash.tsx": {
-    "modified": "2026-12-10T18:24:58.069Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "155c6a1fad2098659bd3002725653a1465fc33e91518b871303a2e0c46054cc5"
   },
   "src/tools/license-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "7f911bc3ff08f81412edaaf8d35b4f1f799ae1a0b006ab27df5cf095d54c8e18"
   },
   "src/tools/line-sorter.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "10d7d412a9fd51bbbafa464dc08650647baffd5446a8756a10f58633cb3c3113"
   },
   "src/tools/list-comparer.tsx": {
-    "modified": "2026-12-10T18:56:56.615Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "8b0d707650b0143b60051a8a9ce4fac384054b73c34bafca6d6d6a0f018c8326"
   },
   "src/tools/lorem-ipsum.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "7548ebec8d418a89a1c9d9b6b3a5598920a9695a5a71ede43be8c6534e251fdd"
   },
   "src/tools/markdown-html.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "43fea706337f7781daab541cd96918c994093946cf7f9b63c169a741557ed4cf"
   },
   "src/tools/markdown-preview.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "5b921dd01e51338df216c95d98af41735ea89519bda7504a42e787256c09e6a6"
   },
   "src/tools/method-id-finder.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "bee43310cc969c9e46412b7c8efd6d0df8f67a2398544668db41fc3c973fb770"
   },
   "src/tools/mnemonic-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "25e78477b3e6d782a5de9f2558781d453a154ed40bacbf30b0e48a045aaf0b41"
   },
   "src/tools/morse-code.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "3e7d56fc8a2511ec6352f6448daa2a5911a96fb7565771a5507ed7576caa16e4"
   },
   "src/tools/multi-chain-address-deriver.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "cee5b3680c6942bb2e7d150c9adbd5e51432deeff2a3e04c2777c98514eba1a0"
   },
   "src/tools/nanoid-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.070Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "22ca0041c3284e03e915544812bdee69f05e919dd65a078435ac22a0fe60150d"
   },
   "src/tools/nft-metadata-validator.tsx": {
-    "modified": "2026-12-10T18:24:58.071Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "5fb6c63d819a14fe7d6f5d2e1886c42492cbe119ee41db210a9da1ed5a615a19"
   },
   "src/tools/number-base.tsx": {
-    "modified": "2026-12-10T18:24:58.071Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "7339d5c1253e83c1189485a897742c55da8e76854026e09abbb8f925d9e47e66"
   },
   "src/tools/password-generator.tsx": {
-    "modified": "2026-12-10T18:59:52.710Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "fe1bd8bb32fc40cec4957f7cab5fd0c108c5b7a25179c8da77360b057c8273a6"
   },
   "src/tools/private-key-to-address.tsx": {
-    "modified": "2026-12-10T18:24:58.071Z",
-    "sha256": "c20cde921710cf2353c75f647206550da0a51b99ae6be4bbd4018fd5ce5f8917"
+    "modified": "2026-12-10T19:17:24.000Z",
+    "sha256": "ab019515c9fe4dece66624712e80c1290429b86694516f71d55c7b08e83d60a8"
   },
   "src/tools/protobuf-json.tsx": {
-    "modified": "2026-12-10T18:24:58.071Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "ac18ccd87fd55ea38a76a2d8d52a831c4a299c083a28c0a94507f4a5e595fb7e"
   },
   "src/tools/proxy-implementation-checker.tsx": {
-    "modified": "2026-12-10T19:00:18.777Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "4068ff3ad495b6500a2a3d51b13ef6f815805fca3c76198e5abb5b79d45bb1c7"
   },
   "src/tools/punycode.tsx": {
-    "modified": "2026-12-10T18:24:58.071Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "cf898e265b61fd4eff859c7744cb67da6633c8cc200813cad3de7d4720ee3f55"
   },
   "src/tools/qr-code-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.071Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "f45cb377c5636438b039712c88d5b605875b541a7980bb859ed463c8610be231"
   },
   "src/tools/random-string-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "55822402c7a7e2e0c3239f576ebea287f80209679fab511b3bdf24080c6a9735"
   },
   "src/tools/readme-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "55d82bc123df7e6f86f3077fea64b3e7062e69749af45c2d2fabfd5123904e09"
   },
   "src/tools/regex-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "1b99e67c494dc8fb91af336aba3cd8459dbe8729d76cdeecd9464d10c5a9b43d"
   },
   "src/tools/regex-tester.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "c64aaac0c47631aed0b9a4237bd54849ef88d43680b774aafe8c74e01d6a23e7"
   },
   "src/tools/remove-duplicates.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "139122eaec9069a6a28bf0636a3fcc315d183e838208b40935096d620a8a5729"
   },
   "src/tools/reverse-string.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "61358d1bcbd5971cc334afac9c0ae63cf4e2301b8eab00d288ec31dcd09b7d33"
   },
   "src/tools/revert-reason-decoder.tsx": {
-    "modified": "2026-12-10T19:12:47.751Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "f705039536418edef16d4036259326419ae816b705a78833c3e77d82b6af1969"
   },
   "src/tools/rot13.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "788c20552a19e131d37f06cbed2a77013768059e4f9c7ff83e8f24d246e46663"
   },
   "src/tools/safe-batch-builder.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "326a5da55d916eca05ef686202e0c5b0fb08a3a19a5c79fb433ac9ae668daa09"
   },
   "src/tools/signature-verifier.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "2548c2b764a6419006bfe3b3b99d50c63e3b33ca6e28987a5ea5376cfd5acc46"
   },
   "src/tools/slug-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.072Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "ff14e2e44a51cfcd72b72c8b43505c5ac7f60fe78c696c738460dcfe76d50031"
   },
   "src/tools/sql-formatter.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "f0d1a69f01b447e07febe7103e6ef8b70654d8d43a7a21d12cb9064be090d5f4"
   },
   "src/tools/string-truncator.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "cb23677983508e08306b570f193533ec14c59633c223ea121f52ddcdeb1898da"
   },
   "src/tools/svg-viewer.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "525a1579231632133f341ee43280f3e9519c7900caef0d75ac60680206b7178b"
   },
   "src/tools/text-analyzer.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "c345800c91a497e36c773f081a9215d41f335a393e86e4d28581d166a8905d92"
   },
   "src/tools/text-comparer.tsx": {
-    "modified": "2026-12-10T18:56:16.997Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "1dc2128a6b65ae600e4fb935fbbe526ac6e22db303d8de4009cd8aefc7f49c54"
   },
   "src/tools/timelock-transaction-builder.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "ffc634ee886e2451094bb23a9fa439dc3f373c9a0517838702ef6d1ab06c7bb1"
   },
   "src/tools/token-decimals-converter.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "fcc1acf162d8b3eb73a266a514581b6673b196baef4777e2c3a39a890e3437d2"
   },
   "src/tools/token-launch-calculator.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "11ce99daf795e6488b2672ae50dd1821ac67a20efb6e925b2f3be410fee39fcc"
   },
   "src/tools/token-uri-generator.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "b5e0b05abe2d3bf6caacd53573bc43fa0a3522545449b45110c61f03c87ae191"
   },
   "src/tools/toml-json.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "39e9978d8a7d226b47cf51cf2e65da5b1a66ea503af84dd962d46f1b8dec0ba2"
   },
   "src/tools/trace-visualizer.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "e7d9af1165aa9f67dee89bce8677b949528e4adb3c6ccc0e6d6f92c236f11170"
   },
   "src/tools/transaction-decoder.tsx": {
-    "modified": "2026-12-10T18:24:58.073Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "65be0dae5b0fea68ee529b7cccd3a4d1d39cb7a6e0b39646189bb61c95e2a32d"
   },
   "src/tools/unicode-escape.tsx": {
-    "modified": "2026-12-10T18:24:58.074Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "2c47de0535f00da23614b857e050072b601401f252032fa2d62e6280b55ca8f2"
   },
   "src/tools/uniswap-price-calculator.tsx": {
-    "modified": "2026-12-10T18:24:58.074Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "2f1c24f81a5d783b606bef3f3cf1e529d509c43bc8d137fd5a8381ad85bbeb79"
   },
   "src/tools/url-encoder.tsx": {
-    "modified": "2026-12-10T18:24:58.074Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "827da77aebc415f33d1a058ff11ba5ce620124135217f0547cd963eed3ded501"
   },
   "src/tools/user-agent-parser.tsx": {
-    "modified": "2026-12-10T18:24:58.074Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "639f36a7ad148ab919462e4cd8957ef097adba0743d3656188722d588766c356"
   },
   "src/tools/uuid-generator.tsx": {
-    "modified": "2026-12-10T18:56:20.492Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "4bf2937adf44df540da045f4b44eb673506341cd0dcb36bd1f1de87978c7d280"
   },
   "src/tools/whitespace-remover.tsx": {
-    "modified": "2026-12-10T18:24:58.074Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d6fc35ca8d3d78a7dac18343f95eb0be8de78045f88768997ce5c45ed843f425"
   },
   "src/tools/word-frequency.tsx": {
-    "modified": "2026-12-10T18:24:58.074Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "e7b069b3ed2aeae0140e22067d4821af030ee0cf805e7eec77cda9d3928e8392"
   },
   "src/tools/xml-formatter.tsx": {
-    "modified": "2026-12-10T19:06:10.389Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "ab86b16d41ff88a54980a1e086a9ee2f258412309ceb561b2ca497f59f933f6f"
   },
   "src/tools/xml-json.tsx": {
-    "modified": "2026-12-10T18:24:58.074Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "42bed8d40115ac1cbe3a6b81de85edc6e768037e67a89715ddfe8dd6435b3c59"
   },
   "src/tools/yaml-validator.tsx": {
-    "modified": "2026-12-10T18:24:58.075Z",
+    "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "70744f250a71c431eb3ffc9dcb17ae842a1d3d9763122b473f91747f3bea7caf"
   }
 }
