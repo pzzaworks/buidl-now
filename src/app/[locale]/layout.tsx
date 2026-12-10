@@ -67,8 +67,8 @@ export async function generateMetadata({
     // iOS ignores SVG touch icons, so the apple icon is a 180x180 PNG, served
     // at the root path iOS also probes on its own.
     icons: {
-      icon: "/buildnow.svg",
-      shortcut: "/buildnow.svg",
+      icon: "/buidlnow.svg",
+      shortcut: "/buidlnow.svg",
       apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     },
     title: {

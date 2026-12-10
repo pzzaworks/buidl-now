@@ -19,16 +19,16 @@ const monoStyle: CSSProperties = {
 
 export function BlockLabel({ title }: { title: string }) {
   return (
-    <div className="flex items-center justify-between border-t border-[#202020] pt-4">
+    <div className="flex items-center justify-between border-t border-brand-ink pt-4">
       <div
-        className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
+        className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
         style={monoStyle}
       >
         / {title}
       </div>
       <span
         aria-hidden="true"
-        className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
+        className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
         style={monoStyle}
       >
         ■
@@ -56,7 +56,7 @@ export function FaqBlock({ title, faqs }: { title: string; faqs: GuideFaq[] }) {
             // collapsing it on screen.
             <details
               key={faq.question}
-              className="group border-b border-[#202020]/16 last:border-b-0"
+              className="group border-b border-brand-ink/16 last:border-b-0"
             >
               <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 [&::-webkit-details-marker]:hidden">
                 <h3
@@ -97,7 +97,7 @@ export function ToolGuideBlock({ guide, labels, locale, relatedLinks }: ToolGuid
   }
 
   return (
-    <section id="guide" className="border-t border-[#202020] bg-[#f5f5f5] text-[#202020]">
+    <section id="guide" className="border-t border-brand-ink bg-[#f5f5f5] text-brand-ink">
       <div className="mx-auto w-full max-w-[1920px] px-6 py-20 lg:px-16 lg:py-24">
         {guide ? (
           <>

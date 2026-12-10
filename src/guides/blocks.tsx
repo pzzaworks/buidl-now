@@ -23,9 +23,9 @@ export function sitePath(locale: string, pathname: string): string {
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-[#202020]/16 pt-10 first:border-t-0 first:pt-0">
+    <section className="border-t border-brand-ink/16 pt-10 first:border-t-0 first:pt-0">
       <h2
-        className="text-[28px] font-medium leading-[32px] tracking-[-1.5px] text-[#202020] lg:text-[32px] lg:leading-[36px]"
+        className="text-[28px] font-medium leading-[32px] tracking-[-1.5px] text-brand-ink lg:text-[32px] lg:leading-[36px]"
         style={sansStyle}
       >
         {title}
@@ -39,7 +39,7 @@ export function SubSection({ title, children }: { title: string; children: React
   return (
     <div className="space-y-4 pt-2">
       <h3
-        className="text-[21px] font-medium leading-[1.2] tracking-[-0.02em] text-[#202020]"
+        className="text-[21px] font-medium leading-[1.2] tracking-[-0.02em] text-brand-ink"
         style={sansStyle}
       >
         {title}
@@ -51,14 +51,14 @@ export function SubSection({ title, children }: { title: string; children: React
 
 export function P({ children }: { children: ReactNode }) {
   return (
-    <p className="max-w-[860px] text-[17px] leading-7 text-[#202020]" style={sansStyle}>
+    <p className="max-w-[860px] text-[17px] leading-7 text-brand-ink" style={sansStyle}>
       {children}
     </p>
   );
 }
 
 export function List({ ordered = false, children }: { ordered?: boolean; children: ReactNode }) {
-  const className = `max-w-[860px] space-y-2 pl-6 text-[17px] leading-7 text-[#202020] ${
+  const className = `max-w-[860px] space-y-2 pl-6 text-[17px] leading-7 text-brand-ink ${
     ordered ? "list-decimal" : "list-disc"
   }`;
   return ordered ? (
@@ -80,7 +80,7 @@ export function Item({ children }: { children: ReactNode }) {
 export function C({ children }: { children: ReactNode }) {
   return (
     <code
-      className="break-words bg-[#202020]/[0.06] px-1.5 py-0.5 text-[0.9em] text-[#202020]"
+      className="break-words bg-brand-ink/[0.06] px-1.5 py-0.5 text-[0.9em] text-brand-ink"
       style={monoStyle}
     >
       {children}
@@ -91,16 +91,16 @@ export function C({ children }: { children: ReactNode }) {
 /** A code block. `label` names the language or what the block shows. */
 export function Pre({ children, label }: { children: string; label?: string }) {
   return (
-    <figure className="max-w-[860px] border border-[#202020] bg-white">
+    <figure className="max-w-[860px] border border-brand-ink bg-white">
       {label ? (
         <figcaption
-          className="border-b border-[#202020] px-4 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020]"
+          className="border-b border-brand-ink px-4 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-brand-ink"
           style={monoStyle}
         >
           {label}
         </figcaption>
       ) : null}
-      <pre className="overflow-x-auto p-4 text-[14px] leading-6 text-[#202020]" style={monoStyle}>
+      <pre className="overflow-x-auto p-4 text-[14px] leading-6 text-brand-ink" style={monoStyle}>
         <code>{children.trim()}</code>
       </pre>
     </figure>
@@ -118,11 +118,11 @@ export function Table({
   rows: ReactNode[][];
 }) {
   return (
-    <div className="max-w-[860px] overflow-x-auto border border-[#202020] bg-white">
-      <table className="w-full border-collapse text-left text-[15px] leading-6 text-[#202020]" style={sansStyle}>
+    <div className="max-w-[860px] overflow-x-auto border border-brand-ink bg-white">
+      <table className="w-full border-collapse text-left text-[15px] leading-6 text-brand-ink" style={sansStyle}>
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
-          <tr className="border-b border-[#202020] bg-[#f2fb5b]">
+          <tr className="border-b border-brand-ink bg-brand-yellow">
             {head.map((cell, index) => (
               <th key={index} scope="col" className="px-4 py-3 font-medium">
                 {cell}
@@ -132,7 +132,7 @@ export function Table({
         </thead>
         <tbody>
           {rows.map((row, rowIndex) => (
-            <tr key={rowIndex} className="border-b border-[#202020]/12 last:border-b-0 align-top">
+            <tr key={rowIndex} className="border-b border-brand-ink/12 last:border-b-0 align-top">
               {row.map((cell, cellIndex) => (
                 <td key={cellIndex} className="px-4 py-3">
                   {cell}
@@ -147,7 +147,7 @@ export function Table({
 }
 
 const linkClassName =
-  "underline decoration-[#202020]/40 underline-offset-4 transition-colors hover:decoration-[#202020]";
+  "underline decoration-brand-ink/40 underline-offset-4 transition-colors hover:decoration-brand-ink";
 
 /** Link to another tool page, in the guide's own locale. */
 export function ToolLink({

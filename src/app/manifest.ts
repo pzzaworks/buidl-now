@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait-primary',
     icons: [
       {
-        src: '/buildnow.svg',
+        src: '/buidlnow.svg',
         sizes: 'any',
         type: 'image/svg+xml',
         purpose: 'any',

@@ -136,18 +136,18 @@ export default async function Web3HubPage({ params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <div className="min-h-screen w-full bg-[#f5f5f5] text-[#202020]">
+    <div className="min-h-screen w-full bg-[#f5f5f5] text-brand-ink">
       <HubStructuredData locale={locale} />
 
-      <header className="border-b border-[#202020] bg-[#f2fb5b]">
+      <header className="border-b border-brand-ink bg-brand-yellow">
         <div className="mx-auto flex min-h-[84px] w-full max-w-[1920px] items-center justify-between gap-6 px-6 lg:px-16">
           <Link href="/" className="inline-flex items-center justify-center" aria-label="Buidl Now! home">
-            <Image src="/buildnow-inv.svg?v=20260517" alt="Buidl Now!" width={27} height={48} className="h-12 w-auto" priority />
+            <Image src="/buidlnow-inv.svg?v=20260517" alt="Buidl Now!" width={27} height={48} className="h-12 w-auto" priority />
           </Link>
           <nav className="flex items-center gap-5 sm:gap-8" aria-label="Main">
             <Link
               href="/#tools"
-              className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020] sm:text-[13px]"
+              className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink sm:text-[13px]"
               style={monoStyle}
             >
               All {tools.length} tools
@@ -156,7 +156,7 @@ export default async function Web3HubPage({ params }: Props) {
               href={repositoryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020] sm:text-[13px]"
+              className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink sm:text-[13px]"
               style={monoStyle}
             >
               GitHub
@@ -167,7 +167,7 @@ export default async function Web3HubPage({ params }: Props) {
 
       <main className="mx-auto w-full max-w-[1920px] px-6 pb-24 pt-12 lg:px-16 lg:pt-16">
         <nav aria-label="Breadcrumb" className="text-[12px] font-medium uppercase tracking-[0.22em]" style={monoStyle}>
-          <Link href="/" className="underline decoration-[#202020]/40 underline-offset-4 hover:decoration-[#202020]">
+          <Link href="/" className="underline decoration-brand-ink/40 underline-offset-4 hover:decoration-brand-ink">
             Home
           </Link>{" "}
           / Web3 developer tools
@@ -197,7 +197,7 @@ export default async function Web3HubPage({ params }: Props) {
                   {group.tools.map((entry) => (
                     <li key={entry.id} className="text-[17px] leading-7" style={sansStyle}>
                       <ToolLink id={entry.id}>{entry.anchor}</ToolLink>
-                      <span className="block text-[#202020]/80">{entry.summary}</span>
+                      <span className="block text-brand-ink/80">{entry.summary}</span>
                     </li>
                   ))}
                 </ul>
@@ -213,7 +213,7 @@ export default async function Web3HubPage({ params }: Props) {
             <Section title="Common tasks">
               <div className="grid max-w-[1200px] grid-cols-1 gap-8 md:grid-cols-2">
                 {web3HubTasks.map((task) => (
-                  <div key={task.title} className="border border-[#202020] bg-white p-6">
+                  <div key={task.title} className="border border-brand-ink bg-white p-6">
                     <h3 className="text-[21px] font-medium leading-[1.2] tracking-[-0.02em]" style={sansStyle}>
                       {task.title}
                     </h3>

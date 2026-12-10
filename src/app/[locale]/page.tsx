@@ -462,15 +462,15 @@ function buildToolStoryRows({
 
 function SectionLabel({ title }: { title: string }) {
   return (
-    <div className="flex items-center justify-between border-t border-[#202020] pt-4">
+    <div className="flex items-center justify-between border-t border-brand-ink pt-4">
       <div
-        className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
+        className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
         style={monoStyle}
       >
         {title}
       </div>
       <span
-        className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
+        className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
         style={monoStyle}
       >
         ■
@@ -1009,23 +1009,23 @@ export function HomePageClient({
     return rows.map((row, index) => (
       <div
         key={`${row.title}-${index}`}
-        className="border-t border-[#202020] py-7 first:pt-0 lg:border-t-0 lg:border-l lg:py-0 lg:pl-8 lg:first:border-l-0 lg:first:pl-0"
+        className="border-t border-brand-ink py-7 first:pt-0 lg:border-t-0 lg:border-l lg:py-0 lg:pl-8 lg:first:border-l-0 lg:first:pl-0"
       >
         <div
-          className="text-[12px] font-medium uppercase tracking-[0.2em] text-[#202020]"
+          className="text-[12px] font-medium uppercase tracking-[0.2em] text-brand-ink"
           style={monoStyle}
         >
           ■ {String(index + 1).padStart(2, "0")}
         </div>
 
         <h2
-          className="mt-5 text-[24px] font-medium leading-[1.05] tracking-[-0.04em] text-[#202020]"
+          className="mt-5 text-[24px] font-medium leading-[1.05] tracking-[-0.04em] text-brand-ink"
           style={sansStyle}
         >
           {row.title}
         </h2>
         <p
-          className="mt-4 text-[17px] leading-7 text-[#202020]"
+          className="mt-4 text-[17px] leading-7 text-brand-ink"
           style={sansStyle}
         >
           {row.body}
@@ -1037,15 +1037,15 @@ export function HomePageClient({
   function renderCodeView(toolCodeSnippet: string) {
     return (
       <>
-        <div className="flex items-center justify-between border-b border-[#202020] px-4 py-3">
+        <div className="flex items-center justify-between border-b border-brand-ink px-4 py-3">
           <div
-            className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
+            className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
             style={monoStyle}
           >
             / {t("sourceCode")}
           </div>
           <div
-            className="bg-[#f2fb5b] px-3 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020]"
+            className="bg-brand-yellow px-3 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-brand-ink"
             style={monoStyle}
             lang={toolCodeSnippet ? BRAND_LANG : undefined}
           >
@@ -1081,7 +1081,7 @@ export function HomePageClient({
             ) : (
               <motion.p
                 key={`code-${selectedToolId}-empty`}
-                className="text-[17px] leading-7 text-[#202020]"
+                className="text-[17px] leading-7 text-brand-ink"
                 style={sansStyle}
                 initial={
                   shouldReduceMotion ? false : { opacity: 0, y: 18 }
@@ -1189,10 +1189,10 @@ export function HomePageClient({
           of keeping the hidden styles they were server-rendered with. */}
       <div
         key={shouldReduceMotion ? "reduced-motion" : "motion"}
-        className="min-h-screen w-full bg-[#f5f5f5] text-[#202020]"
+        className="min-h-screen w-full bg-[#f5f5f5] text-brand-ink"
       >
         <motion.header
-          className="sticky top-0 z-50 bg-[#f2fb5b]"
+          className="sticky top-0 z-50 bg-brand-yellow"
           initial={false}
           animate={{ y: isHeaderHidden ? "-100%" : "0%" }}
           transition={shouldReduceMotion ? { duration: 0 } : headerSlideTransition}
@@ -1211,7 +1211,7 @@ export function HomePageClient({
               aria-label={tNav("homeAriaLabel")}
             >
               <Image
-                src="/buildnow-inv.svg?v=20260517"
+                src="/buidlnow-inv.svg?v=20260517"
                 alt={tNav("logoAlt")}
                 width={27}
                 height={48}
@@ -1225,7 +1225,7 @@ export function HomePageClient({
                 <ActionLink
                   key={action.label}
                   action={action}
-                  className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020] sm:text-[13px]"
+                  className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink sm:text-[13px]"
                   onInternalClick={scrollToTools}
                 />
               ))}
@@ -1236,7 +1236,7 @@ export function HomePageClient({
 
         {/* overflow-x-clip: the scroll parallax shifts the hero copy right, which on narrow
             screens pushed it past the viewport and made the whole page scroll sideways. */}
-        <section className="min-h-[calc(100svh-84px)] overflow-x-clip border-b border-[#202020] bg-[#f2fb5b] sm:min-h-[max(calc(100svh-84px),42rem)] lg:min-h-[max(calc(100svh-84px),44rem)]">
+        <section className="min-h-[calc(100svh-84px)] overflow-x-clip border-b border-brand-ink bg-brand-yellow sm:min-h-[max(calc(100svh-84px),42rem)] lg:min-h-[max(calc(100svh-84px),44rem)]">
           <div className="relative mx-auto flex min-h-[calc(100svh-84px)] w-full max-w-[1920px] flex-col px-6 pb-[72px] pt-8 sm:min-h-[max(calc(100svh-84px),42rem)] lg:min-h-[max(calc(100svh-84px),44rem)] lg:px-16 lg:pb-20 lg:pt-8">
             <div className="w-full sm:absolute sm:left-6 sm:top-[22%] sm:max-w-[calc(100%-48px)] sm:-translate-y-1/2 lg:left-16 lg:top-[23%] lg:max-w-[calc(100%-128px)] 2xl:top-[32%]">
               <motion.div
@@ -1254,7 +1254,7 @@ export function HomePageClient({
               >
                 <BuidlWordmark
                   animateLetters={shouldReduceMotion || isPageReady}
-                  className="h-auto w-full text-[#202020]"
+                  className="h-auto w-full text-brand-ink"
                   enableScrollWave
                   scrollY={scrollY}
                 />
@@ -1278,7 +1278,7 @@ export function HomePageClient({
                 animate={shouldReduceMotion || isPageReady ? "visible" : "hidden"}
               >
                 <HeroHeading
-                  className="text-[40px] font-medium leading-[46px] tracking-[-2.5px] text-[#202020]"
+                  className="text-[40px] font-medium leading-[46px] tracking-[-2.5px] text-brand-ink"
                   style={
                     shouldReduceMotion
                       ? sansStyle
@@ -1294,7 +1294,7 @@ export function HomePageClient({
                 </HeroHeading>
 
                 <motion.p
-                  className="mt-8 max-w-[690px] text-[18px] leading-8 text-[#202020]"
+                  className="mt-8 max-w-[690px] text-[18px] leading-8 text-brand-ink"
                   style={
                     shouldReduceMotion
                       ? sansStyle
@@ -1324,7 +1324,7 @@ export function HomePageClient({
                 >
                   <button
                     type="button"
-                    className="inline-flex rounded-none border border-[#202020] bg-[#202020] px-8 py-6 text-[13px] font-medium uppercase tracking-[0.22em] text-[#f2fb5b] transition-colors duration-300 hover:bg-[#f2fb5b] hover:text-[#202020]"
+                    className="inline-flex rounded-none border border-brand-ink bg-brand-ink px-8 py-6 text-[13px] font-medium uppercase tracking-[0.22em] text-brand-yellow transition-colors duration-300 hover:bg-brand-yellow hover:text-brand-ink"
                     style={monoStyle}
                     onClick={
                       routeMode === "tool"
@@ -1342,7 +1342,7 @@ export function HomePageClient({
                     href={githubUrl}
                     target="_blank"
                     rel={externalLinkRel}
-                    className="inline-flex rounded-none border border-[#202020] px-8 py-6 text-[13px] font-medium uppercase tracking-[0.22em] text-[#202020] transition-colors hover:bg-[#202020] hover:text-[#f2fb5b]"
+                    className="inline-flex rounded-none border border-brand-ink px-8 py-6 text-[13px] font-medium uppercase tracking-[0.22em] text-brand-ink transition-colors hover:bg-brand-ink hover:text-brand-yellow"
                     style={monoStyle}
                     lang={BRAND_LANG}
                   >
@@ -1381,30 +1381,30 @@ export function HomePageClient({
                 className="xl:min-h-0"
                 variants={shouldReduceMotion ? undefined : fadeUpVariants}
               >
-                <div className="border border-[#202020] bg-[#fbfaf6] xl:flex xl:h-full xl:min-h-0 xl:flex-col">
-                  <div className="border-b border-[#202020] px-4 py-3">
+                <div className="border border-brand-ink bg-[#fbfaf6] xl:flex xl:h-full xl:min-h-0 xl:flex-col">
+                  <div className="border-b border-brand-ink px-4 py-3">
                     <div
-                      className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
+                      className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
                       style={monoStyle}
                     >
                       / {t("toolFinder")}
                     </div>
                   </div>
 
-                  <div className="border-b border-[#202020] bg-white px-4 py-4">
+                  <div className="border-b border-brand-ink bg-white px-4 py-4">
                     <input
                       type="text"
                       value={toolSearchQuery}
                       onChange={(event) => setToolSearchQuery(event.target.value)}
                       placeholder={t("searchPlaceholder")}
-                      className="w-full rounded-none border border-[#202020] bg-[#f5f5f5] px-4 py-4 text-[15px] text-[#202020] outline-none placeholder:text-[#202020]/44"
+                      className="w-full rounded-none border border-brand-ink bg-[#f5f5f5] px-4 py-4 text-[15px] text-brand-ink outline-none placeholder:text-brand-ink/44"
                       style={monoStyle}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between border-b border-[#202020] px-4 py-3">
+                  <div className="flex items-center justify-between border-b border-brand-ink px-4 py-3">
                     <div
-                      className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]/72"
+                      className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink/72"
                       style={monoStyle}
                     >
                       {normalizedToolSearch
@@ -1414,7 +1414,7 @@ export function HomePageClient({
                     <div className="relative" ref={categoryDropdownRef}>
                       <button
                         type="button"
-                        className="inline-flex min-w-[168px] items-center justify-between gap-4 border border-[#202020] bg-white px-3 py-2 text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020] transition-colors hover:bg-[#f5f5f5]"
+                        className="inline-flex min-w-[168px] items-center justify-between gap-4 border border-brand-ink bg-white px-3 py-2 text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink transition-colors hover:bg-[#f5f5f5]"
                         style={monoStyle}
                         onClick={() =>
                           setIsCategoryDropdownOpen((currentValue) => !currentValue)
@@ -1425,15 +1425,15 @@ export function HomePageClient({
                       </button>
 
                       {isCategoryDropdownOpen ? (
-                        <div className="absolute right-0 top-[calc(100%+8px)] z-20 min-w-[220px] border border-[#202020] bg-white">
+                        <div className="absolute right-0 top-[calc(100%+8px)] z-20 min-w-[220px] border border-brand-ink bg-white">
                           {toolCategoryOptions.map((option) => (
                             <button
                               key={option.value}
                               type="button"
                               className={clsx(
-                                "flex w-full items-center justify-between border-b border-[#202020]/10 px-4 py-3 text-left text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020] last:border-b-0",
+                                "flex w-full items-center justify-between border-b border-brand-ink/10 px-4 py-3 text-left text-[12px] font-medium uppercase tracking-[0.18em] text-brand-ink last:border-b-0",
                                 option.value === selectedToolCategory
-                                  ? "bg-[#f2fb5b]"
+                                  ? "bg-brand-yellow"
                                   : "bg-white hover:bg-[#f5f5f5]",
                               )}
                               style={monoStyle}
@@ -1464,9 +1464,9 @@ export function HomePageClient({
                           key={tool.id}
                           href={`/tools/${encodeURIComponent(tool.id)}`}
                           className={clsx(
-                            "flex w-full items-start border-b border-[#202020]/10 px-4 py-4 text-left transition-colors last:border-b-0",
+                            "flex w-full items-start border-b border-brand-ink/10 px-4 py-4 text-left transition-colors last:border-b-0",
                             tool.id === selectedToolId
-                              ? "bg-[#f2fb5b]"
+                              ? "bg-brand-yellow"
                               : "bg-white hover:bg-[#f5f5f5]",
                           )}
                           onClick={(event) => {
@@ -1488,13 +1488,13 @@ export function HomePageClient({
                         >
                           <div className="min-w-0">
                             <div
-                              className="text-[18px] leading-6 text-[#202020]"
+                              className="text-[18px] leading-6 text-brand-ink"
                               style={sansStyle}
                             >
                               {toolName(tool.id, tool.name)}
                             </div>
                             <div
-                              className="mt-1 text-[13px] leading-5 text-[#202020]/68"
+                              className="mt-1 text-[13px] leading-5 text-brand-ink/68"
                               style={sansStyle}
                             >
                               {toolDescription(tool.id, tool.description)}
@@ -1505,13 +1505,13 @@ export function HomePageClient({
                     ) : (
                       <div className="px-4 py-10">
                         <div
-                          className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]/60"
+                          className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink/60"
                           style={monoStyle}
                         >
                           {t("noMatchesTitle")}
                         </div>
                         <p
-                          className="mt-3 max-w-[360px] text-[16px] leading-7 text-[#202020]"
+                          className="mt-3 max-w-[360px] text-[16px] leading-7 text-brand-ink"
                           style={sansStyle}
                         >
                           {t("noMatchesBody")}
@@ -1527,24 +1527,24 @@ export function HomePageClient({
                 className="min-w-0 scroll-mt-6 xl:min-h-0"
                 variants={shouldReduceMotion ? undefined : fadeUpVariants}
               >
-                <div className="border border-[#202020] bg-[#fbfaf6] xl:flex xl:h-full xl:min-h-0 xl:flex-col">
+                <div className="border border-brand-ink bg-[#fbfaf6] xl:flex xl:h-full xl:min-h-0 xl:flex-col">
                   <div
-                    className="flex items-center gap-2 border-b border-[#202020] px-4 py-3"
+                    className="flex items-center gap-2 border-b border-brand-ink px-4 py-3"
                     style={{
                       backgroundImage:
-                        "radial-gradient(#202020 0.5px, transparent 0.5px)",
+                        "radial-gradient(var(--color-brand-ink) 0.5px, transparent 0.5px)",
                       backgroundPosition: "center",
                       backgroundSize: "20px 20px",
                     }}
                   >
-                    <span className="h-[8px] w-[8px] bg-[#202020]" />
-                    <span className="h-[8px] w-[8px] bg-[#202020]" />
-                    <span className="h-[8px] w-[8px] bg-[#202020]" />
+                    <span className="h-[8px] w-[8px] bg-brand-ink" />
+                    <span className="h-[8px] w-[8px] bg-brand-ink" />
+                    <span className="h-[8px] w-[8px] bg-brand-ink" />
                   </div>
 
-                  <div className="border-b border-[#202020] px-4 py-4 sm:px-6">
+                  <div className="border-b border-brand-ink px-4 py-4 sm:px-6">
                     <div
-                      className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]/72"
+                      className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink/72"
                       style={monoStyle}
                     >
                       / {activeToolName || t("liveTool")}
@@ -1556,7 +1556,7 @@ export function HomePageClient({
                       {hasToolLoader(activeToolId) ? (
                         <motion.div
                           key={selectedToolId}
-                          className="text-[#202020] xl:h-full [&_.font-mono]:!font-[var(--font-ibm-plex-mono)] [&_.text-muted-foreground]:!text-[#202020]/65 [&_button]:!rounded-none [&_button]:!shadow-none [&_input]:!rounded-none [&_input]:!shadow-none [&_textarea]:!rounded-none [&_textarea]:!shadow-none"
+                          className="text-brand-ink xl:h-full [&_.font-mono]:!font-[var(--font-ibm-plex-mono)] [&_.text-muted-foreground]:!text-brand-ink/65 [&_button]:!rounded-none [&_button]:!shadow-none [&_input]:!rounded-none [&_input]:!shadow-none [&_textarea]:!rounded-none [&_textarea]:!shadow-none"
                           style={sansStyle}
                           initial={
                             shouldReduceMotion ? false : { opacity: 0, y: 18 }
@@ -1585,7 +1585,7 @@ export function HomePageClient({
                       ) : (
                         <motion.div
                           key={`${selectedToolId}-empty`}
-                          className="p-2 text-[16px] leading-7 text-[#202020]"
+                          className="p-2 text-[16px] leading-7 text-brand-ink"
                           style={sansStyle}
                           initial={
                             shouldReduceMotion ? false : { opacity: 0, y: 18 }
@@ -1627,24 +1627,24 @@ export function HomePageClient({
                       {isToolRoute ? (
                         <nav
                           aria-label="Breadcrumb"
-                          className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]/72"
+                          className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink/72"
                           style={monoStyle}
                         >
                           <Link
                             href="/"
-                            className="text-[#202020]/72 transition-colors hover:text-[#202020]"
+                            className="text-brand-ink/72 transition-colors hover:text-brand-ink"
                           >
                             {t("breadcrumbHome")}
                           </Link>
                           <span aria-hidden="true">/</span>
                           <Link
                             href={activeCategoryHref}
-                            className="text-[#202020]/72 transition-colors hover:text-[#202020]"
+                            className="text-brand-ink/72 transition-colors hover:text-brand-ink"
                           >
                             {activeToolCategoryLabel}
                           </Link>
                           <span aria-hidden="true">/</span>
-                          <span aria-current="page" className="text-[#202020]">
+                          <span aria-current="page" className="text-brand-ink">
                             {activeToolName}
                           </span>
                         </nav>
@@ -1652,14 +1652,14 @@ export function HomePageClient({
 
                       {isToolRoute ? (
                         <h1
-                          className="text-[32px] font-medium leading-[36px] tracking-[-2px] text-[#202020] lg:text-[40px] lg:leading-[44px]"
+                          className="text-[32px] font-medium leading-[36px] tracking-[-2px] text-brand-ink lg:text-[40px] lg:leading-[44px]"
                           style={sansStyle}
                         >
                           {activeToolHeading}
                         </h1>
                       ) : (
                         <h2
-                          className="text-[32px] font-medium leading-[36px] tracking-[-2px] text-[#202020] lg:text-[40px] lg:leading-[44px]"
+                          className="text-[32px] font-medium leading-[36px] tracking-[-2px] text-brand-ink lg:text-[40px] lg:leading-[44px]"
                           style={sansStyle}
                         >
                           {activeToolName}
@@ -1667,7 +1667,7 @@ export function HomePageClient({
                       )}
 
                       <p
-                        className="mt-6 text-[18px] leading-8 text-[#202020]"
+                        className="mt-6 text-[18px] leading-8 text-brand-ink"
                         style={sansStyle}
                       >
                         {activeToolDescription}
@@ -1694,19 +1694,19 @@ export function HomePageClient({
                 variants={shouldReduceMotion ? undefined : fadeUpVariants}
               >
                 <div
-                  className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]/72"
+                  className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink/72"
                   style={monoStyle}
                 >
                   / {t("relatedTools")}
                 </div>
 
-                <div className="mt-5 grid grid-cols-1 border border-[#202020] bg-white sm:grid-cols-2">
+                <div className="mt-5 grid grid-cols-1 border border-brand-ink bg-white sm:grid-cols-2">
                   {relatedTools.map((tool, index) => (
                     <button
                       key={tool.id}
                       type="button"
                       className={clsx(
-                        "flex w-full items-start border-[#202020]/10 px-4 py-4 text-left transition-colors hover:bg-[#f5f5f5]",
+                        "flex w-full items-start border-brand-ink/10 px-4 py-4 text-left transition-colors hover:bg-[#f5f5f5]",
                         "border-b last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0",
                         index % 2 === 0 ? "sm:border-r" : "",
                       )}
@@ -1714,13 +1714,13 @@ export function HomePageClient({
                     >
                       <div className="min-w-0">
                         <div
-                          className="text-[18px] leading-6 text-[#202020]"
+                          className="text-[18px] leading-6 text-brand-ink"
                           style={sansStyle}
                         >
                           {toolName(tool.id, tool.name)}
                         </div>
                         <div
-                          className="mt-1 text-[13px] leading-5 text-[#202020]/68"
+                          className="mt-1 text-[13px] leading-5 text-brand-ink/68"
                           style={sansStyle}
                         >
                           {toolDescription(tool.id, tool.description)}
@@ -1741,19 +1741,19 @@ export function HomePageClient({
               <div className="grid grid-cols-1 gap-y-10 pt-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-8 lg:pt-12">
                 <div>
                   <p
-                    className="max-w-[320px] text-[18px] leading-8 text-[#202020]"
+                    className="max-w-[320px] text-[18px] leading-8 text-brand-ink"
                     style={sansStyle}
                   >
                     {t("codeIntro")}
                   </p>
                 </div>
 
-                <div className="min-w-0 border border-[#202020] bg-[#fbfaf6]">
+                <div className="min-w-0 border border-brand-ink bg-[#fbfaf6]">
                   <div
-                    className="h-[18px] border-b border-[#202020]"
+                    className="h-[18px] border-b border-brand-ink"
                     style={{
                       backgroundImage:
-                        "radial-gradient(#202020 0.5px, transparent 0.5px)",
+                        "radial-gradient(var(--color-brand-ink) 0.5px, transparent 0.5px)",
                       backgroundPosition: "center",
                       backgroundSize: "20px 20px",
                     }}
@@ -1785,14 +1785,14 @@ export function HomePageClient({
               <div className="grid grid-cols-1 gap-y-10 pt-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-8 lg:pt-12">
                 <div>
                   <h2
-                    className="max-w-[320px] text-[32px] font-medium leading-[36px] tracking-[-2px] text-[#202020]"
+                    className="max-w-[320px] text-[32px] font-medium leading-[36px] tracking-[-2px] text-brand-ink"
                     style={sansStyle}
                   >
                     {t("faqHeading")}
                   </h2>
 
                   <p
-                    className="mt-6 max-w-[320px] text-[18px] leading-8 text-[#202020]"
+                    className="mt-6 max-w-[320px] text-[18px] leading-8 text-brand-ink"
                     style={sansStyle}
                   >
                     {t("faqIntro")}
@@ -1809,7 +1809,7 @@ export function HomePageClient({
           </section>
         ) : null}
 
-        <footer id="footer" className="border-t border-[#202020] bg-[#f5f5f5]">
+        <footer id="footer" className="border-t border-brand-ink bg-[#f5f5f5]">
           <RevealSection
             className="mx-auto w-full max-w-[1920px] px-6 py-20 lg:px-16"
             pageReady={isPageReady}
@@ -1822,7 +1822,7 @@ export function HomePageClient({
               variants={shouldReduceMotion ? undefined : fadeUpVariants}
             >
               <Image
-                src="/buildnow-inv.svg?v=20260517"
+                src="/buidlnow-inv.svg?v=20260517"
                 alt={tNav("logoAlt")}
                 width={99}
                 height={176}
@@ -1831,13 +1831,13 @@ export function HomePageClient({
               <BuidlWordmark
                 animateLetters
                 animateOnView
-                className="min-w-0 flex-1 max-w-[1280px] text-[#202020]"
+                className="min-w-0 flex-1 max-w-[1280px] text-brand-ink"
                 enableScrollWave={false}
               />
             </motion.div>
 
             <motion.div
-              className="mt-10 grid grid-cols-1 gap-y-12 border-t border-[#202020] pt-10 lg:grid-cols-[minmax(0,760px)_240px] lg:justify-between lg:gap-x-10 lg:pt-14"
+              className="mt-10 grid grid-cols-1 gap-y-12 border-t border-brand-ink pt-10 lg:grid-cols-[minmax(0,760px)_240px] lg:justify-between lg:gap-x-10 lg:pt-14"
               variants={shouldReduceMotion ? undefined : fadeUpVariants}
             >
               {/* Studio brand block: pzzaworks logo, product slogan, and the footer's only copyright line. */}
@@ -1847,23 +1847,23 @@ export function HomePageClient({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="pzza.works"
-                  className="flex w-fit text-[#202020]"
+                  className="flex w-fit text-brand-ink"
                 >
                   <PzzaworksLogo className="h-14" />
                 </a>
                 <p
-                  className="mt-4 max-w-[560px] text-[15px] leading-6 text-[#202020]/68"
+                  className="mt-4 max-w-[560px] text-[15px] leading-6 text-brand-ink/68"
                   style={sansStyle}
                 >
                   {t("footerTagline")}
                 </p>
-                <p className="mt-2 text-[13px] text-[#202020]/55" style={monoStyle}>
+                <p className="mt-2 text-[13px] text-brand-ink/55" style={monoStyle}>
                   &copy; {copyrightYear}{" "}
                   <a
                     href={studioUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="transition-colors hover:text-[#202020]"
+                    className="transition-colors hover:text-brand-ink"
                   >
                     pzza.works
                   </a>
@@ -1872,7 +1872,7 @@ export function HomePageClient({
                     href={creatorUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="transition-colors hover:text-[#202020]"
+                    className="transition-colors hover:text-brand-ink"
                   >
                     {creatorName}
                   </a>
@@ -1884,7 +1884,7 @@ export function HomePageClient({
                   <ActionLink
                     key={action.label}
                     action={action}
-                    className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
+                    className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
                     onInternalClick={scrollToTools}
                   />
                 ))}

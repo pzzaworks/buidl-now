@@ -44,7 +44,7 @@ export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
         return (
           <div
             key={item.question}
-            className="border-b border-[#202020]/16 last:border-b-0"
+            className="border-b border-brand-ink/16 last:border-b-0"
           >
             <button
               type="button"
@@ -54,14 +54,14 @@ export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
               className="flex w-full cursor-pointer items-start justify-between gap-6 py-6 text-left"
             >
               <span
-                className="text-[20px] font-medium leading-[1.2] tracking-[-0.02em] text-[#202020] lg:text-[24px]"
+                className="text-[20px] font-medium leading-[1.2] tracking-[-0.02em] text-brand-ink lg:text-[24px]"
                 style={sansStyle}
               >
                 {item.question}
               </span>
               <span
                 aria-hidden="true"
-                className={`mt-1 shrink-0 text-[18px] font-medium text-[#202020] transition-transform duration-200 ${
+                className={`mt-1 shrink-0 text-[18px] font-medium text-brand-ink transition-transform duration-200 ${
                   isOpen ? "rotate-45" : ""
                 }`}
                 style={monoStyle}
@@ -82,7 +82,7 @@ export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
                   className="overflow-hidden"
                 >
                   <p
-                    className="max-w-[760px] pb-6 text-[17px] leading-7 text-[#202020]"
+                    className="max-w-[760px] pb-6 text-[17px] leading-7 text-brand-ink"
                     style={sansStyle}
                   >
                     {item.answer}
