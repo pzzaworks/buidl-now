@@ -93,7 +93,7 @@ export function LanguageSwitcher() {
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}
-        className="inline-flex items-center gap-2 border border-[#202020] bg-transparent px-3 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020] transition-colors hover:bg-[#202020] hover:text-[#f2fb5b]"
+        className="inline-flex items-center gap-2 border border-brand-ink bg-transparent px-3 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-brand-ink transition-colors hover:bg-brand-ink hover:text-brand-yellow"
         style={monoStyle}
       >
         <Flag country={active.country} className="h-[13px] w-auto shrink-0" />
@@ -104,7 +104,7 @@ export function LanguageSwitcher() {
         <div
           role="listbox"
           aria-label={t("label")}
-          className="absolute right-0 top-[calc(100%+8px)] z-50 max-h-[320px] min-w-[200px] overflow-y-auto border border-[#202020] bg-white"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 max-h-[320px] min-w-[200px] overflow-y-auto border border-brand-ink bg-white"
         >
           {localeList.map((meta) => (
             <button
@@ -115,9 +115,9 @@ export function LanguageSwitcher() {
               dir={meta.dir}
               onClick={() => selectLocale(meta.code)}
               className={clsx(
-                "flex w-full items-center gap-3 border-b border-[#202020]/10 px-4 py-3 text-left text-[13px] tracking-[0.04em] text-[#202020] transition-colors last:border-b-0",
+                "flex w-full items-center gap-3 border-b border-brand-ink/10 px-4 py-3 text-left text-[13px] tracking-[0.04em] text-brand-ink transition-colors last:border-b-0",
                 meta.code === activeLocale
-                  ? "bg-[#f2fb5b]"
+                  ? "bg-brand-yellow"
                   : "bg-white hover:bg-[#f5f5f5]",
               )}
               style={monoStyle}
