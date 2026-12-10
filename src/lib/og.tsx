@@ -5,7 +5,7 @@ import { join } from "node:path";
 export const ogImageSize = { width: 1200, height: 630 } as const;
 export const ogContentType = "image/png";
 
-const brandYellow = "#f0fb29";
+const brandYellow = "#f2fb5b";
 const brandDark = "#202020";
 
 function loadAsset(relativePath: string): string {

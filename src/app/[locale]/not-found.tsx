@@ -48,7 +48,7 @@ export default async function NotFound() {
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/"
-            className="inline-flex rounded-none border border-[#202020] bg-[#202020] px-8 py-5 text-[13px] font-medium uppercase tracking-[0.22em] text-[#f0fb29] transition-colors duration-300 hover:bg-[#f0fb29] hover:text-[#202020]"
+            className="inline-flex rounded-none border border-[#202020] bg-[#202020] px-8 py-5 text-[13px] font-medium uppercase tracking-[0.22em] text-[#f2fb5b] transition-colors duration-300 hover:bg-[#f2fb5b] hover:text-[#202020]"
             style={monoStyle}
           >
             {t("goHome")}
@@ -56,7 +56,7 @@ export default async function NotFound() {
 
           <Link
             href="/#tools"
-            className="inline-flex rounded-none border border-[#202020] px-8 py-5 text-[13px] font-medium uppercase tracking-[0.22em] text-[#202020] transition-colors hover:bg-[#202020] hover:text-[#f0fb29]"
+            className="inline-flex rounded-none border border-[#202020] px-8 py-5 text-[13px] font-medium uppercase tracking-[0.22em] text-[#202020] transition-colors hover:bg-[#202020] hover:text-[#f2fb5b]"
             style={monoStyle}
           >
             {t("browseTools")}

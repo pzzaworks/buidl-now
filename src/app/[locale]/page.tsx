@@ -883,7 +883,7 @@ export function HomePageClient({
         className="min-h-screen w-full bg-[#f5f5f5] text-[#202020]"
       >
         <motion.header
-          className="sticky top-0 z-50 bg-[#f0fb29]"
+          className="sticky top-0 z-50 bg-[#f2fb5b]"
           initial={false}
           animate={{ y: isHeaderHidden ? "-100%" : "0%" }}
           transition={shouldReduceMotion ? { duration: 0 } : headerSlideTransition}
@@ -927,7 +927,7 @@ export function HomePageClient({
 
         {/* overflow-x-clip: the scroll parallax shifts the hero copy right, which on narrow
             screens pushed it past the viewport and made the whole page scroll sideways. */}
-        <section className="min-h-[calc(100svh-84px)] overflow-x-clip border-b border-[#202020] bg-[#f0fb29] sm:min-h-[max(calc(100svh-84px),42rem)] lg:min-h-[max(calc(100svh-84px),44rem)]">
+        <section className="min-h-[calc(100svh-84px)] overflow-x-clip border-b border-[#202020] bg-[#f2fb5b] sm:min-h-[max(calc(100svh-84px),42rem)] lg:min-h-[max(calc(100svh-84px),44rem)]">
           <div className="relative mx-auto flex min-h-[calc(100svh-84px)] w-full max-w-[1920px] flex-col px-6 pb-[72px] pt-8 sm:min-h-[max(calc(100svh-84px),42rem)] lg:min-h-[max(calc(100svh-84px),44rem)] lg:px-16 lg:pb-20 lg:pt-8">
             <div className="w-full sm:absolute sm:left-6 sm:top-[22%] sm:max-w-[calc(100%-48px)] sm:-translate-y-1/2 lg:left-16 lg:top-[23%] lg:max-w-[calc(100%-128px)] 2xl:top-[32%]">
               <motion.div
@@ -1015,7 +1015,7 @@ export function HomePageClient({
                 >
                   <button
                     type="button"
-                    className="inline-flex rounded-none border border-[#202020] bg-[#202020] px-8 py-6 text-[13px] font-medium uppercase tracking-[0.22em] text-[#f0fb29] transition-colors duration-300 hover:bg-[#f0fb29] hover:text-[#202020]"
+                    className="inline-flex rounded-none border border-[#202020] bg-[#202020] px-8 py-6 text-[13px] font-medium uppercase tracking-[0.22em] text-[#f2fb5b] transition-colors duration-300 hover:bg-[#f2fb5b] hover:text-[#202020]"
                     style={monoStyle}
                     onClick={
                       routeMode === "tool"
@@ -1033,7 +1033,7 @@ export function HomePageClient({
                     href={githubUrl}
                     target="_blank"
                     rel={externalLinkRel}
-                    className="inline-flex rounded-none border border-[#202020] px-8 py-6 text-[13px] font-medium uppercase tracking-[0.22em] text-[#202020] transition-colors hover:bg-[#202020] hover:text-[#f0fb29]"
+                    className="inline-flex rounded-none border border-[#202020] px-8 py-6 text-[13px] font-medium uppercase tracking-[0.22em] text-[#202020] transition-colors hover:bg-[#202020] hover:text-[#f2fb5b]"
                     style={monoStyle}
                     lang={BRAND_LANG}
                   >
@@ -1124,7 +1124,7 @@ export function HomePageClient({
                               className={clsx(
                                 "flex w-full items-center justify-between border-b border-[#202020]/10 px-4 py-3 text-left text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020] last:border-b-0",
                                 option.value === selectedToolCategory
-                                  ? "bg-[#f0fb29]"
+                                  ? "bg-[#f2fb5b]"
                                   : "bg-white hover:bg-[#f5f5f5]",
                               )}
                               style={monoStyle}
@@ -1157,7 +1157,7 @@ export function HomePageClient({
                           className={clsx(
                             "flex w-full items-start border-b border-[#202020]/10 px-4 py-4 text-left transition-colors last:border-b-0",
                             tool.id === selectedToolId
-                              ? "bg-[#f0fb29]"
+                              ? "bg-[#f2fb5b]"
                               : "bg-white hover:bg-[#f5f5f5]",
                           )}
                           onClick={(event) => {
@@ -1464,7 +1464,7 @@ export function HomePageClient({
                       / {t("sourceCode")}
                     </div>
                     <div
-                      className="bg-[#f0fb29] px-3 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020]"
+                      className="bg-[#f2fb5b] px-3 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020]"
                       style={monoStyle}
                       lang={toolCodeSnippet ? BRAND_LANG : undefined}
                     >
