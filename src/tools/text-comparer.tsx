@@ -7,9 +7,70 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 
-interface DiffPart {
+export interface DiffPart {
   value: string;
   type: "added" | "removed" | "unchanged";
+}
+
+/**
+ * Longest-common-subsequence diff of two token lists. Tokens in the common
+ * subsequence are "unchanged", the rest of the original are "removed" and the
+ * rest of the modified list are "added". At a change, removed parts come
+ * before added ones.
+ */
+function diffTokens(tokens1: string[], tokens2: string[]): DiffPart[] {
+  const m = tokens1.length;
+  const n = tokens2.length;
+  const dp: number[][] = Array(m + 1).fill(0).map(() => Array(n + 1).fill(0));
+
+  // Build LCS table
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (tokens1[i - 1] === tokens2[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+
+  // Backtrack to find diff
+  const result: DiffPart[] = [];
+  let i = m, j = n;
+
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && tokens1[i - 1] === tokens2[j - 1]) {
+      result.unshift({ value: tokens1[i - 1], type: "unchanged" });
+      i--;
+      j--;
+    } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+      result.unshift({ value: tokens2[j - 1], type: "added" });
+      j--;
+    } else if (i > 0) {
+      result.unshift({ value: tokens1[i - 1], type: "removed" });
+      i--;
+    }
+  }
+
+  return result;
+}
+
+/** Character-level diff. Splits by code point so an emoji is never cut in half. */
+export function computeCharDiff(str1: string, str2: string): DiffPart[] {
+  return diffTokens(Array.from(str1), Array.from(str2));
+}
+
+/**
+ * Word-level diff. Every word (with its punctuation) and every run of whitespace
+ * is one token. The empty strings `split` leaves at the edges are dropped so they
+ * never show up as phantom parts in the counters.
+ */
+function splitWords(str: string): string[] {
+  return str.split(/(\s+)/).filter((token) => token !== "");
+}
+
+export function computeWordDiff(str1: string, str2: string): DiffPart[] {
+  return diffTokens(splitWords(str1), splitWords(str2));
 }
 
 export function TextComparerTool() {
@@ -19,84 +80,6 @@ export function TextComparerTool() {
   const [diffMode, setDiffMode] = useState<"character" | "word">("word");
   const [diff, setDiff] = useState<DiffPart[]>([]);
   const [stats, setStats] = useState({ additions: 0, deletions: 0, unchanged: 0 });
-
-  const computeCharDiff = (str1: string, str2: string): DiffPart[] => {
-    // Simple character-level diff using LCS approach
-    const m = str1.length;
-    const n = str2.length;
-    const dp: number[][] = Array(m + 1).fill(0).map(() => Array(n + 1).fill(0));
-
-    // Build LCS table
-    for (let i = 1; i <= m; i++) {
-      for (let j = 1; j <= n; j++) {
-        if (str1[i - 1] === str2[j - 1]) {
-          dp[i][j] = dp[i - 1][j - 1] + 1;
-        } else {
-          dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
-        }
-      }
-    }
-
-    // Backtrack to find diff
-    const result: DiffPart[] = [];
-    let i = m, j = n;
-
-    while (i > 0 || j > 0) {
-      if (i > 0 && j > 0 && str1[i - 1] === str2[j - 1]) {
-        result.unshift({ value: str1[i - 1], type: "unchanged" });
-        i--;
-        j--;
-      } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
-        result.unshift({ value: str2[j - 1], type: "added" });
-        j--;
-      } else if (i > 0) {
-        result.unshift({ value: str1[i - 1], type: "removed" });
-        i--;
-      }
-    }
-
-    return result;
-  };
-
-  const computeWordDiff = (str1: string, str2: string): DiffPart[] => {
-    const words1 = str1.split(/(\s+)/);
-    const words2 = str2.split(/(\s+)/);
-
-    const m = words1.length;
-    const n = words2.length;
-    const dp: number[][] = Array(m + 1).fill(0).map(() => Array(n + 1).fill(0));
-
-    // Build LCS table
-    for (let i = 1; i <= m; i++) {
-      for (let j = 1; j <= n; j++) {
-        if (words1[i - 1] === words2[j - 1]) {
-          dp[i][j] = dp[i - 1][j - 1] + 1;
-        } else {
-          dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
-        }
-      }
-    }
-
-    // Backtrack to find diff
-    const result: DiffPart[] = [];
-    let i = m, j = n;
-
-    while (i > 0 || j > 0) {
-      if (i > 0 && j > 0 && words1[i - 1] === words2[j - 1]) {
-        result.unshift({ value: words1[i - 1], type: "unchanged" });
-        i--;
-        j--;
-      } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
-        result.unshift({ value: words2[j - 1], type: "added" });
-        j--;
-      } else if (i > 0) {
-        result.unshift({ value: words1[i - 1], type: "removed" });
-        i--;
-      }
-    }
-
-    return result;
-  };
 
   const handleCompare = () => {
     if (!text1 && !text2) {
@@ -225,30 +208,6 @@ export const textComparerConfig: ToolConfig = {
   description: "Compare two texts and highlight differences with character or word-level granularity",
   category: "text",
   component: TextComparerTool,
-  seo: {
-    keywords: [
-      "text comparer",
-      "compare texts",
-      "text difference finder",
-      "compare two texts",
-      "text comparison tool",
-      "find text differences",
-      "text diff tool",
-      "compare documents",
-      "text similarity checker",
-      "line by line comparison",
-      "string diff",
-      "text diff viewer",
-      "compare strings",
-      "string difference",
-      "character diff",
-      "word diff",
-      "string comparison",
-      "diff viewer online",
-      "text change detector",
-      "code diff",
-    ],
-  },
   sections: [
     {
       title: "What is text comparison?",
@@ -291,8 +250,8 @@ export const textComparerConfig: ToolConfig = {
 
 // Compute word-level diff using Longest Common Subsequence (LCS)
 function computeWordDiff(str1: string, str2: string): DiffPart[] {
-  const words1 = str1.split(/(\\s+)/);
-  const words2 = str2.split(/(\\s+)/);
+  const words1 = str1.split(/(\\s+)/).filter((w) => w !== '');
+  const words2 = str2.split(/(\\s+)/).filter((w) => w !== '');
 
   const m = words1.length;
   const n = words2.length;

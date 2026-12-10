@@ -254,25 +254,6 @@ export const jsonPathConfig: ToolConfig = {
   description: "Find and extract values from JSON using path expressions",
   category: "utilities",
   component: JsonPathTool,
-  seo: {
-    keywords: [
-      "json path",
-      "jsonpath",
-      "json query",
-      "extract json values",
-      "json selector",
-      "json path finder",
-      "json path tester",
-      "json path online",
-      "query json",
-      "json path expression",
-      "jmespath",
-      "json xpath",
-      "json path evaluator",
-      "json data extractor",
-      "parse json path",
-    ],
-  },
   sections: [
     {
       title: "What is JSON Path?",

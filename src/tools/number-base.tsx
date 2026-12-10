@@ -182,22 +182,6 @@ export const numberBaseConfig: ToolConfig = {
   description: "Convert numbers between different bases (binary, octal, decimal, hexadecimal)",
   category: "converters",
   component: NumberBaseTool,
-  seo: {
-    keywords: [
-      "binary converter",
-      "hex to decimal",
-      "decimal to binary",
-      "hexadecimal converter",
-      "octal converter",
-      "base converter",
-      "number system converter",
-      "binary to decimal",
-      "decimal to hex",
-      "hex converter",
-      "binary calculator",
-      "base conversion",
-    ],
-  },
   sections: [
     {
       title: "What are Number Systems?",

@@ -9,10 +9,27 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ToolConfig } from "@/types/tool";
 import { secureRandomString } from "@/lib/secure-random";
 
-const LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
-const UPPERCASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const NUMBERS = "0123456789";
-const SYMBOLS = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+export const LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
+export const UPPERCASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export const NUMBERS = "0123456789";
+export const SYMBOLS = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+export interface CharsetOptions {
+  lowercase: boolean;
+  uppercase: boolean;
+  numbers: boolean;
+  symbols: boolean;
+}
+
+/** The pool every character is drawn from; empty when no type is selected. */
+export function buildCharset(options: CharsetOptions): string {
+  return (
+    (options.lowercase ? LOWERCASE : "") +
+    (options.uppercase ? UPPERCASE : "") +
+    (options.numbers ? NUMBERS : "") +
+    (options.symbols ? SYMBOLS : "")
+  );
+}
 
 export function PasswordGeneratorTool() {
   const t = useTranslations("toolUI.password-generator");
@@ -24,18 +41,21 @@ export function PasswordGeneratorTool() {
   const [includeSymbols, setIncludeSymbols] = useState(true);
 
   const handleGenerate = () => {
-    let chars = "";
-    if (includeLowercase) chars += LOWERCASE;
-    if (includeUppercase) chars += UPPERCASE;
-    if (includeNumbers) chars += NUMBERS;
-    if (includeSymbols) chars += SYMBOLS;
+    const chars = buildCharset({
+      lowercase: includeLowercase,
+      uppercase: includeUppercase,
+      numbers: includeNumbers,
+      symbols: includeSymbols,
+    });
 
     if (chars.length === 0) {
       setPassword("");
       return;
     }
 
-    const passwordLength = Math.min(Math.max(parseInt(length) || 16, 4), 128);
+    // An empty or non-numeric field falls back to the default; any number is clamped to 4-128.
+    const requested = parseInt(length, 10);
+    const passwordLength = Number.isNaN(requested) ? 16 : Math.min(Math.max(requested, 4), 128);
     setPassword(secureRandomString(chars, passwordLength));
   };
 
@@ -106,20 +126,6 @@ export const passwordGeneratorConfig: ToolConfig = {
   description: "Generate secure random passwords",
   category: "generators",
   component: PasswordGeneratorTool,
-  seo: {
-    keywords: [
-      "random password",
-      "strong password generator",
-      "password creator",
-      "secure password",
-      "generate password",
-      "password maker",
-      "strong password online",
-      "random password generator",
-      "secure password tool",
-      "password gen",
-    ],
-  },
   sections: [
     {
       title: "What is a Password Generator?",

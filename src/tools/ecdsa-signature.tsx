@@ -219,20 +219,6 @@ export const ecdsaSignatureConfig: ToolConfig = {
   description: "Parse ECDSA signatures into r, s, v components",
   category: "web3",
   component: EcdsaSignatureTool,
-  seo: {
-    keywords: [
-      "ecdsa signature parser",
-      "ethereum signature decoder",
-      "parse signature rsv",
-      "signature components",
-      "recovery id parser",
-      "ethereum signature analysis",
-      "signature r s v",
-      "ecdsa decoder",
-      "signature recovery",
-      "ethereum signature format",
-    ],
-  },
   sections: [
     {
       title: "What is an ECDSA signature?",

@@ -137,7 +137,7 @@ describe('RevertReasonDecoderTool', () => {
   it('displays panic codes reference', () => {
     render(<RevertReasonDecoderTool />)
     expect(screen.getByText(/Panic Codes Reference/i)).toBeInTheDocument()
-    expect(screen.getByText(/Assert failed/i)).toBeInTheDocument()
+    expect(screen.getByText(/assert called with a condition that is false/i)).toBeInTheDocument()
     expect(screen.getByText(/Arithmetic overflow/i)).toBeInTheDocument()
   })
 

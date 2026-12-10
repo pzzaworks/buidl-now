@@ -504,20 +504,6 @@ const metadata: NFTMetadata = {
 
 console.log("Valid:", validateNFTMetadata(metadata));
 `,
-  seo: {
-    keywords: [
-      "nft metadata validator",
-      "opensea metadata",
-      "erc-721 metadata",
-      "erc-1155 metadata",
-      "nft json validator",
-      "nft attributes checker",
-      "nft metadata standard",
-      "ipfs metadata",
-      "nft compliance checker",
-      "opensea standards",
-    ],
-  },
   sections: [
     {
       title: "What are NFT Metadata Standards?",

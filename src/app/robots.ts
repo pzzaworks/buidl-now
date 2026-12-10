@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { baseUrl } from "@/lib/site";
 
 // AI answer-engine and training crawlers we explicitly welcome. They are
 // already covered by the default "*" rule, but listing them makes the intent
@@ -33,6 +34,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow,
       })),
     ],
-    sitemap: "https://buidlnow.com/sitemap.xml",
+    // The sitemap index; it lists one child sitemap per tool category and locale.
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

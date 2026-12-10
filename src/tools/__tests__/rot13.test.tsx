@@ -157,3 +157,38 @@ describe('Rot13Tool', () => {
     expect(output?.value).toBe('@#$%')
   })
 })
+
+// Worked examples printed in the guide (src/guides/en/rot13.tsx), run through the real tool.
+describe('Rot13Tool guide examples', () => {
+  const convert = (value: string) => {
+    render(<Rot13Tool />)
+    fireEvent.change(screen.getByPlaceholderText('Enter text to encode/decode with ROT13...'), {
+      target: { value },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /convert \(rot13\)/i }))
+    return getOutputTextarea().value
+  }
+
+  it.each([
+    ['Hello, World!', 'Uryyb, Jbeyq!'],
+    ['Uryyb, Jbeyq!', 'Hello, World!'],
+    ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'NOPQRSTUVWXYZABCDEFGHIJKLM'],
+    ['abcdefghijklmnopqrstuvwxyz', 'nopqrstuvwxyzabcdefghijklm'],
+    ['the', 'gur'],
+    ['and', 'naq'],
+    ['is', 'vf'],
+    ['ROT13', 'EBG13'],
+    ['of', 'bs'],
+    ['to', 'gb'],
+    ['ll ee', 'yy rr'],
+    ['Gur dhvpx oebja sbk', 'The quick brown fox'],
+    ['Hello World', 'Uryyb Jbeyq'],
+    ['Test123!', 'Grfg123!'],
+    ['ABC', 'NOP'],
+    ['NOP', 'ABC'],
+    ['café', 'pnsé'],
+    ['line one\nline two', 'yvar bar\nyvar gjb'],
+  ])('converts %j to %j', (input, expected) => {
+    expect(convert(input)).toBe(expected)
+  })
+})

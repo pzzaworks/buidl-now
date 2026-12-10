@@ -542,18 +542,6 @@ export const delegatecallAnalyzerConfig: ToolConfig = {
   description: "Analyze storage layout compatibility for upgradeable proxy contracts",
   category: "web3",
   component: DelegatecallAnalyzerTool,
-  seo: {
-    keywords: [
-      "delegatecall",
-      "proxy storage",
-      "storage collision",
-      "upgradeable contracts",
-      "storage layout",
-      "proxy pattern",
-      "storage gap",
-      "contract upgrade safety",
-    ],
-  },
   sections: [
     {
       title: "What is Delegatecall?",

@@ -302,20 +302,6 @@ export const colorPaletteGeneratorConfig: ToolConfig = {
   description: "Generate beautiful color palettes with various schemes",
   category: "generators",
   component: ColorPaletteGeneratorTool,
-  seo: {
-    keywords: [
-      "color palette",
-      "color scheme generator",
-      "palette creator",
-      "color combination",
-      "color palette generator",
-      "complementary colors",
-      "analogous colors",
-      "monochromatic palette",
-      "color picker tool",
-      "design colors",
-    ],
-  },
   sections: [
     {
       title: "What is a Color Palette?",

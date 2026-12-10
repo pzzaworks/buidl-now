@@ -83,18 +83,6 @@ export const eventTopicConfig: ToolConfig = {
   description: "Calculate event signature hashes (topic0) for Solidity events",
   category: "web3",
   component: EventTopicTool,
-  seo: {
-    keywords: [
-      "event topic",
-      "solidity event",
-      "event signature",
-      "topic0",
-      "ethereum event hash",
-      "event hash calculator",
-      "smart contract events",
-      "log topics",
-    ],
-  },
   sections: [
     {
       title: "What are Event Topics?",

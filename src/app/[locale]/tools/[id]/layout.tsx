@@ -7,9 +7,12 @@ import {
   buildToolSeoKeywords,
   buildToolSeoTitle,
 } from "@/lib/seo";
-import { getToolById } from "@/tools";
+import { toolSeo } from "@/lib/tool-seo";
 import { routing } from "@/i18n/routing";
 import { languageAlternates, localeUrl } from "@/lib/site";
+import { creatorName, creatorUrl, publisherName } from "@/lib/entities";
+import { localeMeta } from "@/i18n/locales";
+import { hasLocale } from "next-intl";
 
 type Props = {
   params: Promise<{ locale: string; id: string }>;
@@ -19,7 +22,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   const tool = tools.find((t) => t.id === id);
-  const toolConfig = getToolById(id);
+  const seoOverrides = toolSeo[id];
 
   if (!tool) {
     return {
@@ -34,9 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (locale === routing.defaultLocale) {
     // English keeps the original, hand-tuned generators (honoring per-tool
     // overrides) so the source-of-truth pages are unchanged.
-    title = toolConfig?.seo?.title || buildToolSeoTitle(tool);
-    description = buildToolSeoDescription(tool, toolConfig?.seo?.description);
-    keywords = buildToolSeoKeywords(tool, toolConfig?.seo?.keywords ?? []);
+    title = seoOverrides?.title || buildToolSeoTitle(tool);
+    description = buildToolSeoDescription(tool, seoOverrides?.description);
+    keywords = buildToolSeoKeywords(tool, seoOverrides?.keywords ?? []);
   } else {
     // Other locales get a localized <title>/description/keywords built from the
     // translated name/description plus the locale's SEO phrase catalog.
@@ -53,13 +56,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: localizedDescription,
       qualifierPrimary: tSeo(`qualifiers.${tool.category}.primary`),
       qualifierFallback: tSeo(`qualifiers.${tool.category}.fallback`),
-      actionPhrase: tSeo(`actionPhrases.${tool.category}`),
       closing: tSeo("closing"),
       keywordAngles: tSeo(`keywordAngles.${tool.category}`),
-      customKeywords: toolConfig?.seo?.keywords ?? [],
+      customKeywords: seoOverrides?.keywords ?? [],
     });
-    title = seo.title;
-    description = seo.description;
+    // A locale can hand-write the title or description of a tool page (toolMeta.<id>.seoTitle /
+    // seoDescription) where the generated one misses the phrase people search for there.
+    title = tMeta.has(`${id}.seoTitle`) ? tMeta(`${id}.seoTitle`) : seo.title;
+    description = tMeta.has(`${id}.seoDescription`)
+      ? tMeta(`${id}.seoDescription`)
+      : seo.description;
     keywords = seo.keywords;
   }
 
@@ -69,15 +75,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     keywords,
-    authors: [{ name: "Buidl Now!" }],
-    creator: "Buidl Now!",
-    publisher: "Buidl Now!",
+    authors: [{ name: creatorName, url: creatorUrl }],
+    creator: creatorName,
+    publisher: publisherName,
     openGraph: {
       title,
       description,
       url,
       siteName: "Buidl Now!",
-      locale,
+      locale: hasLocale(routing.locales, locale) ? localeMeta[locale].ogLocale : locale,
       type: "website",
       images: [
         {

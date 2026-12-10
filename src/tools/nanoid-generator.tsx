@@ -110,20 +110,6 @@ export const nanoidGeneratorConfig: ToolConfig = {
   description: "Generate compact, URL-safe unique IDs",
   category: "generators",
   component: NanoidGeneratorTool,
-  seo: {
-    keywords: [
-      "nanoid",
-      "generate nanoid",
-      "unique id",
-      "url safe id",
-      "nanoid generator",
-      "compact id generator",
-      "short unique id",
-      "url friendly id",
-      "nanoid online",
-      "unique identifier",
-    ],
-  },
   sections: [
     {
       title: "What is Nanoid?",

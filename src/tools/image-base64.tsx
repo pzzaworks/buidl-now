@@ -169,21 +169,6 @@ export const imageBase64Config: ToolConfig = {
   description: "Convert images to Base64 data URLs for embedding in HTML/CSS",
   category: "converters",
   component: ImageBase64Tool,
-  seo: {
-    keywords: [
-      "image to base64",
-      "base64 image encoder",
-      "convert image to base64",
-      "base64 decoder image",
-      "image base64 converter",
-      "encode image base64",
-      "base64 image tool",
-      "data url converter",
-      "image encoder online",
-      "base64 encode image",
-      "picture to base64",
-    ],
-  },
   sections: [
     {
       title: "What is Base64 Image Encoding?",

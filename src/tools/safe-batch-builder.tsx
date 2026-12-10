@@ -299,20 +299,6 @@ const batch = buildSafeBatch([
 
 console.log(JSON.stringify(batch, null, 2));
 `,
-  seo: {
-    keywords: [
-      "safe batch builder",
-      "gnosis safe batch",
-      "multi-sig batch transactions",
-      "safe transaction builder",
-      "batch transaction json",
-      "safe multisig tool",
-      "safe batch export",
-      "gnosis safe multisig",
-      "safe wallet batch",
-      "ethereum batch transactions",
-    ],
-  },
   sections: [
     {
       title: "What is Safe Batch Builder?",

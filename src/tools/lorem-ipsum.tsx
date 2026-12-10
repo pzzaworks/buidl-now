@@ -196,20 +196,6 @@ export const loremIpsumConfig: ToolConfig = {
   description: "Generate Lorem Ipsum placeholder text",
   category: "text",
   component: LoremIpsumTool,
-  seo: {
-    keywords: [
-      "lorem ipsum generator",
-      "placeholder text",
-      "dummy text generator",
-      "sample text",
-      "lorem ipsum",
-      "filler text",
-      "lorem ipsum text generator",
-      "fake text generator",
-      "random text generator",
-      "lipsum generator",
-    ],
-  },
   sections: [
     {
       title: "What is Lorem Ipsum?",

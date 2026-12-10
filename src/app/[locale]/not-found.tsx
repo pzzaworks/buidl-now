@@ -10,12 +10,14 @@ const sansStyle = {
   fontFamily: 'var(--font-chakra-petch), "Chakra Petch", sans-serif',
 } as const;
 
+// Next already marks a not-found response with <meta name="robots" content="noindex">,
+// so this page drops the robots value inherited from the layout instead of adding
+// a second, conflicting one. It also drops the layout's canonical and hreflang
+// links, which point at the home page and do not describe an error page.
 export const metadata: Metadata = {
   title: "Page Not Found",
-  robots: {
-    index: false,
-    follow: false,
-  },
+  robots: null,
+  alternates: null,
 };
 
 export default async function NotFound() {

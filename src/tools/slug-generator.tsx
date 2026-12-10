@@ -162,22 +162,6 @@ export const slugGeneratorConfig: ToolConfig = {
   description: "Generate URL-friendly slugs from text with transliteration support",
   category: "text",
   component: SlugGeneratorTool,
-  seo: {
-    keywords: [
-      "slug generator",
-      "url slug",
-      "url-friendly text",
-      "permalink generator",
-      "seo slug",
-      "text to slug",
-      "slug converter",
-      "url sanitizer",
-      "string to slug",
-      "slug maker",
-      "blog slug generator",
-      "clean url generator",
-    ],
-  },
   sections: [
     {
       title: "What is a URL Slug?",

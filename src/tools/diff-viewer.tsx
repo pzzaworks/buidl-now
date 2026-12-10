@@ -350,30 +350,9 @@ export function DiffViewerTool() {
 export const diffViewerConfig: ToolConfig = {
   id: "diff-viewer",
   name: "Diff Viewer",
-  description: "Compare two text inputs side by side and highlight differences",
+  description: "Compare two texts line by line or word by word and highlight differences",
   category: "utilities",
   component: DiffViewerTool,
-  seo: {
-    keywords: [
-      "diff viewer",
-      "text diff",
-      "compare text",
-      "diff tool online",
-      "text comparison",
-      "code diff",
-      "file diff",
-      "diff checker",
-      "compare files",
-      "text difference",
-      "side by side diff",
-      "line by line comparison",
-      "word diff",
-      "unified diff",
-      "diff online",
-      "compare strings",
-      "difference finder",
-    ],
-  },
   sections: [
     {
       title: "What is a Diff Viewer?",

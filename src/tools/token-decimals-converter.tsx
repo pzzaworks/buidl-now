@@ -188,20 +188,6 @@ console.log("ETH:", formatUnits(ethAmount, 18));
 console.log("USDC:", formatUnits(usdcAmount, 6));
 console.log("WBTC:", formatUnits(wbtcAmount, 8));
 `,
-  seo: {
-    keywords: [
-      "token decimals converter",
-      "wei to eth converter",
-      "erc20 decimals calculator",
-      "token units converter",
-      "raw token amount",
-      "human readable token",
-      "wei calculator",
-      "gwei converter",
-      "token precision converter",
-      "blockchain decimals",
-    ],
-  },
   sections: [
     {
       title: "What are Token Decimals?",

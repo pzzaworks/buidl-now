@@ -191,21 +191,6 @@ export const regexTesterConfig: ToolConfig = {
   description: "Test and debug regular expressions",
   category: "testers",
   component: RegexTesterTool,
-  seo: {
-    keywords: [
-      "regex tester",
-      "regular expression tester",
-      "regex validator",
-      "test regex online",
-      "regex checker",
-      "regex debugger",
-      "regular expression validator",
-      "regex pattern tester",
-      "regex tool",
-      "regexp tester",
-      "regex match tester",
-    ],
-  },
   sections: [
     {
       title: "What are Regular Expressions?",

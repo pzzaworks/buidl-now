@@ -86,19 +86,6 @@ export const functionSelectorConfig: ToolConfig = {
     "Generates the function selector (4 byte encoding) for a given function definition.",
   category: "web3",
   component: FunctionSelectorTool,
-  seo: {
-    keywords: [
-      "function selector",
-      "solidity function selector",
-      "4 byte selector",
-      "method id",
-      "smart contract function",
-      "ethereum abi",
-      "function signature",
-      "keccak256 function",
-      "solidity method id",
-    ],
-  },
   sections: [
     {
       title: "What is a function selector?",

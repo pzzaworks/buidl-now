@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { ListComparerTool } from '../list-comparer'
+import { ListComparerTool, compareLists } from '../list-comparer'
 
 describe('ListComparerTool', () => {
   it('renders without crashing', () => {
@@ -156,5 +156,76 @@ describe('ListComparerTool', () => {
     // Should have copy buttons
     const copyButtons = screen.getAllByTitle('Copy to clipboard')
     expect(copyButtons.length).toBeGreaterThan(0)
+  })
+})
+
+describe('compareLists (examples used in the guide)', () => {
+  it('splits the classic example into the three results', () => {
+    expect(compareLists('apple\nbanana\norange', 'banana\ngrape\norange')).toEqual({
+      onlyInList1: ['apple'],
+      onlyInList2: ['grape'],
+      inBoth: ['banana', 'orange'],
+    })
+  })
+
+  it('trims items, drops empty lines, removes duplicates and matches case-sensitively', () => {
+    const list1 = 'alice@example.com\nBob@example.com\n  alice@example.com  \ncarol@example.com\n\n'
+    const list2 = 'bob@example.com\ncarol@example.com\ndave@example.com'
+    expect(compareLists(list1, list2)).toEqual({
+      onlyInList1: ['alice@example.com', 'Bob@example.com'],
+      onlyInList2: ['bob@example.com', 'dave@example.com'],
+      inBoth: ['carol@example.com'],
+    })
+  })
+
+  it('handles Windows line endings from a pasted spreadsheet column', () => {
+    expect(compareLists('SKU-1001\r\nSKU-1002\r\n', 'SKU-1002\r\nSKU-1003')).toEqual({
+      onlyInList1: ['SKU-1001'],
+      onlyInList2: ['SKU-1003'],
+      inBoth: ['SKU-1002'],
+    })
+  })
+
+  it('keeps a comma-separated line as one item', () => {
+    expect(compareLists('apple, banana, orange', 'banana')).toEqual({
+      onlyInList1: ['apple, banana, orange'],
+      onlyInList2: ['banana'],
+      inBoth: [],
+    })
+  })
+
+  it('lists an item once even when it repeats', () => {
+    expect(compareLists('x\nx\ny\ny', 'y\ny\nz\nz')).toEqual({
+      onlyInList1: ['x'],
+      onlyInList2: ['z'],
+      inBoth: ['y'],
+    })
+  })
+
+  it('treats a multi-column row as one item and keeps inner spaces significant', () => {
+    expect(compareLists('Ada\tLovelace\nNew  York', 'Ada\nNew York')).toEqual({
+      onlyInList1: ['Ada\tLovelace', 'New  York'],
+      onlyInList2: ['Ada', 'New York'],
+      inBoth: [],
+    })
+  })
+
+  it('does not match a checksummed address with its lowercase form', () => {
+    // EIP-55 example address: https://eips.ethereum.org/EIPS/eip-55
+    const checksummed = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
+    const lower = checksummed.toLowerCase()
+    expect(compareLists(checksummed, lower).inBoth).toEqual([])
+    expect(compareLists(checksummed.toLowerCase(), lower).inBoth).toEqual([lower])
+  })
+
+  it('shows counts in the result headings', () => {
+    render(<ListComparerTool />)
+    const [list1, list2] = screen.getAllByRole('textbox')
+    fireEvent.change(list1, { target: { value: 'alice@example.com\nBob@example.com\n  alice@example.com  \ncarol@example.com' } })
+    fireEvent.change(list2, { target: { value: 'bob@example.com\ncarol@example.com\ndave@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: /compare lists/i }))
+    expect(screen.getByText('Only in List 1 (2)')).toBeInTheDocument()
+    expect(screen.getByText('Only in List 2 (2)')).toBeInTheDocument()
+    expect(screen.getByText('In Both Lists (1)')).toBeInTheDocument()
   })
 })

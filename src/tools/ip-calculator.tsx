@@ -305,22 +305,6 @@ export const ipCalculatorConfig: ToolConfig = {
   description: "Calculate subnet information from IP address and CIDR notation",
   category: "utilities",
   component: IpCalculatorTool,
-  seo: {
-    keywords: [
-      "ip calculator",
-      "subnet calculator",
-      "cidr calculator",
-      "ip subnet",
-      "network calculator",
-      "subnet mask calculator",
-      "ip address calculator",
-      "ipv4 calculator",
-      "network address calculator",
-      "broadcast address",
-      "host range calculator",
-      "wildcard mask",
-    ],
-  },
   sections: [
     {
       title: "What is IP Subnetting?",

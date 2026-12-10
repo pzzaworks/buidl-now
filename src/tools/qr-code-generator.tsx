@@ -119,22 +119,6 @@ export const qrCodeGeneratorConfig: ToolConfig = {
   description: "Generate QR codes from text or URLs",
   category: "generators",
   component: QrCodeGeneratorTool,
-  seo: {
-    keywords: [
-      "qr code generator",
-      "create qr code",
-      "qr code maker",
-      "generate qr code online",
-      "qr code creator",
-      "free qr code generator",
-      "qr code tool",
-      "make qr code",
-      "qr generator",
-      "quick response code",
-      "barcode generator",
-      "qr code download",
-    ],
-  },
   sections: [
     {
       title: "What is a QR Code?",

@@ -379,19 +379,6 @@ for (let i = 0; i < 5; i++) {
 // Same address works across all EVM chains:
 // Ethereum, BSC, Polygon, Arbitrum, Optimism, Avalanche, Base
 `,
-  seo: {
-    keywords: [
-      "address deriver",
-      "mnemonic to address",
-      "private key to address",
-      "multi chain address",
-      "evm address",
-      "bip44 derivation",
-      "hd wallet",
-      "ethereum address",
-      "wallet address generator",
-    ],
-  },
   sections: [
     {
       title: "What is multi-chain address derivation?",

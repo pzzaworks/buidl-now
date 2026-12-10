@@ -122,17 +122,6 @@ export const addressChecksumConfig: ToolConfig = {
   description: "Convert Ethereum addresses to checksum format (EIP-55)",
   category: "web3",
   component: AddressChecksumTool,
-  seo: {
-    keywords: [
-      "ethereum address checksum",
-      "eip-55",
-      "checksum address",
-      "eth address validator",
-      "ethereum address format",
-      "validate eth address",
-      "checksummed address",
-    ],
-  },
   sections: [
     {
       title: "What is EIP-55?",

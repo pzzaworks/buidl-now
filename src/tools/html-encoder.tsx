@@ -105,22 +105,6 @@ export const htmlEncoderConfig: ToolConfig = {
   description: "Encode and decode HTML entities",
   category: "encoders-decoders",
   component: HtmlEncoderTool,
-  seo: {
-    keywords: [
-      "html entities",
-      "encode html",
-      "html escape",
-      "html special characters",
-      "html entity encoder",
-      "html decode",
-      "escape html characters",
-      "html encoder online",
-      "html entity decoder",
-      "convert html entities",
-      "ampersand escape",
-      "html character reference",
-    ],
-  },
   sections: [
     {
       title: "What are HTML Entities?",

@@ -219,24 +219,6 @@ export const markdownPreviewConfig: ToolConfig = {
   description: "Live preview of Markdown content with GitHub Flavored Markdown support",
   category: "formatters",
   component: MarkdownPreviewTool,
-  seo: {
-    keywords: [
-      "markdown preview",
-      "markdown editor",
-      "markdown viewer",
-      "markdown renderer",
-      "markdown to html",
-      "gfm preview",
-      "github markdown",
-      "markdown live preview",
-      "markdown parser",
-      "markdown formatter",
-      "readme preview",
-      "markdown converter",
-      "md preview",
-      "markdown online",
-    ],
-  },
   sections: [
     {
       title: "What is Markdown?",

@@ -129,20 +129,6 @@ export const removeDuplicatesConfig: ToolConfig = {
   description: "Remove duplicate lines from text while preserving the first occurrence",
   category: "text",
   component: RemoveDuplicatesTool,
-  seo: {
-    keywords: [
-      "remove duplicate lines",
-      "remove duplicates from text",
-      "duplicate line remover",
-      "delete duplicate lines",
-      "unique lines only",
-      "remove repeated lines",
-      "duplicate text remover",
-      "find and remove duplicates",
-      "text deduplication",
-      "remove duplicate entries",
-    ],
-  },
   sections: [
     {
       title: "What is duplicate removal?",

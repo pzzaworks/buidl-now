@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import {
   Chakra_Petch,
   IBM_Plex_Mono,
@@ -11,8 +11,11 @@ import {
 import "../globals.css";
 import { LayoutShell } from "@/components/layout-shell";
 import { routing } from "@/i18n/routing";
-import { localeDirection, type Locale } from "@/i18n/locales";
-import { languageAlternates, localeUrl } from "@/lib/site";
+import { localeDirection, localeMeta, type Locale } from "@/i18n/locales";
+import { pickClientMessages } from "@/i18n/client-messages";
+import { homeToolId, languageAlternates, localeUrl } from "@/lib/site";
+import { creatorName, creatorUrl, publisherName } from "@/lib/entities";
+import { tools } from "@/lib/tools-list";
 
 const turretRoad = Turret_Road({
   subsets: ["latin"],
@@ -56,7 +59,8 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "metadata" });
 
   const title = t("titleDefault");
-  const description = t("description");
+  // The tool count comes from the registry, so copy never drifts from the real number of tools.
+  const description = t("description", { count: tools.length });
 
   return {
     metadataBase: new URL("https://buidlnow.com"),
@@ -75,12 +79,12 @@ export async function generateMetadata({
     keywords: t("keywords")
       .split(",")
       .map((keyword) => keyword.trim()),
-    authors: [{ name: "Berke (pzzaworks)", url: "https://pzza.works" }],
-    creator: "Berke (pzzaworks)",
-    publisher: "Berke (pzzaworks)",
+    authors: [{ name: creatorName, url: creatorUrl }],
+    creator: creatorName,
+    publisher: publisherName,
     openGraph: {
       type: "website",
-      locale,
+      locale: hasLocale(routing.locales, locale) ? localeMeta[locale].ogLocale : locale,
       url: localeUrl(locale),
       siteName: "Buidl Now!",
       title: `${title} | Buidl Now!`,
@@ -134,6 +138,8 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const dir = localeDirection(locale as Locale);
+  // Only the strings client components use go to the browser (see client-messages.ts).
+  const clientMessages = pickClientMessages(await getMessages(), homeToolId);
 
   return (
     <html lang={locale} dir={dir}>
@@ -162,7 +168,7 @@ export default async function LocaleLayout({
             strategy="beforeInteractive"
           />
         ) : null}
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages}>
           <LayoutShell>{children}</LayoutShell>
         </NextIntlClientProvider>
       </body>

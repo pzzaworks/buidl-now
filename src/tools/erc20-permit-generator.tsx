@@ -321,20 +321,6 @@ export const erc20PermitGeneratorConfig: ToolConfig = {
   description: "Generate EIP-2612 permit signatures for gasless token approvals",
   category: "web3",
   component: Erc20PermitGeneratorTool,
-  seo: {
-    keywords: [
-      "erc20 permit generator",
-      "eip-2612",
-      "gasless approval",
-      "permit signature",
-      "eip-712",
-      "token permit",
-      "meta transaction",
-      "usdc permit",
-      "dai permit",
-      "gasless token approval",
-    ],
-  },
   sections: [
     {
       title: "What is EIP-2612 Permit?",

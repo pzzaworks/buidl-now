@@ -77,22 +77,6 @@ export const rot13Config: ToolConfig = {
   description: "Encode and decode text using the ROT13 Caesar cipher",
   category: "encoders-decoders",
   component: Rot13Tool,
-  seo: {
-    keywords: [
-      "rot13 cipher",
-      "caesar cipher",
-      "rot13 decoder",
-      "rotate 13",
-      "rot13 encoder",
-      "rot13 converter",
-      "rot13 online",
-      "caesar cipher decoder",
-      "rot13 encryption",
-      "letter substitution cipher",
-      "rot13 translate",
-      "rotate by 13 places",
-    ],
-  },
   sections: [
     {
       title: "What is ROT13?",

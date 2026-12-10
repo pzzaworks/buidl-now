@@ -378,22 +378,6 @@ export const faviconGeneratorConfig: ToolConfig = {
   description: "Create simple text and emoji favicons with customizable colors",
   category: "generators",
   component: FaviconGeneratorTool,
-  seo: {
-    keywords: [
-      "favicon generator",
-      "favicon maker",
-      "create favicon",
-      "favicon creator",
-      "emoji favicon",
-      "text favicon",
-      "favicon online",
-      "favicon builder",
-      "generate favicon",
-      "favicon tool",
-      "website icon generator",
-      "browser icon maker",
-    ],
-  },
   sections: [
     {
       title: "What is a Favicon?",

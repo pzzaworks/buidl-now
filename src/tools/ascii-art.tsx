@@ -150,22 +150,6 @@ export const asciiArtConfig: ToolConfig = {
   description: "Convert text to ASCII art with multiple font styles",
   category: "text",
   component: AsciiArtTool,
-  seo: {
-    keywords: [
-      "ascii art generator",
-      "text to ascii",
-      "ascii text",
-      "figlet generator",
-      "text art",
-      "ascii banner",
-      "ascii font",
-      "text to art",
-      "ascii text converter",
-      "banner text generator",
-      "ascii logo maker",
-      "terminal art",
-    ],
-  },
   sections: [
     {
       title: "What is ASCII Art?",

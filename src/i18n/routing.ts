@@ -9,9 +9,11 @@ export const routing = defineRouting({
   locales,
   defaultLocale,
   localePrefix: "as-needed",
-  localeCookie: {
-    // Remember an explicit language choice for a year so returning visitors
-    // land on their picked language instead of re-negotiating every visit.
-    maxAge: 60 * 60 * 24 * 365,
-  },
+  // Every URL serves one fixed language: "/" is always English (the x-default),
+  // never a redirect chosen from Accept-Language or a cookie, as Google
+  // recommends for multilingual sites. Visitors switch with the language
+  // switcher, and search engines find the other languages through hreflang.
+  // With detection off a locale cookie would never be read, so none is set.
+  localeDetection: false,
+  localeCookie: false,
 });

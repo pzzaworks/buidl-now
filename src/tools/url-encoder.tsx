@@ -91,22 +91,6 @@ export const urlEncoderConfig: ToolConfig = {
   description: "Encode and decode URL components",
   category: "encoders-decoders",
   component: UrlEncoderTool,
-  seo: {
-    keywords: [
-      "url encode",
-      "url decode",
-      "percent encoding",
-      "uri encoder",
-      "escape url",
-      "url encoder online",
-      "encode url parameters",
-      "decode url string",
-      "percent encode",
-      "url encoding tool",
-      "encodeURIComponent",
-      "decodeURIComponent",
-    ],
-  },
   sections: [
     {
       title: "What is URL Encoding?",

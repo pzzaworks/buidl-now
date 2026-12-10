@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "titleDefault": "Herramientas gratuitas para desarrolladores y Web3 online",
+    "titleDefault": "Herramientas para desarrolladores y Web3",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "Más de 110 herramientas gratuitas online para desarrolladores y web3 para convertir, codificar, decodificar, hashear, formatear y validar datos. Todo se ejecuta en tu navegador, sin registro ni instalaciones.",
+    "description": "{count} herramientas gratuitas para desarrolladores y web3: convierte, codifica, decodifica, hashea, formatea y valida datos. Todo en tu navegador, sin registro.",
     "ogImageAlt": "Buidl Now! - Herramientas para desarrolladores",
     "keywords": "herramientas gratuitas para desarrolladores, herramientas online para desarrolladores, herramientas web3, herramientas online, herramientas para desarrolladores ethereum, herramientas de conversión, codificador decodificador, generador de hash, formateador json, embellecedor de código, herramientas de navegador sin registro, utilidades para desarrolladores"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "¿Qué categorías de herramientas hay disponibles?",
-        "answer": "Buidl Now ofrece más de 110 herramientas agrupadas en Web3, Conversores, Texto, Codificadores / Decodificadores, Formateadores, Generadores y Utilidades. Puedes explorar por categoría o usar el cuadro de búsqueda de la página de inicio para encontrar una herramienta concreta por su nombre."
+        "answer": "Buidl Now ofrece {count} herramientas agrupadas en Web3, Conversores, Texto, Codificadores / Decodificadores, Formateadores, Generadores y Utilidades. Puedes explorar por categoría o usar el cuadro de búsqueda de la página de inicio para encontrar una herramienta concreta por su nombre."
       },
       {
         "question": "¿Qué herramientas de Web3 y Ethereum incluye Buidl Now?",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "¿Qué es el binario?",
-          "body": "El binario es un sistema numérico en base 2 que usa solo dos dígitos: 0 y 1. En las computadoras, el texto se almacena como datos binarios donde cada carácter se representa con 8 bits (1 byte)."
+          "body": "El binario es un sistema numérico en base 2 que usa solo dos dígitos: 0 y 1. Las computadoras guardan el texto como bytes, y cada byte tiene 8 bits."
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "La codificación binaria convierte los caracteres de texto en sus valores numéricos ASCII/Unicode y luego representa cada número en base 2 (binario). Cada carácter se convierte en un byte de 8 bits. Por ejemplo, 'A' tiene el valor ASCII 65, que es 0100000…"
+          "body": "Al codificar, el texto se convierte en bytes UTF-8 y cada byte se escribe con 8 bits. Los caracteres ASCII como 'A' (65, 01000001) ocupan un byte; los demás, de dos a cuatro. Al decodificar, los grupos de 8 bits se leen de nuevo como UTF-8."
         },
         {
           "title": "Casos de ejemplo",
@@ -1050,6 +1050,8 @@
     "password-generator": {
       "name": "Generador de contraseñas",
       "description": "Genera contraseñas aleatorias seguras",
+      "seoTitle": "Generador de contraseñas seguras gratis",
+      "seoDescription": "Crea contraseñas seguras y aleatorias de 4 a 128 caracteres con mayúsculas, números y símbolos. Gratis, sin registro y generadas en tu navegador.",
       "story": [
         {
           "title": "¿Qué es un generador de contraseñas?",
@@ -1103,7 +1105,7 @@
     },
     "uuid-generator": {
       "name": "Generador de UUID",
-      "description": "Genera UUIDs (v1, v4, v5)",
+      "description": "Genera UUIDs (v4)",
       "story": [
         {
           "title": "¿Qué es un UUID?",
@@ -2176,7 +2178,7 @@
       "decodePlaceholder": "Introduce el binario para decodificar (espacios opcionales)...",
       "invalidBinary": "Cadena binaria no válida. Solo se permiten 0 y 1.",
       "invalidLength": "La longitud de la cadena binaria debe ser múltiplo de 8.",
-      "conversionFailed": "Error en la conversión"
+      "invalidUtf8": "Estos bytes no son texto UTF-8 válido."
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Introduce un número de bloque",
@@ -2400,18 +2402,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "Error en el cálculo",
-      "mappingKeyLabel": "Clave del mapping (address o uint256)",
       "slotNumberLabel": "Número de slot de almacenamiento",
       "calculate": "Calcular",
       "reset": "Restablecer",
       "storageSlotLabel": "Slot de almacenamiento",
-      "howToUseLabel": "Cómo usar con eth_getStorageAt"
+      "howToUseLabel": "Cómo usar con eth_getStorageAt",
+      "modeMapping": "Mapping",
+      "modeArray": "Array dinámico",
+      "keyTypeLabel": "Tipo de clave",
+      "mappingKeyValueLabel": "Clave del mapping",
+      "nestedKeyLabel": "Clave anidada {n}",
+      "addNestedKey": "Añadir clave anidada",
+      "removeKey": "Quitar",
+      "slotAfterKey": "Slot tras la clave {n}",
+      "arraySlotLabel": "Número de slot del array",
+      "baseSlotHelp": "Número de slot decimal o un slot 0x de un cálculo anterior",
+      "indexLabel": "Índice del elemento",
+      "elementSizeLabel": "Tamaño del elemento (bytes)",
+      "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 o 96: un struct de 2 o 3 slots.",
+      "dataStartLabel": "Inicio de los datos: keccak256(slot)",
+      "offsetLabel": "Desplazamiento en bytes dentro del slot (desde la derecha)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "El salt debe tener 32 bytes (66 caracteres incluyendo 0x)",
-      "errorInitCodeHashPrefix": "El hash del init code debe empezar por 0x",
+      "errorSaltBytes": "El salt debe ser 32 bytes en hexadecimal (0x + 64 dígitos) o un número decimal menor que 2^256",
       "errorInitCodeRequired": "El init code es obligatorio",
-      "errorInitCodePrefix": "El init code debe empezar por 0x",
       "errorCalculationFailed": "Error en el cálculo",
       "errorMissingVanityInput": "Proporciona la dirección del deployer y el prefijo deseado",
       "errorPrefixHex": "El prefijo debe contener solo caracteres hexadecimales",
@@ -2439,7 +2453,8 @@
       "predictedAddressLabel": "Dirección predicha",
       "calculationStepsLabel": "Pasos del cálculo",
       "formulaLabel": "Fórmula de CREATE2",
-      "deploySolidityLabel": "Desplegar con CREATE2 (Solidity)"
+      "deploySolidityLabel": "Desplegar con CREATE2 (Solidity)",
+      "errorInitCodeHex": "El init code debe ser 0x seguido de un número par de dígitos hexadecimales"
     },
     "cron-generator": {
       "quickPresets": "Preajustes rápidos",
@@ -2672,7 +2687,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "Todos los campos son obligatorios",
-      "primaryTypeNotFound": "El tipo primario \"{type}\" no se encontró en los tipos",
       "calcFailed": "Error en el cálculo",
       "domainLabel": "Domain (JSON)",
       "typesLabel": "Types (JSON)",
@@ -2684,7 +2698,11 @@
       "step2": "Paso 2: Hash del mensaje",
       "step3": "Paso 3: Hash final EIP-712",
       "signHint": "Este es el hash que debe firmar la wallet del usuario",
-      "usageExample": "Ejemplo de uso (viem)"
+      "usageExample": "Ejemplo de uso (viem)",
+      "loadSpecExample": "Cargar ejemplo de EIP-712",
+      "domainTypeLabel": "Tipo de dominio (encodeType)",
+      "typeStringLabel": "Cadena de tipo (encodeType)",
+      "typeHashLabel": "Hash de tipo: keccak256(cadena de tipo)"
     },
     "ens-resolver": {
       "errEnterName": "Introduce un nombre ENS",
@@ -3352,14 +3370,20 @@
       "implementationAddressLabel": "Dirección de implementación",
       "adminAddressLabel": "Dirección de admin",
       "storageSlotsLabel": "Storage slots",
-      "implementationSlotLabel": "Implementación:",
-      "adminSlotLabel": "Admin:",
-      "beaconSlotLabel": "Beacon:",
       "explorerLinksLabel": "Enlaces del explorador",
-      "viewProxyLink": "Ver proxy en Etherscan",
-      "viewImplementationLink": "Ver implementación en Etherscan",
-      "viewAdminLink": "Ver admin en Etherscan",
-      "readImplementationLabel": "Leer implementación con viem"
+      "readImplementationLabel": "Leer implementación con viem",
+      "errorRpcUrl": "La URL RPC debe empezar por https:// o http://",
+      "errorNoCode": "No hay código de contrato en esta dirección en la cadena de este RPC.",
+      "rpcNote": "Por defecto usa un RPC público de Ethereum mainnet. Pega la URL RPC de otra cadena para comprobar un proxy allí. Tu navegador envía las solicitudes directamente a esta URL.",
+      "adminSetHint": "Slot de admin con valor: suele ser un proxy transparente, donde solo el admin puede actualizar.",
+      "adminEmptyHint": "Slot de admin vacío: típico de los proxies UUPS, cuya lógica de actualización está en la implementación.",
+      "chainIdLabel": "Chain ID:",
+      "beaconNoImplementation": "El beacon no devolvió una dirección de implementación.",
+      "beaconAddressLabel": "Dirección del beacon",
+      "viewProxyOn": "Ver el proxy en {explorer}",
+      "viewImplementationOn": "Ver la implementación en {explorer}",
+      "viewAdminOn": "Ver el admin en {explorer}",
+      "viewBeaconOn": "Ver el beacon en {explorer}"
     },
     "punycode": {
       "conversionFailed": "La conversión falló",
@@ -3532,7 +3556,6 @@
       "words": "Palabras"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "Error al decodificar el mensaje",
       "unknownPanicCode": "Código de panic desconocido",
       "customError": "Error personalizado",
       "errEnterRevertData": "Introduce los datos del revert",
@@ -3543,7 +3566,6 @@
       "rpcErrorPrefix": "Error del RPC:",
       "errTxNotFound": "Transacción no encontrada",
       "errTxSucceededNoRevert": "La transacción tuvo éxito - sin datos de revert",
-      "errCouldNotDecodeRevert": "No se pudo decodificar el motivo del revert",
       "errCouldNotRetrieveRevert": "No se pudo obtener el motivo del revert de la transacción",
       "errFailedToFetchTx": "Error al obtener los datos de la transacción",
       "inputMethod": "Método de entrada",
@@ -3573,7 +3595,16 @@
       "errorTypesIntro": "Solidity tiene tres tipos de error principales:",
       "errorTypeRequire": "Devuelve Error(string) con un mensaje personalizado",
       "errorTypeCustom": "Errores personalizados con parámetros (más eficientes en gas)",
-      "errorTypePanic": "Errores del sistema como overflow, división por cero, límites de array"
+      "errorTypePanic": "Errores del sistema como overflow, división por cero, límites de array",
+      "errorAbiLabel": "Firmas de errores o ABI (opcional)",
+      "errorAbiHelp": "Decodifica errores personalizados: una firma por línea, p. ej. error Unauthorized(address caller), o un ABI en JSON",
+      "rpcPrivacyNote": "Tu navegador envía las solicitudes directamente a esta URL RPC.",
+      "errReplayDidNotRevert": "La transacción falló, pero al repetirla con eth_call no se revirtió. El fallo puede depender del estado dentro de su bloque.",
+      "replayNote": "Repetida con eth_call sobre el estado tras el bloque {block}",
+      "emptyRevert": "La llamada se revirtió sin datos: revert() o require() sin mensaje, o el RPC no devolvió los datos.",
+      "decodedArguments": "Argumentos",
+      "errInvalidRpcUrl": "Introduce una URL RPC válida que empiece por https:// o http://",
+      "errInvalidTxHash": "Un hash de transacción es 0x seguido de 64 dígitos hexadecimales"
     },
     "rot13": {
       "inputLabel": "Texto de entrada",
@@ -4058,15 +4089,6 @@
         "primary": "Herramienta en línea gratuita",
         "fallback": "Herramienta para desarrolladores en línea"
       }
-    },
-    "actionPhrases": {
-      "converters": "Convierte y transforma datos",
-      "text": "Transforma y analiza texto",
-      "encoders-decoders": "Codifica y decodifica datos",
-      "formatters": "Formatea, embellece y valida",
-      "generators": "Genera",
-      "web3": "Construye, depura e inspecciona datos onchain",
-      "utilities": "Calcula, consulta e inspecciona"
     },
     "closing": "Herramienta en línea gratuita que se ejecuta en tu navegador, sin registro y sin que tus datos salgan de tu dispositivo.",
     "keywordAngles": {

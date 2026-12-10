@@ -294,22 +294,6 @@ export const regexGeneratorConfig: ToolConfig = {
   description: "Generate regular expressions from descriptions and common patterns",
   category: "generators",
   component: RegexGeneratorTool,
-  seo: {
-    keywords: [
-      "regex generator",
-      "regular expression generator",
-      "regex builder",
-      "regex creator",
-      "generate regex",
-      "regex from text",
-      "regex pattern generator",
-      "regex maker",
-      "create regex",
-      "regex helper",
-      "regex explainer",
-      "common regex patterns",
-    ],
-  },
   sections: [
     {
       title: "What is a Regex Generator?",

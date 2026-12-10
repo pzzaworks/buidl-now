@@ -178,22 +178,6 @@ export const sqlFormatterConfig: ToolConfig = {
   description: "Format and beautify SQL queries with proper indentation",
   category: "formatters",
   component: SqlFormatterTool,
-  seo: {
-    keywords: [
-      "format sql",
-      "sql beautifier",
-      "sql pretty print",
-      "sql formatter online",
-      "beautify sql",
-      "sql code formatter",
-      "sql query formatter",
-      "sql indent",
-      "sql formatting tool",
-      "format sql query",
-      "sql prettify",
-      "online sql formatter",
-    ],
-  },
   sections: [
     {
       title: "What is SQL?",

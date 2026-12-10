@@ -179,20 +179,6 @@ export const jsonYamlConfig: ToolConfig = {
   description: "Convert between JSON and YAML formats",
   category: "converters",
   component: JsonYamlTool,
-  seo: {
-    keywords: [
-      "json to yaml converter",
-      "yaml to json",
-      "json yaml converter",
-      "yml to json",
-      "json to yml",
-      "yaml parser",
-      "json parser",
-      "convert json to yaml",
-      "yaml converter online",
-      "json formatter",
-    ],
-  },
   sections: [
     {
       title: "What is JSON and YAML?",

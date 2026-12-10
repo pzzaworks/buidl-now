@@ -149,11 +149,12 @@ export const privateKeyToAddressConfig: ToolConfig = {
 
 import { privateKeyToAddress, privateKeyToAccount } from 'viem/accounts';
 
-// Convert private key to address
-const privateKey = "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef";
+// Convert private key to address. Read the key from the environment;
+// never hardcode a real private key in source code.
+const privateKey = process.env.PRIVATE_KEY;
+if (!privateKey) throw new Error("Set PRIVATE_KEY to a 0x-prefixed 32-byte hex key");
 const address = privateKeyToAddress(privateKey as \`0x\${string}\`);
 console.log("Address:", address);
-// Example: 0xb67C268fAC7C2Fba5eD461C8085008D75F5Db8A7
 
 // Create full account object with signing capabilities
 const account = privateKeyToAccount(privateKey as \`0x\${string}\`);
@@ -169,21 +170,6 @@ const randomKey = "0x" + Array.from(randomBytes)
 const randomAddress = privateKeyToAddress(randomKey as \`0x\${string}\`);
 console.log("Random address:", randomAddress);
 `,
-  seo: {
-    keywords: [
-      "ethereum private key",
-      "private key to address",
-      "eth wallet address",
-      "derive ethereum address",
-      "private key converter",
-      "ethereum address generator",
-      "secp256k1",
-      "ecdsa ethereum",
-      "crypto wallet",
-      "web3 wallet",
-      "blockchain address",
-    ],
-  },
   sections: [
     {
       title: "What is a Private Key?",

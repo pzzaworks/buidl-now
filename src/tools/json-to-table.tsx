@@ -123,20 +123,6 @@ export const jsonToTableConfig: ToolConfig = {
   description: "Convert JSON arrays to CSV format",
   category: "converters",
   component: JsonToTableTool,
-  seo: {
-    keywords: [
-      "json to csv converter",
-      "json to table",
-      "json array to csv",
-      "convert json to csv",
-      "json to excel",
-      "json to spreadsheet",
-      "json csv converter",
-      "parse json to csv",
-      "json data to table",
-      "json export csv",
-    ],
-  },
   sections: [
     {
       title: "What is JSON to CSV conversion?",

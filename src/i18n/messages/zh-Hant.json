@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "免費線上開發者與 Web3 工具",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "110+ 款免費線上開發者與 Web3 工具，可轉換、編碼、解碼、雜湊、格式化及驗證資料。全部在瀏覽器中執行，免註冊、免安裝。",
+    "description": "{count} 款免費線上開發者與 Web3 工具，可轉換、編碼、解碼、雜湊、格式化及驗證資料。全部在瀏覽器中執行，免註冊、免安裝。",
     "ogImageAlt": "Buidl Now! - 開發者工具",
     "keywords": "免費開發者工具, 線上開發者工具, Web3 工具, 線上工具, ethereum 開發者工具, 轉換工具, 編碼解碼器, 雜湊產生器, json 格式化工具, 程式碼美化工具, 免註冊瀏覽器工具, 開發者實用工具"
   },
@@ -34,7 +34,7 @@
     "noMatchesBody": "試試工具名稱，例如 function selector、keccak、abi、json、base64 或 checksum。",
     "toolNotAvailable": "此工具尚未推出。",
     "breadcrumbHome": "首頁",
-    "toolHeadingWithKind": "{name} - 免費 {kind} 工具",
+    "toolHeadingWithKind": "{name} - 免費{kind}工具",
     "relatedTools": "相關工具",
     "sourceCode": "原始碼",
     "snippetBadge": "程式碼片段",
@@ -94,7 +94,7 @@
       },
       {
         "question": "有哪些類別的工具可以使用？",
-        "answer": "Buidl Now 提供 110+ 款工具，分為 Web3、轉換器、文字、編碼器 / 解碼器、格式化工具、產生器與實用工具。你可以依類別瀏覽，或使用首頁的搜尋框依名稱尋找特定工具。"
+        "answer": "Buidl Now 提供 {count} 款工具，分為 Web3、轉換器、文字、編碼器 / 解碼器、格式化工具、產生器與實用工具。你可以依類別瀏覽，或使用首頁的搜尋框依名稱尋找特定工具。"
       },
       {
         "question": "Buidl Now 包含哪些 Web3 與 Ethereum 工具？",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "甚麼是二進位？",
-          "body": "二進位是一種以 2 為基數的進位系統，只使用兩個數字：0 與 1。在電腦中，文字以二進位資料儲存，每個字元以 8 個位元（1 位元組）表示。"
+          "body": "二進位是一種以 2 為基數的進位系統，只使用兩個數字：0 與 1。電腦以位元組儲存文字，每個位元組由 8 個位元組成。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "二進位編碼會將文字字元轉換為其 ASCII/Unicode 數值，再將每個數字以 2 進位（二進位）表示。每個字元會變成一個 8 位元的位元組。例如 'A' 的 ASCII 值為 65，即 0100000…"
+          "body": "編碼時先把文字轉換為 UTF-8 位元組，再把每個位元組寫成 8 位元二進位。'A' 等 ASCII 字元佔 1 個位元組（65，01000001），其他字元佔 2 到 4 個位元組，例如常用漢字佔 3 個位元組。解碼時按 8 位元一組讀取並以 UTF-8 還原文字。"
         },
         {
           "title": "範例情境",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "UUID 產生器",
-      "description": "產生 UUID（v1、v4、v5）",
+      "description": "產生 UUID（v4）",
       "story": [
         {
           "title": "甚麼是 UUID？",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "輸入要解碼的二進位（空格可有可無）...",
       "invalidBinary": "無效的二進位字串。只允許 0 和 1。",
       "invalidLength": "二進位字串長度必須是 8 的倍數。",
-      "conversionFailed": "轉換失敗"
+      "invalidUtf8": "這些位元組不是有效的 UTF-8 文字。"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "請輸入區塊編號",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "計算失敗",
-      "mappingKeyLabel": "Mapping Key（address 或 uint256）",
       "slotNumberLabel": "Storage Slot 編號",
       "calculate": "計算",
       "reset": "重設",
       "storageSlotLabel": "Storage Slot",
-      "howToUseLabel": "如何搭配 eth_getStorageAt 使用"
+      "howToUseLabel": "如何搭配 eth_getStorageAt 使用",
+      "modeMapping": "映射",
+      "modeArray": "動態陣列",
+      "keyTypeLabel": "鍵類型",
+      "mappingKeyValueLabel": "映射鍵",
+      "nestedKeyLabel": "巢狀鍵 {n}",
+      "addNestedKey": "新增巢狀鍵",
+      "removeKey": "移除",
+      "slotAfterKey": "鍵 {n} 之後的槽",
+      "arraySlotLabel": "陣列的儲存槽編號",
+      "baseSlotHelp": "十進位槽編號，或上一次計算得到的 0x 槽",
+      "indexLabel": "元素索引",
+      "elementSizeLabel": "元素大小（位元組）",
+      "elementSizeHelp": "32：uint256、bytes32。20：address。1：uint8、bool。64 或 96：佔 2 或 3 個槽的 struct。",
+      "dataStartLabel": "資料起點：keccak256(slot)",
+      "offsetLabel": "槽內位元組偏移（從右側算起）"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Salt 必須是 32 bytes（含 0x 共 66 個字元）",
-      "errorInitCodeHashPrefix": "Init code hash 必須以 0x 開頭",
+      "errorSaltBytes": "Salt 必須是 32 位元組的十六進位值（0x + 64 位數字），或小於 2^256 的十進位數",
       "errorInitCodeRequired": "Init code 為必填",
-      "errorInitCodePrefix": "Init code 必須以 0x 開頭",
       "errorCalculationFailed": "計算失敗",
       "errorMissingVanityInput": "請提供 deployer 地址與想要的前綴",
       "errorPrefixHex": "前綴只能是十六進位字元",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "預測的地址",
       "calculationStepsLabel": "計算步驟",
       "formulaLabel": "CREATE2 公式",
-      "deploySolidityLabel": "以 CREATE2 部署（Solidity）"
+      "deploySolidityLabel": "以 CREATE2 部署（Solidity）",
+      "errorInitCodeHex": "Init code 必須是 0x 後接偶數個十六進位數字"
     },
     "cron-generator": {
       "quickPresets": "快速預設值",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "所有欄位皆為必填",
-      "primaryTypeNotFound": "在 types 中找不到 primary type「{type}」",
       "calcFailed": "計算失敗",
       "domainLabel": "Domain（JSON）",
       "typesLabel": "Types（JSON）",
@@ -2684,7 +2696,11 @@
       "step2": "步驟 2：Message Hash",
       "step3": "步驟 3：最終 EIP-712 Hash",
       "signHint": "這是應由使用者錢包簽署的 hash",
-      "usageExample": "使用範例（viem）"
+      "usageExample": "使用範例（viem）",
+      "loadSpecExample": "載入 EIP-712 範例",
+      "domainTypeLabel": "網域類型 (encodeType)",
+      "typeStringLabel": "類型字串 (encodeType)",
+      "typeHashLabel": "類型雜湊：keccak256(類型字串)"
     },
     "ens-resolver": {
       "errEnterName": "請輸入 ENS 名稱",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "Implementation 位址",
       "adminAddressLabel": "Admin 位址",
       "storageSlotsLabel": "Storage Slots",
-      "implementationSlotLabel": "Implementation：",
-      "adminSlotLabel": "Admin：",
-      "beaconSlotLabel": "Beacon：",
       "explorerLinksLabel": "區塊瀏覽器連結",
-      "viewProxyLink": "在 Etherscan 上查看 Proxy",
-      "viewImplementationLink": "在 Etherscan 上查看 Implementation",
-      "viewAdminLink": "在 Etherscan 上查看 Admin",
-      "readImplementationLabel": "使用 viem 讀取 Implementation"
+      "readImplementationLabel": "使用 viem 讀取 Implementation",
+      "errorRpcUrl": "RPC URL 必須以 https:// 或 http:// 開頭",
+      "errorNoCode": "在此 RPC 所在鏈上，該地址沒有合約程式碼。",
+      "rpcNote": "預設使用公開的以太坊主網 RPC。貼上其他鏈的 RPC URL 即可檢查該鏈上的代理。你的瀏覽器會直接向此 URL 傳送請求。",
+      "adminSetHint": "管理員槽已設定：通常是透明代理，只有管理員可以升級。",
+      "adminEmptyHint": "管理員槽為空：常見於 UUPS 代理，其升級邏輯位於實作合約中。",
+      "chainIdLabel": "鏈 ID：",
+      "beaconNoImplementation": "信標沒有傳回實作地址。",
+      "beaconAddressLabel": "信標地址",
+      "viewProxyOn": "在 {explorer} 上檢視代理",
+      "viewImplementationOn": "在 {explorer} 上檢視實作",
+      "viewAdminOn": "在 {explorer} 上檢視管理員",
+      "viewBeaconOn": "在 {explorer} 上檢視信標"
     },
     "punycode": {
       "conversionFailed": "轉換失敗",
@@ -3532,7 +3554,6 @@
       "words": "字詞數"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "無法解碼訊息",
       "unknownPanicCode": "未知的 panic code",
       "customError": "Custom Error",
       "errEnterRevertData": "請輸入 revert data",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "RPC 錯誤：",
       "errTxNotFound": "找不到交易",
       "errTxSucceededNoRevert": "交易成功 - 沒有 revert data",
-      "errCouldNotDecodeRevert": "無法解碼 revert 原因",
       "errCouldNotRetrieveRevert": "無法從交易中取得 revert 原因",
       "errFailedToFetchTx": "無法擷取交易資料",
       "inputMethod": "輸入方式",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity 有三種主要的錯誤類型：",
       "errorTypeRequire": "回傳帶有自訂訊息的 Error(string)",
       "errorTypeCustom": "帶有參數的 custom error（更節省 gas）",
-      "errorTypePanic": "系統錯誤，如溢位、除以零、陣列越界"
+      "errorTypePanic": "系統錯誤，如溢位、除以零、陣列越界",
+      "errorAbiLabel": "錯誤簽章或 ABI（選填）",
+      "errorAbiHelp": "解碼自訂錯誤：每行一個簽章，例如 error Unauthorized(address caller)，或 JSON ABI",
+      "rpcPrivacyNote": "你的瀏覽器會直接向此 RPC URL 傳送請求。",
+      "errReplayDidNotRevert": "交易失敗了，但以 eth_call 重播時沒有回滾。失敗可能取決於其所在區塊內的狀態。",
+      "replayNote": "已在區塊 {block} 之後的狀態上以 eth_call 重播",
+      "emptyRevert": "呼叫在沒有資料的情況下回滾：不帶訊息的 revert() 或 require()，或者 RPC 沒有傳回資料。",
+      "decodedArguments": "參數",
+      "errInvalidRpcUrl": "請輸入以 https:// 或 http:// 開頭的有效 RPC URL",
+      "errInvalidTxHash": "交易雜湊是 0x 後接 64 個十六進位數字"
     },
     "rot13": {
       "inputLabel": "輸入文字",
@@ -4058,15 +4087,6 @@
         "primary": "免費線上工具",
         "fallback": "線上開發者工具"
       }
-    },
-    "actionPhrases": {
-      "converters": "轉換與轉化資料",
-      "text": "轉換與分析文字",
-      "encoders-decoders": "編碼與解碼資料",
-      "formatters": "格式化、美化與驗證",
-      "generators": "產生",
-      "web3": "建構、除錯與檢查鏈上資料",
-      "utilities": "計算、查詢與檢查"
     },
     "closing": "在你的瀏覽器中執行的免費線上工具，無需註冊，資料也不會離開你的裝置。",
     "keywordAngles": {

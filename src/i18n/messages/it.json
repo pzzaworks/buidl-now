@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "titleDefault": "Strumenti gratuiti per sviluppatori e Web3 online",
+    "titleDefault": "Strumenti gratuiti per sviluppatori e Web3",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "Oltre 110 strumenti online gratuiti per sviluppatori e Web3 per convertire, codificare, decodificare, generare hash, formattare e validare dati. Tutto funziona nel tuo browser, senza registrazione o installazioni.",
+    "description": "{count} strumenti gratuiti per sviluppatori e Web3: converti, codifica, decodifica, genera hash, formatta e valida dati. Tutto nel browser, senza registrazione.",
     "ogImageAlt": "Buidl Now! - Strumenti per sviluppatori",
     "keywords": "strumenti gratuiti per sviluppatori, strumenti online per sviluppatori, strumenti web3, strumenti online, strumenti sviluppatori ethereum, strumenti di conversione, encoder decoder, generatore di hash, formattatore json, abbellitore di codice, strumenti browser senza registrazione, utility per sviluppatori"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "Quali categorie di strumenti sono disponibili?",
-        "answer": "Buidl Now offre oltre 110 strumenti raggruppati in Web3, Convertitori, Testo, Encoder / Decoder, Formattatori, Generatori e Utility. Puoi navigare per categoria o usare la casella di ricerca nella homepage per trovare uno strumento specifico per nome."
+        "answer": "Buidl Now offre {count} strumenti raggruppati in Web3, Convertitori, Testo, Encoder / Decoder, Formattatori, Generatori e Utility. Puoi navigare per categoria o usare la casella di ricerca nella homepage per trovare uno strumento specifico per nome."
       },
       {
         "question": "Quali strumenti Web3 ed Ethereum include Buidl Now?",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "Cos'è il binario?",
-          "body": "Il binario è un sistema numerico in base 2 che usa solo due cifre: 0 e 1. Nei computer, il testo è memorizzato come dati binari in cui ogni carattere è rappresentato da 8 bit (1 byte)."
+          "body": "Il binario è un sistema numerico in base 2 che usa solo due cifre: 0 e 1. I computer memorizzano il testo come byte, e ogni byte è di 8 bit."
         },
         {
           "title": "Come funziona?",
-          "body": "La codifica binaria converte i caratteri di testo nei loro valori numerici ASCII/Unicode, poi rappresenta ogni numero in base 2 (binario). Ogni carattere diventa un byte da 8 bit. Ad esempio, 'A' ha valore ASCII 65, che è 0100000…"
+          "body": "La codifica converte il testo in byte UTF-8 e scrive ogni byte con 8 bit. I caratteri ASCII come 'A' (65, 01000001) occupano un byte; gli altri da due a quattro. La decodifica rilegge i gruppi di 8 bit come UTF-8."
         },
         {
           "title": "Casi di esempio",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "Generatore UUID",
-      "description": "Genera UUID (v1, v4, v5)",
+      "description": "Genera UUID (v4)",
       "story": [
         {
           "title": "Cos'è un UUID?",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "Inserisci il binario da decodificare (spazi opzionali)...",
       "invalidBinary": "Stringa binaria non valida. Sono consentiti solo 0 e 1.",
       "invalidLength": "La lunghezza della stringa binaria deve essere un multiplo di 8.",
-      "conversionFailed": "Conversione non riuscita"
+      "invalidUtf8": "Questi byte non sono testo UTF-8 valido."
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Inserisci un numero di blocco",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "Calcolo non riuscito",
-      "mappingKeyLabel": "Chiave del mapping (address o uint256)",
       "slotNumberLabel": "Numero dello slot di storage",
       "calculate": "Calcola",
       "reset": "Reimposta",
       "storageSlotLabel": "Slot di storage",
-      "howToUseLabel": "Come usarlo con eth_getStorageAt"
+      "howToUseLabel": "Come usarlo con eth_getStorageAt",
+      "modeMapping": "Mapping",
+      "modeArray": "Array dinamico",
+      "keyTypeLabel": "Tipo di chiave",
+      "mappingKeyValueLabel": "Chiave del mapping",
+      "nestedKeyLabel": "Chiave annidata {n}",
+      "addNestedKey": "Aggiungi chiave annidata",
+      "removeKey": "Rimuovi",
+      "slotAfterKey": "Slot dopo la chiave {n}",
+      "arraySlotLabel": "Numero di slot dell'array",
+      "baseSlotHelp": "Numero di slot decimale, oppure uno slot 0x da un calcolo precedente",
+      "indexLabel": "Indice dell'elemento",
+      "elementSizeLabel": "Dimensione dell'elemento (byte)",
+      "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 o 96: uno struct di 2 o 3 slot.",
+      "dataStartLabel": "Inizio dei dati: keccak256(slot)",
+      "offsetLabel": "Offset in byte nello slot (da destra)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Il salt deve essere di 32 byte (66 caratteri incluso 0x)",
-      "errorInitCodeHashPrefix": "L'hash dell'init code deve iniziare con 0x",
+      "errorSaltBytes": "Il salt deve essere di 32 byte in esadecimale (0x + 64 cifre) o un numero decimale minore di 2^256",
       "errorInitCodeRequired": "L'init code è obbligatorio",
-      "errorInitCodePrefix": "L'init code deve iniziare con 0x",
       "errorCalculationFailed": "Calcolo non riuscito",
       "errorMissingVanityInput": "Fornisci l'indirizzo del deployer e il prefisso desiderato",
       "errorPrefixHex": "Il prefisso deve contenere solo caratteri esadecimali",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "Indirizzo previsto",
       "calculationStepsLabel": "Passaggi del calcolo",
       "formulaLabel": "Formula CREATE2",
-      "deploySolidityLabel": "Deploy con CREATE2 (Solidity)"
+      "deploySolidityLabel": "Deploy con CREATE2 (Solidity)",
+      "errorInitCodeHex": "L'init code deve essere 0x seguito da un numero pari di cifre esadecimali"
     },
     "cron-generator": {
       "quickPresets": "Preset rapidi",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "Tutti i campi sono obbligatori",
-      "primaryTypeNotFound": "Tipo primario \"{type}\" non trovato nei tipi",
       "calcFailed": "Calcolo non riuscito",
       "domainLabel": "Domain (JSON)",
       "typesLabel": "Types (JSON)",
@@ -2684,7 +2696,11 @@
       "step2": "Passaggio 2: hash del messaggio",
       "step3": "Passaggio 3: hash EIP-712 finale",
       "signHint": "Questo è l'hash che deve essere firmato dal wallet dell'utente",
-      "usageExample": "Esempio di utilizzo (viem)"
+      "usageExample": "Esempio di utilizzo (viem)",
+      "loadSpecExample": "Carica l'esempio EIP-712",
+      "domainTypeLabel": "Tipo di dominio (encodeType)",
+      "typeStringLabel": "Stringa del tipo (encodeType)",
+      "typeHashLabel": "Hash del tipo: keccak256(stringa del tipo)"
     },
     "ens-resolver": {
       "errEnterName": "Inserisci un nome ENS",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "Indirizzo dell'implementazione",
       "adminAddressLabel": "Indirizzo admin",
       "storageSlotsLabel": "Storage slot",
-      "implementationSlotLabel": "Implementazione:",
-      "adminSlotLabel": "Admin:",
-      "beaconSlotLabel": "Beacon:",
       "explorerLinksLabel": "Link Explorer",
-      "viewProxyLink": "Visualizza il proxy su Etherscan",
-      "viewImplementationLink": "Visualizza l'implementazione su Etherscan",
-      "viewAdminLink": "Visualizza l'admin su Etherscan",
-      "readImplementationLabel": "Leggi l'implementazione con viem"
+      "readImplementationLabel": "Leggi l'implementazione con viem",
+      "errorRpcUrl": "L'URL RPC deve iniziare con https:// o http://",
+      "errorNoCode": "Nessun codice di contratto a questo indirizzo sulla chain di questo RPC.",
+      "rpcNote": "Per impostazione predefinita usa un RPC pubblico di Ethereum mainnet. Incolla l'URL RPC di un'altra chain per controllare un proxy lì. Il tuo browser invia le richieste direttamente a questo URL.",
+      "adminSetHint": "Slot admin impostato: di solito un proxy trasparente, dove solo l'admin può aggiornare.",
+      "adminEmptyHint": "Slot admin vuoto: tipico dei proxy UUPS, in cui la logica di aggiornamento si trova nell'implementazione.",
+      "chainIdLabel": "Chain ID:",
+      "beaconNoImplementation": "Il beacon non ha restituito un indirizzo di implementazione.",
+      "beaconAddressLabel": "Indirizzo del beacon",
+      "viewProxyOn": "Vedi il proxy su {explorer}",
+      "viewImplementationOn": "Vedi l'implementazione su {explorer}",
+      "viewAdminOn": "Vedi l'admin su {explorer}",
+      "viewBeaconOn": "Vedi il beacon su {explorer}"
     },
     "punycode": {
       "conversionFailed": "Conversione non riuscita",
@@ -3532,7 +3554,6 @@
       "words": "Parole"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "Decodifica del messaggio non riuscita",
       "unknownPanicCode": "Codice panic sconosciuto",
       "customError": "Errore personalizzato",
       "errEnterRevertData": "Inserisci i dati di revert",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "Errore RPC:",
       "errTxNotFound": "Transazione non trovata",
       "errTxSucceededNoRevert": "Transazione riuscita - nessun dato di revert",
-      "errCouldNotDecodeRevert": "Impossibile decodificare il motivo del revert",
       "errCouldNotRetrieveRevert": "Impossibile recuperare il motivo del revert dalla transazione",
       "errFailedToFetchTx": "Recupero dei dati della transazione non riuscito",
       "inputMethod": "Metodo di input",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity ha tre tipi principali di errore:",
       "errorTypeRequire": "Restituisce Error(string) con messaggio personalizzato",
       "errorTypeCustom": "Errori personalizzati con parametri (più efficienti in termini di gas)",
-      "errorTypePanic": "Errori di sistema come overflow, divisione per zero, limiti degli array"
+      "errorTypePanic": "Errori di sistema come overflow, divisione per zero, limiti degli array",
+      "errorAbiLabel": "Firme degli errori o ABI (facoltativo)",
+      "errorAbiHelp": "Decodifica gli errori personalizzati: una firma per riga, ad es. error Unauthorized(address caller), oppure un ABI JSON",
+      "rpcPrivacyNote": "Il tuo browser invia le richieste direttamente a questo URL RPC.",
+      "errReplayDidNotRevert": "La transazione è fallita, ma ripetendola con eth_call non è andata in revert. Il fallimento potrebbe dipendere dallo stato all'interno del suo blocco.",
+      "replayNote": "Ripetuta con eth_call sullo stato dopo il blocco {block}",
+      "emptyRevert": "La chiamata è andata in revert senza dati: revert() o require() senza messaggio, oppure l'RPC non ha restituito i dati.",
+      "decodedArguments": "Argomenti",
+      "errInvalidRpcUrl": "Inserisci un URL RPC valido che inizi con https:// o http://",
+      "errInvalidTxHash": "Un hash di transazione è 0x seguito da 64 cifre esadecimali"
     },
     "rot13": {
       "inputLabel": "Testo di input",
@@ -4058,15 +4087,6 @@
         "primary": "Strumento online gratuito",
         "fallback": "Strumento per sviluppatori online"
       }
-    },
-    "actionPhrases": {
-      "converters": "Converti e trasforma i dati",
-      "text": "Trasforma e analizza il testo",
-      "encoders-decoders": "Codifica e decodifica i dati",
-      "formatters": "Formatta, abbellisci e convalida",
-      "generators": "Genera",
-      "web3": "Costruisci, esegui il debug e ispeziona i dati onchain",
-      "utilities": "Calcola, consulta e ispeziona"
     },
     "closing": "Strumento online gratuito che gira nel tuo browser senza registrazione e senza che i dati lascino il tuo dispositivo.",
     "keywordAngles": {

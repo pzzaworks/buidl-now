@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Công cụ lập trình & Web3 miễn phí trực tuyến",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "Hơn 110 công cụ lập trình và web3 trực tuyến miễn phí để chuyển đổi, mã hóa, giải mã, băm, định dạng và kiểm tra dữ liệu. Mọi thứ chạy ngay trong trình duyệt, không cần đăng ký hay cài đặt.",
+    "description": "{count} công cụ lập trình và web3 miễn phí để chuyển đổi, mã hóa, giải mã, băm, định dạng và kiểm tra dữ liệu. Chạy ngay trong trình duyệt, không cần đăng ký.",
     "ogImageAlt": "Buidl Now! - Công cụ lập trình",
     "keywords": "công cụ lập trình miễn phí, công cụ lập trình trực tuyến, web3 tools, công cụ trực tuyến, công cụ lập trình ethereum, công cụ chuyển đổi, encoder decoder, tạo hash, json formatter, làm đẹp code, công cụ trình duyệt không cần đăng ký, tiện ích lập trình"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "Có những nhóm công cụ nào?",
-        "answer": "Buidl Now cung cấp hơn 110 công cụ được chia thành Web3, Bộ chuyển đổi, Văn bản, Encoder / Decoder, Bộ định dạng, Bộ tạo và Tiện ích. Bạn có thể duyệt theo nhóm hoặc dùng ô tìm kiếm trên trang chủ để tìm một công cụ cụ thể theo tên."
+        "answer": "Buidl Now cung cấp {count} công cụ được chia thành Web3, Bộ chuyển đổi, Văn bản, Encoder / Decoder, Bộ định dạng, Bộ tạo và Tiện ích. Bạn có thể duyệt theo nhóm hoặc dùng ô tìm kiếm trên trang chủ để tìm một công cụ cụ thể theo tên."
       },
       {
         "question": "Buidl Now có những công cụ Web3 và Ethereum nào?",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "Nhị phân là gì?",
-          "body": "Nhị phân là hệ số cơ số 2 chỉ dùng hai chữ số: 0 và 1. Trong máy tính, văn bản được lưu dưới dạng dữ liệu nhị phân, trong đó mỗi ký tự được biểu diễn bằng 8 bit (1 byte)."
+          "body": "Nhị phân là hệ số cơ số 2 chỉ dùng hai chữ số: 0 và 1. Máy tính lưu văn bản dưới dạng byte, và mỗi byte gồm 8 bit."
         },
         {
           "title": "Nó hoạt động như thế nào?",
-          "body": "Mã hóa nhị phân chuyển các ký tự văn bản thành giá trị số ASCII/Unicode của chúng, rồi biểu diễn mỗi số ở cơ số 2 (nhị phân). Mỗi ký tự trở thành một byte 8-bit. Ví dụ, 'A' có giá trị ASCII là 65, tức là 0100000…"
+          "body": "Khi mã hóa, văn bản được chuyển thành các byte UTF-8 và mỗi byte được viết bằng 8 bit. Ký tự ASCII như 'A' (65, 01000001) chiếm một byte; các ký tự khác chiếm từ hai đến bốn byte. Khi giải mã, các nhóm 8 bit được đọc lại theo UTF-8."
         },
         {
           "title": "Các trường hợp mẫu",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "Trình tạo UUID",
-      "description": "Tạo UUID (v1, v4, v5)",
+      "description": "Tạo UUID (v4)",
       "story": [
         {
           "title": "UUID là gì?",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "Nhập chuỗi nhị phân để giải mã (dấu cách tùy chọn)...",
       "invalidBinary": "Chuỗi nhị phân không hợp lệ. Chỉ cho phép 0 và 1.",
       "invalidLength": "Độ dài chuỗi nhị phân phải là bội số của 8.",
-      "conversionFailed": "Chuyển đổi thất bại"
+      "invalidUtf8": "Các byte này không phải văn bản UTF-8 hợp lệ."
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Vui lòng nhập số block",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "Tính toán thất bại",
-      "mappingKeyLabel": "Mapping Key (address hoặc uint256)",
       "slotNumberLabel": "Số Storage Slot",
       "calculate": "Tính toán",
       "reset": "Đặt lại",
       "storageSlotLabel": "Storage Slot",
-      "howToUseLabel": "Cách dùng với eth_getStorageAt"
+      "howToUseLabel": "Cách dùng với eth_getStorageAt",
+      "modeMapping": "Mapping",
+      "modeArray": "Mảng động",
+      "keyTypeLabel": "Kiểu khóa",
+      "mappingKeyValueLabel": "Khóa mapping",
+      "nestedKeyLabel": "Khóa lồng {n}",
+      "addNestedKey": "Thêm khóa lồng",
+      "removeKey": "Xóa",
+      "slotAfterKey": "Slot sau khóa {n}",
+      "arraySlotLabel": "Số slot lưu trữ của mảng",
+      "baseSlotHelp": "Số slot thập phân, hoặc một slot 0x từ lần tính trước",
+      "indexLabel": "Chỉ số phần tử",
+      "elementSizeLabel": "Kích thước phần tử (byte)",
+      "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 hoặc 96: struct chiếm 2 hoặc 3 slot.",
+      "dataStartLabel": "Điểm bắt đầu dữ liệu: keccak256(slot)",
+      "offsetLabel": "Độ lệch byte trong slot (tính từ phải)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Salt phải là 32 byte (66 ký tự bao gồm 0x)",
-      "errorInitCodeHashPrefix": "Init code hash phải bắt đầu bằng 0x",
+      "errorSaltBytes": "Salt phải là 32 byte thập lục phân (0x + 64 chữ số) hoặc một số thập phân nhỏ hơn 2^256",
       "errorInitCodeRequired": "Init code là bắt buộc",
-      "errorInitCodePrefix": "Init code phải bắt đầu bằng 0x",
       "errorCalculationFailed": "Tính toán thất bại",
       "errorMissingVanityInput": "Vui lòng cung cấp địa chỉ deployer và prefix mong muốn",
       "errorPrefixHex": "Prefix chỉ được là ký tự hexadecimal",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "Địa chỉ dự đoán",
       "calculationStepsLabel": "Các bước tính toán",
       "formulaLabel": "Công thức CREATE2",
-      "deploySolidityLabel": "Triển khai với CREATE2 (Solidity)"
+      "deploySolidityLabel": "Triển khai với CREATE2 (Solidity)",
+      "errorInitCodeHex": "Init code phải là 0x theo sau bởi một số chẵn chữ số thập lục phân"
     },
     "cron-generator": {
       "quickPresets": "Mẫu nhanh",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "Tất cả các trường đều bắt buộc",
-      "primaryTypeNotFound": "Không tìm thấy kiểu chính \"{type}\" trong types",
       "calcFailed": "Tính toán thất bại",
       "domainLabel": "Domain (JSON)",
       "typesLabel": "Types (JSON)",
@@ -2684,7 +2696,11 @@
       "step2": "Bước 2: Message Hash",
       "step3": "Bước 3: Hash EIP-712 cuối cùng",
       "signHint": "Đây là hash cần được ký bởi ví của người dùng",
-      "usageExample": "Ví dụ sử dụng (viem)"
+      "usageExample": "Ví dụ sử dụng (viem)",
+      "loadSpecExample": "Tải ví dụ EIP-712",
+      "domainTypeLabel": "Kiểu domain (encodeType)",
+      "typeStringLabel": "Chuỗi kiểu (encodeType)",
+      "typeHashLabel": "Hash kiểu: keccak256(chuỗi kiểu)"
     },
     "ens-resolver": {
       "errEnterName": "Vui lòng nhập tên ENS",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "Địa chỉ Implementation",
       "adminAddressLabel": "Địa chỉ Admin",
       "storageSlotsLabel": "Storage Slots",
-      "implementationSlotLabel": "Implementation:",
-      "adminSlotLabel": "Admin:",
-      "beaconSlotLabel": "Beacon:",
       "explorerLinksLabel": "Liên kết Explorer",
-      "viewProxyLink": "Xem Proxy trên Etherscan",
-      "viewImplementationLink": "Xem Implementation trên Etherscan",
-      "viewAdminLink": "Xem Admin trên Etherscan",
-      "readImplementationLabel": "Đọc Implementation bằng viem"
+      "readImplementationLabel": "Đọc Implementation bằng viem",
+      "errorRpcUrl": "URL RPC phải bắt đầu bằng https:// hoặc http://",
+      "errorNoCode": "Không có mã hợp đồng tại địa chỉ này trên chuỗi của RPC này.",
+      "rpcNote": "Mặc định dùng một RPC Ethereum mainnet công khai. Dán URL RPC của chuỗi khác để kiểm tra proxy trên chuỗi đó. Trình duyệt của bạn gửi yêu cầu trực tiếp đến URL này.",
+      "adminSetHint": "Slot admin đã được đặt: thường là transparent proxy, chỉ admin mới nâng cấp được.",
+      "adminEmptyHint": "Slot admin trống: thường gặp ở proxy UUPS, nơi logic nâng cấp nằm trong implementation.",
+      "chainIdLabel": "Chain ID:",
+      "beaconNoImplementation": "Beacon không trả về địa chỉ implementation.",
+      "beaconAddressLabel": "Địa chỉ beacon",
+      "viewProxyOn": "Xem proxy trên {explorer}",
+      "viewImplementationOn": "Xem implementation trên {explorer}",
+      "viewAdminOn": "Xem admin trên {explorer}",
+      "viewBeaconOn": "Xem beacon trên {explorer}"
     },
     "punycode": {
       "conversionFailed": "Chuyển đổi thất bại",
@@ -3532,7 +3554,6 @@
       "words": "Từ"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "Không thể giải mã thông điệp",
       "unknownPanicCode": "Mã panic không xác định",
       "customError": "Lỗi tùy chỉnh",
       "errEnterRevertData": "Vui lòng nhập dữ liệu revert",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "Lỗi RPC:",
       "errTxNotFound": "Không tìm thấy giao dịch",
       "errTxSucceededNoRevert": "Giao dịch thành công - không có dữ liệu revert",
-      "errCouldNotDecodeRevert": "Không thể giải mã lý do revert",
       "errCouldNotRetrieveRevert": "Không thể lấy lý do revert từ giao dịch",
       "errFailedToFetchTx": "Không thể lấy dữ liệu giao dịch",
       "inputMethod": "Phương thức nhập",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity có ba loại lỗi chính:",
       "errorTypeRequire": "Trả về Error(string) với thông điệp tùy chỉnh",
       "errorTypeCustom": "Lỗi tùy chỉnh với tham số (tiết kiệm gas hơn)",
-      "errorTypePanic": "Lỗi hệ thống như tràn số, chia cho 0, vượt giới hạn mảng"
+      "errorTypePanic": "Lỗi hệ thống như tràn số, chia cho 0, vượt giới hạn mảng",
+      "errorAbiLabel": "Chữ ký lỗi hoặc ABI (tùy chọn)",
+      "errorAbiHelp": "Giải mã lỗi tùy chỉnh: mỗi dòng một chữ ký, ví dụ error Unauthorized(address caller), hoặc ABI dạng JSON",
+      "rpcPrivacyNote": "Trình duyệt của bạn gửi yêu cầu trực tiếp đến URL RPC này.",
+      "errReplayDidNotRevert": "Giao dịch đã thất bại, nhưng khi chạy lại bằng eth_call thì không revert. Lỗi có thể phụ thuộc vào trạng thái bên trong khối của nó.",
+      "replayNote": "Đã chạy lại bằng eth_call trên trạng thái sau khối {block}",
+      "emptyRevert": "Lệnh gọi đã revert mà không có dữ liệu: revert() hoặc require() không có thông báo, hoặc RPC không trả về dữ liệu.",
+      "decodedArguments": "Đối số",
+      "errInvalidRpcUrl": "Nhập URL RPC hợp lệ bắt đầu bằng https:// hoặc http://",
+      "errInvalidTxHash": "Hash giao dịch là 0x theo sau bởi 64 chữ số thập lục phân"
     },
     "rot13": {
       "inputLabel": "Văn bản đầu vào",
@@ -4058,15 +4087,6 @@
         "primary": "Công cụ trực tuyến miễn phí",
         "fallback": "Công cụ lập trình trực tuyến"
       }
-    },
-    "actionPhrases": {
-      "converters": "Chuyển đổi và biến đổi dữ liệu",
-      "text": "Biến đổi và phân tích văn bản",
-      "encoders-decoders": "Mã hóa và giải mã dữ liệu",
-      "formatters": "Định dạng, làm đẹp và xác thực",
-      "generators": "Tạo",
-      "web3": "Xây dựng, gỡ lỗi và kiểm tra dữ liệu onchain",
-      "utilities": "Tính toán, tra cứu và kiểm tra"
     },
     "closing": "Công cụ trực tuyến miễn phí chạy ngay trong trình duyệt của bạn, không cần đăng ký và không có dữ liệu nào rời khỏi thiết bị của bạn.",
     "keywordAngles": {

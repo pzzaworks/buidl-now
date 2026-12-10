@@ -39,29 +39,33 @@ export interface LocaleMeta {
   country: string;
   /** Text direction. */
   dir: "ltr" | "rtl";
+  /** Open Graph locale (language_TERRITORY), the form og:locale expects. */
+  ogLocale: string;
 }
 
 export const localeMeta: Record<Locale, LocaleMeta> = {
-  en: { code: "en", label: "English", english: "English", country: "GB", dir: "ltr" },
-  es: { code: "es", label: "Español", english: "Spanish", country: "ES", dir: "ltr" },
+  en: { code: "en", label: "English", english: "English", country: "GB", dir: "ltr", ogLocale: "en_US" },
+  es: { code: "es", label: "Español", english: "Spanish", country: "ES", dir: "ltr", ogLocale: "es_ES" },
   "pt-BR": {
     code: "pt-BR",
     label: "Português",
     english: "Portuguese (Brazil)",
     country: "BR",
     dir: "ltr",
+    ogLocale: "pt_BR",
   },
-  fr: { code: "fr", label: "Français", english: "French", country: "FR", dir: "ltr" },
-  de: { code: "de", label: "Deutsch", english: "German", country: "DE", dir: "ltr" },
-  it: { code: "it", label: "Italiano", english: "Italian", country: "IT", dir: "ltr" },
-  ja: { code: "ja", label: "日本語", english: "Japanese", country: "JP", dir: "ltr" },
-  ko: { code: "ko", label: "한국어", english: "Korean", country: "KR", dir: "ltr" },
+  fr: { code: "fr", label: "Français", english: "French", country: "FR", dir: "ltr", ogLocale: "fr_FR" },
+  de: { code: "de", label: "Deutsch", english: "German", country: "DE", dir: "ltr", ogLocale: "de_DE" },
+  it: { code: "it", label: "Italiano", english: "Italian", country: "IT", dir: "ltr", ogLocale: "it_IT" },
+  ja: { code: "ja", label: "日本語", english: "Japanese", country: "JP", dir: "ltr", ogLocale: "ja_JP" },
+  ko: { code: "ko", label: "한국어", english: "Korean", country: "KR", dir: "ltr", ogLocale: "ko_KR" },
   "zh-Hans": {
     code: "zh-Hans",
     label: "简体中文",
     english: "Chinese (Simplified)",
     country: "CN",
     dir: "ltr",
+    ogLocale: "zh_CN",
   },
   "zh-Hant": {
     code: "zh-Hant",
@@ -69,10 +73,11 @@ export const localeMeta: Record<Locale, LocaleMeta> = {
     english: "Chinese (Traditional)",
     country: "HK",
     dir: "ltr",
+    ogLocale: "zh_HK",
   },
-  vi: { code: "vi", label: "Tiếng Việt", english: "Vietnamese", country: "VN", dir: "ltr" },
-  sk: { code: "sk", label: "Slovenčina", english: "Slovak", country: "SK", dir: "ltr" },
-  tr: { code: "tr", label: "Türkçe", english: "Turkish", country: "TR", dir: "ltr" },
+  vi: { code: "vi", label: "Tiếng Việt", english: "Vietnamese", country: "VN", dir: "ltr", ogLocale: "vi_VN" },
+  sk: { code: "sk", label: "Slovenčina", english: "Slovak", country: "SK", dir: "ltr", ogLocale: "sk_SK" },
+  tr: { code: "tr", label: "Türkçe", english: "Turkish", country: "TR", dir: "ltr", ogLocale: "tr_TR" },
 };
 
 export function isRtl(locale: string): boolean {

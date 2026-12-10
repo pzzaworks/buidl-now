@@ -368,19 +368,6 @@ console.log("Queue at:", new Date());
 console.log("Execute after:", timelockTx.readableEta);
 console.log(JSON.stringify(timelockTx.queueData, null, 2));
 `,
-  seo: {
-    keywords: [
-      "timelock builder",
-      "governance timelock",
-      "compound timelock",
-      "defi governance",
-      "timelock transaction",
-      "queue transaction",
-      "execute transaction",
-      "dao governance",
-      "timelock controller",
-    ],
-  },
   sections: [
     {
       title: "What is a Timelock?",

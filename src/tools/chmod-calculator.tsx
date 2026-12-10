@@ -284,25 +284,6 @@ export const chmodCalculatorConfig: ToolConfig = {
   description: "Convert between numeric and symbolic Unix file permissions",
   category: "utilities",
   component: ChmodCalculatorTool,
-  seo: {
-    keywords: [
-      "chmod calculator",
-      "file permissions",
-      "unix permissions",
-      "linux chmod",
-      "permission calculator",
-      "octal permissions",
-      "symbolic permissions",
-      "rwx permissions",
-      "chmod command",
-      "file permission converter",
-      "chmod 755",
-      "chmod 644",
-      "chmod 777",
-      "permission bits",
-      "linux file permissions",
-    ],
-  },
   sections: [
     {
       title: "What is chmod?",

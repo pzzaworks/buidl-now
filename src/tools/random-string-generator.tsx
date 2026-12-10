@@ -202,20 +202,6 @@ export const randomStringGeneratorConfig: ToolConfig = {
   description: "Generate random strings with various character types",
   category: "generators",
   component: RandomStringGeneratorTool,
-  seo: {
-    keywords: [
-      "random string generator",
-      "generate random string",
-      "string generator",
-      "random text generator",
-      "alphanumeric generator",
-      "hex string generator",
-      "random token generator",
-      "api key generator",
-      "secure random string",
-      "cryptographic string",
-    ],
-  },
   sections: [
     {
       title: "What is a Random String?",

@@ -200,22 +200,6 @@ export const stringTruncatorConfig: ToolConfig = {
   description: "Truncate strings with various options for ellipsis position and word boundaries",
   category: "text",
   component: StringTruncatorTool,
-  seo: {
-    keywords: [
-      "string truncator",
-      "text truncator",
-      "truncate text",
-      "shorten text",
-      "ellipsis text",
-      "text shortener",
-      "string shortener",
-      "character limit",
-      "text cutter",
-      "truncate string online",
-      "word boundary truncate",
-      "middle ellipsis",
-    ],
-  },
   sections: [
     {
       title: "What is String Truncation?",

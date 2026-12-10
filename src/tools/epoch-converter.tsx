@@ -8,6 +8,80 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 
+/** Unit of a Unix timestamp, detected from its magnitude. */
+export type TimestampUnit = "s" | "ms" | "us" | "ns";
+
+/** Symbol shown in the UI for each unit. */
+export const timestampUnitSymbol: Record<TimestampUnit, string> = {
+  s: "s",
+  ms: "ms",
+  us: "µs",
+  ns: "ns",
+};
+
+const NANOSECONDS_PER_UNIT: Record<TimestampUnit, bigint> = {
+  s: 1_000_000_000n,
+  ms: 1_000_000n,
+  us: 1_000n,
+  ns: 1n,
+};
+
+/** Largest time value a JavaScript Date can hold, in milliseconds (ECMA-262, Time Values). */
+const MAX_DATE_MS = 8_640_000_000_000_000n;
+
+const TIMESTAMP_PATTERN = /^([+-]?)(\d+)(?:\.(\d+))?$/;
+
+/**
+ * Picks the unit from the size of the integer part (sign ignored). Each unit
+ * covers 1973-03-03 to 5138-11-16; seconds also take every smaller value, so
+ * 9-digit timestamps from before September 2001, small values and negative
+ * timestamps before 1970 all read as seconds.
+ */
+export function detectTimestampUnit(integerPart: bigint): TimestampUnit {
+  const magnitude = integerPart < 0n ? -integerPart : integerPart;
+  if (magnitude < 100_000_000_000n) return "s"; // < 1e11
+  if (magnitude < 100_000_000_000_000n) return "ms"; // < 1e14
+  if (magnitude < 100_000_000_000_000_000n) return "us"; // < 1e17
+  return "ns";
+}
+
+export interface ParsedTimestamp {
+  unit: TimestampUnit;
+  date: Date;
+}
+
+/**
+ * Parses a Unix timestamp in seconds, milliseconds, microseconds or nanoseconds
+ * (optionally signed, optionally with a decimal fraction) into a Date. The math
+ * runs on BigInt so 16- and 19-digit values keep every digit, and the instant
+ * is floored to the millisecond a Date can show. Returns null for anything that
+ * is not a number or falls outside the Date range.
+ */
+export function parseTimestamp(input: string): ParsedTimestamp | null {
+  const match = TIMESTAMP_PATTERN.exec(input.trim());
+  if (!match) return null;
+
+  const [, sign, whole, fraction = ""] = match;
+  const integerPart = BigInt(whole);
+  const unit = detectTimestampUnit(integerPart);
+  const perUnit = NANOSECONDS_PER_UNIT[unit];
+  // A fraction is kept down to the nanosecond: 9 digits for seconds, 6 for ms, 3 for µs.
+  const fractionDigits = perUnit.toString().length - 1;
+  const fractionNanoseconds =
+    fractionDigits > 0 && fraction
+      ? BigInt(fraction.slice(0, fractionDigits).padEnd(fractionDigits, "0"))
+      : 0n;
+
+  const magnitude = integerPart * perUnit + fractionNanoseconds;
+  const nanoseconds = sign === "-" ? -magnitude : magnitude;
+  // Floor division toward negative infinity, so -1 µs is 23:59:59.999 on 1969-12-31.
+  let milliseconds = nanoseconds / 1_000_000n;
+  if (nanoseconds % 1_000_000n !== 0n && nanoseconds < 0n) milliseconds -= 1n;
+
+  if (milliseconds > MAX_DATE_MS || milliseconds < -MAX_DATE_MS) return null;
+  return { unit, date: new Date(Number(milliseconds)) };
+}
+
 function subscribeToSeconds(onTick: () => void): () => void {
   const interval = setInterval(onTick, 1000);
   return () => clearInterval(interval);
@@ -42,31 +116,11 @@ export function EpochConverterTool() {
   const [seconds, setSeconds] = useState("");
   const [timeBreakdown, setTimeBreakdown] = useState("");
 
+  // The unit the timestamp field is read in, shown next to the field.
+  const detectedUnit = parseTimestamp(timestamp)?.unit ?? null;
+
   const timestampToDate = (ts: string) => {
-    if (!ts) {
-      setHumanDate("");
-      return;
-    }
-
-    try {
-      const num = parseInt(ts);
-      if (isNaN(num)) {
-        setHumanDate("");
-        return;
-      }
-
-      const milliseconds = num.toString().length === 10 ? num * 1000 : num;
-      const date = new Date(milliseconds);
-
-      if (isNaN(date.getTime())) {
-        setHumanDate("");
-        return;
-      }
-
-      setHumanDate(date.toISOString());
-    } catch (e) {
-      setHumanDate("");
-    }
+    setHumanDate(parseTimestamp(ts)?.date.toISOString() ?? "");
   };
 
   const dateToTimestamp = (dateStr: string) => {
@@ -115,15 +169,8 @@ export function EpochConverterTool() {
 
     const lines = batchInput.split("\n").filter((l) => l.trim());
     const results = lines.map((line) => {
-      const num = parseInt(line.trim());
-      if (isNaN(num)) return `${line} → ${t("invalid")}`;
-
-      const milliseconds = num.toString().length === 10 ? num * 1000 : num;
-      const date = new Date(milliseconds);
-
-      if (isNaN(date.getTime())) return `${line} → ${t("invalid")}`;
-
-      return `${line} → ${date.toISOString()}`;
+      const parsed = parseTimestamp(line);
+      return `${line} → ${parsed ? parsed.date.toISOString() : t("invalid")}`;
     });
 
     setBatchOutput(results.join("\n"));
@@ -156,10 +203,11 @@ export function EpochConverterTool() {
     );
   };
 
-  const handleCurrentTime = () => {
-    const now = Math.floor(Date.now() / 1000);
-    setTimestamp(now.toString());
-    timestampToDate(now.toString());
+  // Converts the typed timestamp; on an empty field it loads the current second.
+  const handleTimestampToDate = () => {
+    const value = timestamp.trim() || Math.floor(Date.now() / 1000).toString();
+    setTimestamp(value);
+    timestampToDate(value);
   };
 
   const handleReset = () => {
@@ -181,10 +229,10 @@ export function EpochConverterTool() {
           {t("currentEpochLabel")}
         </div>
         <div className="font-mono text-lg font-bold">
-          {currentTime !== null ? Math.floor(currentTime / 1000) : "—"}
+          {currentTime !== null ? Math.floor(currentTime / 1000) : "-"}
         </div>
         <div className="text-xs text-muted-foreground mt-2">
-          {currentTime !== null ? new Date(currentTime).toUTCString() : "—"}
+          {currentTime !== null ? new Date(currentTime).toUTCString() : "-"}
         </div>
       </div>
 
@@ -204,11 +252,18 @@ export function EpochConverterTool() {
               showCopy
               className="font-mono text-sm mb-2"
             />
-            <Button onClick={handleCurrentTime} className="w-full mb-2" variant="primary">
+            <Button onClick={handleTimestampToDate} className="w-full mb-2" variant="primary">
               {t("timestampToHumanDate")}
             </Button>
-            <div className="text-xs text-muted-foreground">
-              {t("timestampSupportHint")}
+            <div className="flex items-start justify-between gap-3 text-xs text-muted-foreground">
+              <span>{t("timestampSupportHint")}</span>
+              {detectedUnit && (
+                <span
+                  className="shrink-0 border border-[var(--color-gray-200)] px-2 py-0.5 font-mono text-[var(--color-gray-950)]"
+                >
+                  {timestampUnitSymbol[detectedUnit]}
+                </span>
+              )}
             </div>
           </div>
 
@@ -384,22 +439,6 @@ export const epochConverterConfig: ToolConfig = {
   description: "Convert between Unix timestamps and human-readable dates",
   category: "converters",
   component: EpochConverterTool,
-  seo: {
-    keywords: [
-      "unix timestamp converter",
-      "epoch time converter",
-      "timestamp to date",
-      "unix time",
-      "epoch to date",
-      "date to timestamp",
-      "milliseconds to date",
-      "unix epoch calculator",
-      "timestamp calculator",
-      "utc timestamp",
-      "iso date converter",
-      "unix time converter",
-    ],
-  },
   sections: [
     {
       title: "What is Unix Timestamp?",
@@ -411,12 +450,12 @@ export const epochConverterConfig: ToolConfig = {
       content: (
         <>
           <p className="text-sm mb-4">
-            Timestamp to date converts seconds since epoch (January 1, 1970) to a JavaScript Date object, which is then formatted as ISO 8601 string. Date to timestamp parses the input string, converts to a Date object, and extracts milliseconds since epoch divided by 1000 for seconds. The tool auto-detects format by digit count.
+            Timestamp to date turns the time since the epoch (January 1, 1970, UTC) into a JavaScript Date and formats it as an ISO 8601 string in UTC. Date to timestamp parses the date, takes its milliseconds since the epoch and divides by 1000 for seconds.
           </p>
 
-          <div className="text-base font-semibold mb-2">Seconds vs Milliseconds</div>
+          <div className="text-base font-semibold mb-2">Seconds, milliseconds, microseconds or nanoseconds</div>
           <p className="text-sm">
-            Unix timestamps are typically represented in seconds, but some systems use milliseconds. This tool automatically detects the format based on the number of digits (10 digits for seconds, 13 for milliseconds).
+            The unit is detected from the size of the number: below 10^11 it is read as seconds (this includes negative and pre-2001 timestamps), below 10^14 as milliseconds, below 10^17 as microseconds, and anything larger as nanoseconds.
           </p>
         </>
       ),
@@ -448,14 +487,18 @@ interface TimeBreakdown {
   seconds: number;
 }
 
-function timestampToDate(timestamp: number | string): string {
-  const num = typeof timestamp === 'string' ? parseInt(timestamp) : timestamp;
+function timestampToDate(timestamp: number): string {
+  // Detect the unit by magnitude: < 1e11 seconds, < 1e14 ms, < 1e17 µs, else ns.
+  // (Values past Number.MAX_SAFE_INTEGER lose digits; use BigInt for exact ns.)
+  const size = Math.abs(timestamp);
+  const milliseconds =
+    size < 1e11 ? timestamp * 1000
+    : size < 1e14 ? timestamp
+    : size < 1e17 ? timestamp / 1e3
+    : timestamp / 1e6;
 
-  // Auto-detect format: 10 digits = seconds, 13 = milliseconds
-  const milliseconds = num.toString().length === 10 ? num * 1000 : num;
-
-  const date = new Date(milliseconds);
-  return date.toISOString();
+  // toISOString() throws a RangeError for dates outside the Date range.
+  return new Date(Math.floor(milliseconds)).toISOString();
 }
 
 function dateToTimestamp(dateStr: string): number {
@@ -515,7 +558,7 @@ results.forEach(result => console.log(result));
 // 2024-01-01T00:00:00.000Z → 1704067200
 //
 // === Current Timestamp ===
-// Current: 1731283200
+// Current: (the current Unix time in seconds)
 //
 // === Seconds Breakdown ===
 // 90061 seconds = 1d 1h 1m 1s

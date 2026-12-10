@@ -287,22 +287,6 @@ export const punycodeConfig: ToolConfig = {
     "Encode and decode Punycode for internationalized domain names (IDN)",
   category: "encoders-decoders",
   component: PunycodeTool,
-  seo: {
-    keywords: [
-      "punycode encoder",
-      "punycode decoder",
-      "punycode converter",
-      "idn converter",
-      "internationalized domain name",
-      "unicode to punycode",
-      "punycode to unicode",
-      "xn-- domain",
-      "punycode online",
-      "idn encoder",
-      "domain name converter",
-      "unicode domain converter",
-    ],
-  },
   sections: [
     {
       title: "What is Punycode?",

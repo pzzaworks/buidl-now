@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "免费在线开发者与 Web3 工具",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "110+ 款免费在线开发者与 Web3 工具，帮你转换、编码、解码、哈希、格式化和校验数据。全部在浏览器中运行，无需注册或安装。",
+    "description": "{count} 款免费在线开发者与 Web3 工具，帮你转换、编码、解码、哈希、格式化和校验数据。全部在浏览器中运行，无需注册或安装。",
     "ogImageAlt": "Buidl Now! - 开发者工具",
     "keywords": "免费开发者工具, 在线开发者工具, Web3 工具, 在线工具, Ethereum 开发者工具, 转换工具, 编码解码, 哈希生成器, JSON 格式化, 代码美化, 免注册浏览器工具, 开发者实用工具"
   },
@@ -34,7 +34,7 @@
     "noMatchesBody": "试试输入工具名称，例如 function selector、keccak、abi、json、base64 或 checksum。",
     "toolNotAvailable": "该工具尚未上线。",
     "breadcrumbHome": "首页",
-    "toolHeadingWithKind": "{name} - 免费 {kind} 工具",
+    "toolHeadingWithKind": "{name} - 免费{kind}工具",
     "relatedTools": "相关工具",
     "sourceCode": "源代码",
     "snippetBadge": "代码片段",
@@ -94,7 +94,7 @@
       },
       {
         "question": "有哪些类别的工具？",
-        "answer": "Buidl Now 提供 110+ 款工具，分为 Web3、转换器、文本、编码器 / 解码器、格式化工具、生成器和实用工具等类别。你可以按类别浏览，或使用首页的搜索框按名称查找特定工具。"
+        "answer": "Buidl Now 提供 {count} 款工具，分为 Web3、转换器、文本、编码器 / 解码器、格式化工具、生成器和实用工具等类别。你可以按类别浏览，或使用首页的搜索框按名称查找特定工具。"
       },
       {
         "question": "Buidl Now 包含哪些 Web3 和 Ethereum 工具？",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "什么是二进制？",
-          "body": "二进制是一种以 2 为底的数字系统，只使用两个数字：0 和 1。在计算机中，文本以二进制数据存储，每个字符由 8 位（1 字节）表示。"
+          "body": "二进制是一种以 2 为底的数字系统，只使用两个数字：0 和 1。在计算机中，文本以字节形式存储，每个字节由 8 位组成。"
         },
         {
           "title": "它是如何工作的？",
-          "body": "二进制编码会把文本字符转换为它们的 ASCII/Unicode 数值，然后以 2 为底（二进制）表示每个数字。每个字符成为一个 8 位字节。例如，'A' 的 ASCII 值为 65，即 0100000……"
+          "body": "编码时先把文本转换为 UTF-8 字节，再把每个字节写成 8 位二进制。'A' 等 ASCII 字符占 1 个字节（65，01000001），其他字符占 2 到 4 个字节，例如常用汉字占 3 个字节。解码时按 8 位一组读取并按 UTF-8 还原文本。"
         },
         {
           "title": "示例场景",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "UUID 生成器",
-      "description": "生成 UUID（v1、v4、v5）",
+      "description": "生成 UUID（v4）",
       "story": [
         {
           "title": "什么是 UUID？",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "输入要解码的二进制（空格可选）...",
       "invalidBinary": "无效的二进制字符串。只允许 0 和 1。",
       "invalidLength": "二进制字符串长度必须是 8 的倍数。",
-      "conversionFailed": "转换失败"
+      "invalidUtf8": "这些字节不是有效的 UTF-8 文本。"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "请输入区块号",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "计算失败",
-      "mappingKeyLabel": "映射键（address 或 uint256）",
       "slotNumberLabel": "存储槽编号",
       "calculate": "计算",
       "reset": "重置",
       "storageSlotLabel": "存储槽",
-      "howToUseLabel": "如何配合 eth_getStorageAt 使用"
+      "howToUseLabel": "如何配合 eth_getStorageAt 使用",
+      "modeMapping": "映射",
+      "modeArray": "动态数组",
+      "keyTypeLabel": "键类型",
+      "mappingKeyValueLabel": "映射键",
+      "nestedKeyLabel": "嵌套键 {n}",
+      "addNestedKey": "添加嵌套键",
+      "removeKey": "移除",
+      "slotAfterKey": "键 {n} 之后的槽",
+      "arraySlotLabel": "数组的存储槽编号",
+      "baseSlotHelp": "十进制槽编号，或上一次计算得到的 0x 槽",
+      "indexLabel": "元素索引",
+      "elementSizeLabel": "元素大小（字节）",
+      "elementSizeHelp": "32：uint256、bytes32。20：address。1：uint8、bool。64 或 96：占 2 或 3 个槽的 struct。",
+      "dataStartLabel": "数据起点：keccak256(slot)",
+      "offsetLabel": "槽内字节偏移（从右侧算起）"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Salt 必须为 32 字节（含 0x 共 66 个字符）",
-      "errorInitCodeHashPrefix": "Init code hash 必须以 0x 开头",
+      "errorSaltBytes": "Salt 必须是 32 字节的十六进制值（0x + 64 位数字），或小于 2^256 的十进制数",
       "errorInitCodeRequired": "Init code 为必填项",
-      "errorInitCodePrefix": "Init code 必须以 0x 开头",
       "errorCalculationFailed": "计算失败",
       "errorMissingVanityInput": "请提供部署者地址和期望前缀",
       "errorPrefixHex": "前缀只能是十六进制字符",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "预测地址",
       "calculationStepsLabel": "计算步骤",
       "formulaLabel": "CREATE2 公式",
-      "deploySolidityLabel": "使用 CREATE2 部署（Solidity）"
+      "deploySolidityLabel": "使用 CREATE2 部署（Solidity）",
+      "errorInitCodeHex": "Init code 必须是 0x 后跟偶数个十六进制数字"
     },
     "cron-generator": {
       "quickPresets": "快速预设",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "所有字段均为必填",
-      "primaryTypeNotFound": "在 types 中未找到主类型 \"{type}\"",
       "calcFailed": "计算失败",
       "domainLabel": "Domain（JSON）",
       "typesLabel": "Types（JSON）",
@@ -2684,7 +2696,11 @@
       "step2": "步骤 2：Message Hash",
       "step3": "步骤 3：最终 EIP-712 哈希",
       "signHint": "这是应由用户钱包签名的哈希",
-      "usageExample": "用法示例（viem）"
+      "usageExample": "用法示例（viem）",
+      "loadSpecExample": "加载 EIP-712 示例",
+      "domainTypeLabel": "域类型 (encodeType)",
+      "typeStringLabel": "类型字符串 (encodeType)",
+      "typeHashLabel": "类型哈希：keccak256(类型字符串)"
     },
     "ens-resolver": {
       "errEnterName": "请输入 ENS 名称",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "实现地址",
       "adminAddressLabel": "管理员地址",
       "storageSlotsLabel": "存储槽",
-      "implementationSlotLabel": "实现：",
-      "adminSlotLabel": "管理员：",
-      "beaconSlotLabel": "Beacon：",
       "explorerLinksLabel": "区块浏览器链接",
-      "viewProxyLink": "在 Etherscan 上查看代理",
-      "viewImplementationLink": "在 Etherscan 上查看实现",
-      "viewAdminLink": "在 Etherscan 上查看管理员",
-      "readImplementationLabel": "使用 viem 读取实现"
+      "readImplementationLabel": "使用 viem 读取实现",
+      "errorRpcUrl": "RPC URL 必须以 https:// 或 http:// 开头",
+      "errorNoCode": "在此 RPC 所在链上，该地址没有合约代码。",
+      "rpcNote": "默认使用公共的以太坊主网 RPC。粘贴其他链的 RPC URL 即可检查该链上的代理。你的浏览器会直接向此 URL 发送请求。",
+      "adminSetHint": "管理员槽已设置：通常是透明代理，只有管理员可以升级。",
+      "adminEmptyHint": "管理员槽为空：常见于 UUPS 代理，其升级逻辑位于实现合约中。",
+      "chainIdLabel": "链 ID：",
+      "beaconNoImplementation": "信标没有返回实现地址。",
+      "beaconAddressLabel": "信标地址",
+      "viewProxyOn": "在 {explorer} 上查看代理",
+      "viewImplementationOn": "在 {explorer} 上查看实现",
+      "viewAdminOn": "在 {explorer} 上查看管理员",
+      "viewBeaconOn": "在 {explorer} 上查看信标"
     },
     "punycode": {
       "conversionFailed": "转换失败",
@@ -3532,7 +3554,6 @@
       "words": "单词数"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "解码消息失败",
       "unknownPanicCode": "未知的 panic code",
       "customError": "自定义错误",
       "errEnterRevertData": "请输入 revert 数据",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "RPC 错误：",
       "errTxNotFound": "未找到交易",
       "errTxSucceededNoRevert": "交易成功 - 无 revert 数据",
-      "errCouldNotDecodeRevert": "无法解码 revert 原因",
       "errCouldNotRetrieveRevert": "无法从交易中获取 revert 原因",
       "errFailedToFetchTx": "获取交易数据失败",
       "inputMethod": "输入方式",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity 有三种主要错误类型：",
       "errorTypeRequire": "返回带自定义消息的 Error(string)",
       "errorTypeCustom": "带参数的自定义错误（更节省 gas）",
-      "errorTypePanic": "系统错误，如溢出、除以零、数组越界"
+      "errorTypePanic": "系统错误，如溢出、除以零、数组越界",
+      "errorAbiLabel": "错误签名或 ABI（可选）",
+      "errorAbiHelp": "解码自定义错误：每行一个签名，例如 error Unauthorized(address caller)，或 JSON ABI",
+      "rpcPrivacyNote": "你的浏览器会直接向此 RPC URL 发送请求。",
+      "errReplayDidNotRevert": "交易失败了，但用 eth_call 重放时没有回滚。失败可能取决于其所在区块内的状态。",
+      "replayNote": "已在区块 {block} 之后的状态上用 eth_call 重放",
+      "emptyRevert": "调用在没有数据的情况下回滚：不带消息的 revert() 或 require()，或者 RPC 没有返回数据。",
+      "decodedArguments": "参数",
+      "errInvalidRpcUrl": "请输入以 https:// 或 http:// 开头的有效 RPC URL",
+      "errInvalidTxHash": "交易哈希是 0x 后跟 64 个十六进制数字"
     },
     "rot13": {
       "inputLabel": "输入文本",
@@ -4058,15 +4087,6 @@
         "primary": "免费在线工具",
         "fallback": "在线开发者工具"
       }
-    },
-    "actionPhrases": {
-      "converters": "转换和变换数据",
-      "text": "转换和分析文本",
-      "encoders-decoders": "编码和解码数据",
-      "formatters": "格式化、美化和验证",
-      "generators": "生成",
-      "web3": "构建、调试和检查链上数据",
-      "utilities": "计算、查询和检查"
     },
     "closing": "免费在线工具，在你的浏览器中运行，无需注册，数据不会离开你的设备。",
     "keywordAngles": {

@@ -337,22 +337,6 @@ export const boxShadowGeneratorConfig: ToolConfig = {
   description: "Create CSS box-shadow with visual controls and multiple shadows",
   category: "generators",
   component: BoxShadowGeneratorTool,
-  seo: {
-    keywords: [
-      "box shadow generator",
-      "css box shadow",
-      "shadow generator",
-      "css shadow tool",
-      "box shadow maker",
-      "css shadow generator",
-      "drop shadow css",
-      "shadow css code",
-      "box shadow online",
-      "css shadow creator",
-      "multiple box shadows",
-      "inset shadow generator",
-    ],
-  },
   sections: [
     {
       title: "What is CSS Box Shadow?",

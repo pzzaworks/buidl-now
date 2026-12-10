@@ -19,3 +19,8 @@ export function languageAlternates(pathname = ""): Record<string, string> {
   map["x-default"] = localeUrl(defaultLocale, pathname);
   return map;
 }
+
+// The tool the home page shows before the visitor picks one. Shared by the
+// home page and the locale layout, which ships that tool's strings with the
+// page so the home page renders it without fetching anything.
+export const homeToolId = "function-selector";

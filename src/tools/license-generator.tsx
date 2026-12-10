@@ -546,22 +546,6 @@ export const licenseGeneratorConfig: ToolConfig = {
   description: "Generate open source license files for your projects",
   category: "generators",
   component: LicenseGeneratorTool,
-  seo: {
-    keywords: [
-      "license generator",
-      "open source license",
-      "mit license generator",
-      "apache license",
-      "gpl license",
-      "bsd license",
-      "license creator",
-      "software license",
-      "license maker",
-      "license template",
-      "github license",
-      "project license",
-    ],
-  },
   sections: [
     {
       title: "What is an Open Source License?",

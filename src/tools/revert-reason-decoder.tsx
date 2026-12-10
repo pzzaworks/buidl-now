@@ -5,50 +5,31 @@ import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  decodeRevertData,
+  errorStringSelector,
+  lookupRevertData,
+  normalizeRevertData,
+  panicCodeHex,
+  panicCodes,
+  panicSelector,
+  parseErrorAbi,
+  RpcLookupError,
+  type DecodedRevert,
+} from "@/lib/web3/revert-reason";
 import { ToolConfig } from "@/types/tool";
 
-interface DecodedError {
-  selector: string;
-  errorName?: string;
-  signature?: string;
-  decodedMessage?: string;
-  rawData?: string;
-  isPanic?: boolean;
-  panicCode?: string;
-  panicDescription?: string;
-  isCustomError?: boolean;
-  parameters?: Array<{
-    name: string;
-    type: string;
-    value: string;
-  }>;
+const commonErrors = [
+  { selector: errorStringSelector, name: "Error", signature: "Error(string)" },
+  { selector: panicSelector, name: "Panic", signature: "Panic(uint256)" },
+];
+
+interface DecodeOutcome {
+  decoded: DecodedRevert;
+  rawData: string;
+  /** Block whose transaction was replayed (transaction mode only). */
+  replayedBlock?: bigint;
 }
-
-// Common error signatures from 4byte directory
-const commonErrors: Record<string, { name: string; signature: string }> = {
-  "0x08c379a0": {
-    name: "Error",
-    signature: "Error(string)",
-  },
-  "0x4e487b71": {
-    name: "Panic",
-    signature: "Panic(uint256)",
-  },
-};
-
-// Panic codes from Solidity
-const panicCodes: Record<string, string> = {
-  "0x00": "Generic panic",
-  "0x01": "Assert failed",
-  "0x11": "Arithmetic overflow/underflow",
-  "0x12": "Division or modulo by zero",
-  "0x21": "Invalid enum value",
-  "0x22": "Invalid storage byte array access",
-  "0x31": "Pop on empty array",
-  "0x32": "Array index out of bounds",
-  "0x41": "Out of memory",
-  "0x51": "Invalid internal function call",
-};
 
 export function RevertReasonDecoderTool() {
   const t = useTranslations("toolUI.revert-reason-decoder");
@@ -56,242 +37,102 @@ export function RevertReasonDecoderTool() {
   const [revertData, setRevertData] = useState("");
   const [txHash, setTxHash] = useState("");
   const [rpcUrl, setRpcUrl] = useState("");
-  const [decoded, setDecoded] = useState<DecodedError | null>(null);
+  const [abiText, setAbiText] = useState("");
+  const [outcome, setOutcome] = useState<DecodeOutcome | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const decodeHexString = (hex: string): string => {
-    try {
-      // Remove 0x prefix if present
-      const cleanHex = hex.startsWith("0x") ? hex.slice(2) : hex;
-
-      // Convert hex to bytes
-      const bytes = [];
-      for (let i = 0; i < cleanHex.length; i += 2) {
-        bytes.push(parseInt(cleanHex.substr(i, 2), 16));
-      }
-
-      // Convert bytes to string, filtering out non-printable characters
-      let result = "";
-      for (let i = 0; i < bytes.length; i++) {
-        if (bytes[i] >= 32 && bytes[i] <= 126) {
-          result += String.fromCharCode(bytes[i]);
-        }
-      }
-
-      return result;
-    } catch (e) {
-      return "";
-    }
-  };
-
-  const decodeErrorData = (data: string): DecodedError | null => {
-    if (!data || data.length < 10) {
-      return null;
-    }
-
-    // Ensure 0x prefix
-    const errorData = data.startsWith("0x") ? data : `0x${data}`;
-
-    // Extract selector (first 4 bytes)
-    const selector = errorData.slice(0, 10);
-
-    const result: DecodedError = {
-      selector,
-      rawData: errorData,
-    };
-
-    // Check if it's a known error
-    const knownError = commonErrors[selector];
-    if (knownError) {
-      result.errorName = knownError.name;
-      result.signature = knownError.signature;
-
-      // Decode based on error type
-      if (selector === "0x08c379a0") {
-        // Error(string) - Standard revert with message
-        try {
-          // Skip selector (10 chars) and first 32 bytes (offset), get the length
-          const dataWithoutSelector = errorData.slice(10);
-
-          // The actual string data starts after offset and length
-          // This is a simplified decoder - for production use a proper ABI decoder
-          const stringHex = dataWithoutSelector.slice(128); // Skip offset (64) + length (64)
-          result.decodedMessage = decodeHexString(stringHex);
-        } catch (e) {
-          result.decodedMessage = t("failedToDecodeMessage");
-        }
-      } else if (selector === "0x4e487b71") {
-        // Panic(uint256)
-        result.isPanic = true;
-        const panicCodeHex = errorData.slice(10);
-        const shortCode = "0x" + panicCodeHex.slice(-2);
-        result.panicCode = shortCode;
-        result.panicDescription = panicCodes[shortCode] || t("unknownPanicCode");
-      }
-    } else {
-      // Custom error or unknown
-      result.isCustomError = true;
-      result.errorName = t("customError");
-    }
-
-    return result;
+  const clearOutput = () => {
+    setError("");
+    setOutcome(null);
   };
 
   const handleDecodeHex = () => {
-    setError("");
-    setDecoded(null);
-
-    if (!revertData) {
+    clearOutput();
+    if (!revertData.trim()) {
       setError(t("errEnterRevertData"));
       return;
     }
 
+    let data: `0x${string}`;
     try {
-      const result = decodeErrorData(revertData);
-      if (result) {
-        setDecoded(result);
-      } else {
-        setError(t("errInvalidRevertDataFormat"));
-      }
+      data = normalizeRevertData(revertData);
+    } catch (e) {
+      setError(`${t("errInvalidRevertDataFormat")}: ${e instanceof Error ? e.message : ""}`);
+      return;
+    }
+
+    try {
+      setOutcome({ decoded: decodeRevertData(data, parseErrorAbi(abiText)), rawData: data });
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errFailedToDecodeRevertData"));
     }
   };
 
   const handleDecodeTx = async () => {
-    setError("");
-    setDecoded(null);
-
-    if (!txHash) {
+    clearOutput();
+    if (!txHash.trim()) {
       setError(t("errEnterTxHash"));
       return;
     }
-
-    if (!rpcUrl) {
+    if (!rpcUrl.trim()) {
       setError(t("errEnterRpcUrl"));
       return;
     }
 
     setLoading(true);
-
     try {
-      // Call eth_getTransactionReceipt
-      const response = await fetch(rpcUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          method: "eth_getTransactionReceipt",
-          params: [txHash],
-          id: 1,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (data.error) {
-        setError(`${t("rpcErrorPrefix")} ${data.error.message}`);
-        setLoading(false);
-        return;
-      }
-
-      const receipt = data.result;
-
-      if (!receipt) {
-        setError(t("errTxNotFound"));
-        setLoading(false);
-        return;
-      }
-
-      if (receipt.status === "0x1") {
+      const errorAbi = parseErrorAbi(abiText);
+      const lookup = await lookupRevertData(rpcUrl, txHash);
+      if (lookup.status === "succeeded") {
         setError(t("errTxSucceededNoRevert"));
-        setLoading(false);
-        return;
-      }
-
-      // Try to get revert reason using eth_call
-      const txResponse = await fetch(rpcUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          method: "eth_getTransactionByHash",
-          params: [txHash],
-          id: 2,
-        }),
-      });
-
-      const txData = await txResponse.json();
-      const tx = txData.result;
-
-      if (tx) {
-        // Try to replay transaction to get revert reason
-        const callResponse = await fetch(rpcUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            method: "eth_call",
-            params: [
-              {
-                from: tx.from,
-                to: tx.to,
-                data: tx.input,
-                value: tx.value,
-                gas: tx.gas,
-              },
-              receipt.blockNumber,
-            ],
-            id: 3,
-          }),
+      } else if (lookup.status === "replayDidNotRevert") {
+        setError(t("errReplayDidNotRevert"));
+      } else if (lookup.status === "noRevertData") {
+        setError(lookup.message ? `${t("errCouldNotRetrieveRevert")} (${lookup.message})` : t("errCouldNotRetrieveRevert"));
+      } else {
+        setOutcome({
+          decoded: decodeRevertData(lookup.data, errorAbi),
+          rawData: lookup.data,
+          replayedBlock: lookup.blockNumber > 0n ? lookup.blockNumber - 1n : 0n,
         });
-
-        const callData = await callResponse.json();
-
-        if (callData.error && callData.error.data) {
-          const revertHex = callData.error.data;
-          const result = decodeErrorData(revertHex);
-          if (result) {
-            setDecoded(result);
-          } else {
-            setError(t("errCouldNotDecodeRevert"));
-          }
-        } else {
-          setError(t("errCouldNotRetrieveRevert"));
-        }
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errFailedToFetchTx"));
+      setError(lookupErrorMessage(e));
     } finally {
       setLoading(false);
     }
+  };
+
+  const lookupErrorMessage = (e: unknown): string => {
+    if (e instanceof RpcLookupError) {
+      if (e.code === "invalidRpcUrl") return t("errInvalidRpcUrl");
+      if (e.code === "invalidTxHash") return t("errInvalidTxHash");
+      if (e.code === "txNotFound") return t("errTxNotFound");
+      return `${t("rpcErrorPrefix")} ${e.message}`;
+    }
+    return e instanceof Error ? e.message : t("errFailedToFetchTx");
   };
 
   const handleReset = () => {
     setRevertData("");
     setTxHash("");
     setRpcUrl("");
-    setDecoded(null);
-    setError("");
+    setAbiText("");
+    clearOutput();
   };
+
+  const decoded = outcome?.decoded;
 
   return (
     <div className="space-y-6">
-      {/* Input Mode Selection */}
       <div>
         <div className="text-sm font-medium mb-2">{t("inputMethod")}</div>
         <div className="grid grid-cols-2 gap-2">
           <Button
             onClick={() => {
               setInputMode("hex");
-              handleReset();
+              clearOutput();
             }}
             variant={inputMode === "hex" ? "primary" : "secondary"}
             className="h-auto p-3 flex flex-col items-start justify-start"
@@ -302,7 +143,7 @@ export function RevertReasonDecoderTool() {
           <Button
             onClick={() => {
               setInputMode("tx");
-              handleReset();
+              clearOutput();
             }}
             variant={inputMode === "tx" ? "primary" : "secondary"}
             className="h-auto p-3 flex flex-col items-start justify-start"
@@ -313,29 +154,17 @@ export function RevertReasonDecoderTool() {
         </div>
       </div>
 
-      {/* Input Fields */}
       {inputMode === "hex" ? (
-        <div>
-          <Textarea
-            label={t("revertDataHex")}
-            value={revertData}
-            onChange={(e) => {
-              setRevertData(e.target.value);
-              setError("");
-              setDecoded(null);
-            }}
-            placeholder="0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000..."
-            className="font-mono text-sm min-h-[120px]"
-          />
-          <div className="flex gap-2 mt-2">
-            <Button onClick={handleDecodeHex} variant="primary" className="flex-1">
-              {t("decodeRevertData")}
-            </Button>
-            <Button onClick={handleReset}>
-              {t("reset")}
-            </Button>
-          </div>
-        </div>
+        <Textarea
+          label={t("revertDataHex")}
+          value={revertData}
+          onChange={(e) => {
+            setRevertData(e.target.value);
+            clearOutput();
+          }}
+          placeholder="0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000..."
+          className="font-mono text-sm min-h-[120px]"
+        />
       ) : (
         <div className="space-y-3">
           <Input
@@ -343,8 +172,7 @@ export function RevertReasonDecoderTool() {
             value={txHash}
             onChange={(e) => {
               setTxHash(e.target.value);
-              setError("");
-              setDecoded(null);
+              clearOutput();
             }}
             placeholder="0x..."
             className="font-mono text-sm"
@@ -354,81 +182,95 @@ export function RevertReasonDecoderTool() {
             value={rpcUrl}
             onChange={(e) => {
               setRpcUrl(e.target.value);
-              setError("");
-              setDecoded(null);
+              clearOutput();
             }}
             placeholder="https://eth-mainnet.g.alchemy.com/v2/..."
             className="font-mono text-sm"
           />
-          <div className="flex gap-2">
-            <Button
-              onClick={handleDecodeTx}
-              variant="primary"
-              className="flex-1"
-              disabled={loading}
-            >
-              {loading ? t("fetching") : t("fetchAndDecode")}
-            </Button>
-            <Button onClick={handleReset} disabled={loading}>
-              {t("reset")}
-            </Button>
-          </div>
+          <div className="text-xs text-muted-foreground">{t("rpcPrivacyNote")}</div>
         </div>
       )}
 
-      {/* Error Message */}
+      <div>
+        <Textarea
+          label={t("errorAbiLabel")}
+          value={abiText}
+          onChange={(e) => {
+            setAbiText(e.target.value);
+            clearOutput();
+          }}
+          placeholder="error InsufficientBalance(uint256 available, uint256 required)"
+          className="font-mono text-sm min-h-[80px]"
+        />
+        <div className="mt-1 text-xs text-muted-foreground">{t("errorAbiHelp")}</div>
+      </div>
+
+      <div className="flex gap-2">
+        {inputMode === "hex" ? (
+          <Button onClick={handleDecodeHex} variant="primary" className="flex-1">
+            {t("decodeRevertData")}
+          </Button>
+        ) : (
+          <Button onClick={handleDecodeTx} variant="primary" className="flex-1" disabled={loading}>
+            {loading ? t("fetching") : t("fetchAndDecode")}
+          </Button>
+        )}
+        <Button onClick={handleReset} disabled={loading}>
+          {t("reset")}
+        </Button>
+      </div>
+
       {error && (
         <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
-          <div className="text-sm font-medium">{t("errorPrefix")} {error}</div>
+          <div className="text-sm font-medium break-words">{t("errorPrefix")} {error}</div>
         </div>
       )}
 
-      {/* Decoded Results */}
-      {decoded && (
+      {outcome && decoded && (
         <div className="space-y-4">
           <div className="text-sm font-medium text-[var(--color-green-500)] border-b border-green-500/30 pb-2">
             {t("decodedError")}
           </div>
 
-          <Input
-            label={t("errorSelector")}
-            value={decoded.selector}
-            readOnly
-            showCopy
-            className="font-mono text-sm bg-[var(--color-gray-0)]"
-          />
+          {outcome.replayedBlock !== undefined && (
+            <div className="text-xs text-muted-foreground">
+              {t("replayNote", { block: outcome.replayedBlock.toString() })}
+            </div>
+          )}
 
-          {decoded.errorName && (
+          {decoded.kind === "empty" ? (
+            <div className="p-3 rounded-[12px] border border-yellow-500/30 bg-yellow-500/5 text-sm text-yellow-400">
+              {t("emptyRevert")}
+            </div>
+          ) : (
             <Input
-              label={t("errorName")}
-              value={decoded.errorName}
+              label={t("errorSelector")}
+              value={decoded.selector}
               readOnly
               showCopy
               className="font-mono text-sm bg-[var(--color-gray-0)]"
             />
           )}
 
-          {decoded.signature && (
-            <Input
-              label={t("errorSignature")}
-              value={decoded.signature}
-              readOnly
-              showCopy
-              className="font-mono text-sm bg-[var(--color-gray-0)]"
-            />
+          {decoded.kind === "error" && (
+            <>
+              <Input
+                label={t("errorSignature")}
+                value="Error(string)"
+                readOnly
+                className="font-mono text-sm bg-[var(--color-gray-0)]"
+              />
+              <Textarea
+                label={t("decodedMessage")}
+                value={decoded.message}
+                readOnly
+                showCopy
+                className="font-mono text-sm bg-[var(--color-gray-0)] min-h-[80px]"
+              />
+            </>
           )}
 
-          {decoded.decodedMessage && (
-            <Textarea
-              label={t("decodedMessage")}
-              value={decoded.decodedMessage}
-              readOnly
-              showCopy
-              className="font-mono text-sm bg-[var(--color-gray-0)] min-h-[80px]"
-            />
-          )}
-
-          {decoded.isPanic && (
+          {decoded.kind === "panic" && (
             <div className="p-4 rounded-[12px] border border-red-500/30 bg-red-500/5">
               <div className="text-sm font-medium text-[var(--color-red-500)] mb-2">
                 {t("panicErrorDetected")}
@@ -437,34 +279,67 @@ export function RevertReasonDecoderTool() {
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground">{t("codeLabel")}</span>
                   <span className="font-mono text-sm text-[var(--color-red-500)]">
-                    {decoded.panicCode}
+                    {panicCodeHex(decoded.code)}
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <span className="text-xs text-muted-foreground shrink-0">
-                    {t("descriptionLabel")}
-                  </span>
+                  <span className="text-xs text-muted-foreground shrink-0">{t("descriptionLabel")}</span>
                   <span className="text-sm text-[var(--color-red-500)]">
-                    {decoded.panicDescription}
+                    {decoded.description ?? t("unknownPanicCode")}
                   </span>
                 </div>
               </div>
             </div>
           )}
 
-          {decoded.isCustomError && (
-            <div className="p-3 rounded-[12px] border border-yellow-500/30 bg-yellow-500/5">
-              <div className="text-sm text-yellow-400">
-                {t("customErrorInfo")}{" "}
-                <code className="px-1 py-0.5 rounded-[12px] bg-[var(--color-gray-0)]">{decoded.selector}</code>
+          {decoded.kind === "custom" &&
+            (decoded.decoded ? (
+              <>
+                <Input
+                  label={t("errorName")}
+                  value={decoded.decoded.name}
+                  readOnly
+                  showCopy
+                  className="font-mono text-sm bg-[var(--color-gray-0)]"
+                />
+                <Input
+                  label={t("errorSignature")}
+                  value={decoded.decoded.signature}
+                  readOnly
+                  showCopy
+                  className="font-mono text-sm bg-[var(--color-gray-0)]"
+                />
+                {decoded.decoded.args.length > 0 && (
+                  <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
+                    <div className="text-sm font-medium mb-2">{t("decodedArguments")}</div>
+                    <div className="space-y-2">
+                      {decoded.decoded.args.map((arg, index) => (
+                        <div key={index} className="font-mono text-xs break-all">
+                          <span className="text-muted-foreground">
+                            {arg.type}
+                            {arg.name ? ` ${arg.name}` : ""}:
+                          </span>{" "}
+                          {arg.value}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="p-3 rounded-[12px] border border-yellow-500/30 bg-yellow-500/5">
+                <div className="text-sm font-medium text-yellow-400 mb-1">{t("customError")}</div>
+                <div className="text-sm text-yellow-400">
+                  {t("customErrorInfo")}{" "}
+                  <code className="px-1 py-0.5 rounded-[12px] bg-[var(--color-gray-0)]">{decoded.selector}</code>
+                </div>
               </div>
-            </div>
-          )}
+            ))}
 
-          {decoded.rawData && (
+          {outcome.rawData !== "0x" && (
             <Textarea
               label={t("rawRevertData")}
-              value={decoded.rawData}
+              value={outcome.rawData}
               readOnly
               showCopy
               className="font-mono text-xs bg-[var(--color-gray-0)] min-h-[100px]"
@@ -473,42 +348,38 @@ export function RevertReasonDecoderTool() {
         </div>
       )}
 
-      {/* Common Error Reference */}
       <div className="space-y-3">
         <div className="text-sm font-medium text-blue-400 border-b border-blue-500/30 pb-2">
           {t("commonErrorSelectors")}
         </div>
         <div className="space-y-2">
-          {Object.entries(commonErrors).map(([selector, info]) => (
+          {commonErrors.map((info) => (
             <div
-              key={selector}
+              key={info.selector}
               className="p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)] text-sm"
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="font-mono text-blue-400">{selector}</span>
+                <span className="font-mono text-blue-400">{info.selector}</span>
                 <span className="text-xs text-muted-foreground">{info.name}</span>
               </div>
-              <div className="font-mono text-xs text-muted-foreground">
-                {info.signature}
-              </div>
+              <div className="font-mono text-xs text-muted-foreground">{info.signature}</div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Panic Codes Reference */}
       <div className="space-y-3">
         <div className="text-sm font-medium text-blue-400 border-b border-blue-500/30 pb-2">
           {t("panicCodesReference")}
         </div>
         <div className="grid gap-2 max-h-[300px] overflow-y-auto pr-2">
-          {Object.entries(panicCodes).map(([code, description]) => (
+          {panicCodes.map(({ code, description }) => (
             <div
               key={code}
               className="p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)] text-sm"
             >
               <div className="flex items-start gap-3">
-                <span className="font-mono text-[var(--color-red-500)] shrink-0">{code}</span>
+                <span className="font-mono text-[var(--color-red-500)] shrink-0">{panicCodeHex(code)}</span>
                 <span className="text-muted-foreground">{description}</span>
               </div>
             </div>
@@ -516,7 +387,6 @@ export function RevertReasonDecoderTool() {
         </div>
       </div>
 
-      {/* Info Box */}
       <div className="p-4 rounded-[12px] border border-blue-500/30 bg-blue-500/5">
         <div className="text-sm text-blue-400 space-y-2">
           <div>
@@ -545,113 +415,66 @@ export const revertReasonDecoderConfig: ToolConfig = {
   description: "Decode Ethereum transaction revert reasons and error messages",
   category: "web3",
   component: RevertReasonDecoderTool,
-  codeSnippet: `// Decode revert reasons from failed transactions
+  codeSnippet: `// npm install viem
 
-// Common error selectors
-const ERROR_SELECTOR = "0x08c379a0"; // Error(string)
-const PANIC_SELECTOR = "0x4e487b71"; // Panic(uint256)
+import { decodeErrorResult, parseAbi } from 'viem';
 
-function decodeRevertReason(errorData: string): string {
-  const selector = errorData.slice(0, 10);
+// Error(string) and Panic(uint256) are built in; add your contract's custom errors.
+const abi = parseAbi([
+  'error InsufficientBalance(uint256 available, uint256 required)',
+]);
 
-  if (selector === ERROR_SELECTOR) {
-    // Error(string) - decode the string message
-    const dataWithoutSelector = errorData.slice(10);
-    // Skip offset (64 chars) and length (64 chars)
-    const messageHex = dataWithoutSelector.slice(128);
-
-    // Convert hex to string
-    const bytes = [];
-    for (let i = 0; i < messageHex.length; i += 2) {
-      const byte = parseInt(messageHex.substr(i, 2), 16);
-      if (byte >= 32 && byte <= 126) {
-        bytes.push(String.fromCharCode(byte));
-      }
-    }
-    return bytes.join("");
-  }
-
-  if (selector === PANIC_SELECTOR) {
-    // Panic(uint256) - decode the panic code
-    const panicCode = "0x" + errorData.slice(-2);
-    const panicCodes: Record<string, string> = {
-      "0x01": "Assert failed",
-      "0x11": "Arithmetic overflow/underflow",
-      "0x12": "Division by zero",
-      "0x32": "Array index out of bounds"
-    };
-    return panicCodes[panicCode] || "Unknown panic";
-  }
-
-  return "Custom error: " + selector;
-}
-
-// Example usage
-const revertData = "0x08c379a00000000000000000000000000000000000000000000000000000000000000020...";
-console.log(decodeRevertReason(revertData));
-`,
-  seo: {
-    keywords: [
-      "revert reason decoder",
-      "ethereum error decoder",
-      "decode revert",
-      "solidity error decoder",
-      "panic code",
-      "custom error decoder",
-      "transaction failed",
-      "decode error message",
-    ],
-  },
+// revert("Not enough Ether provided.") from the Solidity docs
+const { errorName, args } = decodeErrorResult({
+  abi,
+  data:
+    '0x08c379a0' +
+    '0000000000000000000000000000000000000000000000000000000000000020' +
+    '000000000000000000000000000000000000000000000000000000000000001a' +
+    '4e6f7420656e6f7567682045746865722070726f76696465642e000000000000',
+});
+// errorName: 'Error', args: ['Not enough Ether provided.']`,
   sections: [
     {
       title: "What are Revert Reasons?",
       content:
-        "When a transaction fails on Ethereum, it reverts with an error message. This error is encoded as hex data. Common error types include require() messages, custom errors, and panic codes from system failures.",
+        "When a call reverts, the EVM returns revert data: a 4-byte selector plus ABI-encoded arguments. require and revert with a message return Error(string), assert and checked arithmetic return Panic(uint256) with a code, and custom errors return their own selector.",
     },
     {
       title: "How does it work?",
       content: (
         <>
           <h4 className="text-base font-semibold mb-2">Error Types</h4>
-          <p className="text-sm mb-4">require() errors return Error(string) with a message. Custom errors are more gas-efficient but need the ABI to decode. Panic errors indicate system failures like overflow, division by zero, or array bounds violations.</p>
+          <p className="text-sm mb-4">Error(string) messages and Panic codes decode without an ABI. Custom errors need their signature: paste it, or the contract ABI, to decode their arguments. In transaction mode the failed transaction is replayed with eth_call over the RPC URL you enter.</p>
         </>
       ),
     },
   ],
   examples: [
     {
-      title: "Require Message - Insufficient Balance",
-      content: `0x08c379a000000000000000000000000000000000000000000000000000000000
-→ 'Insufficient token balance' (Uniswap router revert)`,
+      title: "Error(string) from the Solidity docs",
+      content: `0x08c379a0
+0000000000000000000000000000000000000000000000000000000000000020
+000000000000000000000000000000000000000000000000000000000000001a
+4e6f7420656e6f7567682045746865722070726f76696465642e000000000000
+→ "Not enough Ether provided."`,
       type: "code",
     },
     {
-      title: "Panic Code 0x11 - Arithmetic Overflow",
-      content: `0x4e487b710000000000000000000000000000000000000000000000000000000000
-→ Arithmetic overflow/underflow (Compound example)`,
-      type: "code",
-    },
-    {
-      title: "Custom Error - InsufficientLiquidity",
-      content: `0x0901f85f → Custom error selector (Uniswap V3)
-Requires contract ABI to decode parameters`,
-      type: "code",
-    },
-    {
-      title: "Actual Failed TX Example",
-      content: `TX: 0x123abc...
-→ Extract revert data from block explorer and decode`,
+      title: "Panic code 0x11: arithmetic overflow",
+      content: `0x4e487b710000000000000000000000000000000000000000000000000000000000000011
+→ Panic(0x11): arithmetic overflow or underflow outside an unchecked block`,
       type: "code",
     },
   ],
   references: [
     {
-      title: "Solidity Errors",
-      url: "https://docs.soliditylang.org/en/latest/control-structures.html#error-handling-assert-require-revert-and-exceptions",
+      title: "Solidity: Panic via assert and Error via require",
+      url: "https://docs.soliditylang.org/en/latest/control-structures.html#panic-via-assert-and-error-via-require",
     },
     {
-      title: "4byte Directory",
-      url: "https://www.4byte.directory/",
+      title: "viem: decodeErrorResult",
+      url: "https://viem.sh/docs/contract/decodeErrorResult",
     },
   ],
 };

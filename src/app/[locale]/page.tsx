@@ -1,7 +1,19 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Children, isValidElement, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  Children,
+  isValidElement,
+  startTransition,
+  Suspense,
+  use,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import clsx from "clsx";
 import {
   AnimatePresence,
@@ -11,24 +23,41 @@ import {
   useTransform,
 } from "framer-motion";
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import { NextIntlClientProvider, useLocale, useMessages, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BuidlWordmark } from "@/components/buidl-wordmark";
 import { useHydrationSafeReducedMotion } from "@/lib/reduced-motion";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { Code } from "@/components/ui/code";
 import {
   FaqStructuredData,
-  OrganizationStructuredData,
   WebsiteStructuredData,
 } from "@/components/structured-data";
 import { type FaqItem } from "@/lib/homepage-faq";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { tools } from "@/lib/tools-list";
 import { externalLinkRel } from "@/lib/seo";
-import { getToolById } from "@/tools";
+import {
+  hasToolLoader,
+  isToolConfigLoaded,
+  loadedToolConfig,
+  loadToolConfig,
+} from "@/lib/tool-loaders";
+import {
+  isToolMessages,
+  pickToolMessages,
+  withToolMessages,
+  type ToolMessages,
+} from "@/i18n/client-messages";
+import { homeToolId } from "@/lib/site";
+import { creatorName, creatorUrl } from "@/lib/entities";
 import { copyrightYear, PzzaworksLogo, studioUrl } from "@/components/copyright";
 import { type Tool } from "@/types/tools";
+import { type ToolConfig } from "@/types/tool";
+
+// The code view pulls in a syntax highlighter; it loads on its own, after the
+// page, and still renders on the server.
+const Code = dynamic(() => import("@/components/ui/code").then((module) => module.Code));
 
 interface SiteAction {
   external?: boolean;
@@ -62,7 +91,15 @@ interface ToolCategoryOption {
 interface HomePageClientProps {
   includeSiteStructuredData?: boolean;
   initialSelectedToolId?: string;
+  /** Strings of `initialSelectedToolId`, sent by the tool page (the layout only ships the home tool's). */
+  initialToolMessages?: ToolMessages;
   routeMode?: "home" | "tool";
+  /** Hand-written H1 of `initialSelectedToolId` in this locale (from its guide). */
+  toolHeading?: string;
+  /** Path of the category hub of `initialSelectedToolId` in this locale, for the breadcrumb. */
+  categoryHref?: string;
+  /** Server-rendered guide of `initialSelectedToolId`, shown below the tool on its own page. */
+  toolGuide?: ReactNode;
 }
 
 const monoStyle: CSSProperties = {
@@ -73,7 +110,7 @@ const sansStyle: CSSProperties = {
   fontFamily: 'var(--font-chakra-petch), "Chakra Petch", sans-serif',
 };
 
-const defaultToolId = "function-selector";
+const defaultToolId = homeToolId;
 
 const githubUrl = "https://github.com/pzzaworks/buidl-now";
 
@@ -551,20 +588,103 @@ function RevealSection({
   );
 }
 
+// Strings of tools fetched for in-place switching, per locale and tool. Cached
+// promises so hovering, focusing and clicking a tool share one request.
+const toolMessageRequests = new Map<string, Promise<ToolMessages>>();
+
+function fetchToolMessages(locale: string, toolId: string): Promise<ToolMessages> {
+  const key = `${locale}/${toolId}`;
+  let request = toolMessageRequests.get(key);
+  if (!request) {
+    request = fetch(
+      `/api/tool-messages/${encodeURIComponent(locale)}/${encodeURIComponent(toolId)}`,
+    )
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Tool strings for ${key} failed to load (${response.status})`);
+        }
+        return response.json();
+      })
+      .then((body: unknown) => {
+        if (!isToolMessages(body)) {
+          throw new Error(`Tool strings for ${key} have an unexpected shape`);
+        }
+        return body;
+      })
+      .catch((error: unknown) => {
+        // Allow a retry on the next attempt instead of caching the failure.
+        toolMessageRequests.delete(key);
+        throw error;
+      });
+    toolMessageRequests.set(key, request);
+  }
+  return request;
+}
+
+/** Starts loading a tool's module and, when it shows code, the code view. */
+function loadToolModule(toolId: string): Promise<ToolConfig | undefined> {
+  return loadToolConfig(toolId).then(async (config) => {
+    if (config?.codeSnippet) {
+      await import("@/components/ui/code");
+    }
+    return config;
+  });
+}
+
+/**
+ * Renders `children` with the config (component, code snippet, sections) of one
+ * tool. Each tool is its own chunk (src/lib/tool-loaders.ts): until it has loaded
+ * this suspends. Picking a tool loads it before switching, so a switch renders
+ * without suspending; see `withToolConfig` in HomePageClient for the boundaries.
+ */
+function WithToolConfig({
+  toolId,
+  children,
+}: {
+  toolId: string;
+  children: (config: ToolConfig | undefined) => ReactNode;
+}) {
+  const config = isToolConfigLoaded(toolId)
+    ? loadedToolConfig(toolId)
+    : use(loadToolConfig(toolId));
+  return <>{children(config)}</>;
+}
+
+// In the browser, start loading the tool the page opens with (the tool of a
+// /tools/<id> page, otherwise the home tool) as soon as this module runs, in
+// parallel with hydration rather than when hydration reaches the tool.
+if (typeof window !== "undefined") {
+  const toolPath = /\/tools\/([^/]+)\/?$/.exec(window.location.pathname);
+  const pageToolId = toolPath ? decodeURIComponent(toolPath[1]) : homeToolId;
+  if (hasToolLoader(pageToolId)) {
+    loadToolConfig(pageToolId).catch(() => {});
+  }
+}
+
 export function HomePageClient({
   includeSiteStructuredData = true,
   initialSelectedToolId,
+  initialToolMessages,
   routeMode = "home",
+  toolHeading,
+  categoryHref,
+  toolGuide,
 }: HomePageClientProps) {
   const t = useTranslations("home");
   const tNav = useTranslations("nav");
   const tCat = useTranslations("categories");
   const tKind = useTranslations("categoryKinds");
   const tFaq = useTranslations("faq");
-  const faqItems = tFaq.raw("items") as FaqItem[];
-  const tManifest = useTranslations("manifest");
+  // FAQ items are read raw (one answer shows the literal path /tools/<id>, which
+  // message formatting would parse as a tag), so the tool count placeholder is
+  // filled in here, from the real tool registry.
+  const faqItems = (tFaq.raw("items") as FaqItem[]).map((item) => ({
+    ...item,
+    answer: item.answer.replaceAll("{count}", String(tools.length)),
+  }));
   const tToolMeta = useTranslations("toolMeta");
   const locale = useLocale();
+  const messages = useMessages();
 
   // Localized tool name/description, falling back to the English source in
   // tools-list when a locale has not translated that entry yet.
@@ -603,49 +723,90 @@ export function HomePageClient({
   const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
   const [toolSearchQuery, setToolSearchQuery] = useState("");
 
+  // Strings of tools opened in place, fetched before the switch (see selectTool).
+  const [loadedToolMessages, setLoadedToolMessages] = useState<
+    Record<string, ToolMessages>
+  >({});
+  // The tool most recently asked for, so a slow load cannot override a later pick.
+  const requestedToolIdRef = useRef<string | null>(null);
+
+  // A tool's strings come from the tool page (its own tool), the layout (the
+  // home tool) or a fetch made when the visitor opened it in place.
+  function toolMessagesFor(toolId: string): ToolMessages | undefined {
+    if (toolId === initialSelectedToolId && initialToolMessages) {
+      return initialToolMessages;
+    }
+    return loadedToolMessages[toolId] ?? pickToolMessages(messages, toolId);
+  }
+
   const activeToolMeta = getToolMetaById(selectedToolId) ?? tools[0];
-  const activeToolConfig = activeToolMeta
-    ? getToolById(activeToolMeta.id)
-    : undefined;
-  const ActiveToolComponent = activeToolConfig?.component;
-  const activeToolName = toolName(
-    activeToolMeta?.id ?? "",
-    activeToolMeta?.name ?? activeToolConfig?.name ?? "",
+  const activeToolId = activeToolMeta.id;
+  const pageToolId = initialSelectedToolId ?? defaultToolId;
+
+  // The tool the page opens with renders without a Suspense boundary. The server
+  // has every tool loaded, so it is written into the HTML in place; React moves
+  // large Suspense boundaries to the end of the document and reveals them later,
+  // which would leave the tool area empty at first paint and shift the layout.
+  // In the browser, hydration waits for its chunk and keeps the server markup in
+  // the meantime. Other tools are loaded before a switch; their boundary only
+  // covers a load that has not finished.
+  function withToolConfig(
+    toolId: string,
+    children: (config: ToolConfig | undefined) => ReactNode,
+  ) {
+    const content = <WithToolConfig toolId={toolId}>{children}</WithToolConfig>;
+    return toolId === pageToolId ? (
+      content
+    ) : (
+      <Suspense fallback={null}>{content}</Suspense>
+    );
+  }
+  const activeToolMessages = toolMessagesFor(activeToolId);
+  // The provider around the live tool adds its UI strings to the page's own.
+  const activeToolIntlMessages = useMemo(
+    () =>
+      activeToolMessages
+        ? withToolMessages(messages, activeToolId, activeToolMessages)
+        : messages,
+    [messages, activeToolId, activeToolMessages],
   );
+  const activeToolName = toolName(activeToolId, activeToolMeta.name);
   const activeToolDescription = toolDescription(
-    activeToolMeta?.id ?? "",
-    activeToolMeta?.description ?? activeToolConfig?.description ?? "",
+    activeToolId,
+    activeToolMeta.description,
   );
   const activeToolCategoryKind = activeToolMeta
     ? tKind(activeToolMeta.category)
     : "";
+  // The page's own tool may carry a hand-written H1, guide and hub link from the
+  // server; they describe that tool only, so they drop once the visitor opens
+  // another tool in place (until the route update brings that tool's own).
+  const isPageToolActive = isToolRoute && activeToolId === pageToolId;
   const activeToolHeading =
-    activeToolName && activeToolCategoryKind
-      ? t("toolHeadingWithKind", {
-          name: activeToolName,
-          kind: activeToolCategoryKind,
-        })
-      : activeToolName;
-  const toolSections = activeToolConfig?.sections ?? [];
-  const toolExamples = activeToolConfig?.examples ?? [];
-  const toolCodeSnippet = activeToolConfig?.codeSnippet ?? "";
+    isPageToolActive && toolHeading
+      ? toolHeading
+      : activeToolName && activeToolCategoryKind
+        ? t("toolHeadingWithKind", {
+            name: activeToolName,
+            kind: activeToolCategoryKind,
+          })
+        : activeToolName;
+  const activeCategoryHref =
+    isPageToolActive && categoryHref
+      ? categoryHref
+      : `/?category=${activeToolMeta?.category ?? "all"}`;
   const activeHomepageOverride =
     homepageToolOverrides[selectedToolId] ??
-    homepageToolOverrides[activeToolMeta?.id ?? ""];
+    homepageToolOverrides[activeToolId];
   // Prefer the localized story rows from the catalog; fall back to deriving
   // them from the tool config when a locale has no story entry.
-  const localizedStory =
-    activeToolMeta?.id && tToolMeta.has(`${activeToolMeta.id}.story`)
-      ? (tToolMeta.raw(`${activeToolMeta.id}.story`) as ToolStoryRow[])
-      : null;
-  const toolStoryRows =
-    localizedStory && localizedStory.length > 0
-      ? localizedStory.slice(0, 3)
-      : buildToolStoryRows({
-          examples: toolExamples,
-          overrideRows: activeHomepageOverride?.storyRows,
-          sections: toolSections,
-        });
+  const localizedStory = activeToolMessages?.story ?? [];
+  const storyRowsFromConfig = (config: ToolConfig | undefined) =>
+    buildToolStoryRows({
+      examples: config?.examples ?? [],
+      overrideRows: activeHomepageOverride?.storyRows,
+      sections: config?.sections ?? [],
+    });
   const activeCategoryOption =
     toolCategoryOptions.find((option) => option.value === selectedToolCategory) ??
     toolCategoryOptions[0];
@@ -789,14 +950,26 @@ export function HomePageClient({
   );
   const [landingApplied, setLandingApplied] = useState(false);
   const [scrollToToolsOnLanding, setScrollToToolsOnLanding] = useState(false);
+  const [landingToolId, setLandingToolId] = useState<string | null>(null);
   if (routeMode === "home" && landingUrl !== null && !landingApplied) {
     setLandingApplied(true);
     const intent = parseLandingIntent(landingUrl);
     if (intent.search) setToolSearchQuery(intent.search);
     if (intent.category) setSelectedToolCategory(intent.category);
-    if (intent.toolId) setSelectedToolId(intent.toolId);
+    if (intent.toolId) setLandingToolId(intent.toolId);
     setScrollToToolsOnLanding(intent.scrollToTools);
   }
+
+  // Open the deep-linked tool once it has loaded. An effect event, so the effect
+  // re-runs for a new landing tool only, not for every render of selectTool.
+  const openLandingTool = useEffectEvent((toolId: string) => {
+    selectTool(toolId).catch(() => {});
+  });
+  useEffect(() => {
+    if (landingToolId) {
+      openLandingTool(landingToolId);
+    }
+  }, [landingToolId]);
 
   useEffect(() => {
     if (!scrollToToolsOnLanding) {
@@ -832,18 +1005,157 @@ export function HomePageClient({
     };
   }, []);
 
+  function renderStoryRows(rows: ToolStoryRow[]) {
+    return rows.map((row, index) => (
+      <div
+        key={`${row.title}-${index}`}
+        className="border-t border-[#202020] py-7 first:pt-0 lg:border-t-0 lg:border-l lg:py-0 lg:pl-8 lg:first:border-l-0 lg:first:pl-0"
+      >
+        <div
+          className="text-[12px] font-medium uppercase tracking-[0.2em] text-[#202020]"
+          style={monoStyle}
+        >
+          ■ {String(index + 1).padStart(2, "0")}
+        </div>
+
+        <h2
+          className="mt-5 text-[24px] font-medium leading-[1.05] tracking-[-0.04em] text-[#202020]"
+          style={sansStyle}
+        >
+          {row.title}
+        </h2>
+        <p
+          className="mt-4 text-[17px] leading-7 text-[#202020]"
+          style={sansStyle}
+        >
+          {row.body}
+        </p>
+      </div>
+    ));
+  }
+
+  function renderCodeView(toolCodeSnippet: string) {
+    return (
+      <>
+        <div className="flex items-center justify-between border-b border-[#202020] px-4 py-3">
+          <div
+            className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
+            style={monoStyle}
+          >
+            / {t("sourceCode")}
+          </div>
+          <div
+            className="bg-[#f2fb5b] px-3 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020]"
+            style={monoStyle}
+            lang={toolCodeSnippet ? BRAND_LANG : undefined}
+          >
+            {toolCodeSnippet ? "TypeScript" : t("snippetBadge")}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto bg-white p-4 sm:p-6">
+          <AnimatePresence mode="wait" initial={false}>
+            {toolCodeSnippet ? (
+              <motion.div
+                key={`code-${selectedToolId}`}
+                initial={
+                  shouldReduceMotion ? false : { opacity: 0, y: 18 }
+                }
+                animate={
+                  shouldReduceMotion ? undefined : { opacity: 1, y: 0 }
+                }
+                exit={
+                  shouldReduceMotion ? undefined : { opacity: 0, y: -10 }
+                }
+                transition={shouldReduceMotion ? undefined : toolSwapTransition}
+              >
+                <Code
+                  framed={false}
+                  language="typescript"
+                  showCopy
+                  showLineNumbers={false}
+                >
+                  {toolCodeSnippet.trim()}
+                </Code>
+              </motion.div>
+            ) : (
+              <motion.p
+                key={`code-${selectedToolId}-empty`}
+                className="text-[17px] leading-7 text-[#202020]"
+                style={sansStyle}
+                initial={
+                  shouldReduceMotion ? false : { opacity: 0, y: 18 }
+                }
+                animate={
+                  shouldReduceMotion ? undefined : { opacity: 1, y: 0 }
+                }
+                exit={
+                  shouldReduceMotion ? undefined : { opacity: 0, y: -10 }
+                }
+                transition={shouldReduceMotion ? undefined : toolSwapTransition}
+              >
+                {t("codeEmpty")}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+      </>
+    );
+  }
+
   function scrollToTools() {
     holdHeaderHiddenUntilScrollSettles();
     toolsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function activateTool(toolId: string) {
+  // Loads a tool's module and strings (in parallel), then switches to it.
+  // Resolves false when a later pick superseded this one; rejects when loading
+  // failed.
+  async function selectTool(toolId: string): Promise<boolean> {
+    requestedToolIdRef.current = toolId;
+    const knownMessages = toolMessagesFor(toolId);
+    const [fetchedMessages] = await Promise.all([
+      knownMessages ? undefined : fetchToolMessages(locale, toolId),
+      loadToolModule(toolId),
+    ]);
+    if (requestedToolIdRef.current !== toolId) {
+      return false;
+    }
+    // A transition keeps the current tool on screen until the new one renders.
+    startTransition(() => {
+      if (fetchedMessages) {
+        setLoadedToolMessages((current) => ({ ...current, [toolId]: fetchedMessages }));
+      }
+      setSelectedToolId(toolId);
+    });
+    return true;
+  }
+
+  /** Warms the module and strings of a tool the pointer or focus is on. */
+  function preloadTool(toolId: string) {
+    loadToolModule(toolId).catch(() => {});
+    if (!toolMessagesFor(toolId)) {
+      fetchToolMessages(locale, toolId).catch(() => {});
+    }
+  }
+
+  async function activateTool(toolId: string) {
     if (!getToolMetaById(toolId)) {
       return;
     }
 
-    setSelectedToolId(toolId);
     setToolSearchQuery("");
+
+    try {
+      if (!(await selectTool(toolId))) {
+        return;
+      }
+    } catch {
+      // The tool could not be loaded in place (offline, or a new deploy
+      // replaced its files): open its own page instead.
+      router.push(`/tools/${encodeURIComponent(toolId)}`);
+      return;
+    }
 
     if (routeMode === "tool") {
       router.replace(`/tools/${encodeURIComponent(toolId)}#tools`, {
@@ -867,9 +1179,6 @@ export function HomePageClient({
     <>
       {includeSiteStructuredData ? (
         <WebsiteStructuredData locale={locale} description={t("footerTagline")} />
-      ) : null}
-      {includeSiteStructuredData ? (
-        <OrganizationStructuredData description={tManifest("description")} />
       ) : null}
       {includeSiteStructuredData ? (
         <FaqStructuredData items={faqItems} />
@@ -1174,6 +1483,8 @@ export function HomePageClient({
                             event.preventDefault();
                             activateTool(tool.id);
                           }}
+                          onPointerEnter={() => preloadTool(tool.id)}
+                          onFocus={() => preloadTool(tool.id)}
                         >
                           <div className="min-w-0">
                             <div
@@ -1242,7 +1553,7 @@ export function HomePageClient({
 
                   <div className="bg-white px-4 py-4 sm:px-5 sm:py-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
                     <AnimatePresence mode="wait" initial={false}>
-                      {ActiveToolComponent ? (
+                      {hasToolLoader(activeToolId) ? (
                         <motion.div
                           key={selectedToolId}
                           className="text-[#202020] xl:h-full [&_.font-mono]:!font-[var(--font-ibm-plex-mono)] [&_.text-muted-foreground]:!text-[#202020]/65 [&_button]:!rounded-none [&_button]:!shadow-none [&_input]:!rounded-none [&_input]:!shadow-none [&_textarea]:!rounded-none [&_textarea]:!shadow-none"
@@ -1258,7 +1569,18 @@ export function HomePageClient({
                           }
                           transition={shouldReduceMotion ? undefined : toolSwapTransition}
                         >
-                          <ActiveToolComponent />
+                          {withToolConfig(activeToolId, (config) =>
+                            config ? (
+                              <NextIntlClientProvider
+                                locale={locale}
+                                messages={activeToolIntlMessages}
+                              >
+                                <config.component />
+                              </NextIntlClientProvider>
+                            ) : (
+                              t("toolNotAvailable")
+                            ),
+                          )}
                         </motion.div>
                       ) : (
                         <motion.div
@@ -1316,7 +1638,7 @@ export function HomePageClient({
                           </Link>
                           <span aria-hidden="true">/</span>
                           <Link
-                            href={`/?category=${activeToolMeta?.category ?? "all"}`}
+                            href={activeCategoryHref}
                             className="text-[#202020]/72 transition-colors hover:text-[#202020]"
                           >
                             {activeToolCategoryLabel}
@@ -1353,32 +1675,13 @@ export function HomePageClient({
                     </div>
 
                     <div className="grid grid-cols-1 gap-x-8 gap-y-0 lg:grid-cols-3">
-                      {toolStoryRows.map((row, index) => (
-                        <div
-                          key={`${row.title}-${index}`}
-                          className="border-t border-[#202020] py-7 first:pt-0 lg:border-t-0 lg:border-l lg:py-0 lg:pl-8 lg:first:border-l-0 lg:first:pl-0"
-                        >
-                          <div
-                            className="text-[12px] font-medium uppercase tracking-[0.2em] text-[#202020]"
-                            style={monoStyle}
-                          >
-                            ■ {String(index + 1).padStart(2, "0")}
-                          </div>
-
-                          <h2
-                            className="mt-5 text-[24px] font-medium leading-[1.05] tracking-[-0.04em] text-[#202020]"
-                            style={sansStyle}
-                          >
-                            {row.title}
-                          </h2>
-                          <p
-                            className="mt-4 text-[17px] leading-7 text-[#202020]"
-                            style={sansStyle}
-                          >
-                            {row.body}
-                          </p>
-                        </div>
-                      ))}
+                      {localizedStory.length > 0 ? (
+                        renderStoryRows(localizedStory.slice(0, 3))
+                      ) : (
+                        withToolConfig(activeToolId, (config) =>
+                          renderStoryRows(storyRowsFromConfig(config)),
+                        )
+                      )}
                     </div>
                   </motion.div>
                 </AnimatePresence>
@@ -1456,73 +1759,18 @@ export function HomePageClient({
                     }}
                   />
 
-                  <div className="flex items-center justify-between border-b border-[#202020] px-4 py-3">
-                    <div
-                      className="text-[12px] font-medium uppercase tracking-[0.22em] text-[#202020]"
-                      style={monoStyle}
-                    >
-                      / {t("sourceCode")}
-                    </div>
-                    <div
-                      className="bg-[#f2fb5b] px-3 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-[#202020]"
-                      style={monoStyle}
-                      lang={toolCodeSnippet ? BRAND_LANG : undefined}
-                    >
-                      {toolCodeSnippet ? "TypeScript" : t("snippetBadge")}
-                    </div>
-                  </div>
-
-                  <div className="overflow-x-auto bg-white p-4 sm:p-6">
-                    <AnimatePresence mode="wait" initial={false}>
-                      {toolCodeSnippet ? (
-                        <motion.div
-                          key={`code-${selectedToolId}`}
-                          initial={
-                            shouldReduceMotion ? false : { opacity: 0, y: 18 }
-                          }
-                          animate={
-                            shouldReduceMotion ? undefined : { opacity: 1, y: 0 }
-                          }
-                          exit={
-                            shouldReduceMotion ? undefined : { opacity: 0, y: -10 }
-                          }
-                          transition={shouldReduceMotion ? undefined : toolSwapTransition}
-                        >
-                          <Code
-                            framed={false}
-                            language="typescript"
-                            showCopy
-                            showLineNumbers={false}
-                          >
-                            {toolCodeSnippet.trim()}
-                          </Code>
-                        </motion.div>
-                      ) : (
-                        <motion.p
-                          key={`code-${selectedToolId}-empty`}
-                          className="text-[17px] leading-7 text-[#202020]"
-                          style={sansStyle}
-                          initial={
-                            shouldReduceMotion ? false : { opacity: 0, y: 18 }
-                          }
-                          animate={
-                            shouldReduceMotion ? undefined : { opacity: 1, y: 0 }
-                          }
-                          exit={
-                            shouldReduceMotion ? undefined : { opacity: 0, y: -10 }
-                          }
-                          transition={shouldReduceMotion ? undefined : toolSwapTransition}
-                        >
-                          {t("codeEmpty")}
-                        </motion.p>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                  {/* The badge and the code both follow the snippet of the
+                      tool, which arrives with the chunk of that tool. */}
+                  {withToolConfig(activeToolId, (config) =>
+                    renderCodeView(config?.codeSnippet ?? ""),
+                  )}
                 </div>
               </div>
             </motion.div>
           </RevealSection>
         </section>
+
+        {isPageToolActive ? toolGuide : null}
 
         {!isToolRoute ? (
           <section id="faq" className="bg-[#f5f5f5]">
@@ -1618,6 +1866,15 @@ export function HomePageClient({
                     className="transition-colors hover:text-[#202020]"
                   >
                     pzza.works
+                  </a>
+                  {" · "}
+                  <a
+                    href={creatorUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="transition-colors hover:text-[#202020]"
+                  >
+                    {creatorName}
                   </a>
                 </p>
               </div>

@@ -167,22 +167,6 @@ export const caseConverterConfig: ToolConfig = {
   description: "Convert text between different case formats (camelCase, snake_case, kebab-case, etc.)",
   category: "text",
   component: CaseConverterTool,
-  seo: {
-    keywords: [
-      "case converter",
-      "camelCase converter",
-      "snake_case converter",
-      "kebab-case converter",
-      "uppercase converter",
-      "lowercase converter",
-      "PascalCase converter",
-      "title case converter",
-      "text case changer",
-      "string case converter",
-      "convert to camelCase",
-      "naming convention converter",
-    ],
-  },
   sections: [
     {
       title: "What is Case Conversion?",

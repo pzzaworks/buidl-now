@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Ücretsiz Geliştirici ve Web3 Araçları (Online)",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "Veri dönüştürmek, encode, decode, hash almak, biçimlendirmek ve doğrulamak için 110+ ücretsiz online geliştirici ve web3 aracı. Her şey tarayıcında çalışır; kayıt veya kurulum gerekmez.",
+    "description": "Veri dönüştürmek, encode, decode, hash almak, biçimlendirmek ve doğrulamak için {count} ücretsiz geliştirici ve web3 aracı. Tarayıcında çalışır, kayıt gerekmez.",
     "ogImageAlt": "Buidl Now! - Geliştirici Araçları",
     "keywords": "ücretsiz geliştirici araçları, online geliştirici araçları, web3 araçları, online araçlar, ethereum geliştirici araçları, dönüştürücü araçları, encoder decoder, hash oluşturucu, json formatlayıcı, kod güzelleştirici, kayıtsız tarayıcı araçları, geliştirici yardımcıları"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "Hangi araç kategorileri mevcut?",
-        "answer": "Buidl Now, Web3, Dönüştürücüler, Metin, Encoder / Decoder, Formatlayıcılar, Oluşturucular ve Yardımcılar olarak gruplanmış 110+ araç sunar. Kategoriye göre göz atabilir veya ana sayfadaki arama kutusunu kullanarak belirli bir aracı adıyla bulabilirsiniz."
+        "answer": "Buidl Now, Web3, Dönüştürücüler, Metin, Encoder / Decoder, Formatlayıcılar, Oluşturucular ve Yardımcılar olarak gruplanmış {count} araç sunar. Kategoriye göre göz atabilir veya ana sayfadaki arama kutusunu kullanarak belirli bir aracı adıyla bulabilirsiniz."
       },
       {
         "question": "Buidl Now hangi Web3 ve Ethereum araçlarını içeriyor?",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "İkili Nedir?",
-          "body": "İkili, yalnızca iki rakam kullanan bir taban-2 sayı sistemidir: 0 ve 1. Bilgisayarlarda metin, her karakterin 8 bit (1 bayt) ile temsil edildiği ikili veri olarak saklanır."
+          "body": "İkili, yalnızca iki rakam kullanan bir taban-2 sayı sistemidir: 0 ve 1. Bilgisayarlar metni bayt olarak saklar ve her bayt 8 bittir."
         },
         {
           "title": "Nasıl çalışır?",
-          "body": "İkili kodlama, metin karakterlerini ASCII/Unicode sayısal değerlerine dönüştürür, ardından her sayıyı taban-2 (ikili) olarak temsil eder. Her karakter 8 bitlik bir bayt olur. Örneğin, 'A' harfinin ASCII değeri 65'tir, bu da 0100000…"
+          "body": "Kodlama, metni UTF-8 baytlarına çevirir ve her baytı 8 bit olarak yazar. 'A' (65, 01000001) gibi ASCII karakterleri bir bayt, diğer karakterler iki ila dört bayt yer kaplar. Çözme, 8 bitlik grupları yeniden UTF-8 olarak okur."
         },
         {
           "title": "Örnek Durumlar",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "UUID Üretici",
-      "description": "UUID üret (v1, v4, v5)",
+      "description": "UUID üret (v4)",
       "story": [
         {
           "title": "UUID nedir?",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "Çözülecek ikili değeri girin (boşluklar isteğe bağlı)...",
       "invalidBinary": "Geçersiz ikili dizi. Yalnızca 0 ve 1'e izin verilir.",
       "invalidLength": "İkili dizi uzunluğu 8'in katı olmalıdır.",
-      "conversionFailed": "Dönüştürme başarısız"
+      "invalidUtf8": "Bu baytlar geçerli bir UTF-8 metni değil."
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Lütfen bir blok numarası girin",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "Hesaplama başarısız",
-      "mappingKeyLabel": "Mapping Anahtarı (address veya uint256)",
       "slotNumberLabel": "Depolama Slot Numarası",
       "calculate": "Hesapla",
       "reset": "Sıfırla",
       "storageSlotLabel": "Depolama Slotu",
-      "howToUseLabel": "eth_getStorageAt ile nasıl kullanılır"
+      "howToUseLabel": "eth_getStorageAt ile nasıl kullanılır",
+      "modeMapping": "Mapping",
+      "modeArray": "Dinamik dizi",
+      "keyTypeLabel": "Anahtar türü",
+      "mappingKeyValueLabel": "Mapping anahtarı",
+      "nestedKeyLabel": "İç içe anahtar {n}",
+      "addNestedKey": "İç içe anahtar ekle",
+      "removeKey": "Kaldır",
+      "slotAfterKey": "{n}. anahtardan sonraki slot",
+      "arraySlotLabel": "Dizinin depolama slot numarası",
+      "baseSlotHelp": "Ondalık slot numarası veya önceki bir hesaplamadan çıkan 0x slot",
+      "indexLabel": "Eleman indeksi",
+      "elementSizeLabel": "Eleman boyutu (bayt)",
+      "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 veya 96: 2 ya da 3 slotluk bir struct.",
+      "dataStartLabel": "Veri başlangıcı: keccak256(slot)",
+      "offsetLabel": "Slot içindeki bayt ofseti (sağdan)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Salt 32 bayt olmalıdır (0x dahil 66 karakter)",
-      "errorInitCodeHashPrefix": "Init code hash 0x ile başlamalıdır",
+      "errorSaltBytes": "Salt, 32 baytlık onaltılık değer (0x + 64 basamak) veya 2^256'dan küçük bir ondalık sayı olmalı",
       "errorInitCodeRequired": "Init code gereklidir",
-      "errorInitCodePrefix": "Init code 0x ile başlamalıdır",
       "errorCalculationFailed": "Hesaplama başarısız",
       "errorMissingVanityInput": "Lütfen deployer adresini ve istenen prefix'i girin",
       "errorPrefixHex": "Prefix yalnızca onaltılık karakterler olmalıdır",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "Tahmin Edilen Adres",
       "calculationStepsLabel": "Hesaplama Adımları",
       "formulaLabel": "CREATE2 Formülü",
-      "deploySolidityLabel": "CREATE2 ile Deploy Et (Solidity)"
+      "deploySolidityLabel": "CREATE2 ile Deploy Et (Solidity)",
+      "errorInitCodeHex": "Init code, 0x ve ardından çift sayıda onaltılık basamaktan oluşmalı"
     },
     "cron-generator": {
       "quickPresets": "Hızlı Hazır Ayarlar",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "Tüm alanlar gereklidir",
-      "primaryTypeNotFound": "Birincil tür \"{type}\" türler içinde bulunamadı",
       "calcFailed": "Hesaplama başarısız",
       "domainLabel": "Domain (JSON)",
       "typesLabel": "Türler (JSON)",
@@ -2684,7 +2696,11 @@
       "step2": "Adım 2: Mesaj Hash'i",
       "step3": "Adım 3: Nihai EIP-712 Hash'i",
       "signHint": "Bu, kullanıcının cüzdanı tarafından imzalanması gereken hash'tir",
-      "usageExample": "Kullanım Örneği (viem)"
+      "usageExample": "Kullanım Örneği (viem)",
+      "loadSpecExample": "EIP-712 örneğini yükle",
+      "domainTypeLabel": "Domain türü (encodeType)",
+      "typeStringLabel": "Tür dizesi (encodeType)",
+      "typeHashLabel": "Tür hash'i: keccak256(tür dizesi)"
     },
     "ens-resolver": {
       "errEnterName": "Lütfen bir ENS adı girin",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "Implementasyon Adresi",
       "adminAddressLabel": "Admin Adresi",
       "storageSlotsLabel": "Depolama Slotları",
-      "implementationSlotLabel": "Implementasyon:",
-      "adminSlotLabel": "Admin:",
-      "beaconSlotLabel": "Beacon:",
       "explorerLinksLabel": "Explorer Bağlantıları",
-      "viewProxyLink": "Proxy'yi Etherscan'de Görüntüle",
-      "viewImplementationLink": "Implementasyonu Etherscan'de Görüntüle",
-      "viewAdminLink": "Admin'i Etherscan'de Görüntüle",
-      "readImplementationLabel": "Implementasyonu viem ile Oku"
+      "readImplementationLabel": "Implementasyonu viem ile Oku",
+      "errorRpcUrl": "RPC URL'si https:// veya http:// ile başlamalı",
+      "errorNoCode": "Bu RPC'nin zincirinde bu adreste sözleşme kodu yok.",
+      "rpcNote": "Varsayılan olarak herkese açık bir Ethereum mainnet RPC'si kullanılır. Başka bir zincirdeki proxy'yi kontrol etmek için o zincirin RPC URL'sini yapıştır. Tarayıcın istekleri doğrudan bu URL'ye gönderir.",
+      "adminSetHint": "Admin slotu dolu: genellikle yalnızca adminin yükseltebildiği bir transparent proxy.",
+      "adminEmptyHint": "Admin slotu boş: yükseltme mantığının implementasyonda olduğu UUPS proxy'lerde yaygındır.",
+      "chainIdLabel": "Zincir ID:",
+      "beaconNoImplementation": "Beacon bir implementasyon adresi döndürmedi.",
+      "beaconAddressLabel": "Beacon Adresi",
+      "viewProxyOn": "Proxy'yi {explorer} üzerinde gör",
+      "viewImplementationOn": "İmplementasyonu {explorer} üzerinde gör",
+      "viewAdminOn": "Admini {explorer} üzerinde gör",
+      "viewBeaconOn": "Beacon'ı {explorer} üzerinde gör"
     },
     "punycode": {
       "conversionFailed": "Dönüştürme başarısız oldu",
@@ -3532,7 +3554,6 @@
       "words": "Kelimeler"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "Mesaj çözümlenemedi",
       "unknownPanicCode": "Bilinmeyen panic kodu",
       "customError": "Özel Hata",
       "errEnterRevertData": "Lütfen revert verisi girin",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "RPC Hatası:",
       "errTxNotFound": "İşlem bulunamadı",
       "errTxSucceededNoRevert": "İşlem başarılı oldu - revert verisi yok",
-      "errCouldNotDecodeRevert": "Revert nedeni çözümlenemedi",
       "errCouldNotRetrieveRevert": "İşlemden revert nedeni alınamadı",
       "errFailedToFetchTx": "İşlem verisi alınamadı",
       "inputMethod": "Girdi Yöntemi",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity'nin üç ana hata türü vardır:",
       "errorTypeRequire": "Özel mesajla Error(string) döndürür",
       "errorTypeCustom": "Parametreli özel hatalar (daha gaz verimli)",
-      "errorTypePanic": "Taşma, sıfıra bölme, dizi sınırları gibi sistem hataları"
+      "errorTypePanic": "Taşma, sıfıra bölme, dizi sınırları gibi sistem hataları",
+      "errorAbiLabel": "Hata imzaları veya ABI (isteğe bağlı)",
+      "errorAbiHelp": "Özel hataları çözer: her satıra bir imza, ör. error Unauthorized(address caller), ya da bir JSON ABI",
+      "rpcPrivacyNote": "Tarayıcın istekleri doğrudan bu RPC URL'sine gönderir.",
+      "errReplayDidNotRevert": "İşlem başarısız oldu ama eth_call ile yeniden çalıştırıldığında revert etmedi. Hata, bloğunun içindeki duruma bağlı olabilir.",
+      "replayNote": "{block} numaralı bloktan sonraki durumda eth_call ile yeniden çalıştırıldı",
+      "emptyRevert": "Çağrı veri olmadan revert etti: mesajsız revert() veya require(), ya da RPC veriyi döndürmedi.",
+      "decodedArguments": "Argümanlar",
+      "errInvalidRpcUrl": "https:// veya http:// ile başlayan geçerli bir RPC URL'si gir",
+      "errInvalidTxHash": "İşlem hash'i, 0x ve ardından 64 onaltılık basamaktan oluşur"
     },
     "rot13": {
       "inputLabel": "Girdi Metni",
@@ -4058,15 +4087,6 @@
         "primary": "Ücretsiz Online Araç",
         "fallback": "Online Geliştirici Aracı"
       }
-    },
-    "actionPhrases": {
-      "converters": "Veriyi dönüştür ve biçim değiştir",
-      "text": "Metni dönüştür ve analiz et",
-      "encoders-decoders": "Veriyi encode ve decode et",
-      "formatters": "Biçimlendir, güzelleştir ve doğrula",
-      "generators": "Oluştur",
-      "web3": "On-chain veriyi geliştir, hata ayıkla ve incele",
-      "utilities": "Hesapla, sorgula ve incele"
     },
     "closing": "Tarayıcında çalışan, kayıt gerektirmeyen ve verilerin cihazından çıkmadığı ücretsiz online araç.",
     "keywordAngles": {

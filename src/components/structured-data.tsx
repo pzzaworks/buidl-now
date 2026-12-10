@@ -3,31 +3,17 @@ import { buildToolSeoDescription, getToolCategoryLabel } from "@/lib/seo";
 import { type FaqItem } from "@/lib/homepage-faq";
 import { localeUrl } from "@/lib/site";
 import { defaultLocale } from "@/i18n/locales";
+import {
+  organizationNode,
+  organizationRef,
+  personNode,
+  personRef,
+  repositoryUrl,
+} from "@/lib/entities";
 
-// Single source of truth for the E-E-A-T author/creator identity used across
-// the JSON-LD graph. Modeled as a Person with sameAs links to the real X and
-// GitHub profiles plus the personal site, so search and answer engines can tie
-// the content to a verifiable author.
-const personAuthor = {
-  "@type": "Person",
-  name: "Berke (pzzaworks)",
-  url: "https://pzza.works",
-  sameAs: [
-    "https://x.com/pzzaworks",
-    "https://github.com/pzzaworks",
-    "https://pzza.works",
-  ],
-} as const;
-
-const organizationPublisher = {
-  "@type": "Organization",
-  name: "Buidl Now!",
-  url: "https://buidlnow.com",
-  logo: {
-    "@type": "ImageObject",
-    url: "https://buidlnow.com/buildnow.svg",
-  },
-} as const;
+// Publisher and author are referenced by @id (see src/lib/entities.ts); every
+// graph that references them also carries their compact nodes so the
+// references resolve on the page itself.
 
 interface ToolStructuredDataProps {
   tool: Tool;
@@ -41,6 +27,10 @@ interface ToolStructuredDataProps {
   categoryLabel?: string;
   /** Localized "Home" breadcrumb label. */
   homeLabel?: string;
+  /** Locale-agnostic path of the category hub page (e.g. "/web3"); defaults to the filtered home page. */
+  categoryPath?: string;
+  /** WebApplication featureList: only features the tool really has. */
+  features?: string[];
 }
 
 export function ToolStructuredData({
@@ -50,6 +40,8 @@ export function ToolStructuredData({
   description,
   categoryLabel,
   homeLabel = "Home",
+  categoryPath,
+  features,
 }: ToolStructuredDataProps) {
   const toolName = name ?? tool.name;
   const toolDescription = description ?? buildToolSeoDescription(tool);
@@ -70,7 +62,7 @@ export function ToolStructuredData({
         "@type": "ListItem",
         position: 2,
         name: category,
-        item: localeUrl(locale, `/?category=${tool.category}`),
+        item: localeUrl(locale, categoryPath ?? `/?category=${tool.category}`),
       },
       {
         "@type": "ListItem",
@@ -81,8 +73,7 @@ export function ToolStructuredData({
     ],
   };
 
-  const structuredData = {
-    "@context": "https://schema.org",
+  const webApplication = {
     "@type": "WebApplication",
     name: toolName,
     description: toolDescription,
@@ -95,9 +86,9 @@ export function ToolStructuredData({
       price: "0",
       priceCurrency: "USD",
     },
-    author: personAuthor,
-    creator: personAuthor,
-    publisher: organizationPublisher,
+    author: personRef,
+    creator: personRef,
+    publisher: organizationRef,
     audience: {
       "@type": "Audience",
       audienceType: "Developers",
@@ -105,6 +96,12 @@ export function ToolStructuredData({
     keywords: [toolName, category, "developer tool", "online utility", "free tool"]
       .filter(Boolean)
       .join(", "),
+    ...(features && features.length > 0 ? { featureList: features } : {}),
+  };
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [webApplication, organizationNode, personNode],
   };
 
   return (
@@ -132,10 +129,12 @@ export function WebsiteStructuredData({
   locale = defaultLocale,
   description = "Developer tools for builders who ship fast",
 }: SiteStructuredDataProps = {}) {
-  const structuredData = {
-    "@context": "https://schema.org",
+  const website = {
     "@type": "WebSite",
+    "@id": `${localeUrl(locale)}/#website`,
     name: "Buidl Now!",
+    // The brand is spelled "Buidl"; people also type it without the "!" or as one word.
+    alternateName: ["Buidl Now", "BuidlNow", "buidlnow.com"],
     description,
     url: localeUrl(locale),
     inLanguage: locale,
@@ -147,9 +146,15 @@ export function WebsiteStructuredData({
       },
       "query-input": "required name=search_term_string",
     },
-    author: personAuthor,
-    creator: personAuthor,
-    publisher: organizationPublisher,
+    author: personRef,
+    creator: personRef,
+    publisher: organizationRef,
+    sameAs: [repositoryUrl],
+  };
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [website, organizationNode, personNode],
   };
 
   return (
@@ -176,34 +181,6 @@ export function FaqStructuredData({ items }: FaqStructuredDataProps) {
         text: item.answer,
       },
     })),
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  );
-}
-
-export function OrganizationStructuredData({
-  description = "Free online developer tools for builders who ship fast",
-}: {
-  description?: string;
-} = {}) {
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "Buidl Now!",
-    url: "https://buidlnow.com",
-    logo: "https://buidlnow.com/buildnow.svg",
-    description,
-    founder: personAuthor,
-    sameAs: [
-      "https://x.com/pzzaworks",
-      "https://github.com/pzzaworks",
-      "https://pzza.works",
-    ],
   };
 
   return (

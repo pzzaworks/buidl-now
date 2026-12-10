@@ -444,20 +444,6 @@ export const foundryCheatcodeGeneratorConfig: ToolConfig = {
   description: "Generate and explore Foundry testing cheatcodes with examples",
   category: "web3",
   component: FoundryCheatcodeGeneratorTool,
-  seo: {
-    keywords: [
-      "foundry cheatcodes",
-      "foundry testing",
-      "vm.prank",
-      "vm.deal",
-      "vm.warp",
-      "foundry test helpers",
-      "ethereum testing",
-      "solidity testing",
-      "forge test",
-      "foundry vm",
-    ],
-  },
   sections: [
     {
       title: "What are Foundry Cheatcodes?",

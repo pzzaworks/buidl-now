@@ -298,20 +298,6 @@ export const csvJsonConfig: ToolConfig = {
   description: "Convert between CSV and JSON formats",
   category: "converters",
   component: CsvJsonTool,
-  seo: {
-    keywords: [
-      "csv to json converter",
-      "json to csv",
-      "csv json converter",
-      "convert csv to json",
-      "csv parser",
-      "json to csv online",
-      "csv to json online",
-      "parse csv to json",
-      "csv file converter",
-      "json array to csv",
-    ],
-  },
   sections: [
     {
       title: "What is CSV and JSON?",

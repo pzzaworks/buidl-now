@@ -209,22 +209,6 @@ export const wordFrequencyConfig: ToolConfig = {
   description: "Count word frequencies in text with options for stop words and case sensitivity",
   category: "text",
   component: WordFrequencyTool,
-  seo: {
-    keywords: [
-      "word frequency counter",
-      "word count tool",
-      "text analysis",
-      "word frequency analyzer",
-      "word counter",
-      "text word frequency",
-      "keyword density",
-      "word occurrence counter",
-      "frequency analysis",
-      "word statistics",
-      "content analysis tool",
-      "keyword counter",
-    ],
-  },
   sections: [
     {
       title: "What is Word Frequency Analysis?",

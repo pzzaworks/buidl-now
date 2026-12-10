@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Kostenlose Entwickler- & Web3-Tools online",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "Über 110 kostenlose Online-Tools für Entwickler und Web3, um Daten zu konvertieren, zu kodieren, zu dekodieren, zu hashen, zu formatieren und zu validieren. Alles läuft in deinem Browser, ohne Anmeldung oder Installation.",
+    "description": "{count} kostenlose Online-Tools für Entwickler und Web3: Daten konvertieren, kodieren, dekodieren, hashen, formatieren und validieren. Im Browser, ohne Anmeldung.",
     "ogImageAlt": "Buidl Now! - Entwickler-Tools",
     "keywords": "kostenlose Entwickler-Tools, Online-Entwickler-Tools, Web3-Tools, Online-Tools, Ethereum-Entwickler-Tools, Konverter-Tools, Encoder Decoder, Hash-Generator, JSON-Formatter, Code-Beautifier, Browser-Tools ohne Anmeldung, Entwickler-Utilities"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "Welche Kategorien von Tools sind verfügbar?",
-        "answer": "Buidl Now bietet über 110 Tools, gruppiert in Web3, Konverter, Text, Encoder / Decoder, Formatter, Generatoren und Utilities. Du kannst nach Kategorie stöbern oder das Suchfeld auf der Startseite nutzen, um ein bestimmtes Tool nach Namen zu finden."
+        "answer": "Buidl Now bietet {count} Tools, gruppiert in Web3, Konverter, Text, Encoder / Decoder, Formatter, Generatoren und Utilities. Du kannst nach Kategorie stöbern oder das Suchfeld auf der Startseite nutzen, um ein bestimmtes Tool nach Namen zu finden."
       },
       {
         "question": "Welche Web3- und Ethereum-Tools enthält Buidl Now?",
@@ -456,6 +456,8 @@
     "text-comparer": {
       "name": "Text-Vergleicher",
       "description": "Zwei Texte vergleichen und Unterschiede hervorheben",
+      "seoTitle": "Texte vergleichen online - Unterschiede finden",
+      "seoDescription": "Zwei Texte online vergleichen und jede Änderung Wort für Wort oder Zeichen für Zeichen hervorheben. Kostenlos, im Browser, ohne Upload.",
       "story": [
         {
           "title": "Was ist Textvergleich?",
@@ -657,11 +659,11 @@
       "story": [
         {
           "title": "Was ist Binär?",
-          "body": "Binär ist ein Zahlensystem zur Basis 2, das nur zwei Ziffern verwendet: 0 und 1. In Computern wird Text als Binärdaten gespeichert, wobei jedes Zeichen durch 8 Bit (1 Byte) dargestellt wird."
+          "body": "Binär ist ein Zahlensystem zur Basis 2, das nur zwei Ziffern verwendet: 0 und 1. Computer speichern Text als Bytes, und jedes Byte hat 8 Bit."
         },
         {
           "title": "Wie funktioniert es?",
-          "body": "Die Binärkodierung wandelt Textzeichen in ihre numerischen ASCII-/Unicode-Werte um und stellt dann jede Zahl zur Basis 2 (binär) dar. Jedes Zeichen wird zu einem 8-Bit-Byte. Zum Beispiel hat 'A' den ASCII-Wert 65, was 0100000…"
+          "body": "Beim Kodieren wird Text in UTF-8-Bytes umgewandelt und jedes Byte als 8 Bit geschrieben. ASCII-Zeichen wie 'A' (65, 01000001) belegen ein Byte, andere Zeichen zwei bis vier. Beim Dekodieren werden 8-Bit-Gruppen wieder als UTF-8 gelesen."
         },
         {
           "title": "Beispielfälle",
@@ -1103,7 +1105,7 @@
     },
     "uuid-generator": {
       "name": "UUID-Generator",
-      "description": "UUIDs generieren (v1, v4, v5)",
+      "description": "UUIDs generieren (v4)",
       "story": [
         {
           "title": "Was ist eine UUID?",
@@ -2176,7 +2178,7 @@
       "decodePlaceholder": "Binär zum Dekodieren eingeben (Leerzeichen optional)...",
       "invalidBinary": "Ungültige Binärzeichenkette. Nur 0 und 1 sind erlaubt.",
       "invalidLength": "Die Länge der Binärzeichenkette muss ein Vielfaches von 8 sein.",
-      "conversionFailed": "Konvertierung fehlgeschlagen"
+      "invalidUtf8": "Diese Bytes sind kein gültiger UTF-8-Text."
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Bitte gib eine Blocknummer ein",
@@ -2400,18 +2402,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "Berechnung fehlgeschlagen",
-      "mappingKeyLabel": "Mapping-Key (address oder uint256)",
       "slotNumberLabel": "Storage-Slot-Nummer",
       "calculate": "Berechnen",
       "reset": "Zurücksetzen",
       "storageSlotLabel": "Storage-Slot",
-      "howToUseLabel": "Verwendung mit eth_getStorageAt"
+      "howToUseLabel": "Verwendung mit eth_getStorageAt",
+      "modeMapping": "Mapping",
+      "modeArray": "Dynamisches Array",
+      "keyTypeLabel": "Key-Typ",
+      "mappingKeyValueLabel": "Mapping-Key",
+      "nestedKeyLabel": "Verschachtelter Key {n}",
+      "addNestedKey": "Verschachtelten Key hinzufügen",
+      "removeKey": "Entfernen",
+      "slotAfterKey": "Slot nach Key {n}",
+      "arraySlotLabel": "Storage-Slot-Nummer des Arrays",
+      "baseSlotHelp": "Dezimale Slot-Nummer oder ein 0x-Slot aus einer früheren Berechnung",
+      "indexLabel": "Element-Index",
+      "elementSizeLabel": "Elementgröße (Bytes)",
+      "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 oder 96: ein Struct mit 2 oder 3 Slots.",
+      "dataStartLabel": "Datenbeginn: keccak256(Slot)",
+      "offsetLabel": "Byte-Offset im Slot (von rechts)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Salt muss 32 Bytes lang sein (66 Zeichen inklusive 0x)",
-      "errorInitCodeHashPrefix": "Init-Code-Hash muss mit 0x beginnen",
+      "errorSaltBytes": "Salt muss 32 Bytes Hex (0x + 64 Hex-Ziffern) oder eine Dezimalzahl unter 2^256 sein",
       "errorInitCodeRequired": "Init-Code ist erforderlich",
-      "errorInitCodePrefix": "Init-Code muss mit 0x beginnen",
       "errorCalculationFailed": "Berechnung fehlgeschlagen",
       "errorMissingVanityInput": "Bitte gib die Deployer-Adresse und das gewünschte Präfix an",
       "errorPrefixHex": "Präfix darf nur hexadezimale Zeichen enthalten",
@@ -2439,7 +2453,8 @@
       "predictedAddressLabel": "Vorhergesagte Adresse",
       "calculationStepsLabel": "Berechnungsschritte",
       "formulaLabel": "CREATE2-Formel",
-      "deploySolidityLabel": "Mit CREATE2 deployen (Solidity)"
+      "deploySolidityLabel": "Mit CREATE2 deployen (Solidity)",
+      "errorInitCodeHex": "Init-Code muss 0x gefolgt von einer geraden Anzahl Hex-Ziffern sein"
     },
     "cron-generator": {
       "quickPresets": "Schnell-Presets",
@@ -2672,7 +2687,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "Alle Felder sind erforderlich",
-      "primaryTypeNotFound": "Primärer Typ \"{type}\" nicht in den Typen gefunden",
       "calcFailed": "Berechnung fehlgeschlagen",
       "domainLabel": "Domain (JSON)",
       "typesLabel": "Typen (JSON)",
@@ -2684,7 +2698,11 @@
       "step2": "Schritt 2: Message-Hash",
       "step3": "Schritt 3: Finaler EIP-712-Hash",
       "signHint": "Dies ist der Hash, der von der Wallet des Benutzers signiert werden sollte",
-      "usageExample": "Anwendungsbeispiel (viem)"
+      "usageExample": "Anwendungsbeispiel (viem)",
+      "loadSpecExample": "EIP-712-Beispiel laden",
+      "domainTypeLabel": "Domain-Typ (encodeType)",
+      "typeStringLabel": "Typ-String (encodeType)",
+      "typeHashLabel": "Typ-Hash: keccak256(Typ-String)"
     },
     "ens-resolver": {
       "errEnterName": "Bitte gib einen ENS-Namen ein",
@@ -3352,14 +3370,20 @@
       "implementationAddressLabel": "Implementierungsadresse",
       "adminAddressLabel": "Admin-Adresse",
       "storageSlotsLabel": "Storage Slots",
-      "implementationSlotLabel": "Implementierung:",
-      "adminSlotLabel": "Admin:",
-      "beaconSlotLabel": "Beacon:",
       "explorerLinksLabel": "Explorer-Links",
-      "viewProxyLink": "Proxy auf Etherscan ansehen",
-      "viewImplementationLink": "Implementierung auf Etherscan ansehen",
-      "viewAdminLink": "Admin auf Etherscan ansehen",
-      "readImplementationLabel": "Implementierung mit viem lesen"
+      "readImplementationLabel": "Implementierung mit viem lesen",
+      "errorRpcUrl": "Die RPC URL muss mit https:// oder http:// beginnen",
+      "errorNoCode": "Kein Contract-Code an dieser Adresse auf der Chain dieses RPC.",
+      "rpcNote": "Standard ist ein öffentlicher Ethereum-Mainnet-RPC. Füge die RPC URL einer anderen Chain ein, um dort einen Proxy zu prüfen. Dein Browser sendet die Anfragen direkt an diese URL.",
+      "adminSetHint": "Admin-Slot gesetzt: meist ein Transparent Proxy, bei dem nur der Admin upgraden kann.",
+      "adminEmptyHint": "Admin-Slot leer: typisch für UUPS-Proxys, bei denen die Upgrade-Logik in der Implementierung liegt.",
+      "chainIdLabel": "Chain-ID:",
+      "beaconNoImplementation": "Der Beacon hat keine Implementierungsadresse zurückgegeben.",
+      "beaconAddressLabel": "Beacon-Adresse",
+      "viewProxyOn": "Proxy auf {explorer} ansehen",
+      "viewImplementationOn": "Implementierung auf {explorer} ansehen",
+      "viewAdminOn": "Admin auf {explorer} ansehen",
+      "viewBeaconOn": "Beacon auf {explorer} ansehen"
     },
     "punycode": {
       "conversionFailed": "Konvertierung fehlgeschlagen",
@@ -3532,7 +3556,6 @@
       "words": "Wörter"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "Nachricht konnte nicht dekodiert werden",
       "unknownPanicCode": "Unbekannter Panic-Code",
       "customError": "Custom Error",
       "errEnterRevertData": "Bitte gib Revert-Daten ein",
@@ -3543,7 +3566,6 @@
       "rpcErrorPrefix": "RPC-Fehler:",
       "errTxNotFound": "Transaktion nicht gefunden",
       "errTxSucceededNoRevert": "Transaktion erfolgreich - keine Revert-Daten",
-      "errCouldNotDecodeRevert": "Revert-Grund konnte nicht dekodiert werden",
       "errCouldNotRetrieveRevert": "Revert-Grund konnte nicht aus der Transaktion abgerufen werden",
       "errFailedToFetchTx": "Transaktionsdaten konnten nicht abgerufen werden",
       "inputMethod": "Eingabemethode",
@@ -3573,7 +3595,16 @@
       "errorTypesIntro": "Solidity hat drei Haupt-Fehlertypen:",
       "errorTypeRequire": "Gibt Error(string) mit benutzerdefinierter Nachricht zurück",
       "errorTypeCustom": "Custom Errors mit Parametern (gas-effizienter)",
-      "errorTypePanic": "Systemfehler wie Overflow, Division durch Null, Array-Grenzen"
+      "errorTypePanic": "Systemfehler wie Overflow, Division durch Null, Array-Grenzen",
+      "errorAbiLabel": "Error-Signaturen oder ABI (optional)",
+      "errorAbiHelp": "Dekodiert Custom Errors: eine Signatur pro Zeile, z. B. error Unauthorized(address caller), oder ein JSON-ABI",
+      "rpcPrivacyNote": "Dein Browser sendet die Anfragen direkt an diese RPC URL.",
+      "errReplayDidNotRevert": "Die Transaktion ist fehlgeschlagen, aber die Wiederholung mit eth_call hat nicht revertiert. Der Fehler hängt möglicherweise vom Zustand innerhalb ihres Blocks ab.",
+      "replayNote": "Mit eth_call auf dem Zustand nach Block {block} wiederholt",
+      "emptyRevert": "Der Aufruf hat ohne Daten revertiert: revert() oder require() ohne Nachricht, oder der RPC hat die Daten nicht zurückgegeben.",
+      "decodedArguments": "Argumente",
+      "errInvalidRpcUrl": "Gib eine gültige RPC URL ein, die mit https:// oder http:// beginnt",
+      "errInvalidTxHash": "Ein Transaktions-Hash ist 0x gefolgt von 64 Hex-Ziffern"
     },
     "rot13": {
       "inputLabel": "Eingabetext",
@@ -4058,15 +4089,6 @@
         "primary": "Kostenloses Online-Tool",
         "fallback": "Online-Entwickler-Tool"
       }
-    },
-    "actionPhrases": {
-      "converters": "Daten konvertieren und umwandeln",
-      "text": "Text umwandeln und analysieren",
-      "encoders-decoders": "Daten kodieren und dekodieren",
-      "formatters": "Formatieren, verschönern und validieren",
-      "generators": "Generieren",
-      "web3": "Onchain-Daten erstellen, debuggen und inspizieren",
-      "utilities": "Berechnen, nachschlagen und inspizieren"
     },
     "closing": "Kostenloses Online-Tool, das in deinem Browser läuft, ohne Anmeldung und ohne dass Daten dein Gerät verlassen.",
     "keywordAngles": {

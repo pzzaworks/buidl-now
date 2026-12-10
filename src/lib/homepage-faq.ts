@@ -1,3 +1,5 @@
+import { tools } from "@/lib/tools-list";
+
 export interface FaqItem {
   question: string;
   answer: string;
@@ -26,7 +28,7 @@ export const homepageFaq: FaqItem[] = [
   {
     question: "What categories of tools are available?",
     answer:
-      "Buidl Now offers 110+ tools grouped into Web3, Converters, Text, Encoders / Decoders, Formatters, Generators, and Utilities. You can browse by category or use the search box on the homepage to find a specific tool by name.",
+      `Buidl Now offers ${tools.length} tools grouped into Web3, Converters, Text, Encoders / Decoders, Formatters, Generators, and Utilities. You can browse by category or use the search box on the homepage to find a specific tool by name.`,
   },
   {
     question: "What Web3 and Ethereum tools does Buidl Now include?",

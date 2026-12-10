@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Bezplatné nástroje pre vývojárov a Web3 online",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "Viac ako 110 bezplatných online nástrojov pre vývojárov a Web3 na konverziu, kódovanie, dekódovanie, hashovanie, formátovanie a validáciu dát. Všetko beží priamo vo vašom prehliadači, bez registrácie a inštalácie.",
+    "description": "{count} bezplatných nástrojov pre vývojárov a Web3 na konverziu, kódovanie, dekódovanie, hashovanie, formátovanie a validáciu dát. V prehliadači, bez registrácie.",
     "ogImageAlt": "Buidl Now! - nástroje pre vývojárov",
     "keywords": "bezplatné nástroje pre vývojárov, online nástroje pre vývojárov, web3 nástroje, online nástroje, ethereum nástroje pre vývojárov, konverzné nástroje, encoder decoder, generátor hashov, json formatter, code beautifier, nástroje v prehliadači bez registrácie, utility pre vývojárov"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "Aké kategórie nástrojov sú dostupné?",
-        "answer": "Buidl Now ponúka viac ako 110 nástrojov rozdelených do kategórií Web3, Konvertory, Text, Kódovače / Dekódovače, Formátovače, Generátory a Utility. Môžete prehliadať podľa kategórie alebo použiť vyhľadávacie pole na domovskej stránke a nájsť konkrétny nástroj podľa názvu."
+        "answer": "Buidl Now ponúka {count} nástrojov rozdelených do kategórií Web3, Konvertory, Text, Kódovače / Dekódovače, Formátovače, Generátory a Utility. Môžete prehliadať podľa kategórie alebo použiť vyhľadávacie pole na domovskej stránke a nájsť konkrétny nástroj podľa názvu."
       },
       {
         "question": "Aké Web3 a Ethereum nástroje Buidl Now obsahuje?",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "Čo je binárny kód?",
-          "body": "Binárny kód je číselná sústava so základom 2, ktorá používa iba dve číslice: 0 a 1. V počítačoch sa text ukladá ako binárne dáta, kde je každý znak reprezentovaný 8 bitmi (1 bajt)."
+          "body": "Binárny kód je číselná sústava so základom 2, ktorá používa iba dve číslice: 0 a 1. Počítače ukladajú text ako bajty a každý bajt má 8 bitov."
         },
         {
           "title": "Ako to funguje?",
-          "body": "Binárne kódovanie prevádza textové znaky na ich číselné hodnoty ASCII/Unicode a potom reprezentuje každé číslo v sústave so základom 2 (binárnej). Každý znak sa stane 8-bitovým bajtom. Napríklad 'A' má hodnotu ASCII 65, čo je 0100000…"
+          "body": "Kódovanie prevedie text na bajty UTF-8 a každý bajt zapíše ako 8 bitov. Znaky ASCII ako 'A' (65, 01000001) zaberajú jeden bajt, ostatné znaky dva až štyri. Dekódovanie číta 8-bitové skupiny späť ako UTF-8."
         },
         {
           "title": "Ukážkové prípady",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "Generátor UUID",
-      "description": "Generujte UUID (v1, v4, v5)",
+      "description": "Generujte UUID (v4)",
       "story": [
         {
           "title": "Čo je UUID?",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "Zadajte binárny kód na dekódovanie (medzery voliteľné)...",
       "invalidBinary": "Neplatný binárny reťazec. Povolené sú iba 0 a 1.",
       "invalidLength": "Dĺžka binárneho reťazca musí byť násobkom 8.",
-      "conversionFailed": "Konverzia zlyhala"
+      "invalidUtf8": "Tieto bajty nie sú platný text UTF-8."
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Zadajte číslo bloku",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "Výpočet zlyhal",
-      "mappingKeyLabel": "Kľúč mapovania (address alebo uint256)",
       "slotNumberLabel": "Číslo slotu úložiska",
       "calculate": "Vypočítať",
       "reset": "Obnoviť",
       "storageSlotLabel": "Slot úložiska",
-      "howToUseLabel": "Ako použiť s eth_getStorageAt"
+      "howToUseLabel": "Ako použiť s eth_getStorageAt",
+      "modeMapping": "Mapping",
+      "modeArray": "Dynamické pole",
+      "keyTypeLabel": "Typ kľúča",
+      "mappingKeyValueLabel": "Kľúč mappingu",
+      "nestedKeyLabel": "Vnorený kľúč {n}",
+      "addNestedKey": "Pridať vnorený kľúč",
+      "removeKey": "Odstrániť",
+      "slotAfterKey": "Slot po kľúči {n}",
+      "arraySlotLabel": "Číslo storage slotu poľa",
+      "baseSlotHelp": "Desiatkové číslo slotu alebo 0x slot z predchádzajúceho výpočtu",
+      "indexLabel": "Index prvku",
+      "elementSizeLabel": "Veľkosť prvku (bajty)",
+      "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 alebo 96: struct s 2 alebo 3 slotmi.",
+      "dataStartLabel": "Začiatok dát: keccak256(slot)",
+      "offsetLabel": "Bajtový posun v slote (sprava)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Salt musí mať 32 bajtov (66 znakov vrátane 0x)",
-      "errorInitCodeHashPrefix": "Hash init kódu musí začínať s 0x",
+      "errorSaltBytes": "Salt musí mať 32 bajtov v hexadecimálnom tvare (0x + 64 číslic) alebo byť desiatkové číslo menšie ako 2^256",
       "errorInitCodeRequired": "Init kód je povinný",
-      "errorInitCodePrefix": "Init kód musí začínať s 0x",
       "errorCalculationFailed": "Výpočet zlyhal",
       "errorMissingVanityInput": "Zadajte adresu nasadzovateľa a požadovaný prefix",
       "errorPrefixHex": "Prefix musí obsahovať iba hexadecimálne znaky",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "Predpovedaná adresa",
       "calculationStepsLabel": "Kroky výpočtu",
       "formulaLabel": "CREATE2 vzorec",
-      "deploySolidityLabel": "Nasadiť s CREATE2 (Solidity)"
+      "deploySolidityLabel": "Nasadiť s CREATE2 (Solidity)",
+      "errorInitCodeHex": "Init code musí byť 0x a za ním párny počet hexadecimálnych číslic"
     },
     "cron-generator": {
       "quickPresets": "Rýchle predvoľby",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "Všetky polia sú povinné",
-      "primaryTypeNotFound": "Primárny typ \"{type}\" sa nenašiel v typoch",
       "calcFailed": "Výpočet zlyhal",
       "domainLabel": "Doména (JSON)",
       "typesLabel": "Typy (JSON)",
@@ -2684,7 +2696,11 @@
       "step2": "Krok 2: Hash správy",
       "step3": "Krok 3: Finálny EIP-712 hash",
       "signHint": "Toto je hash, ktorý má byť podpísaný peňaženkou používateľa",
-      "usageExample": "Príklad použitia (viem)"
+      "usageExample": "Príklad použitia (viem)",
+      "loadSpecExample": "Načítať príklad EIP-712",
+      "domainTypeLabel": "Typ domény (encodeType)",
+      "typeStringLabel": "Reťazec typu (encodeType)",
+      "typeHashLabel": "Hash typu: keccak256(reťazec typu)"
     },
     "ens-resolver": {
       "errEnterName": "Zadajte ENS názov",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "Adresa implementácie",
       "adminAddressLabel": "Adresa administrátora",
       "storageSlotsLabel": "Úložné sloty (storage slots)",
-      "implementationSlotLabel": "Implementácia:",
-      "adminSlotLabel": "Administrátor:",
-      "beaconSlotLabel": "Beacon:",
       "explorerLinksLabel": "Odkazy na Explorer",
-      "viewProxyLink": "Zobraziť proxy na Etherscan",
-      "viewImplementationLink": "Zobraziť implementáciu na Etherscan",
-      "viewAdminLink": "Zobraziť administrátora na Etherscan",
-      "readImplementationLabel": "Čítať implementáciu pomocou viem"
+      "readImplementationLabel": "Čítať implementáciu pomocou viem",
+      "errorRpcUrl": "RPC URL musí začínať https:// alebo http://",
+      "errorNoCode": "Na tejto adrese nie je kód kontraktu na reťazci tohto RPC.",
+      "rpcNote": "Predvolene verejné RPC pre Ethereum mainnet. Na kontrolu proxy na inom reťazci vlož jeho RPC URL. Tvoj prehliadač posiela požiadavky priamo na túto URL.",
+      "adminSetHint": "Admin slot je nastavený: zvyčajne transparentné proxy, ktoré môže upgradovať iba admin.",
+      "adminEmptyHint": "Admin slot je prázdny: typické pre UUPS proxy, kde je logika upgradu v implementácii.",
+      "chainIdLabel": "Chain ID:",
+      "beaconNoImplementation": "Beacon nevrátil adresu implementácie.",
+      "beaconAddressLabel": "Adresa beaconu",
+      "viewProxyOn": "Zobraziť proxy na {explorer}",
+      "viewImplementationOn": "Zobraziť implementáciu na {explorer}",
+      "viewAdminOn": "Zobraziť admina na {explorer}",
+      "viewBeaconOn": "Zobraziť beacon na {explorer}"
     },
     "punycode": {
       "conversionFailed": "Prevod zlyhal",
@@ -3532,7 +3554,6 @@
       "words": "Slová"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "Nepodarilo sa dekódovať správu",
       "unknownPanicCode": "Neznámy panic kód",
       "customError": "Vlastná chyba",
       "errEnterRevertData": "Zadajte revert údaje",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "Chyba RPC:",
       "errTxNotFound": "Transakcia sa nenašla",
       "errTxSucceededNoRevert": "Transakcia bola úspešná - žiadne revert údaje",
-      "errCouldNotDecodeRevert": "Nepodarilo sa dekódovať dôvod revertu",
       "errCouldNotRetrieveRevert": "Nepodarilo sa získať dôvod revertu z transakcie",
       "errFailedToFetchTx": "Nepodarilo sa načítať údaje transakcie",
       "inputMethod": "Spôsob vstupu",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity má tri hlavné typy chýb:",
       "errorTypeRequire": "Vracia Error(string) s vlastnou správou",
       "errorTypeCustom": "Vlastné chyby s parametrami (efektívnejšie z hľadiska gasu)",
-      "errorTypePanic": "Systémové chyby ako pretečenie, delenie nulou, prekročenie hraníc poľa"
+      "errorTypePanic": "Systémové chyby ako pretečenie, delenie nulou, prekročenie hraníc poľa",
+      "errorAbiLabel": "Signatúry chýb alebo ABI (voliteľné)",
+      "errorAbiHelp": "Dekóduje vlastné chyby: jedna signatúra na riadok, napr. error Unauthorized(address caller), alebo JSON ABI",
+      "rpcPrivacyNote": "Tvoj prehliadač posiela požiadavky priamo na túto RPC URL.",
+      "errReplayDidNotRevert": "Transakcia zlyhala, ale jej zopakovanie cez eth_call nevrátilo revert. Zlyhanie môže závisieť od stavu vnútri jej bloku.",
+      "replayNote": "Zopakované cez eth_call na stave po bloku {block}",
+      "emptyRevert": "Volanie skončilo revertom bez dát: revert() alebo require() bez správy, alebo RPC dáta nevrátilo.",
+      "decodedArguments": "Argumenty",
+      "errInvalidRpcUrl": "Zadaj platnú RPC URL začínajúcu https:// alebo http://",
+      "errInvalidTxHash": "Hash transakcie je 0x a za ním 64 hexadecimálnych číslic"
     },
     "rot13": {
       "inputLabel": "Vstupný text",
@@ -4058,15 +4087,6 @@
         "primary": "Bezplatný online nástroj",
         "fallback": "Online nástroj pre vývojárov"
       }
-    },
-    "actionPhrases": {
-      "converters": "Konvertujte a transformujte dáta",
-      "text": "Transformujte a analyzujte text",
-      "encoders-decoders": "Kódujte a dekódujte dáta",
-      "formatters": "Formátujte, skrášľujte a validujte",
-      "generators": "Generujte",
-      "web3": "Buildujte, laďte a inšpektujte onchain dáta",
-      "utilities": "Počítajte, vyhľadávajte a inšpektujte"
     },
     "closing": "Bezplatný online nástroj, ktorý beží vo vašom prehliadači bez registrácie a bez toho, aby dáta opustili vaše zariadenie.",
     "keywordAngles": {

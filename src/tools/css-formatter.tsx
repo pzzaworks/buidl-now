@@ -158,22 +158,6 @@ export const cssFormatterConfig: ToolConfig = {
   description: "Format or minify CSS stylesheets",
   category: "formatters",
   component: CssFormatterTool,
-  seo: {
-    keywords: [
-      "css formatter",
-      "css beautifier",
-      "css minifier",
-      "format css",
-      "minify css",
-      "css pretty print",
-      "beautify css",
-      "css formatter online",
-      "css code formatter",
-      "css indent",
-      "css compressor",
-      "css optimization",
-    ],
-  },
   sections: [
     {
       title: "What is CSS?",

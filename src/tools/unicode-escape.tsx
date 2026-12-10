@@ -269,22 +269,6 @@ export const unicodeEscapeConfig: ToolConfig = {
     "Convert text to and from Unicode escape sequences in various formats",
   category: "encoders-decoders",
   component: UnicodeEscapeTool,
-  seo: {
-    keywords: [
-      "unicode escape",
-      "unicode encoder",
-      "unicode decoder",
-      "\\u escape sequence",
-      "javascript unicode",
-      "python unicode escape",
-      "css unicode",
-      "html unicode entity",
-      "unicode converter",
-      "escape sequence converter",
-      "unicode to text",
-      "text to unicode",
-    ],
-  },
   sections: [
     {
       title: "What are Unicode Escape Sequences?",

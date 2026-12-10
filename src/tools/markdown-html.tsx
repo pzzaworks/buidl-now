@@ -103,20 +103,6 @@ export const markdownHtmlConfig: ToolConfig = {
   description: "Convert between Markdown and HTML formats",
   category: "converters",
   component: MarkdownHtmlTool,
-  seo: {
-    keywords: [
-      "markdown to html converter",
-      "html to markdown",
-      "markdown html converter",
-      "convert markdown to html",
-      "md to html",
-      "html to md",
-      "markdown parser",
-      "markdown renderer",
-      "markdown converter online",
-      "html to markdown online",
-    ],
-  },
   sections: [
     {
       title: "What is Markdown?",

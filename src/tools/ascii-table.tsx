@@ -239,22 +239,6 @@ export const asciiTableConfig: ToolConfig = {
   description: "Searchable ASCII character table with decimal, hex, octal, and binary values",
   category: "utilities",
   component: AsciiTableTool,
-  seo: {
-    keywords: [
-      "ascii table",
-      "ascii chart",
-      "ascii codes",
-      "character codes",
-      "ascii reference",
-      "ascii decimal hex",
-      "ascii binary",
-      "control characters",
-      "ascii lookup",
-      "character encoding",
-      "ascii values",
-      "ascii converter",
-    ],
-  },
   sections: [
     {
       title: "What is ASCII?",

@@ -132,19 +132,6 @@ export const ethUnitConverterConfig: ToolConfig = {
   description: "Convert between Wei, Gwei, and ETH",
   category: "web3",
   component: EthUnitConverterTool,
-  seo: {
-    keywords: [
-      "eth converter",
-      "wei to eth",
-      "gwei to eth",
-      "ethereum units",
-      "wei gwei eth",
-      "ethereum gas calculator",
-      "eth unit converter",
-      "wei converter",
-      "gwei calculator",
-    ],
-  },
   sections: [
     {
       title: "What are Ethereum Units?",

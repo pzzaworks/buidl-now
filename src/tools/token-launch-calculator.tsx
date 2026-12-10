@@ -333,19 +333,6 @@ console.log("Market cap:", launch.marketCap.toFixed(2), "ETH");
 console.log("FDV:", launch.fdv.toFixed(2), "ETH");
 console.log("LP value:", launch.lpTokenValue, "ETH");
 `,
-  seo: {
-    keywords: [
-      "token launch calculator",
-      "tokenomics calculator",
-      "liquidity pool calculator",
-      "initial liquidity",
-      "market cap calculator",
-      "token economics",
-      "ico calculator",
-      "defi launch",
-      "fdv calculator",
-    ],
-  },
   sections: [
     {
       title: "What is token launch calculation?",

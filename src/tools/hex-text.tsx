@@ -129,22 +129,6 @@ export const hexTextConfig: ToolConfig = {
   description: "Convert text to hexadecimal and vice versa",
   category: "encoders-decoders",
   component: HexTextTool,
-  seo: {
-    keywords: [
-      "hex to text",
-      "text to hex",
-      "hexadecimal converter",
-      "hex encoder",
-      "hex decoder",
-      "ascii to hex",
-      "hex to ascii",
-      "hexadecimal to text",
-      "hex string converter",
-      "convert hex to string",
-      "hex code converter",
-      "hexadecimal encoder online",
-    ],
-  },
   sections: [
     {
       title: "What is Hexadecimal?",

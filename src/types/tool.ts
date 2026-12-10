@@ -16,6 +16,7 @@ export interface ToolSection {
   content: string | ReactNode;
 }
 
+// Search metadata overrides for a tool page, kept in src/lib/tool-seo.ts.
 export interface ToolSEO {
   title?: string; // Custom SEO title (if different from name)
   description?: string; // Custom SEO description (if different from description)
@@ -32,5 +33,4 @@ export interface ToolConfig {
   examples?: ToolExample[];
   codeSnippet?: string;
   references?: ToolReference[];
-  seo?: ToolSEO;
 }

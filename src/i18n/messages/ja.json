@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "無料の開発者・Web3ツールをオンラインで",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "データの変換、エンコード、デコード、ハッシュ化、フォーマット、検証ができる110以上の無料オンライン開発者・Web3ツール。すべてブラウザ内で動作し、登録もインストールも不要です。",
+    "description": "データの変換、エンコード、デコード、ハッシュ化、フォーマット、検証ができる{count}種類の無料オンライン開発者・Web3ツール。すべてブラウザ内で動作し、登録もインストールも不要です。",
     "ogImageAlt": "Buidl Now! - 開発者ツール",
     "keywords": "無料 開発者ツール, オンライン開発者ツール, Web3ツール, オンラインツール, Ethereum 開発者ツール, 変換ツール, エンコーダー デコーダー, ハッシュ生成, JSON フォーマッター, コード整形, 登録不要 ブラウザツール, 開発者ユーティリティ"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "どのようなカテゴリのツールが利用できますか?",
-        "answer": "Buidl Now は110以上のツールを、Web3、コンバーター、テキスト、エンコーダー / デコーダー、フォーマッター、ジェネレーター、ユーティリティに分類して提供しています。カテゴリから探すことも、ホームページの検索ボックスで特定のツールを名前で見つけることもできます。"
+        "answer": "Buidl Now は{count}種類のツールを、Web3、コンバーター、テキスト、エンコーダー / デコーダー、フォーマッター、ジェネレーター、ユーティリティに分類して提供しています。カテゴリから探すことも、ホームページの検索ボックスで特定のツールを名前で見つけることもできます。"
       },
       {
         "question": "Buidl Now にはどのようなWeb3・Ethereumツールがありますか?",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "バイナリとは?",
-          "body": "バイナリは、0 と 1 の 2 つの数字だけを使う 2 進数の記数法です。コンピューターでは、テキストはバイナリデータとして保存され、各文字は 8 ビット (1 バイト) で表されます。"
+          "body": "バイナリは、0 と 1 の 2 つの数字だけを使う 2 進数の記数法です。コンピューターはテキストをバイト列として保存し、1 バイトは 8 ビットです。"
         },
         {
           "title": "どのように動作するのか?",
-          "body": "バイナリエンコーディングは、テキスト文字をその ASCII/Unicode の数値に変換し、各数値を 2 進数 (バイナリ) で表現します。各文字は 8 ビットのバイトになります。例えば、'A' の ASCII 値は 65 で、これは 0100000…"
+          "body": "エンコードではテキストを UTF-8 のバイト列に変換し、各バイトを 8 ビットで表します。'A' (65、01000001) などの ASCII 文字は 1 バイト、それ以外の文字は 2 から 4 バイトです。デコードでは 8 ビットずつ読み取り、UTF-8 として復元します。"
         },
         {
           "title": "サンプルケース",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "UUID ジェネレーター",
-      "description": "UUID（v1、v4、v5）を生成します",
+      "description": "UUID（v4）を生成します",
       "story": [
         {
           "title": "UUID とは?",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "デコードするバイナリを入力 (スペースは任意)...",
       "invalidBinary": "無効なバイナリ文字列です。0 と 1 のみ使用できます。",
       "invalidLength": "バイナリ文字列の長さは 8 の倍数である必要があります。",
-      "conversionFailed": "変換に失敗しました"
+      "invalidUtf8": "これらのバイトは有効な UTF-8 テキストではありません。"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "ブロック番号を入力してください",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "計算に失敗しました",
-      "mappingKeyLabel": "マッピングキー (address または uint256)",
       "slotNumberLabel": "ストレージスロット番号",
       "calculate": "計算",
       "reset": "リセット",
       "storageSlotLabel": "ストレージスロット",
-      "howToUseLabel": "eth_getStorageAt での使用方法"
+      "howToUseLabel": "eth_getStorageAt での使用方法",
+      "modeMapping": "マッピング",
+      "modeArray": "動的配列",
+      "keyTypeLabel": "キーの型",
+      "mappingKeyValueLabel": "マッピングキー",
+      "nestedKeyLabel": "ネストしたキー {n}",
+      "addNestedKey": "ネストしたキーを追加",
+      "removeKey": "削除",
+      "slotAfterKey": "キー {n} の後のスロット",
+      "arraySlotLabel": "配列のストレージスロット番号",
+      "baseSlotHelp": "10 進数のスロット番号、または前の計算で得た 0x スロット",
+      "indexLabel": "要素のインデックス",
+      "elementSizeLabel": "要素サイズ (バイト)",
+      "elementSizeHelp": "32: uint256, bytes32。20: address。1: uint8, bool。64 または 96: 2 または 3 スロットの struct。",
+      "dataStartLabel": "データ開始位置: keccak256(slot)",
+      "offsetLabel": "スロット内のバイトオフセット (右から)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Salt は 32 bytes (0x を含めて 66 文字) である必要があります",
-      "errorInitCodeHashPrefix": "init コードハッシュは 0x で始まる必要があります",
+      "errorSaltBytes": "Salt は 32 バイトの 16 進数 (0x + 64 桁)、または 2^256 未満の 10 進数である必要があります",
       "errorInitCodeRequired": "init コードが必要です",
-      "errorInitCodePrefix": "init コードは 0x で始まる必要があります",
       "errorCalculationFailed": "計算に失敗しました",
       "errorMissingVanityInput": "デプロイヤーアドレスと希望するプレフィックスを入力してください",
       "errorPrefixHex": "プレフィックスは hexadecimal 文字のみです",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "予測されたアドレス",
       "calculationStepsLabel": "計算ステップ",
       "formulaLabel": "CREATE2 の計算式",
-      "deploySolidityLabel": "CREATE2 でデプロイ (Solidity)"
+      "deploySolidityLabel": "CREATE2 でデプロイ (Solidity)",
+      "errorInitCodeHex": "Init code は 0x の後に偶数桁の 16 進数が続く必要があります"
     },
     "cron-generator": {
       "quickPresets": "クイックプリセット",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "すべてのフィールドが必須です",
-      "primaryTypeNotFound": "プライマリ型 \"{type}\" が types に見つかりません",
       "calcFailed": "計算に失敗しました",
       "domainLabel": "Domain (JSON)",
       "typesLabel": "Types (JSON)",
@@ -2684,7 +2696,11 @@
       "step2": "ステップ 2: Message Hash",
       "step3": "ステップ 3: 最終 EIP-712 ハッシュ",
       "signHint": "これはユーザーのウォレットで署名すべきハッシュです",
-      "usageExample": "使用例 (viem)"
+      "usageExample": "使用例 (viem)",
+      "loadSpecExample": "EIP-712 の例を読み込む",
+      "domainTypeLabel": "ドメイン型 (encodeType)",
+      "typeStringLabel": "型文字列 (encodeType)",
+      "typeHashLabel": "型ハッシュ: keccak256(型文字列)"
     },
     "ens-resolver": {
       "errEnterName": "ENS 名を入力してください",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "実装アドレス",
       "adminAddressLabel": "管理者アドレス",
       "storageSlotsLabel": "ストレージスロット",
-      "implementationSlotLabel": "実装:",
-      "adminSlotLabel": "管理者:",
-      "beaconSlotLabel": "Beacon:",
       "explorerLinksLabel": "Explorer リンク",
-      "viewProxyLink": "Etherscan でプロキシを表示",
-      "viewImplementationLink": "Etherscan で実装を表示",
-      "viewAdminLink": "Etherscan で管理者を表示",
-      "readImplementationLabel": "viem で実装を読み取る"
+      "readImplementationLabel": "viem で実装を読み取る",
+      "errorRpcUrl": "RPC URL は https:// または http:// で始まる必要があります",
+      "errorNoCode": "この RPC のチェーンでは、このアドレスにコントラクトコードがありません。",
+      "rpcNote": "初期値は公開の Ethereum メインネット RPC です。他のチェーンのプロキシを確認するには、そのチェーンの RPC URL を貼り付けてください。ブラウザはこの URL に直接リクエストを送信します。",
+      "adminSetHint": "管理者スロットあり: 通常はトランスペアレントプロキシで、管理者だけがアップグレードできます。",
+      "adminEmptyHint": "管理者スロットが空: UUPS プロキシによく見られ、アップグレードのロジックは実装側にあります。",
+      "chainIdLabel": "チェーン ID:",
+      "beaconNoImplementation": "ビーコンが実装アドレスを返しませんでした。",
+      "beaconAddressLabel": "ビーコンアドレス",
+      "viewProxyOn": "{explorer} でプロキシを表示",
+      "viewImplementationOn": "{explorer} で実装を表示",
+      "viewAdminOn": "{explorer} で管理者を表示",
+      "viewBeaconOn": "{explorer} でビーコンを表示"
     },
     "punycode": {
       "conversionFailed": "変換に失敗しました",
@@ -3532,7 +3554,6 @@
       "words": "単語数"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "メッセージのデコードに失敗しました",
       "unknownPanicCode": "不明な panic コード",
       "customError": "カスタムエラー",
       "errEnterRevertData": "revert データを入力してください",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "RPC エラー:",
       "errTxNotFound": "トランザクションが見つかりません",
       "errTxSucceededNoRevert": "トランザクションは成功しました - revert データはありません",
-      "errCouldNotDecodeRevert": "revert 理由をデコードできませんでした",
       "errCouldNotRetrieveRevert": "トランザクションから revert 理由を取得できませんでした",
       "errFailedToFetchTx": "トランザクションデータの取得に失敗しました",
       "inputMethod": "入力方法",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity には主に 3 つのエラータイプがあります:",
       "errorTypeRequire": "カスタムメッセージ付きの Error(string) を返します",
       "errorTypeCustom": "パラメータ付きのカスタムエラー（より gas 効率が良い）",
-      "errorTypePanic": "オーバーフロー、ゼロ除算、配列範囲外などのシステムエラー"
+      "errorTypePanic": "オーバーフロー、ゼロ除算、配列範囲外などのシステムエラー",
+      "errorAbiLabel": "エラーシグネチャまたは ABI (任意)",
+      "errorAbiHelp": "カスタムエラーをデコードします: 1 行に 1 つのシグネチャ (例: error Unauthorized(address caller))、または JSON ABI",
+      "rpcPrivacyNote": "ブラウザはこの RPC URL に直接リクエストを送信します。",
+      "errReplayDidNotRevert": "トランザクションは失敗しましたが、eth_call で再実行してもリバートしませんでした。失敗はブロック内の状態に依存している可能性があります。",
+      "replayNote": "ブロック {block} の後の状態で eth_call により再実行しました",
+      "emptyRevert": "呼び出しはデータなしでリバートしました: メッセージなしの revert() または require()、あるいは RPC がデータを返していません。",
+      "decodedArguments": "引数",
+      "errInvalidRpcUrl": "https:// または http:// で始まる有効な RPC URL を入力してください",
+      "errInvalidTxHash": "トランザクションハッシュは 0x の後に 16 進数 64 桁が続きます"
     },
     "rot13": {
       "inputLabel": "入力テキスト",
@@ -4058,15 +4087,6 @@
         "primary": "無料オンラインツール",
         "fallback": "オンライン開発者ツール"
       }
-    },
-    "actionPhrases": {
-      "converters": "データを変換・変形",
-      "text": "テキストを変換・分析",
-      "encoders-decoders": "データをエンコード・デコード",
-      "formatters": "フォーマット・整形・検証",
-      "generators": "生成",
-      "web3": "オンチェーンデータを構築・デバッグ・検査",
-      "utilities": "計算・検索・検査"
     },
     "closing": "登録不要、データが端末から出ることなく、ブラウザ内で動作する無料オンラインツールです。",
     "keywordAngles": {

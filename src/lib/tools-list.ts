@@ -448,7 +448,7 @@ export const tools: Tool[] = [
   {
     id: "xml-formatter",
     name: "XML Formatter",
-    description: "Format and validate XML with proper indentation",
+    description: "Format XML with 2-space indentation and check that it is well-formed",
     category: "formatters",
     subcategory: "code-formatters",
     path: "/tools/xml-formatter",
@@ -576,7 +576,7 @@ export const tools: Tool[] = [
   {
     id: "uuid-generator",
     name: "UUID Generator",
-    description: "Generate UUIDs (v1, v4, v5)",
+    description: "Generate UUIDs (v4)",
     category: "generators",
     subcategory: "id-generators",
     path: "/tools/uuid-generator",
@@ -999,7 +999,7 @@ export const tools: Tool[] = [
   {
     id: "diff-viewer",
     name: "Diff Viewer",
-    description: "Compare two texts side by side with line-by-line or word-by-word diff",
+    description: "Compare two texts line by line with line numbers, or word by word",
     category: "utilities",
     subcategory: "comparison",
     path: "/tools/diff-viewer",

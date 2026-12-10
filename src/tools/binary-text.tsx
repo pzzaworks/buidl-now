@@ -8,6 +8,49 @@ import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdClose } from "react-icons/md";
 
+/** Why a binary string could not be decoded. */
+export type BinaryDecodeError = "invalidBinary" | "invalidLength" | "invalidUtf8";
+
+export type BinaryDecodeResult =
+  | { ok: true; text: string }
+  | { ok: false; error: BinaryDecodeError };
+
+/**
+ * Encodes text as UTF-8 and writes each byte as 8 bits, separated by spaces.
+ * ASCII characters take one byte; other characters take two to four.
+ */
+export function textToBinary(text: string): string {
+  return Array.from(new TextEncoder().encode(text), (byte) =>
+    byte.toString(2).padStart(8, "0"),
+  ).join(" ");
+}
+
+/**
+ * Reads 8-bit groups (whitespace ignored) as bytes and decodes them as UTF-8.
+ * A byte sequence that is not valid UTF-8 is an error rather than replacement
+ * characters, so a typo in the bits never turns into silently wrong text.
+ */
+export function binaryToText(binary: string): BinaryDecodeResult {
+  const bits = binary.replace(/\s/g, "");
+  if (!/^[01]+$/.test(bits)) {
+    return { ok: false, error: "invalidBinary" };
+  }
+  if (bits.length % 8 !== 0) {
+    return { ok: false, error: "invalidLength" };
+  }
+
+  const bytes = new Uint8Array(bits.length / 8);
+  for (let index = 0; index < bytes.length; index++) {
+    bytes[index] = parseInt(bits.slice(index * 8, index * 8 + 8), 2);
+  }
+
+  try {
+    return { ok: true, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { ok: false, error: "invalidUtf8" };
+  }
+}
+
 export function BinaryTextTool() {
   const t = useTranslations("toolUI.binary-text");
   const [input, setInput] = useState("");
@@ -17,41 +60,18 @@ export function BinaryTextTool() {
 
   const handleConvert = () => {
     setError("");
-    try {
-      if (mode === "encode") {
-        // Text to Binary
-        const binary = input
-          .split("")
-          .map((char) => {
-            const bin = char.charCodeAt(0).toString(2);
-            return bin.padStart(8, "0");
-          })
-          .join(" ");
-        setOutput(binary);
-      } else {
-        // Binary to Text
-        const binaryStr = input.replace(/\s/g, "");
-        if (!/^[01]+$/.test(binaryStr)) {
-          setError(t("invalidBinary"));
-          setOutput("");
-          return;
-        }
-        if (binaryStr.length % 8 !== 0) {
-          setError(t("invalidLength"));
-          setOutput("");
-          return;
-        }
-
-        const text = binaryStr
-          .match(/.{8}/g)!
-          .map((byte) => String.fromCharCode(parseInt(byte, 2)))
-          .join("");
-        setOutput(text);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("conversionFailed"));
-      setOutput("");
+    if (mode === "encode") {
+      setOutput(textToBinary(input));
+      return;
     }
+
+    const result = binaryToText(input);
+    if (result.ok) {
+      setOutput(result.text);
+      return;
+    }
+    setError(t(result.error));
+    setOutput("");
   };
 
   const handleReset = () => {
@@ -142,33 +162,17 @@ export const binaryTextConfig: ToolConfig = {
   description: "Encode text to binary or decode binary back to text",
   category: "encoders-decoders",
   component: BinaryTextTool,
-  seo: {
-    keywords: [
-      "binary to text",
-      "text to binary",
-      "binary converter",
-      "ascii to binary",
-      "binary decoder",
-      "binary encoder",
-      "binary translator",
-      "convert text to binary",
-      "binary code translator",
-      "binary to ascii",
-      "binary string converter",
-      "8 bit binary converter",
-    ],
-  },
   sections: [
     {
       title: "What is Binary?",
       content:
-        "Binary is a base-2 number system that uses only two digits: 0 and 1. In computers, text is stored as binary data where each character is represented by 8 bits (1 byte).",
+        "Binary is a base-2 number system that uses only two digits: 0 and 1. Computers store text as bytes, and each byte is 8 bits.",
     },
     {
       title: "How does it work?",
       content: (
         <p className="text-sm">
-          Binary encoding converts text characters to their ASCII/Unicode numeric values, then represents each number in base-2 (binary). Each character becomes an 8-bit byte. For example, &apos;A&apos; has ASCII value 65, which is 01000001 in binary. Decoding reverses this process by converting 8-bit chunks back to characters.
+          Encoding turns the text into UTF-8 bytes and writes each byte as 8 binary digits. ASCII characters take one byte, so &apos;A&apos; (65) becomes 01000001; other characters take two to four bytes, so &apos;é&apos; becomes 11000011 10101001. Decoding reads the bits in groups of 8 and decodes the bytes as UTF-8.
         </p>
       ),
     },
@@ -190,52 +194,54 @@ export const binaryTextConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// Encode text to binary
+  codeSnippet: `// Encode text to binary (UTF-8, one 8-bit group per byte)
 function textToBinary(text: string): string {
-  return text
-    .split('')
-    .map(char => {
-      const binary = char.charCodeAt(0).toString(2);
-      return binary.padStart(8, '0');
-    })
-    .join(' ');
+  return Array.from(new TextEncoder().encode(text), (byte) =>
+    byte.toString(2).padStart(8, '0'),
+  ).join(' ');
 }
 
-// Decode binary to text
+// Decode binary to text (whitespace ignored, bytes decoded as UTF-8)
 function binaryToText(binary: string): string {
-  const binaryStr = binary.replace(/\\s/g, '');
+  const bits = binary.replace(/\\s/g, '');
 
-  if (!/^[01]+$/.test(binaryStr)) {
+  if (!/^[01]+$/.test(bits)) {
     throw new Error('Invalid binary string. Only 0 and 1 are allowed.');
   }
 
-  if (binaryStr.length % 8 !== 0) {
+  if (bits.length % 8 !== 0) {
     throw new Error('Binary string length must be a multiple of 8.');
   }
 
-  return binaryStr
-    .match(/.{8}/g)!
-    .map(byte => String.fromCharCode(parseInt(byte, 2)))
-    .join('');
+  const bytes = new Uint8Array(bits.length / 8);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
+  }
+
+  // fatal: true throws a TypeError on invalid UTF-8 instead of inserting U+FFFD
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
 
 // Example usage
-const text = "Hello";
-const binary = textToBinary(text);
-console.log(\`Text: \${text}\`);
-console.log(\`Binary: \${binary}\`);
-// Output: 01001000 01100101 01101100 01101100 01101111
+console.log(textToBinary('Hello'));
+// 01001000 01100101 01101100 01101100 01101111
 
-const decoded = binaryToText(binary);
-console.log(\`Decoded: \${decoded}\`); // Hello`,
+console.log(textToBinary('é'));
+// 11000011 10101001
+
+console.log(binaryToText('01001000 01101001')); // Hi`,
   references: [
     {
       title: "Wikipedia: Binary Number",
       url: "https://en.wikipedia.org/wiki/Binary_number",
     },
     {
-      title: "MDN: String.charCodeAt()",
-      url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charCodeAt",
+      title: "Wikipedia: UTF-8",
+      url: "https://en.wikipedia.org/wiki/UTF-8",
+    },
+    {
+      title: "MDN: TextDecoder",
+      url: "https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder",
     },
   ],
 };

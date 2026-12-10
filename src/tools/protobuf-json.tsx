@@ -300,20 +300,6 @@ export const protobufJsonConfig: ToolConfig = {
   description: "Convert Protobuf schema definitions to JSON Schema",
   category: "converters",
   component: ProtobufJsonTool,
-  seo: {
-    keywords: [
-      "protobuf to json",
-      "proto to json schema",
-      "protobuf converter",
-      "protocol buffers to json",
-      "proto3 to json",
-      "protobuf schema converter",
-      "proto to json converter",
-      "protobuf json schema",
-      "grpc proto converter",
-      "protobuf parser",
-    ],
-  },
   sections: [
     {
       title: "What is Protocol Buffers?",

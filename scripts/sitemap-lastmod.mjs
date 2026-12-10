@@ -24,10 +24,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-// Keep in sync with the files `src/app/sitemap.ts` dates its URLs by: the
-// home page component and one component per tool.
+// Keep in sync with the files `src/lib/sitemaps.ts` dates its URLs by: the
+// home page component, one component per tool, the per-locale tool guides and
+// the category hub pages (src/lib/hubs.ts).
 const SOURCES = [
   "src/app/[locale]/page.tsx",
+  "src/app/[locale]/web3/page.tsx",
+  "src/lib/web3-hub.ts",
+  "src/guides",
   "src/tools",
 ];
 const OUTPUT = "src/lib/lastmod-manifest.json";

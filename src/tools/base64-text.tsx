@@ -103,20 +103,6 @@ export const base64TextConfig: ToolConfig = {
   description: "Encode text to Base64 or decode Base64 back to text",
   category: "encoders-decoders",
   component: Base64TextTool,
-  seo: {
-    keywords: [
-      "base64 encoder",
-      "base64 decoder",
-      "encode base64 online",
-      "decode base64 online",
-      "base64 converter",
-      "text to base64",
-      "base64 to text",
-      "base64 encoding tool",
-      "base64 decoding tool",
-      "online base64",
-    ],
-  },
   sections: [
     {
       title: "What is Base64?",

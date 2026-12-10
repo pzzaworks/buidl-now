@@ -214,20 +214,6 @@ export const gasEstimatorConfig: ToolConfig = {
   description: "Estimate Ethereum transaction costs in ETH and USD",
   category: "web3",
   component: GasEstimatorTool,
-  seo: {
-    keywords: [
-      "ethereum gas calculator",
-      "gas price estimator",
-      "gwei calculator",
-      "eth transaction cost",
-      "gas limit calculator",
-      "ethereum fee calculator",
-      "transaction cost estimator",
-      "gas price converter",
-      "eth gas tracker",
-      "calculate gas fee",
-    ],
-  },
   sections: [
     {
       title: "What is Gas?",

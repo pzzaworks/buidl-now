@@ -218,20 +218,6 @@ export const xmlJsonConfig: ToolConfig = {
   description: "Convert between XML and JSON formats",
   category: "converters",
   component: XmlJsonTool,
-  seo: {
-    keywords: [
-      "xml to json converter",
-      "json to xml",
-      "xml json converter",
-      "convert xml to json",
-      "xml parser",
-      "json to xml online",
-      "xml to json online",
-      "parse xml to json",
-      "json xml transformer",
-      "xml converter",
-    ],
-  },
   sections: [
     {
       title: "What is XML/JSON conversion?",

@@ -376,20 +376,6 @@ export const contractSizeCalculatorConfig: ToolConfig = {
   description: "Calculate smart contract bytecode size and check against the 24KB EIP-170 limit",
   category: "web3",
   component: ContractSizeCalculatorTool,
-  seo: {
-    keywords: [
-      "contract size calculator",
-      "eip-170 limit",
-      "24kb contract limit",
-      "bytecode size checker",
-      "contract optimization",
-      "solidity optimizer",
-      "contract size limit",
-      "ethereum contract size",
-      "bytecode calculator",
-      "contract too large",
-    ],
-  },
   sections: [
     {
       title: "What is the 24KB limit?",

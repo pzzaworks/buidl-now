@@ -192,25 +192,6 @@ export const jsFormatterConfig: ToolConfig = {
   description: "Format and beautify JavaScript or TypeScript code, or minify it for production",
   category: "formatters",
   component: JsFormatterTool,
-  seo: {
-    keywords: [
-      "javascript formatter",
-      "js formatter",
-      "typescript formatter",
-      "ts formatter",
-      "beautify javascript",
-      "format js",
-      "js beautifier",
-      "minify javascript",
-      "js minifier",
-      "code formatter",
-      "prettify javascript",
-      "javascript pretty print",
-      "format typescript",
-      "ts beautifier",
-      "javascript code formatter online",
-    ],
-  },
   sections: [
     {
       title: "What is JavaScript/TypeScript Formatting?",

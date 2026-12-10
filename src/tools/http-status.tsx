@@ -238,25 +238,6 @@ export const httpStatusConfig: ToolConfig = {
   description: "Searchable reference for HTTP status codes with descriptions",
   category: "utilities",
   component: HttpStatusTool,
-  seo: {
-    keywords: [
-      "http status codes",
-      "http response codes",
-      "status code reference",
-      "http error codes",
-      "200 ok",
-      "404 not found",
-      "500 internal server error",
-      "http status list",
-      "rest api status codes",
-      "http response status",
-      "web status codes",
-      "api response codes",
-      "http codes meaning",
-      "status code lookup",
-      "http status code list",
-    ],
-  },
   sections: [
     {
       title: "What are HTTP Status Codes?",

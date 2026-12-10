@@ -125,20 +125,6 @@ export const whitespaceRemoverConfig: ToolConfig = {
   description: "Remove or normalize whitespace in text with multiple options",
   category: "text",
   component: WhitespaceRemoverTool,
-  seo: {
-    keywords: [
-      "remove whitespace",
-      "whitespace remover",
-      "remove extra spaces",
-      "trim text",
-      "remove blank lines",
-      "normalize whitespace",
-      "remove spaces from text",
-      "text trimmer",
-      "remove leading spaces",
-      "remove trailing spaces",
-    ],
-  },
   sections: [
     {
       title: "What is whitespace removal?",

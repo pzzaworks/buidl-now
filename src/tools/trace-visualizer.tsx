@@ -665,18 +665,6 @@ const analysis = analyzeTrace(trace);
 console.log("Total calls:", analysis.totalCalls);
 console.log("Max depth:", analysis.maxDepth);
 `,
-  seo: {
-    keywords: [
-      "transaction trace",
-      "call trace visualizer",
-      "debug_traceTransaction",
-      "ethereum trace",
-      "internal calls",
-      "call graph",
-      "transaction debugging",
-      "trace viewer",
-    ],
-  },
   sections: [
     {
       title: "What is Transaction Tracing?",

@@ -76,18 +76,6 @@ const titleQualifiers: Record<
   },
 };
 
-// Action verb that describes what the tool does, used to make descriptions
-// read as a clear call to action when the source description is short.
-const categoryActionPhrases: Record<Tool["category"], string> = {
-  converters: "Convert and transform data",
-  text: "Transform and analyze text",
-  "encoders-decoders": "Encode and decode data",
-  formatters: "Format, beautify, and validate",
-  generators: "Generate",
-  web3: "Build, debug, and inspect onchain data",
-  utilities: "Calculate, look up, and inspect",
-};
-
 /**
  * Builds an intent-optimized page title that leads with the tool name plus a
  * short qualifier matching how users search for it. The brand suffix is added
@@ -120,15 +108,18 @@ function normalizeDescription(value: string): string {
   return value.replace(/\s+/g, " ").trim().replace(/\.+$/, "");
 }
 
-function lowerFirst(value: string): string {
-  // Leave acronyms and initialisms alone: "JSON" must not become "jSON".
-  if (/^\p{Lu}{2}/u.test(value)) return value;
-  return value.charAt(0).toLowerCase() + value.slice(1);
-}
+// Locales whose sentences end with a full-width "。" and follow each other
+// without a space.
+const fullWidthStopLocales = new Set(["ja", "zh-Hans", "zh-Hant"]);
 
-// Locales that capitalize every noun, where a description cannot be
-// lower-cased after the action phrase ("JSON-Daten", "Text" stay as written).
-const nounCapitalizingLocales = new Set(["de"]);
+// Joins two sentences with the punctuation of the locale: "One. Two" in most
+// languages, "一。二" in Japanese and Chinese.
+function joinSentences(locale: string, first: string, second: string): string {
+  if (fullWidthStopLocales.has(locale)) {
+    return `${first.replace(/[。.]+$/, "")}。${second}`;
+  }
+  return `${first}. ${second}`;
+}
 
 // Sentence terminators: ASCII ones count only when followed by whitespace (so
 // "v1.2" or "e.g" inside a word do not), full-width CJK ones always do.
@@ -186,15 +177,10 @@ export function buildToolSeoDescription(
     return truncateAtBoundary(baseDescription, maximumMetaDescriptionLength);
   }
 
-  // Lead with the action so the description reads as a clear, clickable
-  // call to action and naturally contains the primary keyword. If the source
-  // already opens with the same verb, drop the prefix to avoid stutter
-  // (e.g. "Generate: generate ..." -> "Generate ...").
-  const action = categoryActionPhrases[tool.category];
-  const firstActionWord = action.split(/[\s,]/)[0].toLowerCase();
-  const intent = baseDescription.toLowerCase().startsWith(firstActionWord)
-    ? normalizeDescription(baseDescription)
-    : normalizeDescription(`${action}: ${lowerFirst(baseDescription)}`);
+  // The tool description already leads with what the tool does ("Compare two
+  // texts..."), so it opens the snippet as is. A category prefix such as
+  // "Transform and analyze text:" would make dozens of snippets start alike.
+  const intent = baseDescription;
 
   // Click-through angle: free, in-browser, no signup. Choose the closing that
   // best fills the ideal window without exceeding the max length, so the
@@ -338,8 +324,7 @@ export interface LocalizedToolSeoInput {
   /** Localized title qualifiers for the category. */
   qualifierPrimary: string;
   qualifierFallback: string;
-  /** Localized action phrase and click-through closing for the category. */
-  actionPhrase: string;
+  /** Localized click-through closing sentence. */
   closing: string;
   /** Comma-separated localized keyword angles for the category. */
   keywordAngles: string;
@@ -376,13 +361,9 @@ export function buildLocalizedToolSeo(input: LocalizedToolSeoInput): {
   if (base.length >= minimumMetaDescriptionLength) {
     description = truncateAtBoundary(base, maximumMetaDescriptionLength);
   } else {
-    const firstActionWord = input.actionPhrase.split(/[\s,]/)[0].toLowerCase();
-    const intent = base.toLowerCase().startsWith(firstActionWord)
-      ? normalizeDescription(base)
-      : normalizeDescription(
-          `${input.actionPhrase}: ${nounCapitalizingLocales.has(input.locale) ? base : lowerFirst(base)}`,
-        );
-    const candidate = `${intent}. ${input.closing}`;
+    // Lead with the localized tool description itself, as the English builder
+    // does, joined to the closing with the punctuation of the locale.
+    const candidate = joinSentences(input.locale, base, input.closing);
     description =
       candidate.length <= maximumMetaDescriptionLength
         ? endSentence(normalizeDescription(candidate))

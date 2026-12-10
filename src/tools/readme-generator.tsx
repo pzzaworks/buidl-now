@@ -371,22 +371,6 @@ export const readmeGeneratorConfig: ToolConfig = {
   description: "Generate professional README.md files for your projects",
   category: "generators",
   component: ReadmeGeneratorTool,
-  seo: {
-    keywords: [
-      "readme generator",
-      "readme creator",
-      "readme template",
-      "github readme",
-      "readme builder",
-      "readme maker",
-      "markdown readme",
-      "project readme",
-      "readme.md generator",
-      "create readme",
-      "readme file generator",
-      "professional readme",
-    ],
-  },
   sections: [
     {
       title: "What is a README?",

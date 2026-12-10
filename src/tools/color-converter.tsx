@@ -320,22 +320,6 @@ export const colorConverterConfig: ToolConfig = {
   description: "Convert colors between HEX, RGB, HSL, and HSV formats",
   category: "converters",
   component: ColorConverterTool,
-  seo: {
-    keywords: [
-      "hex to rgb converter",
-      "rgb to hsl",
-      "color format converter",
-      "hsv converter",
-      "hex color code",
-      "rgb color converter",
-      "hsl color picker",
-      "color code converter",
-      "web color converter",
-      "css color converter",
-      "color space converter",
-      "hexadecimal color",
-    ],
-  },
   sections: [
     {
       title: "What is Color Conversion?",

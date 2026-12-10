@@ -141,19 +141,6 @@ const hexHash = keccak256(toBytes(hexData as \`0x\${string}\`));
 console.log(hexHash);
 // 0xd4fd4e189132273036449fc9e11198c739161b4c0116a9a2dccdfa1c492006f1
 `,
-  seo: {
-    keywords: [
-      "keccak256",
-      "keccak hash",
-      "sha3",
-      "ethereum hash",
-      "solidity hash",
-      "keccak256 calculator",
-      "web3 hash",
-      "blockchain hash",
-      "crypto hash",
-    ],
-  },
   sections: [
     {
       title: "What is Keccak-256?",

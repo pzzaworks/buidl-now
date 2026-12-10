@@ -8,6 +8,71 @@ import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdCheck, MdClose } from "react-icons/md";
 
+const JSON_WHITESPACE = new Set([" ", "\t", "\n", "\r"]);
+
+/**
+ * Re-indents JSON text that `JSON.parse` has already accepted. It works on the
+ * source tokens instead of a parse + stringify round trip, so every number,
+ * string escape and duplicate key is kept exactly as written: a round trip would
+ * round integers above 2^53 (token amounts, uint256 values) and rewrite escapes.
+ * With an empty `indent` the result is minified onto one line.
+ */
+export function reformatJson(source: string, indent: string): string {
+  const out: string[] = [];
+  const newline = (depth: number) => (indent ? "\n" + indent.repeat(depth) : "");
+  let depth = 0;
+  let i = 0;
+
+  while (i < source.length) {
+    const ch = source[i];
+
+    if (JSON_WHITESPACE.has(ch)) {
+      i++;
+    } else if (ch === '"') {
+      // Copy the string verbatim, skipping over escaped characters.
+      let end = i + 1;
+      while (end < source.length && source[end] !== '"') {
+        end += source[end] === "\\" ? 2 : 1;
+      }
+      out.push(source.slice(i, end + 1));
+      i = end + 1;
+    } else if (ch === "{" || ch === "[") {
+      const close = ch === "{" ? "}" : "]";
+      let next = i + 1;
+      while (JSON_WHITESPACE.has(source[next])) next++;
+      if (source[next] === close) {
+        // Empty object or array stays on one line, like JSON.stringify.
+        out.push(ch + close);
+        i = next + 1;
+      } else {
+        depth++;
+        out.push(ch + newline(depth));
+        i++;
+      }
+    } else if (ch === "}" || ch === "]") {
+      depth--;
+      out.push(newline(depth) + ch);
+      i++;
+    } else if (ch === ",") {
+      out.push("," + newline(depth));
+      i++;
+    } else if (ch === ":") {
+      out.push(indent ? ": " : ":");
+      i++;
+    } else {
+      // Number, true, false or null: copy up to the next delimiter.
+      let end = i;
+      while (end < source.length && !JSON_WHITESPACE.has(source[end]) && !",:]}".includes(source[end])) {
+        end++;
+      }
+      out.push(source.slice(i, end));
+      i = end;
+    }
+  }
+
+  return out.join("");
+}
+
 export function JsonFormatterTool() {
   const t = useTranslations("toolUI.json-formatter");
   const [input, setInput] = useState("");
@@ -24,10 +89,12 @@ export function JsonFormatterTool() {
     }
 
     try {
-      const result = JSON.parse(input);
+      // JSON.parse validates (and throws the browser's error message);
+      // reformatJson then re-indents the accepted text without changing values.
+      JSON.parse(input);
       setIsValid(true);
       setError("");
-      setParsed(JSON.stringify(result, null, 2));
+      setParsed(reformatJson(input, "  "));
     } catch (e) {
       setIsValid(false);
       setError(e instanceof Error ? e.message : t("invalidJson"));
@@ -44,10 +111,10 @@ export function JsonFormatterTool() {
     }
 
     try {
-      const result = JSON.parse(input);
+      JSON.parse(input);
       setIsValid(true);
       setError("");
-      setParsed(JSON.stringify(result));
+      setParsed(reformatJson(input, ""));
     } catch (e) {
       setIsValid(false);
       setError(e instanceof Error ? e.message : t("invalidJson"));
@@ -124,28 +191,6 @@ export const jsonFormatterConfig: ToolConfig = {
   description: "Format, minify, and validate JSON data",
   category: "formatters",
   component: JsonFormatterTool,
-  seo: {
-    keywords: [
-      "json formatter",
-      "json beautifier",
-      "json validator",
-      "format json online",
-      "prettify json",
-      "json pretty print",
-      "minify json",
-      "json parser",
-      "validate json",
-      "json viewer",
-      "json editor",
-      "json checker",
-      "json validation tool",
-      "check json syntax",
-      "json parser online",
-      "json lint",
-      "verify json",
-      "json syntax checker",
-    ],
-  },
   sections: [
     {
       title: "What is JSON?",

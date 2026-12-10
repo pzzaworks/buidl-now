@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "titleDefault": "Outils gratuits pour développeurs et Web3 en ligne",
+    "titleDefault": "Outils gratuits pour développeurs et Web3",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "Plus de 110 outils gratuits en ligne pour développeurs et Web3 pour convertir, encoder, décoder, hacher, formater et valider vos données. Tout s'exécute dans votre navigateur, sans inscription ni installation.",
+    "description": "{count} outils gratuits pour développeurs et Web3 : convertir, encoder, décoder, hacher, formater et valider vos données. Dans votre navigateur, sans inscription.",
     "ogImageAlt": "Buidl Now! - Outils pour développeurs",
     "keywords": "outils développeur gratuits, outils développeur en ligne, outils web3, outils en ligne, outils développeur ethereum, outils de conversion, encodeur décodeur, générateur de hash, formateur json, embellisseur de code, outils navigateur sans inscription, utilitaires développeur"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "Quelles catégories d'outils sont disponibles ?",
-        "answer": "Buidl Now propose plus de 110 outils regroupés en Web3, Convertisseurs, Texte, Encodeurs / Décodeurs, Formateurs, Générateurs et Utilitaires. Vous pouvez parcourir par catégorie ou utiliser la barre de recherche sur la page d'accueil pour trouver un outil précis par son nom."
+        "answer": "Buidl Now propose {count} outils regroupés en Web3, Convertisseurs, Texte, Encodeurs / Décodeurs, Formateurs, Générateurs et Utilitaires. Vous pouvez parcourir par catégorie ou utiliser la barre de recherche sur la page d'accueil pour trouver un outil précis par son nom."
       },
       {
         "question": "Quels outils Web3 et Ethereum Buidl Now propose-t-il ?",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "Qu'est-ce que le binaire ?",
-          "body": "Le binaire est un système de numération en base 2 qui n'utilise que deux chiffres : 0 et 1. Dans les ordinateurs, le texte est stocké sous forme de données binaires où chaque caractère est représenté par 8 bits (1 octet)."
+          "body": "Le binaire est un système de numération en base 2 qui n'utilise que deux chiffres : 0 et 1. Les ordinateurs stockent le texte sous forme d'octets, et chaque octet compte 8 bits."
         },
         {
           "title": "Comment ça marche ?",
-          "body": "L'encodage binaire convertit les caractères du texte en leurs valeurs numériques ASCII/Unicode, puis représente chaque nombre en base 2 (binaire). Chaque caractère devient un octet de 8 bits. Par exemple, 'A' a la valeur ASCII 65, soit 0100000…"
+          "body": "L'encodage convertit le texte en octets UTF-8 et écrit chaque octet sur 8 bits. Les caractères ASCII comme 'A' (65, 01000001) occupent un octet ; les autres en occupent deux à quatre. Le décodage relit les groupes de 8 bits en UTF-8."
         },
         {
           "title": "Exemples de cas",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "Générateur d'UUID",
-      "description": "Générer des UUID (v1, v4, v5)",
+      "description": "Générer des UUID (v4)",
       "story": [
         {
           "title": "Qu'est-ce qu'un UUID ?",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "Saisissez le binaire à décoder (espaces optionnels)...",
       "invalidBinary": "Chaîne binaire invalide. Seuls 0 et 1 sont autorisés.",
       "invalidLength": "La longueur de la chaîne binaire doit être un multiple de 8.",
-      "conversionFailed": "Échec de la conversion"
+      "invalidUtf8": "Ces octets ne forment pas un texte UTF-8 valide."
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Veuillez saisir un numéro de bloc",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "Échec du calcul",
-      "mappingKeyLabel": "Clé de mapping (address ou uint256)",
       "slotNumberLabel": "Numéro de slot de stockage",
       "calculate": "Calculer",
       "reset": "Réinitialiser",
       "storageSlotLabel": "Slot de stockage",
-      "howToUseLabel": "Comment utiliser avec eth_getStorageAt"
+      "howToUseLabel": "Comment utiliser avec eth_getStorageAt",
+      "modeMapping": "Mapping",
+      "modeArray": "Tableau dynamique",
+      "keyTypeLabel": "Type de clé",
+      "mappingKeyValueLabel": "Clé du mapping",
+      "nestedKeyLabel": "Clé imbriquée {n}",
+      "addNestedKey": "Ajouter une clé imbriquée",
+      "removeKey": "Retirer",
+      "slotAfterKey": "Slot après la clé {n}",
+      "arraySlotLabel": "Numéro de slot du tableau",
+      "baseSlotHelp": "Numéro de slot décimal, ou un slot 0x issu d'un calcul précédent",
+      "indexLabel": "Index de l'élément",
+      "elementSizeLabel": "Taille de l'élément (octets)",
+      "elementSizeHelp": "32 : uint256, bytes32. 20 : address. 1 : uint8, bool. 64 ou 96 : un struct de 2 ou 3 slots.",
+      "dataStartLabel": "Début des données : keccak256(slot)",
+      "offsetLabel": "Décalage en octets dans le slot (depuis la droite)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Le salt doit faire 32 octets (66 caractères, 0x inclus)",
-      "errorInitCodeHashPrefix": "Le hash du init code doit commencer par 0x",
+      "errorSaltBytes": "Le salt doit faire 32 octets en hexadécimal (0x + 64 chiffres) ou être un nombre décimal inférieur à 2^256",
       "errorInitCodeRequired": "Le init code est requis",
-      "errorInitCodePrefix": "Le init code doit commencer par 0x",
       "errorCalculationFailed": "Échec du calcul",
       "errorMissingVanityInput": "Veuillez fournir l'adresse du déployeur et le préfixe souhaité",
       "errorPrefixHex": "Le préfixe ne doit contenir que des caractères hexadécimaux",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "Adresse prédite",
       "calculationStepsLabel": "Étapes de calcul",
       "formulaLabel": "Formule CREATE2",
-      "deploySolidityLabel": "Déployer avec CREATE2 (Solidity)"
+      "deploySolidityLabel": "Déployer avec CREATE2 (Solidity)",
+      "errorInitCodeHex": "L'init code doit être 0x suivi d'un nombre pair de chiffres hexadécimaux"
     },
     "cron-generator": {
       "quickPresets": "Préréglages rapides",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "Tous les champs sont requis",
-      "primaryTypeNotFound": "Type primaire \"{type}\" introuvable dans les types",
       "calcFailed": "Échec du calcul",
       "domainLabel": "Domaine (JSON)",
       "typesLabel": "Types (JSON)",
@@ -2684,7 +2696,11 @@
       "step2": "Étape 2 : hash du message",
       "step3": "Étape 3 : hash EIP-712 final",
       "signHint": "Ceci est le hash qui devrait être signé par le wallet de l'utilisateur",
-      "usageExample": "Exemple d'utilisation (viem)"
+      "usageExample": "Exemple d'utilisation (viem)",
+      "loadSpecExample": "Charger l'exemple EIP-712",
+      "domainTypeLabel": "Type de domaine (encodeType)",
+      "typeStringLabel": "Chaîne de type (encodeType)",
+      "typeHashLabel": "Hash du type : keccak256(chaîne de type)"
     },
     "ens-resolver": {
       "errEnterName": "Veuillez saisir un nom ENS",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "Adresse d'implementation",
       "adminAddressLabel": "Adresse admin",
       "storageSlotsLabel": "Storage slots",
-      "implementationSlotLabel": "Implementation :",
-      "adminSlotLabel": "Admin :",
-      "beaconSlotLabel": "Beacon :",
       "explorerLinksLabel": "Liens explorer",
-      "viewProxyLink": "Voir le proxy sur Etherscan",
-      "viewImplementationLink": "Voir l'implementation sur Etherscan",
-      "viewAdminLink": "Voir l'admin sur Etherscan",
-      "readImplementationLabel": "Lire l'implementation avec viem"
+      "readImplementationLabel": "Lire l'implementation avec viem",
+      "errorRpcUrl": "L'URL RPC doit commencer par https:// ou http://",
+      "errorNoCode": "Aucun code de contrat à cette adresse sur la chaîne de ce RPC.",
+      "rpcNote": "Par défaut, un RPC public Ethereum mainnet. Colle l'URL RPC d'une autre chaîne pour y vérifier un proxy. Ton navigateur envoie les requêtes directement à cette URL.",
+      "adminSetHint": "Slot admin renseigné : généralement un proxy transparent, où seul l'admin peut mettre à jour.",
+      "adminEmptyHint": "Slot admin vide : typique des proxys UUPS, dont la logique de mise à jour se trouve dans l'implémentation.",
+      "chainIdLabel": "Chain ID :",
+      "beaconNoImplementation": "Le beacon n'a pas renvoyé d'adresse d'implémentation.",
+      "beaconAddressLabel": "Adresse du beacon",
+      "viewProxyOn": "Voir le proxy sur {explorer}",
+      "viewImplementationOn": "Voir l'implémentation sur {explorer}",
+      "viewAdminOn": "Voir l'admin sur {explorer}",
+      "viewBeaconOn": "Voir le beacon sur {explorer}"
     },
     "punycode": {
       "conversionFailed": "Echec de la conversion",
@@ -3532,7 +3554,6 @@
       "words": "Mots"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "Echec du decodage du message",
       "unknownPanicCode": "Code panic inconnu",
       "customError": "Erreur personnalisee",
       "errEnterRevertData": "Veuillez saisir les donnees de revert",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "Erreur RPC :",
       "errTxNotFound": "Transaction introuvable",
       "errTxSucceededNoRevert": "Transaction reussie - aucune donnee de revert",
-      "errCouldNotDecodeRevert": "Impossible de decoder la raison du revert",
       "errCouldNotRetrieveRevert": "Impossible de recuperer la raison du revert depuis la transaction",
       "errFailedToFetchTx": "Echec de la recuperation des donnees de transaction",
       "inputMethod": "Methode d'entree",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity a trois principaux types d'erreur :",
       "errorTypeRequire": "Renvoie Error(string) avec un message personnalise",
       "errorTypeCustom": "Erreurs personnalisees avec parametres (plus efficaces en gas)",
-      "errorTypePanic": "Erreurs systeme comme overflow, division par zero, depassement de tableau"
+      "errorTypePanic": "Erreurs systeme comme overflow, division par zero, depassement de tableau",
+      "errorAbiLabel": "Signatures d'erreurs ou ABI (facultatif)",
+      "errorAbiHelp": "Décode les erreurs personnalisées : une signature par ligne, par ex. error Unauthorized(address caller), ou un ABI JSON",
+      "rpcPrivacyNote": "Ton navigateur envoie les requêtes directement à cette URL RPC.",
+      "errReplayDidNotRevert": "La transaction a échoué, mais sa réexécution avec eth_call n'a pas reverté. L'échec dépend peut-être de l'état à l'intérieur de son bloc.",
+      "replayNote": "Réexécutée avec eth_call sur l'état après le bloc {block}",
+      "emptyRevert": "L'appel a reverté sans données : revert() ou require() sans message, ou le RPC n'a pas renvoyé les données.",
+      "decodedArguments": "Arguments",
+      "errInvalidRpcUrl": "Saisis une URL RPC valide commençant par https:// ou http://",
+      "errInvalidTxHash": "Un hash de transaction est 0x suivi de 64 chiffres hexadécimaux"
     },
     "rot13": {
       "inputLabel": "Texte d'entree",
@@ -4058,15 +4087,6 @@
         "primary": "Outil en ligne gratuit",
         "fallback": "Outil de développement en ligne"
       }
-    },
-    "actionPhrases": {
-      "converters": "Convertir et transformer des données",
-      "text": "Transformer et analyser du texte",
-      "encoders-decoders": "Encoder et décoder des données",
-      "formatters": "Formater, embellir et valider",
-      "generators": "Générer",
-      "web3": "Construire, déboguer et inspecter des données onchain",
-      "utilities": "Calculer, rechercher et inspecter"
     },
     "closing": "Outil en ligne gratuit qui s'exécute dans votre navigateur, sans inscription et sans qu'aucune donnée ne quitte votre appareil.",
     "keywordAngles": {

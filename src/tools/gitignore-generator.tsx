@@ -422,22 +422,6 @@ export const gitignoreGeneratorConfig: ToolConfig = {
   description: "Generate .gitignore files for various languages and frameworks",
   category: "generators",
   component: GitignoreGeneratorTool,
-  seo: {
-    keywords: [
-      "gitignore generator",
-      "gitignore creator",
-      "gitignore builder",
-      "git ignore file",
-      "gitignore template",
-      "create gitignore",
-      "gitignore maker",
-      "gitignore nodejs",
-      "gitignore python",
-      "gitignore react",
-      "gitignore java",
-      "gitignore vscode",
-    ],
-  },
   sections: [
     {
       title: "What is .gitignore?",

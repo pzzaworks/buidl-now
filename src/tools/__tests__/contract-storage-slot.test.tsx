@@ -37,19 +37,32 @@ describe('ContractStorageSlotTool', () => {
     expect(storageSlotOutput).toBeTruthy()
   })
 
-  it('calculates storage slot for numeric key', () => {
+  it('calculates storage slot for a uint256 key', () => {
     render(<ContractStorageSlotTool />)
 
-    const keyInput = screen.getByPlaceholderText(/0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045/i)
-    const slotInput = screen.getByPlaceholderText('0')
+    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: 'uint' } })
+    fireEvent.change(screen.getByPlaceholderText(/0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045/i), {
+      target: { value: '123' },
+    })
+    fireEvent.change(screen.getByPlaceholderText('0'), { target: { value: '2' } })
+    fireEvent.click(screen.getByRole('button', { name: /calculate/i }))
 
-    fireEvent.change(keyInput, { target: { value: '123' } })
-    fireEvent.change(slotInput, { target: { value: '2' } })
+    // keccak256(abi.encode(uint256(123), uint256(2))), per the Solidity storage layout rules
+    expect(
+      screen.getByDisplayValue('0xc3bbfde7fb4707382d09488902b1ee20e40c51c852d70dcb0ff45a645cd4ccf4'),
+    ).toBeInTheDocument()
+  })
 
-    const calculateButton = screen.getByRole('button', { name: /calculate/i })
-    fireEvent.click(calculateButton)
+  it('rejects a number when the key type is address', () => {
+    render(<ContractStorageSlotTool />)
 
-    expect(screen.getByText('Storage Slot')).toBeInTheDocument()
+    fireEvent.change(screen.getByPlaceholderText(/0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045/i), {
+      target: { value: '123' },
+    })
+    fireEvent.change(screen.getByPlaceholderText('0'), { target: { value: '2' } })
+    fireEvent.click(screen.getByRole('button', { name: /calculate/i }))
+
+    expect(screen.queryByText('Storage Slot')).not.toBeInTheDocument()
   })
 
   it('handles reset correctly', () => {

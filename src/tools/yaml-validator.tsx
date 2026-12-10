@@ -256,21 +256,6 @@ export const yamlValidatorConfig: ToolConfig = {
   description: "Validate YAML syntax and view parsed result as JSON",
   category: "formatters",
   component: YamlValidatorTool,
-  seo: {
-    keywords: [
-      "yaml validator",
-      "validate yaml",
-      "yaml checker",
-      "yaml parser online",
-      "yaml syntax checker",
-      "yaml lint",
-      "check yaml syntax",
-      "yaml to json",
-      "yaml validation tool",
-      "verify yaml",
-      "yaml formatter",
-    ],
-  },
   sections: [
     {
       title: "What is YAML?",

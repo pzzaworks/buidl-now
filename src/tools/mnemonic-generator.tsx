@@ -224,20 +224,6 @@ const customPathAccount = mnemonicToAccount(mnemonic12, {
 });
 console.log("Second address:", customPathAccount.address);
 `,
-  seo: {
-    keywords: [
-      "bip39 mnemonic generator",
-      "seed phrase generator",
-      "12 word seed phrase",
-      "24 word mnemonic",
-      "crypto wallet seed",
-      "hd wallet mnemonic",
-      "bip39 validator",
-      "recovery phrase generator",
-      "mnemonic phrase tool",
-      "ethereum seed phrase",
-    ],
-  },
   sections: [
     {
       title: "What is BIP39?",

@@ -158,21 +158,6 @@ export const svgViewerConfig: ToolConfig = {
   description: "View and preview SVG code with syntax highlighting",
   category: "graphic",
   component: SvgViewerTool,
-  seo: {
-    keywords: [
-      "svg viewer",
-      "view svg online",
-      "svg preview",
-      "svg display tool",
-      "svg code viewer",
-      "preview svg",
-      "svg renderer",
-      "svg visualizer",
-      "svg inspector",
-      "svg syntax highlighter",
-      "view svg code",
-    ],
-  },
   sections: [
     {
       title: "What is SVG?",

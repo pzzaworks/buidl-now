@@ -1,12 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import {
-  oneLight,
-  oneDark,
-} from "react-syntax-highlighter/dist/esm/styles/prism";
+import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
+import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
+import javascript from "react-syntax-highlighter/dist/esm/languages/prism/javascript";
+import markup from "react-syntax-highlighter/dist/esm/languages/prism/markup";
+import solidity from "react-syntax-highlighter/dist/esm/languages/prism/solidity";
+import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
+import oneLight from "react-syntax-highlighter/dist/esm/styles/prism/one-light";
+import oneDark from "react-syntax-highlighter/dist/esm/styles/prism/one-dark";
 import { MdContentCopy, MdCheck, MdExpandMore, MdExpandLess } from "react-icons/md";
+
+// The light build of the highlighter ships only the grammars registered here,
+// instead of every Prism language. These are the languages the site renders;
+// a language that is not registered shows as plain, unhighlighted code.
+SyntaxHighlighter.registerLanguage("javascript", javascript);
+SyntaxHighlighter.registerLanguage("json", json);
+SyntaxHighlighter.registerLanguage("solidity", solidity);
+SyntaxHighlighter.registerLanguage("typescript", typescript);
+SyntaxHighlighter.registerLanguage("xml", markup);
 
 type SyntaxTheme = typeof oneLight;
 

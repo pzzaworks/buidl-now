@@ -8,6 +8,8 @@ vi.mock('viem', async () => {
   return {
     ...actual,
     createPublicClient: vi.fn(() => ({
+      getCode: vi.fn().mockResolvedValue('0x6080604052'),
+      getChainId: vi.fn().mockResolvedValue(1),
       getStorageAt: vi.fn().mockResolvedValue('0x0000000000000000000000000000000000000000000000000000000000000000'),
       readContract: vi.fn().mockRejectedValue(new Error('Not a proxy')),
     })),

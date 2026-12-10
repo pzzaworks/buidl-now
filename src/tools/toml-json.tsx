@@ -92,20 +92,6 @@ export const tomlJsonConfig: ToolConfig = {
   description: "Convert between TOML and JSON formats",
   category: "converters",
   component: TomlJsonTool,
-  seo: {
-    keywords: [
-      "toml to json converter",
-      "json to toml",
-      "toml json converter",
-      "convert toml to json",
-      "toml parser",
-      "cargo toml to json",
-      "pyproject toml converter",
-      "toml converter online",
-      "json to toml online",
-      "toml validator",
-    ],
-  },
   sections: [
     {
       title: "What is TOML?",

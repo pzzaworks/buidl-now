@@ -459,18 +459,6 @@ export const blockTimestampConverterConfig: ToolConfig = {
   description: "Convert between block numbers and timestamps across multiple chains",
   category: "web3",
   component: BlockTimestampConverterTool,
-  seo: {
-    keywords: [
-      "block number to timestamp",
-      "timestamp to block",
-      "ethereum block time",
-      "block timestamp converter",
-      "chain block calculator",
-      "block time estimation",
-      "polygon block time",
-      "arbitrum block time",
-    ],
-  },
   sections: [
     {
       title: "What is Block Time?",

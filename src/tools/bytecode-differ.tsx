@@ -429,18 +429,6 @@ export const bytecodeDifferConfig: ToolConfig = {
   description: "Compare two contract bytecodes and identify differences",
   category: "web3",
   component: BytecodeDifferTool,
-  seo: {
-    keywords: [
-      "bytecode diff",
-      "contract comparison",
-      "bytecode differ",
-      "smart contract diff",
-      "proxy upgrade verification",
-      "bytecode similarity",
-      "contract verification",
-      "ethereum bytecode",
-    ],
-  },
   sections: [
     {
       title: "What is Bytecode?",

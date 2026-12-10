@@ -308,22 +308,6 @@ export const morseCodeConfig: ToolConfig = {
   description: "Translate text to Morse code and back with audio playback",
   category: "encoders-decoders",
   component: MorseCodeTool,
-  seo: {
-    keywords: [
-      "morse code translator",
-      "morse code converter",
-      "text to morse code",
-      "morse code to text",
-      "morse code decoder",
-      "morse code encoder",
-      "morse code audio",
-      "learn morse code",
-      "morse code generator",
-      "sos morse code",
-      "morse alphabet",
-      "morse code online",
-    ],
-  },
   sections: [
     {
       title: "What is Morse Code?",

@@ -11,40 +11,40 @@ const MINUTES = Array.from({ length: 60 }, (_, i) => i.toString());
 const HOURS = Array.from({ length: 24 }, (_, i) => i.toString());
 const DAYS_OF_MONTH = Array.from({ length: 31 }, (_, i) => (i + 1).toString());
 const MONTHS = [
-  { value: "1", label: "January", labelKey: "monthJanuary" },
-  { value: "2", label: "February", labelKey: "monthFebruary" },
-  { value: "3", label: "March", labelKey: "monthMarch" },
-  { value: "4", label: "April", labelKey: "monthApril" },
-  { value: "5", label: "May", labelKey: "monthMay" },
-  { value: "6", label: "June", labelKey: "monthJune" },
-  { value: "7", label: "July", labelKey: "monthJuly" },
-  { value: "8", label: "August", labelKey: "monthAugust" },
-  { value: "9", label: "September", labelKey: "monthSeptember" },
-  { value: "10", label: "October", labelKey: "monthOctober" },
-  { value: "11", label: "November", labelKey: "monthNovember" },
-  { value: "12", label: "December", labelKey: "monthDecember" },
+  { value: "1", label: "January", messageId: "monthJanuary" },
+  { value: "2", label: "February", messageId: "monthFebruary" },
+  { value: "3", label: "March", messageId: "monthMarch" },
+  { value: "4", label: "April", messageId: "monthApril" },
+  { value: "5", label: "May", messageId: "monthMay" },
+  { value: "6", label: "June", messageId: "monthJune" },
+  { value: "7", label: "July", messageId: "monthJuly" },
+  { value: "8", label: "August", messageId: "monthAugust" },
+  { value: "9", label: "September", messageId: "monthSeptember" },
+  { value: "10", label: "October", messageId: "monthOctober" },
+  { value: "11", label: "November", messageId: "monthNovember" },
+  { value: "12", label: "December", messageId: "monthDecember" },
 ];
 const DAYS_OF_WEEK = [
-  { value: "0", label: "Sunday", labelKey: "daySunday" },
-  { value: "1", label: "Monday", labelKey: "dayMonday" },
-  { value: "2", label: "Tuesday", labelKey: "dayTuesday" },
-  { value: "3", label: "Wednesday", labelKey: "dayWednesday" },
-  { value: "4", label: "Thursday", labelKey: "dayThursday" },
-  { value: "5", label: "Friday", labelKey: "dayFriday" },
-  { value: "6", label: "Saturday", labelKey: "daySaturday" },
+  { value: "0", label: "Sunday", messageId: "daySunday" },
+  { value: "1", label: "Monday", messageId: "dayMonday" },
+  { value: "2", label: "Tuesday", messageId: "dayTuesday" },
+  { value: "3", label: "Wednesday", messageId: "dayWednesday" },
+  { value: "4", label: "Thursday", messageId: "dayThursday" },
+  { value: "5", label: "Friday", messageId: "dayFriday" },
+  { value: "6", label: "Saturday", messageId: "daySaturday" },
 ];
 
 const PRESETS = [
-  { labelKey: "presetEveryMinute", expression: "* * * * *" },
-  { labelKey: "presetEveryHour", expression: "0 * * * *" },
-  { labelKey: "presetEveryDayMidnight", expression: "0 0 * * *" },
-  { labelKey: "presetEveryDayNoon", expression: "0 12 * * *" },
-  { labelKey: "presetEveryMonday9am", expression: "0 9 * * 1" },
-  { labelKey: "presetEveryWeekday9am", expression: "0 9 * * 1-5" },
-  { labelKey: "presetEvery5Minutes", expression: "*/5 * * * *" },
-  { labelKey: "presetEvery15Minutes", expression: "*/15 * * * *" },
-  { labelKey: "presetEvery30Minutes", expression: "*/30 * * * *" },
-  { labelKey: "presetFirstDayOfMonth", expression: "0 0 1 * *" },
+  { messageId: "presetEveryMinute", expression: "* * * * *" },
+  { messageId: "presetEveryHour", expression: "0 * * * *" },
+  { messageId: "presetEveryDayMidnight", expression: "0 0 * * *" },
+  { messageId: "presetEveryDayNoon", expression: "0 12 * * *" },
+  { messageId: "presetEveryMonday9am", expression: "0 9 * * 1" },
+  { messageId: "presetEveryWeekday9am", expression: "0 9 * * 1-5" },
+  { messageId: "presetEvery5Minutes", expression: "*/5 * * * *" },
+  { messageId: "presetEvery15Minutes", expression: "*/15 * * * *" },
+  { messageId: "presetEvery30Minutes", expression: "*/30 * * * *" },
+  { messageId: "presetFirstDayOfMonth", expression: "0 0 1 * *" },
 ];
 
 export function CronGeneratorTool() {
@@ -168,7 +168,7 @@ export function CronGeneratorTool() {
               size="sm"
               onClick={() => applyPreset(preset.expression)}
             >
-              {t(preset.labelKey)}
+              {t(preset.messageId)}
             </Button>
           ))}
         </div>
@@ -242,7 +242,7 @@ export function CronGeneratorTool() {
             <option value="*">{t("everyStar")}</option>
             {MONTHS.map((m) => (
               <option key={m.value} value={m.value}>
-                {t(m.labelKey)}
+                {t(m.messageId)}
               </option>
             ))}
           </select>
@@ -260,7 +260,7 @@ export function CronGeneratorTool() {
             <option value="0,6">{t("weekends")}</option>
             {DAYS_OF_WEEK.map((d) => (
               <option key={d.value} value={d.value}>
-                {t(d.labelKey)}
+                {t(d.messageId)}
               </option>
             ))}
           </select>
@@ -311,22 +311,6 @@ export const cronGeneratorConfig: ToolConfig = {
   description: "Build and understand cron expressions visually",
   category: "generators",
   component: CronGeneratorTool,
-  seo: {
-    keywords: [
-      "cron generator",
-      "cron expression builder",
-      "cron maker",
-      "crontab generator",
-      "cron schedule",
-      "cron job generator",
-      "cron expression creator",
-      "cron syntax",
-      "schedule generator",
-      "cron helper",
-      "crontab builder",
-      "cron job scheduler",
-    ],
-  },
   sections: [
     {
       title: "What is a Cron Expression?",

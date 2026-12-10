@@ -8,6 +8,39 @@ import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdContentCopy, MdCheck } from "react-icons/md";
 
+export interface ListComparison {
+  onlyInList1: string[];
+  onlyInList2: string[];
+  inBoth: string[];
+}
+
+/** One item per line, trimmed, with empty lines dropped. */
+function parseList(list: string): string[] {
+  return list
+    .split("\n")
+    .map((s) => s.trim())
+    .filter((s) => s);
+}
+
+/**
+ * Exact, case-sensitive set comparison of two line lists. Each result keeps the
+ * order of first appearance in its source list (list 1 for "in both") and lists
+ * every item once.
+ */
+export function compareLists(list1: string, list2: string): ListComparison {
+  const items1 = parseList(list1);
+  const items2 = parseList(list2);
+
+  const set1 = new Set(items1);
+  const set2 = new Set(items2);
+
+  return {
+    onlyInList1: [...new Set(items1.filter((item) => !set2.has(item)))],
+    onlyInList2: [...new Set(items2.filter((item) => !set1.has(item)))],
+    inBoth: [...new Set(items1.filter((item) => set2.has(item)))],
+  };
+}
+
 export function ListComparerTool() {
   const t = useTranslations("toolUI.list-comparer");
   const [list1, setList1] = useState("");
@@ -27,25 +60,10 @@ export function ListComparerTool() {
       return;
     }
 
-    const items1 = list1
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s);
-    const items2 = list2
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s);
-
-    const set1 = new Set(items1);
-    const set2 = new Set(items2);
-
-    const only1 = items1.filter((item) => !set2.has(item));
-    const only2 = items2.filter((item) => !set1.has(item));
-    const both = items1.filter((item) => set2.has(item));
-
-    setOnlyInList1([...new Set(only1)]);
-    setOnlyInList2([...new Set(only2)]);
-    setInBoth([...new Set(both)]);
+    const result = compareLists(list1, list2);
+    setOnlyInList1(result.onlyInList1);
+    setOnlyInList2(result.onlyInList2);
+    setInBoth(result.inBoth);
   };
 
   const handleReset = () => {
@@ -230,20 +248,6 @@ export const listComparerConfig: ToolConfig = {
   description: "Compare two lists and find differences and intersections",
   category: "text",
   component: ListComparerTool,
-  seo: {
-    keywords: [
-      "list comparer",
-      "compare lists",
-      "list difference finder",
-      "compare two lists",
-      "list intersection",
-      "find unique items",
-      "list comparison tool",
-      "compare arrays",
-      "list diff",
-      "set operations",
-    ],
-  },
   sections: [
     {
       title: "What is list comparison?",

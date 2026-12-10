@@ -179,18 +179,6 @@ export const ensResolverConfig: ToolConfig = {
   description: "Resolve ENS names to Ethereum addresses",
   category: "web3",
   component: EnsResolverTool,
-  seo: {
-    keywords: [
-      "ens resolver",
-      "ethereum name service",
-      "ens lookup",
-      "resolve ens",
-      "ens to address",
-      "address to ens",
-      "ens domain",
-      "eth domain",
-    ],
-  },
   sections: [
     {
       title: "What is ENS?",

@@ -139,24 +139,6 @@ export const graphqlFormatterConfig: ToolConfig = {
   description: "Format and beautify GraphQL queries and schemas",
   category: "formatters",
   component: GraphqlFormatterTool,
-  seo: {
-    keywords: [
-      "graphql formatter",
-      "graphql beautifier",
-      "format graphql",
-      "graphql pretty print",
-      "beautify graphql",
-      "graphql query formatter",
-      "graphql schema formatter",
-      "graphql formatter online",
-      "format graphql query",
-      "graphql indent",
-      "graphql linter",
-      "graphql syntax",
-      "gql formatter",
-      "graphql code formatter",
-    ],
-  },
   sections: [
     {
       title: "What is GraphQL?",

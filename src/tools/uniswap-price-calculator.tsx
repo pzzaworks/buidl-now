@@ -288,20 +288,6 @@ console.log("Price impact:", result.priceImpact.toFixed(4), "%");
 console.log("Initial price:", result.initialPrice.toFixed(2), "USDC/ETH");
 console.log("Execution price:", result.executionPrice.toFixed(2), "USDC/ETH");
 `,
-  seo: {
-    keywords: [
-      "uniswap calculator",
-      "amm calculator",
-      "uniswap v2 v3 v4",
-      "price impact calculator",
-      "impermanent loss calculator",
-      "swap calculator",
-      "liquidity pool calculator",
-      "defi calculator",
-      "automated market maker",
-      "concentrated liquidity",
-    ],
-  },
   sections: [
     {
       title: "What is Uniswap AMM?",

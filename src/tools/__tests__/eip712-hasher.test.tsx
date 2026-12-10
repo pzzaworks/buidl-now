@@ -69,3 +69,19 @@ describe('Eip712HasherTool', () => {
     expect(screen.queryByText('Step 3: Final EIP-712 Hash')).not.toBeInTheDocument()
   })
 })
+
+describe('Eip712HasherTool with the EIP-712 specification example', () => {
+  it('shows the spec domain separator, struct hash and digest', () => {
+    render(<Eip712HasherTool />)
+    fireEvent.click(screen.getByRole('button', { name: /load eip-712 example/i }))
+    fireEvent.click(screen.getByRole('button', { name: /calculate hash/i }))
+
+    // Expected values from https://github.com/ethereum/EIPs/blob/master/assets/eip-712/Example.js
+    expect(screen.getByDisplayValue('0xf2cee375fa42b42143804025fc449deafd50cc031ca257e0b194a650a912090f')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('0xc52c0ee5d84264471806290a3f2c4cecfc5490626bf912d01f240d7a274b371e')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('0xbe609aee343fb3c4b28e1df9e632fca64fcfaede20f02e86244efddf30957bd2')).toBeInTheDocument()
+    expect(
+      screen.getByDisplayValue('Mail(Person from,Person to,string contents)Person(string name,address wallet)'),
+    ).toBeInTheDocument()
+  })
+})

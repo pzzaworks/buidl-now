@@ -347,20 +347,6 @@ export const jsonToonConfig: ToolConfig = {
   description: "Convert between JSON and TOON (Token-Oriented Object Notation) for efficient LLM communication. TOON reduces token count by 30-60% while maintaining accuracy.",
   category: "converters",
   component: JsonToonTool,
-  seo: {
-    keywords: [
-      "json to toon",
-      "toon to json",
-      "token-oriented object notation",
-      "llm optimization",
-      "token efficiency",
-      "ai data format",
-      "json converter",
-      "toon converter",
-      "reduce tokens",
-      "llm cost optimization"
-    ],
-  },
   sections: [
     {
       title: "What is TOON?",

@@ -430,20 +430,6 @@ const uris = generateTokenURIs(metadata);
 console.log("IPFS URI:", uris.ipfsUri);
 console.log("Gateway:", uris.gateways.ipfsIo);
 `,
-  seo: {
-    keywords: [
-      "token uri generator",
-      "ipfs uri",
-      "arweave uri",
-      "nft metadata uri",
-      "ipfs cid generator",
-      "data uri generator",
-      "ipfs gateway",
-      "token metadata",
-      "nft storage",
-      "decentralized storage",
-    ],
-  },
   sections: [
     {
       title: "What is a Token URI?",

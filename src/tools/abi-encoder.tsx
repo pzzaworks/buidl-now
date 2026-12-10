@@ -187,19 +187,6 @@ export const abiEncoderConfig: ToolConfig = {
   description: "Encode and decode Ethereum ABI data",
   category: "web3",
   component: AbiEncoderTool,
-  seo: {
-    keywords: [
-      "abi encoder",
-      "abi decoder",
-      "ethereum abi",
-      "solidity abi",
-      "encode abi",
-      "decode abi",
-      "smart contract abi",
-      "abi encoding",
-      "contract data encoding",
-    ],
-  },
   sections: [
     {
       title: "What is ABI Encoding?",

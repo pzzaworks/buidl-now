@@ -1,9 +1,9 @@
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 
-// Next 16 proxy (formerly middleware). Negotiates the locale
-// (cookie -> Accept-Language -> default) and rewrites/redirects so each request
-// is served under the right [locale] segment.
+// Next 16 proxy (formerly middleware). Resolves the locale from the URL prefix
+// (no prefix means the default locale; see routing.ts) and rewrites/redirects
+// so each request is served under the right [locale] segment.
 export default createMiddleware(routing);
 
 export const config = {

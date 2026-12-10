@@ -228,25 +228,6 @@ export const htmlFormatterConfig: ToolConfig = {
   description: "Format and beautify HTML code, or minify it for production",
   category: "formatters",
   component: HtmlFormatterTool,
-  seo: {
-    keywords: [
-      "html formatter",
-      "html beautifier",
-      "format html",
-      "html pretty print",
-      "beautify html",
-      "html minifier",
-      "minify html",
-      "html code formatter",
-      "html formatter online",
-      "format html online",
-      "html indent",
-      "html compressor",
-      "html optimization",
-      "html validator",
-      "clean html",
-    ],
-  },
   sections: [
     {
       title: "What is HTML Formatting?",

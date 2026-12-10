@@ -292,20 +292,6 @@ console.log("Signature v:", tx.v);
 console.log("Signature r:", tx.r);
 console.log("Signature s:", tx.s);
 `,
-  seo: {
-    keywords: [
-      "ethereum transaction decoder",
-      "decode raw transaction",
-      "eth tx decoder",
-      "rlp decode transaction",
-      "decode transaction hex",
-      "ethereum transaction parser",
-      "raw tx decoder",
-      "viem parse transaction",
-      "decode signed transaction",
-      "ethereum transaction analysis",
-    ],
-  },
   sections: [
     {
       title: "What is Transaction Decoding?",

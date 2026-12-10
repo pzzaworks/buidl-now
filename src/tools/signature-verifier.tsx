@@ -167,18 +167,6 @@ const newSignature = await account.signMessage({
 });
 console.log("New signature:", newSignature);
 `,
-  seo: {
-    keywords: [
-      "ethereum signature",
-      "ecdsa verify",
-      "verify signature",
-      "eth signature verifier",
-      "message signature",
-      "ecrecover",
-      "signature validation",
-      "crypto signature",
-    ],
-  },
   sections: [
     {
       title: "What is ECDSA?",

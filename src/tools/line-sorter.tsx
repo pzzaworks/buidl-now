@@ -159,20 +159,6 @@ export const lineSorterConfig: ToolConfig = {
   description: "Sort lines of text alphabetically with options for case sensitivity, duplicate removal, and empty line handling",
   category: "text",
   component: LineSorterTool,
-  seo: {
-    keywords: [
-      "line sorter",
-      "sort lines alphabetically",
-      "alphabetical line sorter",
-      "text line organizer",
-      "sort text lines",
-      "alphabetize text",
-      "line organizer",
-      "sort and remove duplicates",
-      "advanced line sorter",
-      "text sorting tool",
-    ],
-  },
   sections: [
     {
       title: "What is line sorting?",

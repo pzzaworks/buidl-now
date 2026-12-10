@@ -339,21 +339,6 @@ export const imageColorPickerConfig: ToolConfig = {
   description: "Pick colors from images and extract dominant color palettes",
   category: "graphic",
   component: ImageColorPickerTool,
-  seo: {
-    keywords: [
-      "image color picker",
-      "color picker from image",
-      "extract colors from image",
-      "dominant color extractor",
-      "color palette generator",
-      "eyedropper tool",
-      "photo color picker",
-      "hex from image",
-      "rgb from image",
-      "image color analyzer",
-      "pick color from picture",
-    ],
-  },
   sections: [
     {
       title: "What is an Image Color Picker?",

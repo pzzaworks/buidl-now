@@ -358,22 +358,6 @@ export const borderRadiusGeneratorConfig: ToolConfig = {
   description: "Create CSS border-radius with visual controls for each corner",
   category: "generators",
   component: BorderRadiusGeneratorTool,
-  seo: {
-    keywords: [
-      "border radius generator",
-      "css border radius",
-      "rounded corners css",
-      "border radius tool",
-      "css rounded corners",
-      "border radius maker",
-      "corner radius generator",
-      "css border radius generator",
-      "rounded box css",
-      "border radius online",
-      "css corner radius",
-      "rounded corners generator",
-    ],
-  },
   sections: [
     {
       title: "What is CSS Border Radius?",

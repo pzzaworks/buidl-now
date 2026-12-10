@@ -229,20 +229,6 @@ export const gradientGeneratorConfig: ToolConfig = {
   description: "Create beautiful CSS gradients with multiple color stops",
   category: "graphic",
   component: GradientGeneratorTool,
-  seo: {
-    keywords: [
-      "css gradient",
-      "gradient generator",
-      "linear gradient",
-      "color gradient",
-      "radial gradient",
-      "gradient maker",
-      "css gradient tool",
-      "gradient background",
-      "gradient css code",
-      "gradient online",
-    ],
-  },
   sections: [
     {
       title: "What are CSS Gradients?",

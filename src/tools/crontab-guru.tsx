@@ -448,22 +448,6 @@ export const crontabGuruConfig: ToolConfig = {
   description: "Parse and explain cron expressions with next execution times",
   category: "utilities",
   component: CrontabGuruTool,
-  seo: {
-    keywords: [
-      "cron expression",
-      "crontab",
-      "cron parser",
-      "cron generator",
-      "cron schedule",
-      "cron syntax",
-      "cron job",
-      "crontab guru",
-      "cron explained",
-      "cron calculator",
-      "cron expression builder",
-      "unix cron",
-    ],
-  },
   sections: [
     {
       title: "What is Cron?",

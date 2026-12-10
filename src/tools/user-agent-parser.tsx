@@ -341,22 +341,6 @@ export const userAgentParserConfig: ToolConfig = {
   description: "Parse User-Agent strings to extract browser, OS, and device information",
   category: "utilities",
   component: UserAgentParserTool,
-  seo: {
-    keywords: [
-      "user agent parser",
-      "user agent analyzer",
-      "browser detector",
-      "os detector",
-      "device detector",
-      "user agent string",
-      "parse user agent",
-      "browser detection",
-      "mobile detection",
-      "user agent lookup",
-      "browser version",
-      "operating system detection",
-    ],
-  },
   sections: [
     {
       title: "What is a User-Agent?",

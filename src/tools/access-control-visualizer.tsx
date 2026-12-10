@@ -550,18 +550,6 @@ export const accessControlVisualizerConfig: ToolConfig = {
   description: "Visualize and analyze smart contract access control patterns and role hierarchies",
   category: "web3",
   component: AccessControlVisualizerTool,
-  seo: {
-    keywords: [
-      "access control",
-      "openzeppelin roles",
-      "smart contract security",
-      "role hierarchy",
-      "ownable pattern",
-      "role based access",
-      "contract permissions",
-      "security analysis",
-    ],
-  },
   sections: [
     {
       title: "What is Access Control?",

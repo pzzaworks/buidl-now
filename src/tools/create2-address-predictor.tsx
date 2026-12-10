@@ -8,7 +8,14 @@ import { Label } from "@/components/ui/label";
 import { Code } from "@/components/ui/code";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { keccak256, encodePacked, getAddress } from "viem";
+import { getAddress } from "viem";
+import {
+  computeCreate2Address,
+  Create2InputError,
+  hashInitCode,
+  normalizeInitCodeHash,
+  normalizeSalt,
+} from "@/lib/web3/create2";
 import { ToolConfig } from "@/types/tool";
 import { MdClose } from "react-icons/md";
 
@@ -29,76 +36,62 @@ export function Create2AddressPredictorTool() {
   const [vanitySearching, setVanitySearching] = useState(false);
   const [vanityResult, setVanityResult] = useState<{ salt: string; address: string } | null>(null);
 
+  // Maps a validation error of the CREATE2 helpers to this tool's UI strings.
+  const inputErrorMessage = (error: unknown, fallbackKey: string): string => {
+    if (error instanceof Create2InputError) {
+      if (error.code === "saltInvalid") return t("errorSaltBytes");
+      if (error.code === "initCodeHashInvalid") return t("initCodeHashHelp");
+      return t("errorInitCodeHex");
+    }
+    return error instanceof Error ? error.message : t(fallbackKey);
+  };
+
+  // The init code hash from whichever input is active.
+  const resolveInitCodeHash = (): `0x${string}` => {
+    if (useInitCodeHash) {
+      return normalizeInitCodeHash(initCodeHash);
+    }
+    if (!initCode.trim()) {
+      throw new Error(t("errorInitCodeRequired"));
+    }
+    return hashInitCode(initCode);
+  };
+
   const calculateAddress = () => {
     try {
       setError("");
       setCalculationSteps([]);
       setPredictedAddress("");
 
-      // Validate deployer address
-      const validDeployer = getAddress(deployerAddress);
+      const validDeployer = getAddress(deployerAddress.trim());
+      const saltBytes = normalizeSalt(salt);
+      const codeHash = resolveInitCodeHash();
 
-      // Validate salt (must be 32 bytes)
-      let saltBytes: `0x${string}`;
-      if (salt.startsWith("0x")) {
-        saltBytes = salt as `0x${string}`;
-        if (saltBytes.length !== 66) {
-          throw new Error(t("errorSaltBytes"));
-        }
-      } else {
-        // Convert number to bytes32
-        const saltBigInt = BigInt(salt);
-        saltBytes = ("0x" + saltBigInt.toString(16).padStart(64, "0")) as `0x${string}`;
-      }
-
-      // Get init code hash
-      let codeHash: `0x${string}`;
       const steps: string[] = [];
-
-      if (useInitCodeHash) {
-        if (!initCodeHash.startsWith("0x")) {
-          throw new Error(t("errorInitCodeHashPrefix"));
-        }
-        codeHash = initCodeHash as `0x${string}`;
-        steps.push(`Init Code Hash: ${codeHash}`);
-      } else {
-        if (!initCode) {
-          throw new Error(t("errorInitCodeRequired"));
-        }
-        if (!initCode.startsWith("0x")) {
-          throw new Error(t("errorInitCodePrefix"));
-        }
-        codeHash = keccak256(initCode as `0x${string}`);
-        steps.push(`Init Code: ${initCode.slice(0, 66)}...`);
-        steps.push(`Init Code Hash: ${codeHash}`);
+      if (!useInitCodeHash) {
+        const code = initCode.trim();
+        steps.push(`Init Code: ${code.length > 66 ? `${code.slice(0, 66)}...` : code}`);
       }
-
+      steps.push(`Init Code Hash: ${codeHash}`);
       steps.push(`Deployer: ${validDeployer}`);
       steps.push(`Salt: ${saltBytes}`);
 
-      // Calculate CREATE2 address
       // address = keccak256(0xff ++ deployer ++ salt ++ keccak256(initCode))[12:]
-      const packed = encodePacked(
-        ["bytes1", "address", "bytes32", "bytes32"],
-        ["0xff", validDeployer as `0x${string}`, saltBytes, codeHash]
-      );
+      const result = computeCreate2Address({
+        deployer: validDeployer,
+        salt: saltBytes,
+        initCodeHash: codeHash,
+      });
 
-      steps.push(`Packed: 0xff ++ deployer ++ salt ++ initCodeHash`);
-      steps.push(`Packed result: ${packed}`);
+      steps.push(`Packed: 0xff ++ deployer ++ salt ++ initCodeHash (85 bytes)`);
+      steps.push(`Packed result: ${result.preimage}`);
+      steps.push(`Keccak256(packed): ${result.hash}`);
+      steps.push(`Take last 20 bytes: ${result.address}`);
 
-      const hash = keccak256(packed);
-      steps.push(`Keccak256(packed): ${hash}`);
-
-      // Take last 20 bytes (40 hex chars) as address
-      const address = "0x" + hash.slice(-40);
-      const checksumAddress = getAddress(address);
-
-      steps.push(`Take last 20 bytes: ${checksumAddress}`);
-
-      setPredictedAddress(checksumAddress);
+      setPredictedAddress(result.address);
       setCalculationSteps(steps);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errorCalculationFailed"));
+      setError(inputErrorMessage(e, "errorCalculationFailed"));
       setPredictedAddress("");
       setCalculationSteps([]);
     }
@@ -120,63 +113,43 @@ export function Create2AddressPredictorTool() {
       setError("");
       setVanityResult(null);
 
-      const validDeployer = getAddress(deployerAddress);
+      const validDeployer = getAddress(deployerAddress.trim());
       const targetPrefix = vanityPrefix.toLowerCase();
+      const codeHash = resolveInitCodeHash();
 
-      // Get init code hash
-      let codeHash: `0x${string}`;
-      if (useInitCodeHash) {
-        if (!initCodeHash.startsWith("0x")) {
-          throw new Error(t("errorInitCodeHashPrefix"));
-        }
-        codeHash = initCodeHash as `0x${string}`;
-      } else {
-        if (!initCode) {
-          throw new Error(t("errorInitCodeRequired"));
-        }
-        codeHash = keccak256(initCode as `0x${string}`);
-      }
-
-      // Search for matching salt (limit to 100k attempts in browser)
+      // Tries salts 0, 1, 2, ... in order and stops at the first address whose
+      // hex starts with the prefix; capped so the browser stays responsive.
       const maxAttempts = 100000;
-      let found = false;
-      let foundSalt = "";
-      let foundAddress = "";
+      let match: { salt: string; address: string } | null = null;
 
       for (let i = 0; i < maxAttempts; i++) {
-        const saltBigInt = BigInt(i);
-        const saltBytes = ("0x" + saltBigInt.toString(16).padStart(64, "0")) as `0x${string}`;
+        const saltBytes = normalizeSalt(String(i));
+        const { address } = computeCreate2Address({
+          deployer: validDeployer,
+          salt: saltBytes,
+          initCodeHash: codeHash,
+        });
 
-        const packed = encodePacked(
-          ["bytes1", "address", "bytes32", "bytes32"],
-          ["0xff", validDeployer as `0x${string}`, saltBytes, codeHash]
-        );
-
-        const hash = keccak256(packed);
-        const address = hash.slice(-40).toLowerCase();
-
-        if (address.startsWith(targetPrefix)) {
-          found = true;
-          foundSalt = saltBytes;
-          foundAddress = getAddress("0x" + address);
+        if (address.slice(2).toLowerCase().startsWith(targetPrefix)) {
+          match = { salt: saltBytes, address };
           break;
         }
 
-        // Update UI every 1000 attempts
+        // Yield to the browser every 1000 attempts.
         if (i % 1000 === 0 && i > 0) {
           await new Promise((resolve) => setTimeout(resolve, 0));
         }
       }
 
-      if (found) {
-        setVanityResult({ salt: foundSalt, address: foundAddress });
-        setSalt(foundSalt);
+      if (match) {
+        setVanityResult(match);
+        setSalt(match.salt);
         setError("");
       } else {
         setError(t("errorNoVanityMatch", { attempts: maxAttempts.toLocaleString() }));
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errorVanityFailed"));
+      setError(inputErrorMessage(e, "errorVanityFailed"));
     } finally {
       setVanitySearching(false);
     }
@@ -435,20 +408,6 @@ export const create2AddressPredictorConfig: ToolConfig = {
   description: "Calculate deterministic contract addresses using CREATE2 opcode before deployment",
   category: "web3",
   component: Create2AddressPredictorTool,
-  seo: {
-    keywords: [
-      "create2 address",
-      "deterministic deployment",
-      "create2 calculator",
-      "contract address predictor",
-      "create2 opcode",
-      "vanity contract address",
-      "deterministic contract address",
-      "ethereum create2",
-      "counterfactual deployment",
-      "create2 salt finder",
-    ],
-  },
   sections: [
     {
       title: "What is CREATE2?",
@@ -493,77 +452,50 @@ export const create2AddressPredictorConfig: ToolConfig = {
   ],
   examples: [
     {
-      title: "Minimal Empty Contract",
-      content: `Deployer: 0x1F98431c8aD98523631AE4a59f267346ea31F984
-Salt: 0
-Init Code Hash: 0xe54142092c5e695c54fbd03feb5e115168fefc02ec03216244eec3498c0debfe
-→ Calculates deterministic address for deployment`,
+      title: "EIP-1014 example 0",
+      content: `Deployer: 0x0000000000000000000000000000000000000000
+Salt: 0x0000000000000000000000000000000000000000000000000000000000000000
+Init Code: 0x00
+→ 0x4D1A2e2bB4F88F0250f26Ffff098B0b30B26BF38`,
       type: "code",
     },
     {
-      title: "Using Full Bytecode",
-      content: `Provide full contract bytecode instead of hash:
-Init Code: 0x6080604052348015600f57600080fd5b50603f80601d6000396000f3fe6080604052600080fdfea2646970667358221220...
-Tool will automatically hash it to calculate address`,
+      title: "EIP-1014 example 2 (non-zero salt)",
+      content: `Deployer: 0xdeadbeef00000000000000000000000000000000
+Salt: 0x000000000000000000000000feed000000000000000000000000000000000000
+Init Code: 0x00
+→ 0xD04116cDd17beBE565EB2422F2497E06cC1C9833`,
       type: "code",
     },
     {
-      title: "Vanity Address Search",
-      content: `Use Vanity Mode to find a salt that generates address starting with desired prefix:
-Prefix: "cafe" → Searches through salts to find 0xcafe...
-Warning: Longer prefixes take exponentially longer to find`,
+      title: "EIP-1014 example 4 (decimal-style salt)",
+      content: `Deployer: 0x00000000000000000000000000000000deadbeef
+Salt: 0x00000000000000000000000000000000000000000000000000000000cafebabe (or the decimal 3405691582)
+Init Code: 0xdeadbeef
+→ 0x60f3f640a8508fC6a86d45DF051962668E1e8AC7`,
       type: "code",
     },
   ],
   codeSnippet: `// npm install viem
 
-import { keccak256, encodePacked, getAddress } from 'viem';
+import { getContractAddress, keccak256 } from 'viem';
 
-// Calculate CREATE2 address
-function getCreate2Address(
-  deployerAddress: string,
-  salt: string,
-  initCodeHash: string
-): string {
-  // Ensure salt is 32 bytes
-  let saltBytes: \`0x\${string}\`;
-  if (salt.startsWith('0x') && salt.length === 66) {
-    saltBytes = salt as \`0x\${string}\`;
-  } else {
-    const saltBigInt = BigInt(salt);
-    saltBytes = ('0x' + saltBigInt.toString(16).padStart(64, '0')) as \`0x\${string}\`;
-  }
+// EIP-1014 example 4
+const address = getContractAddress({
+  opcode: 'CREATE2',
+  from: '0x00000000000000000000000000000000deadbeef',
+  salt: '0x00000000000000000000000000000000000000000000000000000000cafebabe',
+  bytecode: '0xdeadbeef', // creation code, constructor arguments included
+});
+// 0x60f3f640a8508fC6a86d45DF051962668E1e8AC7
 
-  // Pack: 0xff ++ deployer ++ salt ++ initCodeHash
-  const packed = encodePacked(
-    ['bytes1', 'address', 'bytes32', 'bytes32'],
-    ['0xff', deployerAddress as \`0x\${string}\`, saltBytes, initCodeHash as \`0x\${string}\`]
-  );
-
-  // Hash and take last 20 bytes as address
-  const hash = keccak256(packed);
-  const address = '0x' + hash.slice(-40);
-
-  return getAddress(address);
-}
-
-// Calculate init code hash from bytecode
-function getInitCodeHash(bytecode: string): string {
-  return keccak256(bytecode as \`0x\${string}\`);
-}
-
-// Example: Predict deployment address
-const deployer = '0x1F98431c8aD98523631AE4a59f267346ea31F984';
-const salt = '0';
-const initCode = '0x6080604052348015600f57600080fd5b50...';
-
-const initCodeHash = getInitCodeHash(initCode);
-console.log('Init Code Hash:', initCodeHash);
-
-const predictedAddress = getCreate2Address(deployer, salt, initCodeHash);
-console.log('Predicted Address:', predictedAddress);
-
-// The contract can be deployed to this exact address using CREATE2`,
+// Same result from a precomputed init code hash
+const sameAddress = getContractAddress({
+  opcode: 'CREATE2',
+  from: '0x00000000000000000000000000000000deadbeef',
+  salt: '0x00000000000000000000000000000000000000000000000000000000cafebabe',
+  bytecodeHash: keccak256('0xdeadbeef'),
+});`,
   references: [
     {
       title: "EIP-1014: Skinny CREATE2",

@@ -80,20 +80,6 @@ export const reverseStringConfig: ToolConfig = {
   description: "Reverse text character by character",
   category: "text",
   component: ReverseStringTool,
-  seo: {
-    keywords: [
-      "reverse string",
-      "reverse text",
-      "string reverser",
-      "backwards text generator",
-      "flip text",
-      "mirror text",
-      "reverse characters",
-      "text reverser online",
-      "palindrome checker",
-      "reverse text generator",
-    ],
-  },
   sections: [
     {
       title: "What is string reversal?",

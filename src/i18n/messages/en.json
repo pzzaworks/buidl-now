@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Free Developer & Web3 Tools Online",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "110+ free online developer and web3 tools to convert, encode, decode, hash, format, and validate data. Everything runs in your browser, no signup or installs.",
+    "description": "{count} free online developer and web3 tools to convert, encode, decode, hash, format, and validate data. Everything runs in your browser, no signup or installs.",
     "ogImageAlt": "Buidl Now! - Developer Tools",
     "keywords": "free developer tools, online developer tools, web3 tools, online tools, ethereum developer tools, converter tools, encoder decoder, hash generator, json formatter, code beautifier, browser tools no signup, developer utilities"
   },
@@ -94,7 +94,7 @@
       },
       {
         "question": "What categories of tools are available?",
-        "answer": "Buidl Now offers 110+ tools grouped into Web3, Converters, Text, Encoders / Decoders, Formatters, Generators, and Utilities. You can browse by category or use the search box on the homepage to find a specific tool by name."
+        "answer": "Buidl Now offers {count} tools grouped into Web3, Converters, Text, Encoders / Decoders, Formatters, Generators, and Utilities. You can browse by category or use the search box on the homepage to find a specific tool by name."
       },
       {
         "question": "What Web3 and Ethereum tools does Buidl Now include?",
@@ -657,11 +657,11 @@
       "story": [
         {
           "title": "What is Binary?",
-          "body": "Binary is a base-2 number system that uses only two digits: 0 and 1. In computers, text is stored as binary data where each character is represented by 8 bits (1 byte)."
+          "body": "Binary is a base-2 number system that uses only two digits: 0 and 1. Computers store text as bytes, and each byte is 8 bits."
         },
         {
           "title": "How does it work?",
-          "body": "Binary encoding converts text characters to their ASCII/Unicode numeric values, then represents each number in base-2 (binary). Each character becomes an 8-bit byte. For example, 'A' has ASCII value 65, which is 0100000…"
+          "body": "Encoding turns text into UTF-8 bytes and writes each byte as 8 bits. ASCII characters such as 'A' (65, 01000001) take one byte; other characters take two to four. Decoding reads 8-bit groups back as UTF-8."
         },
         {
           "title": "Sample Cases",
@@ -851,7 +851,7 @@
     },
     "xml-formatter": {
       "name": "XML Formatter",
-      "description": "Format and validate XML with proper indentation",
+      "description": "Format XML with 2-space indentation and check that it is well-formed",
       "story": [
         {
           "title": "What is XML?",
@@ -1103,7 +1103,7 @@
     },
     "uuid-generator": {
       "name": "UUID Generator",
-      "description": "Generate UUIDs (v1, v4, v5)",
+      "description": "Generate UUIDs (v4)",
       "story": [
         {
           "title": "What is a UUID?",
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "How does it work?",
-          "body": "For mappings, the storage slot is calculated as: keccak256(key . slot) Where key is the mapping key (padded to 32 bytes) and slot is the base slot number of the mapping. // Example: Calculate slot for balances[user] con…"
+          "body": "For a mapping at slot p, the value for key k is at keccak256(h(k) . p): value-type keys are padded to 32 bytes, string and bytes keys are used unpadded. A dynamic array at slot p keeps its length at p and its elements from keccak256(p)."
         },
         {
           "title": "Sample Cases",
-          "body": "Covers ERC-20 balance mapping, NFT owner mapping (uint256 key), and Nested mapping so you can compare common inputs and outputs quickly."
+          "body": "Covers an ERC-20 balance mapping, a nested mapping and a dynamic array element, so you can compare common inputs and outputs quickly."
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "Sample Cases",
-          "body": "Covers ERC-20 Permit, Meta-transaction, and NFT Order (OpenSea-style) so you can compare common inputs and outputs quickly."
+          "body": "Covers the EIP-712 specification's Ether Mail example, with the expected domain separator and digest to check the tool against."
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "Detection Process This tool checks proxy contracts by: Reading standard storage slots defined in EIP-1967 and EIP-1822 Attempting to call implementation() function for custom proxies Checking for beacon proxy patterns E…"
         },
         {
-          "title": "Sample Case",
-          "body": "Covers Aave V3 Pool so you can compare common inputs and outputs quickly."
+          "title": "Supported Patterns",
+          "body": "Detects ERC-1167 minimal proxies, EIP-1967 proxies (transparent and UUPS), EIP-1967 beacon proxies, legacy EIP-1822 proxies and custom proxies with an implementation() function."
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "Sample Cases",
-          "body": "Covers Minimal Empty Contract, Using Full Bytecode, and Vanity Address Search so you can compare common inputs and outputs quickly."
+          "body": "Covers EIP-1014 example 0, example 2 (non-zero salt) and example 4 (decimal-style salt), so you can check the tool against the specification's test vectors."
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "Sample Cases",
-          "body": "Covers Require Message - Insufficient Balance, Panic Code 0x11 - Arithmetic Overflow, and Custom Error - InsufficientLiquidity so you can compare common inputs and outputs quickly."
+          "body": "Covers the Error(string) example from the Solidity docs (\"Not enough Ether provided.\") and Panic code 0x11 (arithmetic overflow) so you can compare inputs and outputs quickly."
         }
       ]
     },
@@ -1931,7 +1931,7 @@
     },
     "diff-viewer": {
       "name": "Diff Viewer",
-      "description": "Compare two texts side by side with line-by-line or word-by-word diff",
+      "description": "Compare two texts line by line with line numbers, or word by word",
       "story": [
         {
           "title": "What is a Diff Viewer?",
@@ -2176,7 +2176,7 @@
       "decodePlaceholder": "Enter binary to decode (spaces optional)...",
       "invalidBinary": "Invalid binary string. Only 0 and 1 are allowed.",
       "invalidLength": "Binary string length must be a multiple of 8.",
-      "conversionFailed": "Conversion failed"
+      "invalidUtf8": "These bytes are not valid UTF-8 text."
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Please enter a block number",
@@ -2400,18 +2400,30 @@
     },
     "contract-storage-slot": {
       "calcFailed": "Calculation failed",
-      "mappingKeyLabel": "Mapping Key (address or uint256)",
       "slotNumberLabel": "Storage Slot Number",
       "calculate": "Calculate",
       "reset": "Reset",
       "storageSlotLabel": "Storage Slot",
-      "howToUseLabel": "How to use with eth_getStorageAt"
+      "howToUseLabel": "How to use with eth_getStorageAt",
+      "modeMapping": "Mapping",
+      "modeArray": "Dynamic array",
+      "keyTypeLabel": "Key type",
+      "mappingKeyValueLabel": "Mapping key",
+      "nestedKeyLabel": "Nested key {n}",
+      "addNestedKey": "Add nested key",
+      "removeKey": "Remove",
+      "slotAfterKey": "Slot after key {n}",
+      "arraySlotLabel": "Storage slot number of the array",
+      "baseSlotHelp": "Decimal slot number, or a 0x slot from a previous calculation",
+      "indexLabel": "Element index",
+      "elementSizeLabel": "Element size (bytes)",
+      "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 or 96: a struct of 2 or 3 slots.",
+      "dataStartLabel": "Data start: keccak256(slot)",
+      "offsetLabel": "Byte offset in the slot (from the right)"
     },
     "create2-address-predictor": {
-      "errorSaltBytes": "Salt must be 32 bytes (66 characters including 0x)",
-      "errorInitCodeHashPrefix": "Init code hash must start with 0x",
+      "errorSaltBytes": "Salt must be 32 bytes of hex (0x + 64 hex digits) or a decimal number below 2^256",
       "errorInitCodeRequired": "Init code is required",
-      "errorInitCodePrefix": "Init code must start with 0x",
       "errorCalculationFailed": "Calculation failed",
       "errorMissingVanityInput": "Please provide deployer address and desired prefix",
       "errorPrefixHex": "Prefix must be hexadecimal characters only",
@@ -2439,7 +2451,8 @@
       "predictedAddressLabel": "Predicted Address",
       "calculationStepsLabel": "Calculation Steps",
       "formulaLabel": "CREATE2 Formula",
-      "deploySolidityLabel": "Deploy with CREATE2 (Solidity)"
+      "deploySolidityLabel": "Deploy with CREATE2 (Solidity)",
+      "errorInitCodeHex": "Init code must be 0x followed by an even number of hex digits"
     },
     "cron-generator": {
       "quickPresets": "Quick Presets",
@@ -2672,7 +2685,6 @@
     },
     "eip712-hasher": {
       "allFieldsRequired": "All fields are required",
-      "primaryTypeNotFound": "Primary type \"{type}\" not found in types",
       "calcFailed": "Calculation failed",
       "domainLabel": "Domain (JSON)",
       "typesLabel": "Types (JSON)",
@@ -2684,7 +2696,11 @@
       "step2": "Step 2: Message Hash",
       "step3": "Step 3: Final EIP-712 Hash",
       "signHint": "This is the hash that should be signed by the user's wallet",
-      "usageExample": "Usage Example (viem)"
+      "usageExample": "Usage Example (viem)",
+      "loadSpecExample": "Load EIP-712 example",
+      "domainTypeLabel": "Domain type (encodeType)",
+      "typeStringLabel": "Type string (encodeType)",
+      "typeHashLabel": "Type hash: keccak256(type string)"
     },
     "ens-resolver": {
       "errEnterName": "Please enter an ENS name",
@@ -3352,14 +3368,20 @@
       "implementationAddressLabel": "Implementation Address",
       "adminAddressLabel": "Admin Address",
       "storageSlotsLabel": "Storage Slots",
-      "implementationSlotLabel": "Implementation:",
-      "adminSlotLabel": "Admin:",
-      "beaconSlotLabel": "Beacon:",
       "explorerLinksLabel": "Explorer Links",
-      "viewProxyLink": "View Proxy on Etherscan",
-      "viewImplementationLink": "View Implementation on Etherscan",
-      "viewAdminLink": "View Admin on Etherscan",
-      "readImplementationLabel": "Read Implementation with viem"
+      "readImplementationLabel": "Read Implementation with viem",
+      "errorRpcUrl": "The RPC URL must start with https:// or http://",
+      "errorNoCode": "No contract code at this address on this RPC's chain.",
+      "rpcNote": "Defaults to a public Ethereum mainnet RPC. Paste another chain's RPC URL to check a proxy there. Your browser sends the requests directly to this URL.",
+      "adminSetHint": "Admin slot set: usually a transparent proxy, where only the admin can upgrade.",
+      "adminEmptyHint": "Admin slot empty: typical of UUPS proxies, where the upgrade logic lives in the implementation.",
+      "chainIdLabel": "Chain ID:",
+      "beaconNoImplementation": "The beacon did not return an implementation address.",
+      "beaconAddressLabel": "Beacon Address",
+      "viewProxyOn": "View proxy on {explorer}",
+      "viewImplementationOn": "View implementation on {explorer}",
+      "viewAdminOn": "View admin on {explorer}",
+      "viewBeaconOn": "View beacon on {explorer}"
     },
     "punycode": {
       "conversionFailed": "Conversion failed",
@@ -3532,7 +3554,6 @@
       "words": "Words"
     },
     "revert-reason-decoder": {
-      "failedToDecodeMessage": "Failed to decode message",
       "unknownPanicCode": "Unknown panic code",
       "customError": "Custom Error",
       "errEnterRevertData": "Please enter revert data",
@@ -3543,7 +3564,6 @@
       "rpcErrorPrefix": "RPC Error:",
       "errTxNotFound": "Transaction not found",
       "errTxSucceededNoRevert": "Transaction succeeded - no revert data",
-      "errCouldNotDecodeRevert": "Could not decode revert reason",
       "errCouldNotRetrieveRevert": "Could not retrieve revert reason from transaction",
       "errFailedToFetchTx": "Failed to fetch transaction data",
       "inputMethod": "Input Method",
@@ -3573,7 +3593,16 @@
       "errorTypesIntro": "Solidity has three main error types:",
       "errorTypeRequire": "Returns Error(string) with custom message",
       "errorTypeCustom": "Custom errors with parameters (more gas efficient)",
-      "errorTypePanic": "System errors like overflow, divide by zero, array bounds"
+      "errorTypePanic": "System errors like overflow, divide by zero, array bounds",
+      "errorAbiLabel": "Error signatures or ABI (optional)",
+      "errorAbiHelp": "Decodes custom errors: one signature per line, e.g. error Unauthorized(address caller), or a JSON ABI",
+      "rpcPrivacyNote": "Your browser sends the requests directly to this RPC URL.",
+      "errReplayDidNotRevert": "The transaction failed, but replaying it with eth_call did not revert. The failure may depend on state inside its block.",
+      "replayNote": "Replayed with eth_call on the state after block {block}",
+      "emptyRevert": "The call reverted without data: revert() or require() without a message, or the RPC did not return the data.",
+      "decodedArguments": "Arguments",
+      "errInvalidRpcUrl": "Enter a valid RPC URL starting with https:// or http://",
+      "errInvalidTxHash": "A transaction hash is 0x followed by 64 hex digits"
     },
     "rot13": {
       "inputLabel": "Input Text",
@@ -4058,15 +4087,6 @@
         "primary": "Free Online Tool",
         "fallback": "Online Developer Tool"
       }
-    },
-    "actionPhrases": {
-      "converters": "Convert and transform data",
-      "text": "Transform and analyze text",
-      "encoders-decoders": "Encode and decode data",
-      "formatters": "Format, beautify, and validate",
-      "generators": "Generate",
-      "web3": "Build, debug, and inspect onchain data",
-      "utilities": "Calculate, look up, and inspect"
     },
     "closing": "Free online tool that runs in your browser with no signup and no data leaving your device.",
     "keywordAngles": {

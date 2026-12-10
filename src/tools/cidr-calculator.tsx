@@ -399,22 +399,6 @@ export const cidrCalculatorConfig: ToolConfig = {
   description: "Convert between CIDR notation and IP ranges, calculate hosts, split subnets",
   category: "utilities",
   component: CidrCalculatorTool,
-  seo: {
-    keywords: [
-      "cidr calculator",
-      "cidr to ip range",
-      "ip range to cidr",
-      "subnet calculator",
-      "cidr notation",
-      "subnet aggregation",
-      "subnet splitting",
-      "network calculator",
-      "cidr converter",
-      "ip range calculator",
-      "supernet calculator",
-      "cidr block calculator",
-    ],
-  },
   sections: [
     {
       title: "What is CIDR?",

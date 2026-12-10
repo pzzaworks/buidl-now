@@ -103,22 +103,6 @@ export const escapeUnescapeConfig: ToolConfig = {
   description: "Escape or unescape special characters in text",
   category: "text",
   component: EscapeUnescapeTool,
-  seo: {
-    keywords: [
-      "escape string",
-      "unescape string",
-      "escape characters",
-      "javascript escape",
-      "escape special characters",
-      "string escape tool",
-      "unescape javascript",
-      "escape quotes",
-      "escape newline",
-      "backslash escape",
-      "escape sequence",
-      "string escape online",
-    ],
-  },
   sections: [
     {
       title: "What are Escape Sequences?",

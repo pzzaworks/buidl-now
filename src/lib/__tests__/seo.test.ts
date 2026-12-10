@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { locales, defaultLocale } from "@/i18n/locales";
 import { tools } from "@/lib/tools-list";
-import { getToolById } from "@/tools";
+import { toolSeo } from "@/lib/tool-seo";
 import { buildLocalizedToolSeo, buildToolSeoDescription, truncateAtBoundary } from "@/lib/seo";
 
 interface SeoCatalog {
   qualifiers: Record<string, { primary: string; fallback: string }>;
-  actionPhrases: Record<string, string>;
   closing: string;
   keywordAngles: Record<string, string>;
 }
@@ -38,7 +37,7 @@ function describeTool(locale: string, id: string): { description: string; closin
   const tool = tools.find((item) => item.id === id);
   if (!tool) throw new Error(`Unknown tool ${id}`);
   if (locale === defaultLocale) {
-    return { description: buildToolSeoDescription(tool, getToolById(id)?.seo?.description) };
+    return { description: buildToolSeoDescription(tool, toolSeo[id]?.description) };
   }
   const { seo, toolMeta } = catalogs[locale];
   const meta = toolMeta?.[id];
@@ -49,7 +48,6 @@ function describeTool(locale: string, id: string): { description: string; closin
     description: meta?.description ?? tool.description,
     qualifierPrimary: seo.qualifiers[tool.category].primary,
     qualifierFallback: seo.qualifiers[tool.category].fallback,
-    actionPhrase: seo.actionPhrases[tool.category],
     closing: seo.closing,
     keywordAngles: seo.keywordAngles[tool.category],
   });

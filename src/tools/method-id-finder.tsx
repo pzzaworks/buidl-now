@@ -140,20 +140,6 @@ const unknownMethodId = "0xa9059cbb";
 const lookupUrl = \`https://www.4byte.directory/api/v1/signatures/?hex_signature=\${unknownMethodId}\`;
 // Fetch from API to get human-readable signature
 `,
-  seo: {
-    keywords: [
-      "method id lookup",
-      "function selector finder",
-      "4byte directory",
-      "smart contract method",
-      "function signature lookup",
-      "method id decoder",
-      "ethereum function selector",
-      "contract method finder",
-      "4byte signature",
-      "solidity function id",
-    ],
-  },
   sections: [
     {
       title: "What is a Method ID?",
