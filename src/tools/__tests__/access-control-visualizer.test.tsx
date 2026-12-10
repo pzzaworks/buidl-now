@@ -1,6 +1,42 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import type { Hex } from 'viem'
 import { AccessControlVisualizerTool } from '../access-control-visualizer'
+
+// A stand-in for the RPC: an Ownable2Step contract whose dispatcher holds the
+// owner(), pendingOwner(), transferOwnership(), acceptOwnership() and
+// renounceOwnership() selectors, and whose owner() returns `ownerAddress`.
+const ownerAddress = '0x3000000000000000000000000000000000000003'
+const rpc = vi.hoisted(() => ({ urls: [] as string[] }))
+
+vi.mock('viem', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('viem')>()
+  const code = `0x6080604052${['8da5cb5b', 'e30c3978', 'f2fde38b', '79ba5097', '715018a6']
+    .map((selector) => `8063${selector}1461010057`)
+    .join('')}00` as Hex
+  const ownerResult = actual.encodeFunctionResult({
+    abi: actual.parseAbi(['function owner() view returns (address)']),
+    functionName: 'owner',
+    result: '0x3000000000000000000000000000000000000003',
+  })
+  return {
+    ...actual,
+    http: (url: string) => {
+      rpc.urls.push(url)
+      return actual.http(url)
+    },
+    createPublicClient: () => ({
+      getCode: async () => code,
+      getStorageAt: async () => '0x' + '0'.repeat(64),
+      readContract: async () => {
+        throw new Error('execution reverted')
+      },
+      call: async ({ data }: { data: Hex }) => ({
+        data: data === '0x8da5cb5b' ? ownerResult : undefined,
+      }),
+    }),
+  }
+})
 
 describe('AccessControlVisualizerTool', () => {
   beforeEach(() => {
@@ -29,7 +65,7 @@ describe('AccessControlVisualizerTool', () => {
     const addressButton = screen.getByRole('button', { name: /Contract Address/i })
     fireEvent.click(addressButton)
 
-    expect(screen.getByText('RPC URL (with Etherscan API)')).toBeInTheDocument()
+    expect(screen.getByText('RPC URL')).toBeInTheDocument()
   })
 
   it('handles ABI input change', () => {
@@ -252,6 +288,37 @@ describe('AccessControlVisualizerTool', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Please provide contract address and RPC URL/i)).toBeInTheDocument()
+    })
+  })
+
+  it('analyzes a deployed contract in address mode over the RPC alone', async () => {
+    render(<AccessControlVisualizerTool />)
+    fireEvent.click(screen.getByRole('button', { name: /Contract Address/i }))
+
+    fireEvent.change(screen.getByPlaceholderText('0x...'), {
+      target: { value: '0x1000000000000000000000000000000000000001' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Access Control/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText('On-Chain State')).toBeInTheDocument()
+    })
+    expect(rpc.urls.at(-1)).toBe('https://ethereum-rpc.publicnode.com/')
+    expect(screen.getByText('Ownable')).toBeInTheDocument()
+    expect(screen.getByText('Not a proxy')).toBeInTheDocument()
+    expect(screen.getByText(ownerAddress)).toBeInTheDocument()
+    expect(screen.getByText('acceptOwnership()')).toBeInTheDocument()
+    expect(screen.queryByText(/requires an Etherscan API key/i)).not.toBeInTheDocument()
+  })
+
+  it('rejects an invalid contract address in address mode', async () => {
+    render(<AccessControlVisualizerTool />)
+    fireEvent.click(screen.getByRole('button', { name: /Contract Address/i }))
+    fireEvent.change(screen.getByPlaceholderText('0x...'), { target: { value: '0x1234' } })
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Access Control/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/Enter a valid contract address/i)).toBeInTheDocument()
     })
   })
 })

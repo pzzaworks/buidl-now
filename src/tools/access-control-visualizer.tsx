@@ -2,31 +2,83 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { createPublicClient, getAddress, http, isAddress, type Address } from "viem";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
+import {
+  AccessControlInputError,
+  NoContractCodeError,
+  analyzeAbi,
+  analyzeAddress,
+  parseAbiJson,
+  type AccessControlReader,
+  type AccessControlResult,
+  type OnChainAccessControl,
+} from "@/lib/web3/access-control";
 
-interface Role {
-  name: string;
-  identifier: string;
-  adminRole?: string;
-  functions: string[];
+// A public, keyless Ethereum mainnet endpoint as the starting value; any other
+// EVM chain works by pasting that chain's RPC URL. Requests go from the browser
+// straight to the URL in the field.
+const defaultRpcUrl = "https://ethereum-rpc.publicnode.com";
+
+// Standard names of the proxy patterns (not translated: they are spec names).
+const proxyKindLabels: Record<OnChainAccessControl["proxyKind"], string> = {
+  erc1167: "ERC-1167 minimal proxy",
+  eip1967: "EIP-1967 proxy",
+  "eip1967-beacon": "EIP-1967 beacon proxy",
+  eip1822: "EIP-1822 (UUPS, PROXIABLE slot)",
+  "implementation-function": "Custom proxy (implementation() function)",
+  zos: "OpenZeppelin AdminUpgradeabilityProxy (zos slot)",
+  "not-a-proxy": "",
+  "no-code": "",
+};
+
+/** An RPC-backed reader for the address mode. */
+function rpcReader(rpcUrl: string): AccessControlReader {
+  const client = createPublicClient({ transport: http(rpcUrl) });
+  return {
+    getCode: (address) => client.getCode({ address }),
+    getStorageAt: (address, slot) => client.getStorageAt({ address, slot }),
+    callImplementation: async (address) => {
+      try {
+        return await client.readContract({
+          address,
+          abi: [
+            {
+              name: "implementation",
+              type: "function",
+              stateMutability: "view",
+              inputs: [],
+              outputs: [{ type: "address" }],
+            },
+          ] as const,
+          functionName: "implementation",
+        });
+      } catch {
+        return undefined;
+      }
+    },
+    call: async (address, data) => {
+      try {
+        const { data: output } = await client.call({ to: address, data });
+        return output;
+      } catch {
+        return undefined;
+      }
+    },
+  };
 }
 
-interface AccessControlResult {
-  type: "AccessControl" | "Ownable" | "Roles" | "Unknown";
-  roles: Role[];
-  hierarchy: RoleHierarchy[];
-  securityWarnings: string[];
-  publicAdminFunctions: string[];
-}
-
-interface RoleHierarchy {
-  role: string;
-  admin: string;
-  level: number;
+function AddressRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="text-sm">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="font-mono break-all">{value}</div>
+    </div>
+  );
 }
 
 export function AccessControlVisualizerTool() {
@@ -34,303 +86,59 @@ export function AccessControlVisualizerTool() {
   const [mode, setMode] = useState<"abi" | "address">("abi");
   const [abiInput, setAbiInput] = useState("");
   const [contractAddress, setContractAddress] = useState("");
-  const [rpcUrl, setRpcUrl] = useState("");
+  const [rpcUrl, setRpcUrl] = useState(defaultRpcUrl);
   const [result, setResult] = useState<AccessControlResult | null>(null);
+  const [onChain, setOnChain] = useState<OnChainAccessControl | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const KNOWN_ROLES = {
-    DEFAULT_ADMIN_ROLE: "0x0000000000000000000000000000000000000000000000000000000000000000",
-    MINTER_ROLE: "MINTER_ROLE",
-    PAUSER_ROLE: "PAUSER_ROLE",
-    BURNER_ROLE: "BURNER_ROLE",
-    UPGRADER_ROLE: "UPGRADER_ROLE",
-  };
-
-  const detectAccessControlType = (abi: any[]): string => {
-    const functionNames = abi.filter(item => item.type === "function").map(item => item.name);
-
-    if (functionNames.includes("hasRole") && functionNames.includes("getRoleAdmin")) {
-      return "AccessControl";
+  const analyzeFromAddress = async () => {
+    if (!contractAddress.trim() || !rpcUrl.trim()) {
+      throw new Error(t("errorAddressRpc"));
     }
-    if (functionNames.includes("owner") && functionNames.includes("transferOwnership")) {
-      return "Ownable";
+    if (!isAddress(contractAddress.trim(), { strict: false })) {
+      throw new Error(t("errorInvalidAddress"));
     }
-    if (functionNames.includes("hasRole")) {
-      return "Roles";
+    let url: URL;
+    try {
+      url = new URL(rpcUrl.trim());
+    } catch {
+      throw new Error(t("errorRpcUrl"));
     }
-    return "Unknown";
-  };
-
-  const extractRolesFromABI = (abi: any[]): Role[] => {
-    const roles: Map<string, Role> = new Map();
-
-    // Find role-based modifiers and functions
-    abi.forEach((item) => {
-      if (item.type === "function") {
-        const funcName = item.name;
-
-        // Check for onlyRole or similar modifiers in function name patterns
-        if (funcName.includes("only") || funcName.includes("Role")) {
-          // Extract role from function name
-          const roleMatch = funcName.match(/only([A-Z][a-zA-Z]*)/);
-          if (roleMatch) {
-            const roleName = roleMatch[1].toUpperCase() + "_ROLE";
-            if (!roles.has(roleName)) {
-              roles.set(roleName, {
-                name: roleName,
-                identifier: roleName,
-                functions: [],
-              });
-            }
-          }
-        }
-
-        // Check for role-based parameters
-        item.inputs?.forEach((input: any) => {
-          if (input.name.toLowerCase().includes("role")) {
-            const roleName = "ROLE_BASED_ACCESS";
-            if (!roles.has(roleName)) {
-              roles.set(roleName, {
-                name: roleName,
-                identifier: "bytes32",
-                functions: [],
-              });
-            }
-            roles.get(roleName)?.functions.push(funcName);
-          }
-        });
-      }
-    });
-
-    // Add DEFAULT_ADMIN_ROLE if AccessControl detected
-    const hasAccessControl = abi.some(
-      item => item.type === "function" && (item.name === "hasRole" || item.name === "getRoleAdmin")
-    );
-
-    if (hasAccessControl) {
-      roles.set("DEFAULT_ADMIN_ROLE", {
-        name: "DEFAULT_ADMIN_ROLE",
-        identifier: KNOWN_ROLES.DEFAULT_ADMIN_ROLE,
-        functions: ["grantRole", "revokeRole", "renounceRole"],
-      });
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      throw new Error(t("errorRpcUrl"));
     }
-
-    // Add owner role if Ownable detected
-    const hasOwnable = abi.some(
-      item => item.type === "function" && item.name === "owner"
-    );
-
-    if (hasOwnable) {
-      roles.set("OWNER", {
-        name: "OWNER",
-        identifier: "address",
-        functions: ["transferOwnership", "renounceOwnership"],
-      });
+    const address: Address = getAddress(contractAddress.trim());
+    try {
+      return await analyzeAddress(rpcReader(url.toString()), address);
+    } catch (e) {
+      if (e instanceof NoContractCodeError) throw new Error(t("errorNoCode"));
+      throw new Error(t("errorRpcFailed", { message: e instanceof Error ? e.message.split("\n")[0] : "" }));
     }
-
-    // Detect common role functions
-    abi.forEach((item) => {
-      if (item.type === "function") {
-        const funcName = item.name;
-
-        // Minter role
-        if (funcName.includes("mint") && !funcName.includes("Minter")) {
-          if (!roles.has("MINTER_ROLE")) {
-            roles.set("MINTER_ROLE", {
-              name: "MINTER_ROLE",
-              identifier: KNOWN_ROLES.MINTER_ROLE,
-              adminRole: "DEFAULT_ADMIN_ROLE",
-              functions: [],
-            });
-          }
-          roles.get("MINTER_ROLE")?.functions.push(funcName);
-        }
-
-        // Pauser role
-        if (funcName.includes("pause")) {
-          if (!roles.has("PAUSER_ROLE")) {
-            roles.set("PAUSER_ROLE", {
-              name: "PAUSER_ROLE",
-              identifier: KNOWN_ROLES.PAUSER_ROLE,
-              adminRole: "DEFAULT_ADMIN_ROLE",
-              functions: [],
-            });
-          }
-          roles.get("PAUSER_ROLE")?.functions.push(funcName);
-        }
-
-        // Burner role
-        if (funcName.includes("burn")) {
-          if (!roles.has("BURNER_ROLE")) {
-            roles.set("BURNER_ROLE", {
-              name: "BURNER_ROLE",
-              identifier: KNOWN_ROLES.BURNER_ROLE,
-              adminRole: "DEFAULT_ADMIN_ROLE",
-              functions: [],
-            });
-          }
-          roles.get("BURNER_ROLE")?.functions.push(funcName);
-        }
-
-        // Upgrader role
-        if (funcName.includes("upgrade")) {
-          if (!roles.has("UPGRADER_ROLE")) {
-            roles.set("UPGRADER_ROLE", {
-              name: "UPGRADER_ROLE",
-              identifier: KNOWN_ROLES.UPGRADER_ROLE,
-              adminRole: "DEFAULT_ADMIN_ROLE",
-              functions: [],
-            });
-          }
-          roles.get("UPGRADER_ROLE")?.functions.push(funcName);
-        }
-      }
-    });
-
-    return Array.from(roles.values());
-  };
-
-  const buildHierarchy = (roles: Role[]): RoleHierarchy[] => {
-    const hierarchy: RoleHierarchy[] = [];
-    const roleMap = new Map(roles.map(r => [r.name, r]));
-
-    roles.forEach((role) => {
-      let level = 0;
-      let currentRole = role;
-
-      while (currentRole.adminRole && roleMap.has(currentRole.adminRole)) {
-        level++;
-        currentRole = roleMap.get(currentRole.adminRole)!;
-      }
-
-      hierarchy.push({
-        role: role.name,
-        admin: role.adminRole || "None",
-        level,
-      });
-    });
-
-    return hierarchy.sort((a, b) => b.level - a.level);
-  };
-
-  const detectSecurityWarnings = (abi: any[], roles: Role[]): string[] => {
-    const warnings: string[] = [];
-
-    // Check for missing role checks
-    const privilegedFunctions = abi.filter(
-      item =>
-        item.type === "function" &&
-        (item.name.includes("mint") ||
-          item.name.includes("burn") ||
-          item.name.includes("pause") ||
-          item.name.includes("upgrade") ||
-          item.name.includes("withdraw"))
-    );
-
-    if (privilegedFunctions.length > 0 && roles.length === 0) {
-      warnings.push(t("warningNoAccessControl"));
-    }
-
-    // Check for public admin functions
-    const adminFunctions = abi.filter(
-      item =>
-        item.type === "function" &&
-        item.stateMutability !== "view" &&
-        item.stateMutability !== "pure" &&
-        (item.name.includes("set") || item.name.includes("change") || item.name.includes("update"))
-    );
-
-    if (adminFunctions.length > 5) {
-      warnings.push(t("warningStateChanging", { count: adminFunctions.length }));
-    }
-
-    // Check for ownership transfer
-    const hasOwnershipTransfer = abi.some(
-      item => item.type === "function" && item.name === "transferOwnership"
-    );
-    const hasTwoStep = abi.some(
-      item => item.type === "function" && item.name === "acceptOwnership"
-    );
-
-    if (hasOwnershipTransfer && !hasTwoStep) {
-      warnings.push(t("warningSingleStep"));
-    }
-
-    // Check for renounceOwnership
-    const hasRenounce = abi.some(
-      item => item.type === "function" && item.name === "renounceOwnership"
-    );
-
-    if (hasRenounce) {
-      warnings.push(t("warningRenounce"));
-    }
-
-    return warnings;
-  };
-
-  const findPublicAdminFunctions = (abi: any[]): string[] => {
-    return abi
-      .filter(
-        item =>
-          item.type === "function" &&
-          item.stateMutability !== "view" &&
-          item.stateMutability !== "pure" &&
-          (item.name.includes("set") ||
-            item.name.includes("change") ||
-            item.name.includes("update") ||
-            item.name.includes("withdraw") ||
-            item.name.includes("transfer") ||
-            item.name.includes("grant") ||
-            item.name.includes("revoke"))
-      )
-      .map(item => item.name);
-  };
-
-  const analyzeAccessControl = (abiString: string): AccessControlResult => {
-    const abi = JSON.parse(abiString);
-    const type = detectAccessControlType(abi) as any;
-    const roles = extractRolesFromABI(abi);
-    const hierarchy = buildHierarchy(roles);
-    const securityWarnings = detectSecurityWarnings(abi, roles);
-    const publicAdminFunctions = findPublicAdminFunctions(abi);
-
-    return {
-      type,
-      roles,
-      hierarchy,
-      securityWarnings,
-      publicAdminFunctions,
-    };
-  };
-
-  const fetchABI = async (address: string, rpc: string): Promise<string> => {
-    // Note: This would typically require an API key from Etherscan or similar
-    // For now, we'll show an error message
-    throw new Error(t("errorAbiApiKey"));
   };
 
   const handleAnalyze = async () => {
     setError("");
     setResult(null);
+    setOnChain(null);
     setLoading(true);
 
     try {
-      let abi = abiInput;
-
       if (mode === "address") {
-        if (!contractAddress || !rpcUrl) {
-          throw new Error(t("errorAddressRpc"));
-        }
-        abi = await fetchABI(contractAddress, rpcUrl);
+        const analysis = await analyzeFromAddress();
+        setResult(analysis.result);
+        setOnChain(analysis.onChain);
+        return;
       }
-
-      if (!abi) {
+      if (!abiInput.trim()) {
         throw new Error(t("errorProvideAbi"));
       }
-
-      const analysisResult = analyzeAccessControl(abi);
-      setResult(analysisResult);
+      try {
+        setResult(analyzeAbi(parseAbiJson(abiInput)));
+      } catch (e) {
+        if (e instanceof AccessControlInputError) throw new Error(t("errorInvalidAbi"));
+        throw e;
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errorGeneric"));
     } finally {
@@ -341,8 +149,9 @@ export function AccessControlVisualizerTool() {
   const handleReset = () => {
     setAbiInput("");
     setContractAddress("");
-    setRpcUrl("");
+    setRpcUrl(defaultRpcUrl);
     setResult(null);
+    setOnChain(null);
     setError("");
   };
 
@@ -391,14 +200,16 @@ export function AccessControlVisualizerTool() {
             />
           </div>
           <div>
-            <Label className="mb-2 block text-sm">{t("rpcUrlEtherscan")}</Label>
+            <Label className="mb-2 block text-sm">{t("rpcUrlLabel")}</Label>
             <Input
               value={rpcUrl}
               onChange={(e) => setRpcUrl(e.target.value)}
-              placeholder="https://api.etherscan.io/api?apikey=YOUR_KEY"
+              placeholder={defaultRpcUrl}
               className="font-mono text-sm"
             />
+            <div className="text-xs text-muted-foreground mt-1">{t("rpcNote")}</div>
           </div>
+          <div className="text-xs text-muted-foreground">{t("addressModeNote")}</div>
         </>
       )}
 
@@ -415,7 +226,68 @@ export function AccessControlVisualizerTool() {
       {/* Error */}
       {error && (
         <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
-          <div className="text-sm font-medium">{error}</div>
+          <div className="text-sm font-medium break-words">{error}</div>
+        </div>
+      )}
+
+      {/* On-chain state (address mode) */}
+      {onChain && (
+        <div className="p-4 rounded-[12px] border bg-[var(--color-gray-0)] border-[var(--color-gray-200)] space-y-3">
+          <Label className="text-sm block">{t("onChainState")}</Label>
+          <AddressRow
+            label={t("proxyLabel")}
+            value={proxyKindLabels[onChain.proxyKind] || t("notAProxy")}
+          />
+          {onChain.implementation && (
+            <AddressRow label={t("implementationLabel")} value={onChain.implementation} />
+          )}
+          {onChain.proxyAdmin && <AddressRow label={t("proxyAdminLabel")} value={onChain.proxyAdmin} />}
+          {onChain.owner && <AddressRow label={t("ownerLabel")} value={onChain.owner} />}
+          {onChain.pendingOwner && (
+            <AddressRow label={t("pendingOwnerLabel")} value={onChain.pendingOwner} />
+          )}
+          {onChain.defaultAdmin && (
+            <AddressRow label={t("defaultAdminLabel")} value={onChain.defaultAdmin} />
+          )}
+          {onChain.paused !== undefined && (
+            <AddressRow label={t("pausedLabel")} value={String(onChain.paused)} />
+          )}
+          {onChain.roles.map((role) => (
+            <div key={role.id} className="text-sm">
+              <div className="font-mono font-semibold">{role.name}</div>
+              <div className="font-mono text-xs text-muted-foreground break-all">{role.id}</div>
+              {role.adminId && (
+                <div className="text-xs mt-1">
+                  {t("adminPrefix")} <span className="font-mono">{role.adminName ?? role.adminId}</span>
+                </div>
+              )}
+              {role.memberCount !== undefined && (
+                <div className="text-xs mt-1">
+                  {t("roleMembers", { count: Number(role.memberCount) })}
+                  {role.members?.map((member) => (
+                    <div key={member} className="font-mono break-all">{member}</div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+          <div className="text-sm">
+            <div className="text-xs text-muted-foreground">{t("detectedFunctions")}</div>
+            {onChain.detectedFunctions.length > 0 ? (
+              <div className="flex flex-wrap gap-2 mt-1">
+                {onChain.detectedFunctions.map((name) => (
+                  <span
+                    key={name}
+                    className="text-xs font-mono bg-[var(--color-gray-0)] px-2 py-1 rounded-[12px] border border-[var(--color-gray-200)]"
+                  >
+                    {name}()
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="text-xs">{t("noKnownFunctions")}</div>
+            )}
+          </div>
         </div>
       )}
 
@@ -429,16 +301,16 @@ export function AccessControlVisualizerTool() {
           </div>
 
           {/* Security Warnings */}
-          {result.securityWarnings.length > 0 && (
+          {result.warnings.length > 0 && (
             <div className="p-4 rounded-[12px] border bg-yellow-500/10 border-yellow-500/30">
               <Label className="text-sm mb-3 block text-yellow-400 font-semibold">
                 {t("securityWarnings")}
               </Label>
               <ul className="space-y-2">
-                {result.securityWarnings.map((warning, idx) => (
+                {result.warnings.map((warning, idx) => (
                   <li key={idx} className="text-sm text-yellow-400 flex items-start gap-2">
                     <span className="text-yellow-500 mt-0.5">⚠</span>
-                    <span>{warning}</span>
+                    <span>{warning.key === "warningStateChanging" ? t(warning.key, { count: warning.count }) : t(warning.key)}</span>
                   </li>
                 ))}
               </ul>
@@ -599,80 +471,37 @@ export const accessControlVisualizerConfig: ToolConfig = {
       type: "text",
     },
   ],
-  codeSnippet: `// No external packages needed - standard JSON ABI parsing
+  codeSnippet: `// npm install viem
+// Read access control state over plain JSON-RPC (no explorer API key).
 
-interface Role {
-  name: string;
-  identifier: string;
-  functions: string[];
+import { createPublicClient, http, keccak256, parseAbi, toFunctionSelector, toHex, zeroHash } from 'viem';
+
+const client = createPublicClient({ transport: http('https://ethereum-rpc.publicnode.com') });
+const contract = '0x...'; // contract address
+
+const abi = parseAbi([
+  'function owner() view returns (address)',
+  'function hasRole(bytes32 role, address account) view returns (bool)',
+  'function getRoleAdmin(bytes32 role) view returns (bytes32)',
+  'function getRoleMemberCount(bytes32 role) view returns (uint256)',
+]);
+
+// Selectors the dispatcher compares calldata against appear as PUSH4 constants.
+const code = (await client.getCode({ address: contract })) ?? '0x';
+const has = (signature: string) =>
+  code.toLowerCase().includes('63' + toFunctionSelector(signature).slice(2));
+
+if (has('function owner()')) {
+  console.log('owner:', await client.readContract({ address: contract, abi, functionName: 'owner' }));
 }
 
-// Analyze ABI for access control patterns
-function analyzeAccessControl(abi: any[]): {
-  type: string;
-  roles: Role[];
-} {
-  const roles: Map<string, Role> = new Map();
-
-  // Detect AccessControl pattern
-  const hasAccessControl = abi.some(
-    item => item.type === 'function' &&
-    (item.name === 'hasRole' || item.name === 'getRoleAdmin')
-  );
-
-  // Detect Ownable pattern
-  const hasOwnable = abi.some(
-    item => item.type === 'function' && item.name === 'owner'
-  );
-
-  // Extract role-based functions
-  abi.forEach(item => {
-    if (item.type === 'function') {
-      // Find minter role
-      if (item.name.includes('mint') && !item.name.includes('Minter')) {
-        if (!roles.has('MINTER_ROLE')) {
-          roles.set('MINTER_ROLE', {
-            name: 'MINTER_ROLE',
-            identifier: 'MINTER_ROLE',
-            functions: []
-          });
-        }
-        roles.get('MINTER_ROLE')!.functions.push(item.name);
-      }
-
-      // Find pauser role
-      if (item.name.includes('pause')) {
-        if (!roles.has('PAUSER_ROLE')) {
-          roles.set('PAUSER_ROLE', {
-            name: 'PAUSER_ROLE',
-            identifier: 'PAUSER_ROLE',
-            functions: []
-          });
-        }
-        roles.get('PAUSER_ROLE')!.functions.push(item.name);
-      }
-    }
+const MINTER_ROLE = keccak256(toHex('MINTER_ROLE'));
+if (has('function getRoleAdmin(bytes32)')) {
+  const admin = await client.readContract({
+    address: contract, abi, functionName: 'getRoleAdmin', args: [MINTER_ROLE],
   });
-
-  const type = hasAccessControl ? 'AccessControl' :
-               hasOwnable ? 'Ownable' : 'Unknown';
-
-  return {
-    type,
-    roles: Array.from(roles.values())
-  };
-}
-
-// Example usage
-const exampleABI = [
-  { type: 'function', name: 'hasRole', inputs: [] },
-  { type: 'function', name: 'mint', inputs: [] },
-  { type: 'function', name: 'pause', inputs: [] }
-];
-
-const analysis = analyzeAccessControl(exampleABI);
-console.log('Type:', analysis.type); // AccessControl
-console.log('Roles:', analysis.roles);`,
+  console.log('MINTER_ROLE admin is DEFAULT_ADMIN_ROLE:', admin === zeroHash);
+}`,
   references: [
     {
       title: "OpenZeppelin AccessControl",

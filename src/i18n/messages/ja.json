@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "無料の開発者・Web3ツールをオンラインで",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "データの変換、エンコード、デコード、ハッシュ化、フォーマット、検証ができる{count}種類の無料オンライン開発者・Web3ツール。すべてブラウザ内で動作し、登録もインストールも不要です。",
+    "description": "データの変換、エンコード、デコード、ハッシュ化、フォーマット、検証ができる{count}種類の無料オンライン開発者・Web3ツール。大半がブラウザ内で動作し、登録もインストールも不要です。",
     "ogImageAlt": "Buidl Now! - 開発者ツール",
     "keywords": "無料 開発者ツール, オンライン開発者ツール, Web3ツール, オンラインツール, Ethereum 開発者ツール, 変換ツール, エンコーダー デコーダー, ハッシュ生成, JSON フォーマッター, コード整形, 登録不要 ブラウザツール, 開発者ユーティリティ"
   },
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "どのように動作するのか?",
-          "body": "マッピングの場合、ストレージスロットは次のように計算されます: keccak256(key . slot) ここで key はマッピングのキー (32 バイトにパディング)、slot はマッピングのベーススロット番号です。// 例: balances[user] のスロットを計算…"
+          "body": "スロット p にあるマッピングでは、キー k の値は keccak256(h(k) . p) に格納されます。値型のキーは 32 バイトにパディングされ、string と bytes のキーはパディングなしで使われます。スロット p にある動的配列は、長さを p に、要素を keccak256(p) から順に格納します。"
         },
         {
           "title": "サンプルケース",
-          "body": "ERC-20 の残高マッピング、NFT の所有者マッピング (uint256 キー)、ネストされたマッピングをカバーしているので、一般的な入力と出力をすばやく比較できます。"
+          "body": "ERC-20 の残高マッピング、ネストされたマッピング、動的配列の要素をカバーしているので、一般的な入力と出力をすばやく比較できます。"
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "サンプルケース",
-          "body": "ERC-20 Permit、メタトランザクション、NFT の注文 (OpenSea スタイル) をカバーしているので、一般的な入力と出力をすばやく比較できます。"
+          "body": "EIP-712 仕様の Ether Mail の例を、期待されるドメインセパレーターとダイジェストとともにカバーしているので、ツールの結果を照合できます。"
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "検出プロセス このツールは、次の方法でプロキシコントラクトをチェックします: EIP-1967 と EIP-1822 で定義された標準ストレージスロットを読み取る カスタムプロキシ向けに implementation() 関数の呼び出しを試みる ビーコンプロキシパターンをチェックする…"
         },
         {
-          "title": "サンプルケース",
-          "body": "Aave V3 Pool をカバーしているので、一般的な入力と出力をすばやく比較できます。"
+          "title": "対応パターン",
+          "body": "ERC-1167 ミニマルプロキシ、EIP-1967 プロキシ (トランスペアレントと UUPS)、EIP-1967 ビーコンプロキシ、レガシーな EIP-1822 プロキシ、implementation() 関数を持つカスタムプロキシを検出します。"
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "サンプルケース",
-          "body": "最小限の空コントラクト、完全なバイトコードの使用、バニティアドレス検索をカバーしているので、一般的な入力と出力をすばやく比較できます。"
+          "body": "EIP-1014 の例 0、例 2 (ゼロ以外の salt)、例 4 (10 進数風の salt) をカバーしているので、仕様のテストベクターとツールの結果を照合できます。"
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "サンプルケース",
-          "body": "require メッセージ - 残高不足、パニックコード 0x11 - 算術オーバーフロー、カスタムエラー - InsufficientLiquidity をカバーしているので、一般的な入力と出力をすばやく比較できます。"
+          "body": "Solidity ドキュメントの Error(string) の例 (\"Not enough Ether provided.\") と Panic コード 0x11 (算術オーバーフロー) をカバーしているので、入力と出力をすばやく比較できます。"
         }
       ]
     },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "ERC-20 permit ジェネレーター",
-      "description": "gas レスな承認のための EIP-2612 permit 署名を生成します",
+      "description": "EIP-2612 permit の型付きデータと EIP-712 ダイジェストを生成します",
       "story": [
         {
           "title": "EIP-2612 Permit とは?",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "サンプルケース",
-          "body": "Ethereum の USDC Permit、DAI Permit - Polygon ネットワーク、カスタムトークン Permit - Arbitrum をカバーしているので、一般的な入力と出力をすばやく比較できます。"
+          "body": "Ethereum の USDC (version 2) とそのオンチェーンのドメインセパレーター、Permit2 への無制限の承認、署名が permit() に渡るまでの流れをカバーしているので、入力と出力をすばやく比較できます。"
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "デコード済みの値"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "アドレスから ABI を取得するには Etherscan API キーが必要です。直接 ABI 入力モードを使用してください。",
       "errorAddressRpc": "コントラクトアドレスと RPC URL を入力してください",
       "errorProvideAbi": "コントラクトの ABI を入力してください",
       "errorGeneric": "エラーが発生しました",
@@ -2108,7 +2107,6 @@
       "directAbi": "直接 ABI",
       "contractAddress": "コントラクトアドレス",
       "contractAbiJson": "コントラクト ABI (JSON)",
-      "rpcUrlEtherscan": "RPC URL (Etherscan API 付き)",
       "analyzing": "解析中...",
       "analyzeAccessControl": "アクセス制御を解析",
       "reset": "リセット",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "ロールと関数",
       "protectedFunctions": "保護された関数:",
       "stateChangingFunctions": "状態変更関数",
-      "verifyAccessControl": "これらの関数に適切なアクセス制御修飾子があることを確認してください"
+      "verifyAccessControl": "これらの関数に適切なアクセス制御修飾子があることを確認してください",
+      "rpcUrlLabel": "RPC URL",
+      "rpcNote": "初期値は公開の Ethereum メインネット RPC です。他のチェーンのコントラクトを確認するには、そのチェーンの RPC URL を貼り付けてください。ブラウザはこの URL に読み取り専用のリクエストを直接送信します。",
+      "addressModeNote": "ABI も API キーも不要です。デプロイ済みのバイトコード (プロキシの場合は実装側) から既知のアクセス制御関数を探し、所有者、管理者、ロールのメンバーをオンチェーンで読み取ります。それ以外の名前の関数は表示されないため、すべての関数を解析するには検証済みの ABI を貼り付けてください。",
+      "errorInvalidAddress": "有効なコントラクトアドレスを入力してください (0x の後に 16 進数 40 桁)。",
+      "errorRpcUrl": "RPC URL は https:// または http:// で始まる必要があります",
+      "errorNoCode": "この RPC のチェーンでは、このアドレスにコントラクトコードがありません。",
+      "errorRpcFailed": "RPC リクエストに失敗しました: {message}",
+      "errorInvalidAbi": "ABI は ABI エントリの JSON 配列である必要があります。",
+      "onChainState": "オンチェーンの状態",
+      "proxyLabel": "プロキシ",
+      "notAProxy": "プロキシではありません",
+      "implementationLabel": "実装",
+      "proxyAdminLabel": "プロキシ管理者",
+      "ownerLabel": "所有者",
+      "pendingOwnerLabel": "保留中の所有者",
+      "defaultAdminLabel": "デフォルト管理者",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, other {メンバー # 件}}",
+      "detectedFunctions": "バイトコード内で見つかったアクセス制御関数",
+      "noKnownFunctions": "既知のアクセス制御関数はバイトコード内に見つかりませんでした。"
     },
     "address-checksum": {
       "addressLabel": "Ethereum アドレス",
@@ -2571,14 +2589,34 @@
       "dayMonth": "日 (月)",
       "month": "月",
       "dayWeek": "日 (週)",
-      "nextRuns": "次回の実行時刻 5 件",
+      "nextRuns": "次回の実行時刻 5 件 (UTC)",
       "commonExpressions": "よく使う Cron 式",
       "quickReference": "クイックリファレンス",
       "anyValue": "任意の値",
       "listSeparator": "値リストの区切り文字",
       "rangeOfValues": "値の範囲",
       "stepValues": "ステップ値",
-      "dayOfWeekNote": "曜日: 0 = 日曜日、1 = 月曜日、...、6 = 土曜日"
+      "dayOfWeekNote": "曜日: 0 = 日曜日、1 = 月曜日、...、6 = 土曜日",
+      "descMidnightDaily": "毎日午前0時",
+      "descHourlyStart": "毎時の開始時",
+      "descEveryMinute": "毎分",
+      "descEveryNMinutes": "{step} 分ごと",
+      "partEveryNMinutes": "{step} 分ごと",
+      "partAtMinute": "{minute} 分に",
+      "partEveryNHours": "{step} 時間ごと",
+      "partAtHour": "{hour} 時に",
+      "partOnDayOfMonth": "月の {day} 日に",
+      "partInMonth": "{month} に",
+      "partInMonthNum": "{month} 月に",
+      "partInMonths": "{months} 月に",
+      "partOnDay": "{day} に",
+      "partOnDayOfWeek": "週の {day} 曜日に",
+      "partOnWeekdays": "平日 {days} に",
+      "descFallback": "スケジュールに従って実行されます",
+      "errorFieldCount": "crontab のスケジュールは、ちょうど 5 つのフィールド (minute hour day-of-month month day-of-week) か、@daily などのマクロで指定します。",
+      "errorInvalid": "無効な Cron 式",
+      "fullerToolText": "もっと多くの実行時刻、秒フィールド、完全なフィールドリファレンスが必要ですか?",
+      "fullerToolLink": "CRON 式パーサーを開く"
     },
     "css-formatter": {
       "format": "整形",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "時間の内訳"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "セキュリティ警告:",
-      "securityWarningText": "秘密鍵を絶対に共有しないでください。このツールは EIP-2612 permit 構造を示すものです。本番環境では、ウォレット (MetaMask、WalletConnect) と統合してクライアント側で permit に署名してください。",
       "ownerAddressLabel": "所有者アドレス",
       "spenderAddressLabel": "spender アドレス",
-      "tokenAmountLabel": "トークン量 (wei/raw 単位)",
-      "tokenAddressLabel": "トークンコントラクトアドレス",
+      "tokenAmountLabel": "数量 (raw 単位)",
+      "tokenAddressLabel": "トークンコントラクトアドレス (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
-      "deadlineLabel": "期限 (任意 - デフォルトは現在から 24h)",
+      "deadlineLabel": "期限 (Unix 秒)",
       "nonceLabel": "Nonce",
-      "nonceHelp": "最初の permit では通常 0 です。現在の nonce はコントラクトに問い合わせてください。",
-      "privateKeyLabel": "秘密鍵 (任意 - 非推奨)",
-      "privateKeyPlaceholder": "デモモードでは空のままにしてください",
-      "generateButton": "Permit 構造を生成",
+      "nonceHelp": "トークンの nonces(owner) を読み取ってください。各 permit は現在の nonce を 1 回だけ使用します。",
+      "generateButton": "型付きデータとダイジェストを生成",
       "resetButton": "リセット",
-      "errorRequiredFields": "すべての必須フィールドを入力してください",
-      "errorInvalidOwner": "無効な所有者アドレス形式",
-      "errorInvalidSpender": "無効な spender アドレス形式",
-      "errorInvalidToken": "無効なトークンアドレス形式",
-      "errorPrivateKeySigning": "秘密鍵による署名生成にはウォレット接続が必要です。このツールは permit 構造を理解するために使用してください。",
       "errorGenerateFailed": "permit の生成に失敗しました",
-      "domainLabel": "EIP-712 Domain",
-      "messageLabel": "EIP-712 Message",
-      "signatureHeading": "Permit 署名 (例)",
-      "signatureDeadlineLabel": "期限",
-      "permitCallInfo": "これらの値は ERC-20 コントラクトの permit() 関数を呼び出すために使用できます:"
+      "intro": "このツールが秘密鍵を求めることはありません。所有者が署名する EIP-2612 の型付きデータと EIP-712 ダイジェストを正確に組み立てます。ウォレット (eth_signTypedData_v4) または viem で署名し、v、r、s を permit() に渡してください。",
+      "loadExample": "USDC の例を読み込む",
+      "tokenNameLabel": "トークン名",
+      "tokenNameHelp": "トークンの name() (または eip712Domain()) が返す値を、大文字と小文字、スペースも含めてそのまま入力します。",
+      "versionLabel": "バージョン",
+      "versionHelp": "version() または eip712Domain() (EIP-5267) から取得します。OpenZeppelin の ERC20Permit トークンの多くは \"1\"、USDC は \"2\" です。",
+      "tokenAmountHelp": "トークンの最小単位で指定します。1 USDC は 1000000 (小数点以下 6 桁)、小数点以下 18 桁のトークン 1 枚は 1000000000000000000 です。",
+      "deadlineHelp": "この時刻を過ぎると permit() は revert します。2^256 - 1 は無期限を意味します。",
+      "deadlineIn24h": "現在から 24 時間後に設定",
+      "errorEmpty": "{field} は必須です。",
+      "errorAddress": "{field}: 有効なアドレスを入力してください (0x の後に 16 進数 40 桁。大文字と小文字が混在する場合は正しいチェックサムが必要です)。",
+      "errorUint256": "{field}: 0 から 2^256 - 1 までの整数を入力してください。",
+      "errorChainId": "{field}: 正の整数を入力してください (例: Ethereum は 1)。",
+      "digestLabel": "EIP-712 ダイジェスト (所有者が署名する値)",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash)。この型付きデータに署名するウォレットは、この値に署名します。",
+      "domainSeparatorLabel": "ドメインセパレーター",
+      "domainSeparatorHelp": "トークンの DOMAIN_SEPARATOR() と一致するはずです。一致しない場合は、トークン名、バージョン、チェーン ID、アドレスのいずれかが間違っています。",
+      "structHashLabel": "Permit 構造体ハッシュ",
+      "typedDataLabel": "型付きデータ (eth_signTypedData_v4 JSON)",
+      "signSnippetLabel": "ウォレットで署名して送信 (viem)"
     },
     "escape-unescape": {
       "inputLabel": "入力テキスト",
@@ -4097,6 +4141,7 @@
       "generators": "オンラインジェネレーター, 無料ジェネレーター, generator",
       "web3": "ethereum ツール, web3 開発者ツール, ブロックチェーンツール",
       "utilities": "開発者ツール, オンラインユーティリティ, developer tool"
-    }
+    },
+    "closingNetwork": "登録不要で、最新データ取得用の読み取り専用リクエストだけを送る無料オンラインツールです。"
   }
 }

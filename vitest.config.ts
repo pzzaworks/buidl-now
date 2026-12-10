@@ -8,6 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.tsx'],
+    // next-intl's navigation imports "next/navigation" without an extension, which
+    // Node's ESM resolver rejects; inlining lets Vite resolve it.
+    server: { deps: { inline: ['next-intl'] } },
     include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     pool: 'forks',
     poolOptions: {

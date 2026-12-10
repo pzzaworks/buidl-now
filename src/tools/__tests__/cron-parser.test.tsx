@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
-import { CronParserTool, describeCron, parseCron, type CronDescriptionKey, type CronDescriptionTranslator } from '../cron-parser'
+import { CronParserTool } from '../cron-parser'
+import { describeCron, parseCron, type CronDescriptionKey, type CronDescriptionTranslator } from '@/lib/cron'
 import messages from '@/i18n/messages/en.json'
 
 // Ensure cleanup after each test

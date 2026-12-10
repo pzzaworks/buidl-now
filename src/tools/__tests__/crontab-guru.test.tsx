@@ -2,9 +2,22 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { CrontabGuruTool } from '../crontab-guru'
 
+function parse(expression: string) {
+  const input = screen.getByPlaceholderText('* * * * *')
+  fireEvent.change(input, { target: { value: expression } })
+  fireEvent.click(screen.getByRole('button', { name: 'Parse Expression' }))
+}
+
+// The description banner (the green box) of the parsed expression.
+function description(): string {
+  const breakdown = screen.getByText('Field Breakdown')
+  const results = breakdown.closest('.space-y-4')
+  return results?.firstElementChild?.textContent ?? ''
+}
+
 describe('CrontabGuruTool', () => {
   beforeEach(() => {
-    vi.useFakeTimers()
+    vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2024-01-15T12:00:00.000Z'))
   })
 
@@ -12,221 +25,123 @@ describe('CrontabGuruTool', () => {
     vi.useRealTimers()
   })
 
-  it('renders without crashing', () => {
+  it('renders the input, the format hint and the actions', () => {
     render(<CrontabGuruTool />)
     expect(screen.getByText('Cron Expression')).toBeInTheDocument()
+    expect(screen.getByText('Format: minute hour day-of-month month day-of-week')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Parse Expression' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
   })
 
-  it('displays input placeholder and format hint', () => {
+  it('links to the Cron Expression Parser as the fuller tool', () => {
     render(<CrontabGuruTool />)
-    expect(screen.getByPlaceholderText('* * * * *')).toBeInTheDocument()
-    expect(screen.getByText('Format: minute hour day-of-month month day-of-week')).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: 'Open the Cron Expression Parser' })
+    expect(link).toHaveAttribute('href', '/tools/cron-parser')
   })
 
-  it('displays common cron expressions section', () => {
+  it('labels the common expressions with the parser descriptions', () => {
     render(<CrontabGuruTool />)
     expect(screen.getByText('Common Cron Expressions')).toBeInTheDocument()
     expect(screen.getByText('Every minute')).toBeInTheDocument()
     expect(screen.getByText('Every 5 minutes')).toBeInTheDocument()
-    expect(screen.getByText('Every hour')).toBeInTheDocument()
-    expect(screen.getByText('Every day at midnight')).toBeInTheDocument()
+    expect(screen.getByText('At the start of every hour')).toBeInTheDocument()
+    expect(screen.getByText('At midnight every day')).toBeInTheDocument()
+    expect(document.body.textContent).not.toContain('undefined')
   })
 
-  it('displays quick reference section', () => {
+  it('describes simple schedules', () => {
     render(<CrontabGuruTool />)
-    expect(screen.getByText('Quick Reference')).toBeInTheDocument()
-    expect(screen.getByText('any value')).toBeInTheDocument()
-    expect(screen.getByText('value list separator')).toBeInTheDocument()
-    expect(screen.getByText('range of values')).toBeInTheDocument()
-    expect(screen.getByText('step values')).toBeInTheDocument()
+    parse('*/15 * * * *')
+    expect(description()).toBe('Every 15 minutes')
+    parse('0 * * * *')
+    expect(description()).toBe('At the start of every hour')
+    parse('30 8 * * 1')
+    expect(description()).toBe('at minute 30, at hour 8, on Monday')
   })
 
-  it('parses "every minute" expression', () => {
+  it('names days and months given by name or as 7, never "on undefined"', () => {
     render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '* * * * *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText('Runs every minute')).toBeInTheDocument()
-    expect(screen.getByText('Field Breakdown')).toBeInTheDocument()
-    expect(screen.getByText('Next 5 Execution Times')).toBeInTheDocument()
+    parse('0 0 * * 7')
+    expect(description()).toBe('at minute 0, at hour 0, on Sunday')
+    parse('0 9 * * MON-FRI')
+    expect(description()).toBe('at minute 0, at hour 9, on weekdays 1-5')
+    parse('0 0 1 JAN *')
+    expect(description()).toBe('at minute 0, at hour 0, on day 1 of the month, in January')
+    expect(document.body.textContent).not.toContain('undefined')
   })
 
-  it('parses "every 5 minutes" expression', () => {
+  it('does not claim an AND of day-of-month and day-of-week (cron runs on either)', () => {
     render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '*/5 * * * *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText('Runs every 5 minutes')).toBeInTheDocument()
+    parse('0 0 1 * 1')
+    expect(description()).toBe('Runs according to schedule')
   })
 
-  it('parses "every hour" expression', () => {
+  it('shows the normalized fields', () => {
     render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '0 * * * *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText('Runs every hour at minute 0')).toBeInTheDocument()
-  })
-
-  it('parses specific time expression', () => {
-    render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '30 9 * * *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText(/at 09:30/)).toBeInTheDocument()
-  })
-
-  it('shows error for invalid cron expression', () => {
-    render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '* * *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText('Cron expression must have exactly 5 fields (minute hour day month weekday)')).toBeInTheDocument()
-  })
-
-  it('displays field breakdown correctly', () => {
-    render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '30 9 15 6 1' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText('minute')).toBeInTheDocument()
-    expect(screen.getByText('hour')).toBeInTheDocument()
-    expect(screen.getByText('day (month)')).toBeInTheDocument()
-    expect(screen.getByText('month')).toBeInTheDocument()
-    expect(screen.getByText('day (week)')).toBeInTheDocument()
-  })
-
-  it('calculates next execution times', () => {
-    render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '* * * * *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText('Next 5 Execution Times')).toBeInTheDocument()
-    // Should show numbered list of next runs
-    expect(screen.getByText('1.')).toBeInTheDocument()
-    expect(screen.getByText('2.')).toBeInTheDocument()
-    expect(screen.getByText('3.')).toBeInTheDocument()
-  })
-
-  it('resets parsed results when reset button is clicked', () => {
-    render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-    const resetButton = screen.getByRole('button', { name: 'Reset' })
-
-    fireEvent.change(input, { target: { value: '* * * * *' } })
-    fireEvent.click(parseButton)
-    fireEvent.click(resetButton)
-
-    expect(input).toHaveValue('')
-    expect(screen.queryByText('Field Breakdown')).not.toBeInTheDocument()
-  })
-
-  it('handles empty input gracefully', () => {
-    render(<CrontabGuruTool />)
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.click(parseButton)
-
-    expect(screen.queryByText('Field Breakdown')).not.toBeInTheDocument()
-    expect(screen.queryByText(/Cron expression must have/)).not.toBeInTheDocument()
-  })
-
-  it('parses example when clicked', () => {
-    render(<CrontabGuruTool />)
-    const everyHourExample = screen.getByText('Every hour').closest('button')
-
-    if (everyHourExample) {
-      fireEvent.click(everyHourExample)
+    parse('0 9 * * MON-FRI')
+    for (const label of ['minute', 'hour', 'day (month)', 'month', 'day (week)']) {
+      expect(screen.getByText(label)).toBeInTheDocument()
     }
-
-    expect(screen.getByText('Field Breakdown')).toBeInTheDocument()
+    expect(screen.getByText('1-5')).toBeInTheDocument()
   })
 
-  it('parses weekday expression', () => {
+  it('lists the next five runs in UTC', () => {
     render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '0 9 * * 1-5' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText(/Monday through Friday/)).toBeInTheDocument()
+    parse('*/15 * * * *')
+    expect(screen.getByText('Next 5 Execution Times (UTC)')).toBeInTheDocument()
+    for (const time of ['12:15', '12:30', '12:45', '13:00', '13:15']) {
+      expect(screen.getByText(`2024-01-15T${time}:00.000Z`)).toBeInTheDocument()
+    }
   })
 
-  it('parses monthly expression', () => {
+  it('accepts the standard macros', () => {
     render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '0 0 1 * *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText(/on day 1 of the month/)).toBeInTheDocument()
+    parse('@daily')
+    expect(description()).toBe('At midnight every day')
+    parse('@HOURLY')
+    expect(description()).toBe('At the start of every hour')
   })
 
-  it('parses specific month expression', () => {
+  it('requires exactly five fields', () => {
     render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '0 0 1 1 *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText(/in January/)).toBeInTheDocument()
+    parse('* * * *')
+    expect(screen.getByText(/A crontab schedule has exactly 5 fields/)).toBeInTheDocument()
+    parse('0 * * * * *')
+    expect(screen.getByText(/A crontab schedule has exactly 5 fields/)).toBeInTheDocument()
+    expect(screen.queryByText('Field Breakdown')).not.toBeInTheDocument()
   })
 
-  it('parses expression with Enter key', () => {
+  it('rejects out-of-range values instead of describing them', () => {
+    render(<CrontabGuruTool />)
+    parse('60 * * * *')
+    expect(screen.queryByText('Field Breakdown')).not.toBeInTheDocument()
+    expect(screen.getByText(/60/)).toBeInTheDocument()
+  })
+
+  it('parses on Enter and from an example', () => {
     render(<CrontabGuruTool />)
     const input = screen.getByPlaceholderText('* * * * *')
-
-    fireEvent.change(input, { target: { value: '*/15 * * * *' } })
+    fireEvent.change(input, { target: { value: '*/5 * * * *' } })
     fireEvent.keyUp(input, { key: 'Enter' })
+    expect(description()).toBe('Every 5 minutes')
 
-    expect(screen.getByText('Runs every 15 minutes')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('0 0 1 * *'))
+    expect(input).toHaveValue('0 0 1 * *')
+    expect(description()).toBe('at minute 0, at hour 0, on day 1 of the month')
   })
 
-  it('parses every 30 minutes expression', () => {
+  it('resets the input and the results', () => {
     render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '*/30 * * * *' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText('Runs every 30 minutes')).toBeInTheDocument()
+    parse('* * * * *')
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(screen.getByPlaceholderText('* * * * *')).toHaveValue('')
+    expect(screen.queryByText('Field Breakdown')).not.toBeInTheDocument()
   })
 
-  it('parses Sunday expression', () => {
+  it('ignores empty input', () => {
     render(<CrontabGuruTool />)
-    const input = screen.getByPlaceholderText('* * * * *')
-    const parseButton = screen.getByRole('button', { name: 'Parse Expression' })
-
-    fireEvent.change(input, { target: { value: '0 0 * * 0' } })
-    fireEvent.click(parseButton)
-
-    expect(screen.getByText(/on Sunday/)).toBeInTheDocument()
+    parse('   ')
+    expect(screen.queryByText('Field Breakdown')).not.toBeInTheDocument()
+    expect(screen.queryByText(/exactly 5 fields/)).not.toBeInTheDocument()
   })
 })

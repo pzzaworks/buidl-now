@@ -1,328 +1,115 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Link } from "@/i18n/navigation";
 import { ToolConfig } from "@/types/tool";
+import { describeCron, parseCron, type CronDescriptionTranslator } from "@/lib/cron";
 
-interface CronField {
-  name: string;
-  min: number;
-  max: number;
-  values: string[];
+// The standard crontab macros (vixie cron); @reboot has no schedule to show.
+const MACRO = /^@(yearly|annually|monthly|weekly|daily|hourly)$/i;
+
+export interface CrontabResult {
+  /** Plain-language description (see describeCron). */
+  description: string;
+  /** The five fields as cron-parser normalized them (names to numbers, macros expanded). */
+  fields: [string, string, string, string, string];
+  /** The next runs as ISO 8601 UTC strings. */
+  runs: string[];
 }
 
-const CRON_FIELDS: CronField[] = [
-  { name: "minute", min: 0, max: 59, values: [] },
-  { name: "hour", min: 0, max: 23, values: [] },
-  { name: "day of month", min: 1, max: 31, values: [] },
-  { name: "month", min: 1, max: 12, values: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] },
-  { name: "day of week", min: 0, max: 6, values: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] },
-];
+export class CrontabFieldCountError extends Error {}
 
-interface ParsedCron {
-  isValid: boolean;
-  error?: string;
-  description: string;
-  nextRuns: Date[];
-  fields: {
-    minute: string;
-    hour: string;
-    dayOfMonth: string;
-    month: string;
-    dayOfWeek: string;
+/**
+ * Parses a crontab schedule: exactly five fields or a standard macro. The
+ * parsing, the run times and the description are the Cron Expression Parser's
+ * (cron-parser), evaluated in the runtime's local time zone and listed in UTC.
+ */
+export function parseCrontab(
+  expression: string,
+  count: number,
+  t: CronDescriptionTranslator,
+  locale: string,
+): CrontabResult {
+  const trimmed = expression.trim();
+  if (!MACRO.test(trimmed) && trimmed.split(/\s+/).length !== 5) {
+    throw new CrontabFieldCountError();
+  }
+  const parsed = parseCron(trimmed.toLowerCase().startsWith("@") ? trimmed.toLowerCase() : trimmed, count);
+  // cron-parser normalizes to six fields with seconds first; crontab has no seconds field.
+  const [, minute, hour, dayOfMonth, month, dayOfWeek] = parsed.normalized.split(" ");
+  return {
+    description: describeCron(parsed.normalized, t, locale),
+    fields: [minute, hour, dayOfMonth, month, dayOfWeek],
+    runs: parsed.runs,
   };
 }
 
-function parseFieldValue(value: string, field: CronField): number[] {
-  const results: number[] = [];
-
-  // Handle named values (JAN, MON, etc.)
-  let normalizedValue = value.toUpperCase();
-  field.values.forEach((name, index) => {
-    const actualIndex = field.name === "day of week" ? index : index + 1;
-    normalizedValue = normalizedValue.replace(new RegExp(name, "g"), actualIndex.toString());
-  });
-
-  // Split by comma for multiple values
-  const parts = normalizedValue.split(",");
-
-  for (const part of parts) {
-    if (part === "*") {
-      // All values
-      for (let i = field.min; i <= field.max; i++) {
-        results.push(i);
-      }
-    } else if (part.includes("/")) {
-      // Step values (*/5, 1-10/2, etc.)
-      const [range, step] = part.split("/");
-      const stepNum = parseInt(step);
-      let start = field.min;
-      let end = field.max;
-
-      if (range !== "*") {
-        if (range.includes("-")) {
-          const [rangeStart, rangeEnd] = range.split("-").map(Number);
-          start = rangeStart;
-          end = rangeEnd;
-        } else {
-          start = parseInt(range);
-        }
-      }
-
-      for (let i = start; i <= end; i += stepNum) {
-        results.push(i);
-      }
-    } else if (part.includes("-")) {
-      // Range (1-5)
-      const [start, end] = part.split("-").map(Number);
-      for (let i = start; i <= end; i++) {
-        results.push(i);
-      }
-    } else {
-      // Single value
-      const num = parseInt(part);
-      if (!isNaN(num)) {
-        results.push(num);
-      }
-    }
-  }
-
-  return [...new Set(results)].sort((a, b) => a - b);
-}
-
-function describeCronField(value: string, field: CronField): string {
-  if (value === "*") {
-    return `every ${field.name}`;
-  }
-
-  if (value.includes("/")) {
-    const [range, step] = value.split("/");
-    if (range === "*") {
-      return `every ${step} ${field.name}s`;
-    }
-    return `every ${step} ${field.name}s from ${range}`;
-  }
-
-  if (value.includes("-")) {
-    const [start, end] = value.split("-");
-    return `${field.name}s ${start} through ${end}`;
-  }
-
-  if (value.includes(",")) {
-    return `${field.name}s ${value.replace(/,/g, ", ")}`;
-  }
-
-  // Single value
-  if (field.name === "day of week") {
-    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const dayIndex = parseInt(value);
-    if (!isNaN(dayIndex) && dayIndex >= 0 && dayIndex <= 6) {
-      return `on ${dayNames[dayIndex]}`;
-    }
-  }
-
-  if (field.name === "month") {
-    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    const monthIndex = parseInt(value) - 1;
-    if (!isNaN(monthIndex) && monthIndex >= 0 && monthIndex <= 11) {
-      return `in ${monthNames[monthIndex]}`;
-    }
-  }
-
-  return `at ${field.name} ${value}`;
-}
-
-function parseCronExpression(expression: string): ParsedCron {
-  const parts = expression.trim().split(/\s+/);
-
-  if (parts.length !== 5) {
-    return {
-      isValid: false,
-      error: "Cron expression must have exactly 5 fields (minute hour day month weekday)",
-      description: "",
-      nextRuns: [],
-      fields: { minute: "", hour: "", dayOfMonth: "", month: "", dayOfWeek: "" },
-    };
-  }
-
-  const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
-
-  // Validate each field
-  try {
-    const minuteValues = parseFieldValue(minute, CRON_FIELDS[0]);
-    const hourValues = parseFieldValue(hour, CRON_FIELDS[1]);
-    const dayValues = parseFieldValue(dayOfMonth, CRON_FIELDS[2]);
-    const monthValues = parseFieldValue(month, CRON_FIELDS[3]);
-    const weekdayValues = parseFieldValue(dayOfWeek, CRON_FIELDS[4]);
-
-    // Generate description
-    let description = "Runs ";
-
-    // Time description
-    if (minute === "0" && hour === "*") {
-      description += "every hour at minute 0";
-    } else if (minute === "*" && hour === "*") {
-      description += "every minute";
-    } else if (minute === "*/5") {
-      description += "every 5 minutes";
-    } else if (minute === "*/15") {
-      description += "every 15 minutes";
-    } else if (minute === "*/30") {
-      description += "every 30 minutes";
-    } else if (minute !== "*" && hour !== "*") {
-      description += `at ${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`;
-    } else if (minute !== "*") {
-      description += `at minute ${minute}`;
-    } else if (hour !== "*") {
-      description += `during hour ${hour}`;
-    }
-
-    // Day description
-    if (dayOfMonth !== "*" && dayOfWeek === "*") {
-      description += ` on day ${dayOfMonth} of the month`;
-    } else if (dayOfMonth === "*" && dayOfWeek !== "*") {
-      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      if (dayOfWeek.includes("-")) {
-        const [start, end] = dayOfWeek.split("-").map(Number);
-        description += ` ${dayNames[start]} through ${dayNames[end]}`;
-      } else if (dayOfWeek.includes(",")) {
-        const days = dayOfWeek.split(",").map(d => dayNames[parseInt(d)]).join(", ");
-        description += ` on ${days}`;
-      } else {
-        const dayIndex = parseInt(dayOfWeek);
-        description += ` on ${dayNames[dayIndex]}`;
-      }
-    }
-
-    // Month description
-    if (month !== "*") {
-      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      if (month.includes(",")) {
-        const months = month.split(",").map(m => monthNames[parseInt(m) - 1]).join(", ");
-        description += ` in ${months}`;
-      } else {
-        const monthIndex = parseInt(month) - 1;
-        if (!isNaN(monthIndex)) {
-          description += ` in ${monthNames[monthIndex]}`;
-        }
-      }
-    }
-
-    // Calculate next 5 run times
-    const nextRuns = calculateNextRuns(minuteValues, hourValues, dayValues, monthValues, weekdayValues, 5);
-
-    return {
-      isValid: true,
-      description,
-      nextRuns,
-      fields: { minute, hour, dayOfMonth, month, dayOfWeek },
-    };
-  } catch (e) {
-    return {
-      isValid: false,
-      error: e instanceof Error ? e.message : "Invalid cron expression",
-      description: "",
-      nextRuns: [],
-      fields: { minute: "", hour: "", dayOfMonth: "", month: "", dayOfWeek: "" },
-    };
-  }
-}
-
-function calculateNextRuns(
-  minutes: number[],
-  hours: number[],
-  days: number[],
-  months: number[],
-  weekdays: number[],
-  count: number
-): Date[] {
-  const results: Date[] = [];
-  const now = new Date();
-  let current = new Date(now);
-
-  // Start from next minute
-  current.setSeconds(0);
-  current.setMilliseconds(0);
-  current.setMinutes(current.getMinutes() + 1);
-
-  let iterations = 0;
-  const maxIterations = 366 * 24 * 60; // One year of minutes
-
-  while (results.length < count && iterations < maxIterations) {
-    iterations++;
-
-    const monthMatches = months.includes(current.getMonth() + 1);
-    const dayMatches = days.includes(current.getDate());
-    const weekdayMatches = weekdays.includes(current.getDay());
-    const hourMatches = hours.includes(current.getHours());
-    const minuteMatches = minutes.includes(current.getMinutes());
-
-    // Day matching: if both day and weekday are specified (not *), it's OR
-    // If only one is specified, just check that one
-    const allDays = days.length === 31;
-    const allWeekdays = weekdays.length === 7;
-
-    let dayCondition: boolean;
-    if (allDays && allWeekdays) {
-      dayCondition = true;
-    } else if (allDays) {
-      dayCondition = weekdayMatches;
-    } else if (allWeekdays) {
-      dayCondition = dayMatches;
-    } else {
-      dayCondition = dayMatches || weekdayMatches;
-    }
-
-    if (monthMatches && dayCondition && hourMatches && minuteMatches) {
-      results.push(new Date(current));
-    }
-
-    current.setMinutes(current.getMinutes() + 1);
-  }
-
-  return results;
-}
-
-const COMMON_EXAMPLES = [
-  { expression: "* * * * *", description: "Every minute" },
-  { expression: "*/5 * * * *", description: "Every 5 minutes" },
-  { expression: "*/15 * * * *", description: "Every 15 minutes" },
-  { expression: "0 * * * *", description: "Every hour" },
-  { expression: "0 */2 * * *", description: "Every 2 hours" },
-  { expression: "0 0 * * *", description: "Every day at midnight" },
-  { expression: "0 9 * * *", description: "Every day at 9:00 AM" },
-  { expression: "0 9 * * 1-5", description: "Every weekday at 9:00 AM" },
-  { expression: "0 0 * * 0", description: "Every Sunday at midnight" },
-  { expression: "0 0 1 * *", description: "First day of every month" },
-  { expression: "0 0 1 1 *", description: "Every year on January 1st" },
-  { expression: "30 4 1,15 * *", description: "1st and 15th of month at 4:30 AM" },
+const COMMON_EXPRESSIONS = [
+  "* * * * *",
+  "*/5 * * * *",
+  "*/15 * * * *",
+  "0 * * * *",
+  "0 */2 * * *",
+  "0 0 * * *",
+  "0 9 * * *",
+  "0 9 * * 1-5",
+  "0 0 * * 0",
+  "0 0 1 * *",
+  "0 0 1 1 *",
+  "30 4 1,15 * *",
 ];
 
 export function CrontabGuruTool() {
   const t = useTranslations("toolUI.crontab-guru");
+  const locale = useLocale();
   const [input, setInput] = useState("");
-  const [parsed, setParsed] = useState<ParsedCron | null>(null);
+  const [parsed, setParsed] = useState<CrontabResult | null>(null);
+  const [error, setError] = useState("");
 
-  const handleParse = () => {
-    if (!input.trim()) {
-      setParsed(null);
-      return;
+  const translate: CronDescriptionTranslator = (key, values) => t(key, values);
+
+  // The example labels are the same descriptions the parser gives, in this locale.
+  const examples = useMemo(
+    () =>
+      COMMON_EXPRESSIONS.map((expression) => ({
+        expression,
+        description: parseCrontab(expression, 1, (key, values) => t(key, values), locale).description,
+      })),
+    [t, locale],
+  );
+
+  const parse = (expression: string) => {
+    setError("");
+    setParsed(null);
+    if (!expression.trim()) return;
+    try {
+      setParsed(parseCrontab(expression, 5, translate, locale));
+    } catch (e) {
+      setError(
+        e instanceof CrontabFieldCountError
+          ? t("errorFieldCount")
+          : e instanceof Error
+            ? e.message
+            : t("errorInvalid"),
+      );
     }
-    setParsed(parseCronExpression(input));
   };
 
   const handleExampleClick = (expression: string) => {
     setInput(expression);
-    setParsed(parseCronExpression(expression));
+    parse(expression);
   };
 
   const handleReset = () => {
     setInput("");
     setParsed(null);
+    setError("");
   };
+
+  const fieldLabels = [t("minute"), t("hour"), t("dayMonth"), t("month"), t("dayWeek")];
 
   return (
     <div className="space-y-6">
@@ -332,7 +119,7 @@ export function CrontabGuruTool() {
           label={t("cronLabel")}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyUp={(e) => e.key === "Enter" && handleParse()}
+          onKeyUp={(e) => e.key === "Enter" && parse(input)}
           placeholder="* * * * *"
           className="font-mono text-sm"
         />
@@ -343,21 +130,21 @@ export function CrontabGuruTool() {
 
       {/* Buttons */}
       <div className="flex gap-2">
-        <Button onClick={handleParse} variant="primary" className="flex-1">
+        <Button onClick={() => parse(input)} variant="primary" className="flex-1">
           {t("parse")}
         </Button>
         <Button onClick={handleReset}>{t("reset")}</Button>
       </div>
 
       {/* Error */}
-      {parsed && !parsed.isValid && (
+      {error && (
         <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
-          <div className="text-sm font-medium">{parsed.error}</div>
+          <div className="text-sm font-medium">{error}</div>
         </div>
       )}
 
       {/* Results */}
-      {parsed && parsed.isValid && (
+      {parsed && (
         <div className="space-y-4">
           {/* Description */}
           <div className="p-4 bg-[var(--color-green-50)] border border-green-500/30 rounded-[12px]">
@@ -368,26 +155,12 @@ export function CrontabGuruTool() {
           <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
             <div className="text-sm font-semibold mb-3">{t("fieldBreakdown")}</div>
             <div className="grid grid-cols-5 gap-2 text-center text-xs">
-              <div>
-                <div className="font-mono text-lg">{parsed.fields.minute}</div>
-                <div className="text-muted-foreground">{t("minute")}</div>
-              </div>
-              <div>
-                <div className="font-mono text-lg">{parsed.fields.hour}</div>
-                <div className="text-muted-foreground">{t("hour")}</div>
-              </div>
-              <div>
-                <div className="font-mono text-lg">{parsed.fields.dayOfMonth}</div>
-                <div className="text-muted-foreground">{t("dayMonth")}</div>
-              </div>
-              <div>
-                <div className="font-mono text-lg">{parsed.fields.month}</div>
-                <div className="text-muted-foreground">{t("month")}</div>
-              </div>
-              <div>
-                <div className="font-mono text-lg">{parsed.fields.dayOfWeek}</div>
-                <div className="text-muted-foreground">{t("dayWeek")}</div>
-              </div>
+              {parsed.fields.map((value, index) => (
+                <div key={fieldLabels[index]}>
+                  <div className="font-mono text-lg break-all">{value}</div>
+                  <div className="text-muted-foreground">{fieldLabels[index]}</div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -395,10 +168,10 @@ export function CrontabGuruTool() {
           <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
             <div className="text-sm font-semibold mb-3">{t("nextRuns")}</div>
             <div className="space-y-2">
-              {parsed.nextRuns.map((date, index) => (
-                <div key={index} className="flex justify-between text-sm font-mono">
+              {parsed.runs.map((run, index) => (
+                <div key={run} className="flex justify-between text-sm font-mono">
                   <span className="text-muted-foreground">{index + 1}.</span>
-                  <span>{date.toLocaleString()}</span>
+                  <span>{run}</span>
                 </div>
               ))}
             </div>
@@ -406,18 +179,27 @@ export function CrontabGuruTool() {
         </div>
       )}
 
+      {/* The fuller tool */}
+      <div className="text-sm">
+        {t("fullerToolText")}{" "}
+        <Link href="/tools/cron-parser" className="underline">
+          {t("fullerToolLink")}
+        </Link>
+      </div>
+
       {/* Common Examples */}
       <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
         <div className="text-sm font-semibold mb-3">{t("commonExpressions")}</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {COMMON_EXAMPLES.map((example, index) => (
+          {examples.map(({ expression, description }) => (
             <button
-              key={index}
-              onClick={() => handleExampleClick(example.expression)}
+              key={expression}
+              type="button"
+              onClick={() => handleExampleClick(expression)}
               className="text-left p-2 bg-[var(--color-gray-50)] hover:bg-[var(--color-gray-100)] rounded cursor-pointer transition-colors"
             >
-              <div className="font-mono text-xs">{example.expression}</div>
-              <div className="text-xs text-muted-foreground">{example.description}</div>
+              <div className="font-mono text-xs">{expression}</div>
+              <div className="text-xs text-muted-foreground">{description}</div>
             </button>
           ))}
         </div>
@@ -496,87 +278,21 @@ export const crontabGuruConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// No external dependencies needed - pure JavaScript/TypeScript
+  codeSnippet: `// npm install cron-parser
+import { CronExpressionParser } from 'cron-parser';
 
-interface CronSchedule {
-  minute: number[];
-  hour: number[];
-  dayOfMonth: number[];
-  month: number[];
-  dayOfWeek: number[];
+// A crontab line has 5 fields: minute hour day-of-month month day-of-week.
+const expression = '30 8 * * 1';
+
+// Evaluated in the local time zone unless you pass { tz: 'UTC' } or another zone.
+const interval = CronExpressionParser.parse(expression);
+
+for (const date of interval.take(5)) {
+  console.log(date.toDate().toISOString());
 }
 
-function parseCronField(field: string, min: number, max: number): number[] {
-  const values: number[] = [];
-
-  if (field === '*') {
-    for (let i = min; i <= max; i++) values.push(i);
-    return values;
-  }
-
-  const parts = field.split(',');
-  for (const part of parts) {
-    if (part.includes('/')) {
-      const [range, step] = part.split('/');
-      const stepNum = parseInt(step);
-      let start = min, end = max;
-
-      if (range !== '*' && range.includes('-')) {
-        [start, end] = range.split('-').map(Number);
-      }
-
-      for (let i = start; i <= end; i += stepNum) {
-        values.push(i);
-      }
-    } else if (part.includes('-')) {
-      const [start, end] = part.split('-').map(Number);
-      for (let i = start; i <= end; i++) {
-        values.push(i);
-      }
-    } else {
-      values.push(parseInt(part));
-    }
-  }
-
-  return [...new Set(values)].sort((a, b) => a - b);
-}
-
-function parseCronExpression(expression: string): CronSchedule {
-  const [minute, hour, dayOfMonth, month, dayOfWeek] = expression.split(' ');
-
-  return {
-    minute: parseCronField(minute, 0, 59),
-    hour: parseCronField(hour, 0, 23),
-    dayOfMonth: parseCronField(dayOfMonth, 1, 31),
-    month: parseCronField(month, 1, 12),
-    dayOfWeek: parseCronField(dayOfWeek, 0, 6),
-  };
-}
-
-function describeCron(expression: string): string {
-  const parts = expression.split(' ');
-  const [minute, hour] = parts;
-
-  if (minute === '*' && hour === '*') return 'Every minute';
-  if (minute === '0' && hour === '*') return 'Every hour';
-  if (minute === '*/5') return 'Every 5 minutes';
-
-  return \`At \${hour}:\${minute.padStart(2, '0')}\`;
-}
-
-// Example usage
-const expression = '*/5 * * * *';
-const schedule = parseCronExpression(expression);
-const description = describeCron(expression);
-
-console.log('Expression:', expression);
-console.log('Description:', description);
-console.log('Minutes:', schedule.minute.slice(0, 5).join(', '), '...');
-
-// Output:
-// Expression: */5 * * * *
-// Description: Every 5 minutes
-// Minutes: 0, 5, 10, 15, 20 ...`,
+// The normalized form: seconds first, names and 7 (Sunday) turned into numbers.
+console.log(interval.stringify(true)); // "0 30 8 * * 1"`,
   references: [
     {
       title: "Cron - Wikipedia",

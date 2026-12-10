@@ -1,182 +1,81 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, it, expect } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { Erc20PermitGeneratorTool } from '../erc20-permit-generator'
+import { buildPermitTypedData, hashPermit } from '@/lib/web3/permit'
 
-// Mock viem
-vi.mock('viem', () => ({
-  keccak256: vi.fn((data: string) => '0x' + 'a'.repeat(64)),
-  toHex: vi.fn((data: any) => '0x' + data.toString(16)),
-  encodePacked: vi.fn(() => '0x' + 'b'.repeat(64)),
-}))
+// USDC's DOMAIN_SEPARATOR() on Ethereum mainnet (name "USD Coin", version "2").
+const usdcDomainSeparator = '0x06c37168a7db5138defc7866392bb87a741f9b3d104deb5094588ce041cae335'
 
 describe('Erc20PermitGeneratorTool', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
+  it('renders the inputs and never asks for a private key', () => {
+    render(<Erc20PermitGeneratorTool />)
+    for (const label of [
+      'Token Name',
+      'Version',
+      'Chain ID',
+      'Token Contract Address (verifyingContract)',
+      'Owner Address',
+      'Spender Address',
+      'Value (raw units)',
+      'Nonce',
+      'Deadline (Unix seconds)',
+    ]) {
+      expect(screen.getByText(label)).toBeInTheDocument()
+    }
+    expect(screen.getByText(/never asks for a private key/i)).toBeInTheDocument()
+    expect(screen.queryByText(/^Private Key/i)).not.toBeInTheDocument()
+    expect(document.querySelector('input[type="password"]')).toBeNull()
   })
 
-  it('renders without crashing', () => {
+  it('builds the USDC example: typed data, its real domain separator and a digest, no fake signature', () => {
     render(<Erc20PermitGeneratorTool />)
-    expect(screen.getByText('Generate Permit Structure')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Load USDC example' }))
+
+    expect(screen.getByDisplayValue(usdcDomainSeparator)).toBeInTheDocument()
+    expect(screen.getByText('EIP-712 Digest (what the owner signs)')).toBeInTheDocument()
+    const { digest } = hashPermit(
+      buildPermitTypedData({
+        name: 'USD Coin',
+        version: '2',
+        chainId: '1',
+        verifyingContract: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+        owner: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
+        spender: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
+        value: '1000000000',
+        nonce: '0',
+        deadline: '1893456000',
+      }),
+    )
+    expect(screen.getByDisplayValue(digest)).toBeInTheDocument()
+    const typedData = screen.getByDisplayValue(/"primaryType": "Permit"/)
+    expect((typedData as HTMLTextAreaElement).value).toContain('"name": "USD Coin"')
+    expect((typedData as HTMLTextAreaElement).value).toContain('"version": "2"')
+
+    // No placeholder r/s values anywhere.
+    expect(document.body.textContent ?? '').not.toMatch(/0x(a{64}|b{64})/)
+    expect(screen.queryByText(/Permit Signature \(Example\)/)).not.toBeInTheDocument()
   })
 
-  it('renders security warning', () => {
+  it('names the field with invalid input', () => {
     render(<Erc20PermitGeneratorTool />)
-    expect(screen.getByText(/Security Warning:/i)).toBeInTheDocument()
-    expect(screen.getByText(/Never share your private key/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Build Typed Data and Digest' }))
+    expect(screen.getByText('Token Name is required.')).toBeInTheDocument()
   })
 
-  it('renders all input fields', () => {
+  it('sets the deadline 24 hours ahead', () => {
     render(<Erc20PermitGeneratorTool />)
-    expect(screen.getByText('Owner Address')).toBeInTheDocument()
-    expect(screen.getByText('Spender Address')).toBeInTheDocument()
-    expect(screen.getByText(/Token Amount/i)).toBeInTheDocument()
-    expect(screen.getByText('Token Contract Address')).toBeInTheDocument()
-    expect(screen.getByText('Chain ID')).toBeInTheDocument()
-    expect(screen.getByText(/Deadline/i)).toBeInTheDocument()
-    expect(screen.getByText('Nonce')).toBeInTheDocument()
+    const before = Math.floor(Date.now() / 1000) + 86400
+    fireEvent.click(screen.getByRole('button', { name: 'Set to 24 hours from now' }))
+    const input = screen.getByPlaceholderText('1893456000') as HTMLInputElement
+    expect(Number(input.value)).toBeGreaterThanOrEqual(before)
+    expect(Number(input.value)).toBeLessThanOrEqual(before + 5)
   })
 
-  it('handles owner address input', () => {
+  it('resets the form', () => {
     render(<Erc20PermitGeneratorTool />)
-    const input = screen.getByPlaceholderText(/0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb/i)
-    fireEvent.change(input, { target: { value: '0x1234567890123456789012345678901234567890' } })
-    expect(input).toHaveValue('0x1234567890123456789012345678901234567890')
-  })
-
-  it('handles spender address input', () => {
-    render(<Erc20PermitGeneratorTool />)
-    const input = screen.getByPlaceholderText(/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D/i)
-    fireEvent.change(input, { target: { value: '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd' } })
-    expect(input).toHaveValue('0xabcdefabcdefabcdefabcdefabcdefabcdefabcd')
-  })
-
-  it('handles token amount input', () => {
-    render(<Erc20PermitGeneratorTool />)
-    const input = screen.getByPlaceholderText('1000000000000000000')
-    fireEvent.change(input, { target: { value: '5000000000000000000' } })
-    expect(input).toHaveValue('5000000000000000000')
-  })
-
-  it('handles token address input', () => {
-    render(<Erc20PermitGeneratorTool />)
-    const input = screen.getByPlaceholderText(/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/i)
-    fireEvent.change(input, { target: { value: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' } })
-    expect(input).toHaveValue('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48')
-  })
-
-  it('handles chain ID input', () => {
-    render(<Erc20PermitGeneratorTool />)
-    const input = screen.getByPlaceholderText('1')
-    fireEvent.change(input, { target: { value: '137' } })
-    expect(input).toHaveValue(137)
-  })
-
-  it('shows error for missing required fields', async () => {
-    render(<Erc20PermitGeneratorTool />)
-
-    const generateButton = screen.getByRole('button', { name: /Generate Permit Structure/i })
-    fireEvent.click(generateButton)
-
-    await waitFor(() => {
-      expect(screen.getByText(/Please fill in all required fields/i)).toBeInTheDocument()
-    })
-  })
-
-  it('validates owner address format', async () => {
-    render(<Erc20PermitGeneratorTool />)
-
-    // Fill with invalid owner address
-    const ownerInput = screen.getByPlaceholderText(/0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb/i)
-    fireEvent.change(ownerInput, { target: { value: '0x123' } })
-
-    // Fill other required fields
-    const spenderInput = screen.getByPlaceholderText(/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D/i)
-    fireEvent.change(spenderInput, { target: { value: '0x1234567890123456789012345678901234567890' } })
-
-    const amountInput = screen.getByPlaceholderText('1000000000000000000')
-    fireEvent.change(amountInput, { target: { value: '1000' } })
-
-    const tokenInput = screen.getByPlaceholderText(/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/i)
-    fireEvent.change(tokenInput, { target: { value: '0x1234567890123456789012345678901234567890' } })
-
-    const generateButton = screen.getByRole('button', { name: /Generate Permit Structure/i })
-    fireEvent.click(generateButton)
-
-    await waitFor(() => {
-      expect(screen.getByText(/Invalid owner address format/i)).toBeInTheDocument()
-    })
-  })
-
-  it('generates permit structure with valid inputs', async () => {
-    render(<Erc20PermitGeneratorTool />)
-
-    // Fill all required fields
-    const ownerInput = screen.getByPlaceholderText(/0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb/i)
-    fireEvent.change(ownerInput, { target: { value: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0' } })
-
-    const spenderInput = screen.getByPlaceholderText(/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D/i)
-    fireEvent.change(spenderInput, { target: { value: '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D' } })
-
-    const amountInput = screen.getByPlaceholderText('1000000000000000000')
-    fireEvent.change(amountInput, { target: { value: '1000000000000000000' } })
-
-    const tokenInput = screen.getByPlaceholderText(/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/i)
-    fireEvent.change(tokenInput, { target: { value: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' } })
-
-    const generateButton = screen.getByRole('button', { name: /Generate Permit Structure/i })
-    fireEvent.click(generateButton)
-
-    await waitFor(() => {
-      expect(screen.getByText(/EIP-712 Domain/i)).toBeInTheDocument()
-      expect(screen.getByText(/EIP-712 Message/i)).toBeInTheDocument()
-    })
-  })
-
-  it('generates example signature', async () => {
-    render(<Erc20PermitGeneratorTool />)
-
-    // Fill all required fields
-    const ownerInput = screen.getByPlaceholderText(/0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb/i)
-    fireEvent.change(ownerInput, { target: { value: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0' } })
-
-    const spenderInput = screen.getByPlaceholderText(/0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D/i)
-    fireEvent.change(spenderInput, { target: { value: '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D' } })
-
-    const amountInput = screen.getByPlaceholderText('1000000000000000000')
-    fireEvent.change(amountInput, { target: { value: '1000000000000000000' } })
-
-    const tokenInput = screen.getByPlaceholderText(/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/i)
-    fireEvent.change(tokenInput, { target: { value: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' } })
-
-    const generateButton = screen.getByRole('button', { name: /Generate Permit Structure/i })
-    fireEvent.click(generateButton)
-
-    await waitFor(() => {
-      expect(screen.getByText(/Permit Signature \(Example\)/i)).toBeInTheDocument()
-    })
-  })
-
-  it('resets form when reset button is clicked', () => {
-    render(<Erc20PermitGeneratorTool />)
-
-    const ownerInput = screen.getByPlaceholderText(/0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb/i)
-    fireEvent.change(ownerInput, { target: { value: '0x1234567890123456789012345678901234567890' } })
-
-    // Find the Reset button (not the last one which is also Reset)
-    const resetButtons = screen.getAllByRole('button', { name: /Reset/i })
-    fireEvent.click(resetButtons[0])
-
-    expect(ownerInput).toHaveValue('')
-  })
-
-  it('displays chain ID hints', () => {
-    render(<Erc20PermitGeneratorTool />)
-    expect(screen.getByText(/1 = Ethereum/i)).toBeInTheDocument()
-    expect(screen.getByText(/137 = Polygon/i)).toBeInTheDocument()
-  })
-
-  it('displays nonce hint', () => {
-    render(<Erc20PermitGeneratorTool />)
-    expect(screen.getByText(/Usually 0 for the first permit/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Load USDC example' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(screen.queryByDisplayValue(usdcDomainSeparator)).not.toBeInTheDocument()
+    expect(screen.getByPlaceholderText('USD Coin')).toHaveValue('')
   })
 })

@@ -2,315 +2,216 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { MdInfoOutline } from "react-icons/md";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Code } from "@/components/ui/code";
 import { ToolConfig } from "@/types/tool";
-import { keccak256, toHex, Hex, encodePacked } from "viem";
-import { MdWarning } from "react-icons/md";
+import type { Eip712Hashes } from "@/lib/web3/eip712";
+import {
+  PermitInputError,
+  buildPermitTypedData,
+  hashPermit,
+  permitSigningSnippet,
+  type PermitField,
+  type PermitInput,
+} from "@/lib/web3/permit";
 
-interface PermitSignature {
-  v: number;
-  r: string;
-  s: string;
-  nonce: string;
-  deadline: string;
+const emptyInput: PermitInput = {
+  name: "",
+  version: "1",
+  chainId: "1",
+  verifyingContract: "",
+  owner: "",
+  spender: "",
+  value: "",
+  nonce: "0",
+  deadline: "",
+};
+
+// USDC on Ethereum mainnet signs permits in the domain ("USD Coin", "2", 1, its
+// address); its DOMAIN_SEPARATOR() returns the domain separator this produces.
+// The owner is a public example address and the spender is Uniswap's Permit2.
+const exampleInput: PermitInput = {
+  name: "USD Coin",
+  version: "2",
+  chainId: "1",
+  verifyingContract: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  owner: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+  spender: "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+  value: "1000000000",
+  nonce: "0",
+  deadline: "1893456000",
+};
+
+interface PermitOutput {
+  json: string;
+  hashes: Eip712Hashes;
+  snippet: string;
 }
 
 export function Erc20PermitGeneratorTool() {
   const t = useTranslations("toolUI.erc20-permit-generator");
-  const [ownerAddress, setOwnerAddress] = useState("");
-  const [spenderAddress, setSpenderAddress] = useState("");
-  const [tokenAmount, setTokenAmount] = useState("");
-  const [tokenAddress, setTokenAddress] = useState("");
-  const [deadline, setDeadline] = useState("");
-  const [chainId, setChainId] = useState("1");
-  const [privateKey, setPrivateKey] = useState("");
-  const [nonce, setNonce] = useState("0");
-
-  const [signature, setSignature] = useState<PermitSignature | null>(null);
+  const [input, setInput] = useState<PermitInput>(emptyInput);
+  const [output, setOutput] = useState<PermitOutput | null>(null);
   const [error, setError] = useState("");
-  const [domainData, setDomainData] = useState("");
-  const [messageData, setMessageData] = useState("");
 
-  const generatePermit = async () => {
+  const fieldLabels: Record<PermitField, string> = {
+    name: t("tokenNameLabel"),
+    version: t("versionLabel"),
+    chainId: t("chainIdLabel"),
+    verifyingContract: t("tokenAddressLabel"),
+    owner: t("ownerAddressLabel"),
+    spender: t("spenderAddressLabel"),
+    value: t("tokenAmountLabel"),
+    nonce: t("nonceLabel"),
+    deadline: t("deadlineLabel"),
+  };
+
+  const update = (field: PermitField, value: string) => {
+    setInput((current) => ({ ...current, [field]: value }));
+  };
+
+  const generate = (values: PermitInput) => {
     setError("");
-    setSignature(null);
-    setDomainData("");
-    setMessageData("");
-
+    setOutput(null);
     try {
-      // Validate inputs
-      if (!ownerAddress || !spenderAddress || !tokenAmount || !tokenAddress) {
-        setError(t("errorRequiredFields"));
-        return;
-      }
-
-      if (ownerAddress.length !== 42 || !ownerAddress.startsWith("0x")) {
-        setError(t("errorInvalidOwner"));
-        return;
-      }
-
-      if (spenderAddress.length !== 42 || !spenderAddress.startsWith("0x")) {
-        setError(t("errorInvalidSpender"));
-        return;
-      }
-
-      if (tokenAddress.length !== 42 || !tokenAddress.startsWith("0x")) {
-        setError(t("errorInvalidToken"));
-        return;
-      }
-
-      const deadlineTimestamp = deadline ? new Date(deadline).getTime() / 1000 : Math.floor(Date.now() / 1000) + 86400;
-
-      // EIP-712 Domain
-      const domain = {
-        name: "Token", // This should be the token name from contract
-        version: "1",
-        chainId: parseInt(chainId),
-        verifyingContract: tokenAddress as Hex,
-      };
-
-      // EIP-712 Message
-      const message = {
-        owner: ownerAddress as Hex,
-        spender: spenderAddress as Hex,
-        value: tokenAmount,
-        nonce: nonce,
-        deadline: Math.floor(deadlineTimestamp).toString(),
-      };
-
-      setDomainData(JSON.stringify(domain, null, 2));
-      setMessageData(JSON.stringify(message, null, 2));
-
-      if (privateKey) {
-        // If private key is provided, generate actual signature
-        // Note: This is for demo purposes. In production, signing should happen client-side
-        setError(t("errorPrivateKeySigning"));
-      } else {
-        // Generate example signature structure
-        setSignature({
-          v: 27,
-          r: "0x" + "a".repeat(64),
-          s: "0x" + "b".repeat(64),
-          nonce: nonce,
-          deadline: Math.floor(deadlineTimestamp).toString(),
-        });
-      }
+      const typedData = buildPermitTypedData(values);
+      setOutput({
+        json: JSON.stringify(typedData, null, 2),
+        hashes: hashPermit(typedData),
+        snippet: permitSigningSnippet(typedData),
+      });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errorGenerateFailed"));
+      if (e instanceof PermitInputError) {
+        const field = fieldLabels[e.field];
+        const key =
+          e.kind === "empty"
+            ? "errorEmpty"
+            : e.kind === "address"
+              ? "errorAddress"
+              : e.kind === "chainId"
+                ? "errorChainId"
+                : "errorUint256";
+        setError(t(key, { field }));
+      } else {
+        setError(e instanceof Error ? e.message : t("errorGenerateFailed"));
+      }
     }
   };
 
+  const loadExample = () => {
+    setInput(exampleInput);
+    generate(exampleInput);
+  };
+
+  const setDeadlineIn24h = () => {
+    update("deadline", String(Math.floor(Date.now() / 1000) + 86400));
+  };
 
   const handleReset = () => {
-    setOwnerAddress("");
-    setSpenderAddress("");
-    setTokenAmount("");
-    setTokenAddress("");
-    setDeadline("");
-    setChainId("1");
-    setPrivateKey("");
-    setNonce("0");
-    setSignature(null);
+    setInput(emptyInput);
+    setOutput(null);
     setError("");
-    setDomainData("");
-    setMessageData("");
   };
+
+  const field = (name: PermitField, placeholder: string, help?: string) => (
+    <div>
+      <Input
+        label={fieldLabels[name]}
+        value={input[name]}
+        onChange={(e) => update(name, e.target.value)}
+        placeholder={placeholder}
+        className="font-mono text-sm"
+      />
+      {help && <div className="text-xs text-muted-foreground mt-1">{help}</div>}
+    </div>
+  );
 
   return (
     <div className="space-y-6">
-      {/* Warning */}
-      <div className="p-4 rounded-[12px] border border-yellow-500/30 bg-yellow-500/5">
+      <div className="p-4 rounded-[12px] border border-blue-500/30 bg-blue-500/5">
         <div className="flex items-start gap-2">
-          <MdWarning className="w-5 h-5 text-yellow-500 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-yellow-500/90">
-            <strong>{t("securityWarningLabel")}</strong> {t("securityWarningText")}
-          </div>
+          <MdInfoOutline className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+          <div className="text-sm">{t("intro")}</div>
         </div>
       </div>
 
-      {/* Owner Address */}
-      <Input
-        label={t("ownerAddressLabel")}
-        value={ownerAddress}
-        onChange={(e) => setOwnerAddress(e.target.value)}
-        placeholder="0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb"
-        className="font-mono text-sm"
-      />
-
-      {/* Spender Address */}
-      <Input
-        label={t("spenderAddressLabel")}
-        value={spenderAddress}
-        onChange={(e) => setSpenderAddress(e.target.value)}
-        placeholder="0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
-        className="font-mono text-sm"
-      />
-
-      {/* Token Amount */}
-      <Input
-        label={t("tokenAmountLabel")}
-        value={tokenAmount}
-        onChange={(e) => setTokenAmount(e.target.value)}
-        placeholder="1000000000000000000"
-        className="font-mono text-sm"
-      />
-
-      {/* Token Address */}
-      <Input
-        label={t("tokenAddressLabel")}
-        value={tokenAddress}
-        onChange={(e) => setTokenAddress(e.target.value)}
-        placeholder="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
-        className="font-mono text-sm"
-      />
-
-      {/* Chain ID */}
-      <Input
-        label={t("chainIdLabel")}
-        value={chainId}
-        onChange={(e) => setChainId(e.target.value)}
-        placeholder="1"
-        type="number"
-        className="font-mono text-sm"
-      />
-      <div className="text-xs text-muted-foreground -mt-4">
-        {t("chainIdHelp")}
+      <div className="flex gap-2">
+        <Button onClick={loadExample} variant="secondary" size="sm">
+          {t("loadExample")}
+        </Button>
       </div>
 
-      {/* Deadline */}
-      <Input
-        label={t("deadlineLabel")}
-        value={deadline}
-        onChange={(e) => setDeadline(e.target.value)}
-        type="datetime-local"
-        className="font-mono text-sm"
-      />
-
-      {/* Nonce */}
-      <Input
-        label={t("nonceLabel")}
-        value={nonce}
-        onChange={(e) => setNonce(e.target.value)}
-        placeholder="0"
-        type="number"
-        className="font-mono text-sm"
-      />
-      <div className="text-xs text-muted-foreground -mt-4">
-        {t("nonceHelp")}
+      {field("name", "USD Coin", t("tokenNameHelp"))}
+      {field("version", "1", t("versionHelp"))}
+      {field("chainId", "1", t("chainIdHelp"))}
+      {field("verifyingContract", "0x...")}
+      {field("owner", "0x...")}
+      {field("spender", "0x...")}
+      {field("value", "1000000000000000000", t("tokenAmountHelp"))}
+      {field("nonce", "0", t("nonceHelp"))}
+      <div>
+        {field("deadline", "1893456000", t("deadlineHelp"))}
+        <Button onClick={setDeadlineIn24h} variant="secondary" size="sm" className="mt-2">
+          {t("deadlineIn24h")}
+        </Button>
       </div>
 
-      {/* Private Key (Optional) */}
-      <Input
-        label={t("privateKeyLabel")}
-        value={privateKey}
-        onChange={(e) => setPrivateKey(e.target.value)}
-        placeholder={t("privateKeyPlaceholder")}
-        type="password"
-        className="font-mono text-sm"
-      />
-
-      {/* Actions */}
       <div className="flex gap-3">
-        <Button onClick={generatePermit} className="flex-1" variant="primary">
+        <Button onClick={() => generate(input)} className="flex-1" variant="primary">
           {t("generateButton")}
         </Button>
-        <Button onClick={handleReset}>
-          {t("resetButton")}
-        </Button>
+        <Button onClick={handleReset}>{t("resetButton")}</Button>
       </div>
 
-      {/* Error */}
       {error && (
         <div className="p-3 rounded-[12px] border border-red-500/30 bg-red-500/5 text-[var(--color-red-500)] text-sm">
           {error}
         </div>
       )}
 
-      {/* EIP-712 Domain */}
-      {domainData && (
-        <Textarea
-          label={t("domainLabel")}
-          value={domainData}
-          readOnly
-          showCopy
-          className="font-mono text-xs"
-          rows={8}
-        />
-      )}
-
-      {/* EIP-712 Message */}
-      {messageData && (
-        <Textarea
-          label={t("messageLabel")}
-          value={messageData}
-          readOnly
-          showCopy
-          className="font-mono text-xs"
-          rows={8}
-        />
-      )}
-
-      {/* Signature Output */}
-      {signature && (
-        <div className="space-y-3">
-          <div className="text-sm font-medium">{t("signatureHeading")}</div>
-
+      {output && (
+        <div className="space-y-4">
           <Input
-            label="v"
-            value={signature.v.toString()}
+            label={t("digestLabel")}
+            value={output.hashes.digest}
             readOnly
             showCopy
             className="font-mono text-sm"
           />
-
+          <div className="text-xs text-muted-foreground -mt-2">{t("digestHelp")}</div>
           <Input
-            label="r"
-            value={signature.r}
+            label={t("domainSeparatorLabel")}
+            value={output.hashes.domainSeparator}
             readOnly
             showCopy
             className="font-mono text-sm"
           />
-
+          <div className="text-xs text-muted-foreground -mt-2">{t("domainSeparatorHelp")}</div>
           <Input
-            label="s"
-            value={signature.s}
+            label={t("structHashLabel")}
+            value={output.hashes.structHash}
             readOnly
             showCopy
             className="font-mono text-sm"
           />
-
-          <Input
-            label={t("nonceLabel")}
-            value={signature.nonce}
+          <Textarea
+            label={t("typedDataLabel")}
+            value={output.json}
             readOnly
             showCopy
-            className="font-mono text-sm"
+            className="font-mono text-xs"
+            rows={16}
           />
-
-          <Input
-            label={t("signatureDeadlineLabel")}
-            value={signature.deadline}
-            readOnly
-            showCopy
-            className="font-mono text-sm"
-          />
-
-          <div className="p-3 rounded-[12px] border border-blue-500/30 bg-blue-500/5 text-blue-400 text-xs">
-            {t("permitCallInfo")}
-            <br />
-            <code className="block mt-2">
-              token.permit(owner, spender, value, deadline, v, r, s)
-            </code>
+          <div>
+            <Label className="mb-2 block text-sm">{t("signSnippetLabel")}</Label>
+            <Code language="typescript">{output.snippet}</Code>
           </div>
         </div>
       )}
-
-      {/* Reset */}
-      <Button onClick={handleReset} className="w-full">
-        {t("resetButton")}
-      </Button>
     </div>
   );
 }
@@ -318,7 +219,7 @@ export function Erc20PermitGeneratorTool() {
 export const erc20PermitGeneratorConfig: ToolConfig = {
   id: "erc20-permit-generator",
   name: "ERC20 Permit Generator",
-  description: "Generate EIP-2612 permit signatures for gasless token approvals",
+  description: "Build EIP-2612 permit typed data and its EIP-712 digest for gasless approvals",
   category: "web3",
   component: Erc20PermitGeneratorTool,
   sections: [
@@ -336,17 +237,14 @@ export const erc20PermitGeneratorConfig: ToolConfig = {
             Instead of calling approve() which costs gas, users sign an off-chain message (EIP-712) containing the approval details. The spender then submits this signature along with the permit details to the token contract. The contract verifies the signature and updates the approval, all within the spender&apos;s transaction.
           </p>
 
-          <h4 className="text-base font-semibold mb-2">Common Use Cases</h4>
-          <ul className="list-disc list-inside space-y-1 mb-4">
-            <li>DEX trades without prior approval transactions</li>
-            <li>Gasless token transfers (relayer pays gas)</li>
-            <li>Improved UX by reducing transaction steps</li>
-            <li>Meta-transactions and account abstraction</li>
-          </ul>
+          <h4 className="text-base font-semibold mb-2">What the Signature Covers</h4>
+          <p className="text-sm mb-4">
+            The owner signs keccak256(0x1901 || DOMAIN_SEPARATOR || hashStruct(Permit)). The domain holds the token&apos;s name and version, the chain ID and the token address, so a wrong name or version gives a different digest and permit() reverts. Read them from name() and version(), or from eip712Domain() (EIP-5267), and read the nonce from nonces(owner).
+          </p>
 
           <h4 className="text-base font-semibold mb-2">Supported Tokens</h4>
           <p className="text-sm">
-            Not all ERC-20 tokens support permits. Notable tokens with permit functionality include DAI, USDC (on some chains), UNI, COMP, and many newer tokens. Always verify the token contract implements EIP-2612 before using permits.
+            Not all ERC-20 tokens support permits, and some differ from EIP-2612. USDC and OpenZeppelin ERC20Permit tokens follow it. UNI&apos;s domain has no version field, and DAI on Ethereum mainnet signs a different message (holder, spender, nonce, expiry, allowed); this tool builds neither. Check the token contract before relying on a permit.
           </p>
         </>
       ),
@@ -354,133 +252,73 @@ export const erc20PermitGeneratorConfig: ToolConfig = {
   ],
   examples: [
     {
-      title: "USDC Permit on Ethereum",
-      content: `Owner: 0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0
-→ Spender: 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D
-  (Uniswap V2 Router)
-→ Amount: 1000000000 (1000 USDC, 6 decimals)
-→ Asset: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
-  (USDC mainnet)
-→ Deadline: 1698768000 (Nov 1, 2023)`,
+      title: "USDC on Ethereum (version 2)",
+      content: `Name: USD Coin
+→ Version: 2
+→ Chain ID: 1
+→ Token: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+→ DOMAIN_SEPARATOR():
+  0x06c37168a7db5138defc7866392bb87a741f9b3d104deb5094588ce041cae335`,
       type: "code",
     },
     {
-      title: "DAI Permit - Polygon Network",
-      content: `Owner: 0xd8dA6BF26968b4f88d2F8fC25bB5d4E5ce3E5e53
-→ Spender: 0xE592427A0AEce92De3Edee1F18E0157C05861564
-  (Uniswap V3 Router)
-→ Amount: 1000000000000000000 (1 DAI, 18 decimals)
-→ Asset: 0x8f3Cf7ad23Cd3CaDbD9735AFF958023D60C95eEE
-  (DAI Polygon)
-→ ChainID: 137`,
+      title: "Unlimited approval to Permit2",
+      content: `Spender: 0x000000000022D473030F116dDEE9F6B43aC78BA3
+→ Value: 2^256 - 1
+  (115792089237316195423570985008687907853269984665640564039457584007913129639935)
+→ Nonce: nonces(owner)
+→ Deadline: Unix time in seconds`,
       type: "code",
     },
     {
-      title: "Custom Token Permit - Arbitrum",
-      content: `Asset: 0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8
-  (USDC.e Arbitrum)
-→ Nonce: 0
-→ ChainID: 42161
-→ Signature can be submitted to permit() function
-  for gasless approval`,
-      type: "code",
-    },
-    {
-      title: "Relayer Pattern - Meta-transaction",
-      content: `User signs permit offline
-→ Relayer submits transaction with permit signature
-→ Contract validates signature (ecrecover)
-→ Approval is granted without user paying gas`,
+      title: "Submitting the signature",
+      content: `Owner signs the digest with eth_signTypedData_v4
+→ Split the 65-byte signature into v, r, s
+→ Spender calls token.permit(owner, spender, value, deadline, v, r, s)
+→ The token checks the signer and the nonce, then sets the allowance`,
       type: "code",
     },
   ],
   codeSnippet: `// npm install viem
+import { createWalletClient, custom, hashTypedData, parseSignature } from 'viem';
 
-import { signTypedData } from 'viem/accounts';
-import { privateKeyToAccount } from 'viem/accounts';
+const domain = {
+  name: 'USD Coin', // the token's name()
+  version: '2', // the token's version()
+  chainId: 1,
+  verifyingContract: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+} as const;
 
-interface PermitData {
-  owner: string;
-  spender: string;
-  value: string;
-  nonce: string;
-  deadline: string;
-}
+const types = {
+  Permit: [
+    { name: 'owner', type: 'address' },
+    { name: 'spender', type: 'address' },
+    { name: 'value', type: 'uint256' },
+    { name: 'nonce', type: 'uint256' },
+    { name: 'deadline', type: 'uint256' },
+  ],
+} as const;
 
-// Sign ERC-20 permit (EIP-2612)
-async function signPermit(
-  tokenAddress: string,
-  tokenName: string,
-  chainId: number,
-  permitData: PermitData,
-  privateKey: string
-): Promise<{ v: number; r: string; s: string }> {
-  const account = privateKeyToAccount(privateKey as \`0x\${string}\`);
+const wallet = createWalletClient({ transport: custom(window.ethereum) });
+const [owner] = await wallet.requestAddresses();
 
-  // EIP-712 domain
-  const domain = {
-    name: tokenName,
-    version: '1',
-    chainId,
-    verifyingContract: tokenAddress as \`0x\${string}\`
-  };
-
-  // EIP-712 types
-  const types = {
-    Permit: [
-      { name: 'owner', type: 'address' },
-      { name: 'spender', type: 'address' },
-      { name: 'value', type: 'uint256' },
-      { name: 'nonce', type: 'uint256' },
-      { name: 'deadline', type: 'uint256' }
-    ]
-  };
-
-  // Sign the typed data
-  const signature = await signTypedData({
-    account,
-    domain,
-    types,
-    primaryType: 'Permit',
-    message: permitData
-  });
-
-  // Split signature into v, r, s
-  const r = signature.slice(0, 66);
-  const s = '0x' + signature.slice(66, 130);
-  const v = parseInt(signature.slice(130, 132), 16);
-
-  return { v, r, s };
-}
-
-// Example: Create USDC permit
-const permitData: PermitData = {
-  owner: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0',
-  spender: '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D',
-  value: '1000000000', // 1000 USDC (6 decimals)
-  nonce: '0',
-  deadline: Math.floor(Date.now() / 1000 + 86400).toString() // 24h from now
+const message = {
+  owner,
+  spender: '0x000000000022D473030F116dDEE9F6B43aC78BA3',
+  value: 1_000_000_000n, // 1,000 USDC (6 decimals)
+  nonce: 0n, // read nonces(owner) from the token
+  deadline: BigInt(Math.floor(Date.now() / 1000) + 3600),
 };
 
-// Sign permit (NOTE: Never expose private keys in production!)
-// const signature = await signPermit(
-//   '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', // USDC
-//   'USD Coin',
-//   1,
-//   permitData,
-//   '0x...' // Private key
-// );
+// The digest the wallet signs, for checking against the tool's output.
+console.log(hashTypedData({ domain, types, primaryType: 'Permit', message }));
 
-// Call permit on token contract
-// await token.permit(
-//   permitData.owner,
-//   permitData.spender,
-//   permitData.value,
-//   permitData.deadline,
-//   signature.v,
-//   signature.r,
-//   signature.s
-// );`,
+// The wallet shows the typed data and signs it; no private key leaves the wallet.
+const signature = await wallet.signTypedData({ account: owner, domain, types, primaryType: 'Permit', message });
+const { r, s, yParity } = parseSignature(signature);
+const v = 27 + yParity;
+
+// token.permit(owner, spender, value, deadline, v, r, s)`,
   references: [
     {
       title: "EIP-2612: Permit Extension for ERC-20",
@@ -492,7 +330,7 @@ const permitData: PermitData = {
     },
     {
       title: "OpenZeppelin ERC20Permit",
-      url: "https://docs.openzeppelin.com/contracts/4.x/api/token/erc20#ERC20Permit",
+      url: "https://docs.openzeppelin.com/contracts/5.x/api/token/erc20#ERC20Permit",
     },
   ],
 };

@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Công cụ lập trình & Web3 miễn phí trực tuyến",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "{count} công cụ lập trình và web3 miễn phí để chuyển đổi, mã hóa, giải mã, băm, định dạng và kiểm tra dữ liệu. Chạy ngay trong trình duyệt, không cần đăng ký.",
+    "description": "{count} công cụ lập trình và web3 miễn phí để chuyển đổi, mã hóa, giải mã, băm, định dạng và kiểm tra dữ liệu. Phần lớn chạy trong trình duyệt, không cần đăng ký.",
     "ogImageAlt": "Buidl Now! - Công cụ lập trình",
     "keywords": "công cụ lập trình miễn phí, công cụ lập trình trực tuyến, web3 tools, công cụ trực tuyến, công cụ lập trình ethereum, công cụ chuyển đổi, encoder decoder, tạo hash, json formatter, làm đẹp code, công cụ trình duyệt không cần đăng ký, tiện ích lập trình"
   },
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "Nó hoạt động như thế nào?",
-          "body": "Đối với mapping, storage slot được tính là: keccak256(key . slot) Trong đó key là khóa mapping (được đệm thành 32 byte) và slot là số slot cơ sở của mapping. // Ví dụ: Tính slot cho balances[user] con…"
+          "body": "Với mapping tại slot p, giá trị của khóa k nằm ở keccak256(h(k) . p): khóa kiểu giá trị được đệm thành 32 byte, còn khóa string và bytes được dùng nguyên, không đệm. Mảng động tại slot p lưu độ dài tại p và các phần tử bắt đầu từ keccak256(p)."
         },
         {
           "title": "Các trường hợp mẫu",
-          "body": "Bao gồm Mapping số dư ERC-20, Mapping chủ sở hữu NFT (khóa uint256) và Mapping lồng nhau để bạn có thể nhanh chóng so sánh các đầu vào và đầu ra thông dụng."
+          "body": "Bao gồm Mapping số dư ERC-20, Mapping lồng nhau và Phần tử mảng động để bạn có thể nhanh chóng so sánh các đầu vào và đầu ra thông dụng."
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "Các trường hợp mẫu",
-          "body": "Bao gồm ERC-20 Permit, Meta-transaction và NFT Order (kiểu OpenSea) để bạn có thể nhanh chóng so sánh các đầu vào và đầu ra thông dụng."
+          "body": "Bao gồm ví dụ Ether Mail trong đặc tả EIP-712, kèm domain separator và digest mong đợi để bạn đối chiếu với công cụ."
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "Quy trình phát hiện Công cụ này kiểm tra hợp đồng proxy bằng cách: Đọc các storage slot chuẩn được định nghĩa trong EIP-1967 và EIP-1822 Thử gọi hàm implementation() cho các proxy tùy chỉnh Kiểm tra các mẫu beacon proxy…"
         },
         {
-          "title": "Trường hợp mẫu",
-          "body": "Bao gồm Aave V3 Pool để bạn có thể nhanh chóng so sánh các đầu vào và đầu ra thông dụng."
+          "title": "Các mẫu được hỗ trợ",
+          "body": "Phát hiện minimal proxy ERC-1167, proxy EIP-1967 (transparent và UUPS), beacon proxy EIP-1967, proxy EIP-1822 kiểu cũ và proxy tùy chỉnh có hàm implementation()."
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "Các trường hợp mẫu",
-          "body": "Bao gồm Hợp đồng rỗng tối thiểu, Dùng bytecode đầy đủ và Tìm địa chỉ vanity để bạn có thể nhanh chóng so sánh các đầu vào và đầu ra thông dụng."
+          "body": "Bao gồm ví dụ 0, ví dụ 2 (salt khác 0) và ví dụ 4 (salt dạng thập phân) của EIP-1014 để bạn có thể đối chiếu công cụ với các test vector của đặc tả."
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "Các trường hợp mẫu",
-          "body": "Bao gồm Thông báo Require - Số dư không đủ, Mã Panic 0x11 - Tràn số học và Lỗi tùy chỉnh - InsufficientLiquidity để bạn có thể nhanh chóng so sánh các đầu vào và đầu ra thông dụng."
+          "body": "Bao gồm ví dụ Error(string) từ tài liệu Solidity (\"Not enough Ether provided.\") và mã Panic 0x11 (tràn số học) để bạn có thể nhanh chóng so sánh đầu vào và đầu ra."
         }
       ]
     },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "Trình tạo ERC20 Permit",
-      "description": "Tạo chữ ký permit EIP-2612 cho phê duyệt không tốn gas",
+      "description": "Tạo typed data permit EIP-2612 và digest EIP-712 của nó",
       "story": [
         {
           "title": "EIP-2612 Permit là gì?",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "Các trường hợp mẫu",
-          "body": "Bao gồm Permit USDC trên Ethereum, Permit DAI - Mạng Polygon và Permit token tùy chỉnh - Arbitrum để bạn có thể nhanh chóng so sánh các đầu vào và đầu ra thông dụng."
+          "body": "Bao gồm USDC trên Ethereum (phiên bản 2) với domain separator on-chain của nó, một phê duyệt không giới hạn cho Permit2 và cách chữ ký được đưa vào permit() để bạn có thể nhanh chóng so sánh đầu vào và đầu ra."
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "Giá trị đã giải mã"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "Lấy ABI từ địa chỉ yêu cầu khóa API Etherscan. Vui lòng dùng chế độ nhập ABI trực tiếp.",
       "errorAddressRpc": "Vui lòng cung cấp địa chỉ hợp đồng và RPC URL",
       "errorProvideAbi": "Vui lòng cung cấp ABI của hợp đồng",
       "errorGeneric": "Đã xảy ra lỗi",
@@ -2108,7 +2107,6 @@
       "directAbi": "ABI trực tiếp",
       "contractAddress": "Địa chỉ hợp đồng",
       "contractAbiJson": "ABI hợp đồng (JSON)",
-      "rpcUrlEtherscan": "RPC URL (với Etherscan API)",
       "analyzing": "Đang phân tích...",
       "analyzeAccessControl": "Phân tích kiểm soát truy cập",
       "reset": "Đặt lại",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "Vai trò và hàm",
       "protectedFunctions": "Hàm được bảo vệ:",
       "stateChangingFunctions": "Hàm thay đổi trạng thái",
-      "verifyAccessControl": "Xác minh các hàm này có modifier kiểm soát truy cập phù hợp"
+      "verifyAccessControl": "Xác minh các hàm này có modifier kiểm soát truy cập phù hợp",
+      "rpcUrlLabel": "RPC URL",
+      "rpcNote": "Mặc định dùng một RPC Ethereum mainnet công khai. Dán URL RPC của chuỗi khác để kiểm tra hợp đồng trên chuỗi đó. Trình duyệt của bạn gửi các yêu cầu chỉ đọc trực tiếp đến URL này.",
+      "addressModeNote": "Không cần ABI hay khóa API: công cụ tìm các hàm kiểm soát truy cập đã biết trong bytecode đã triển khai (của implementation nếu nằm sau proxy) và đọc owner, admin cùng thành viên các vai trò trực tiếp on-chain. Các hàm có tên khác sẽ không được liệt kê; hãy dán ABI đã xác minh để phân tích mọi hàm.",
+      "errorInvalidAddress": "Nhập địa chỉ hợp đồng hợp lệ (0x theo sau là 40 chữ số hex).",
+      "errorRpcUrl": "URL RPC phải bắt đầu bằng https:// hoặc http://",
+      "errorNoCode": "Không có mã hợp đồng tại địa chỉ này trên chuỗi của RPC này.",
+      "errorRpcFailed": "Yêu cầu RPC thất bại: {message}",
+      "errorInvalidAbi": "ABI phải là một mảng JSON gồm các mục ABI.",
+      "onChainState": "Trạng thái on-chain",
+      "proxyLabel": "Proxy",
+      "notAProxy": "Không phải proxy",
+      "implementationLabel": "Implementation",
+      "proxyAdminLabel": "Proxy admin",
+      "ownerLabel": "Owner",
+      "pendingOwnerLabel": "Owner đang chờ",
+      "defaultAdminLabel": "Admin mặc định",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, other {# thành viên}}",
+      "detectedFunctions": "Các hàm kiểm soát truy cập tìm thấy trong bytecode",
+      "noKnownFunctions": "Không tìm thấy hàm kiểm soát truy cập đã biết nào trong bytecode."
     },
     "address-checksum": {
       "addressLabel": "Địa chỉ Ethereum",
@@ -2571,14 +2589,34 @@
       "dayMonth": "ngày (tháng)",
       "month": "tháng",
       "dayWeek": "ngày (tuần)",
-      "nextRuns": "5 lần thực thi tiếp theo",
+      "nextRuns": "5 lần thực thi tiếp theo (UTC)",
       "commonExpressions": "Biểu thức Cron thường dùng",
       "quickReference": "Tham khảo nhanh",
       "anyValue": "giá trị bất kỳ",
       "listSeparator": "dấu phân tách danh sách giá trị",
       "rangeOfValues": "khoảng giá trị",
       "stepValues": "giá trị bước",
-      "dayOfWeekNote": "Ngày trong tuần: 0 = Chủ Nhật, 1 = Thứ Hai, ..., 6 = Thứ Bảy"
+      "dayOfWeekNote": "Ngày trong tuần: 0 = Chủ Nhật, 1 = Thứ Hai, ..., 6 = Thứ Bảy",
+      "descMidnightDaily": "Lúc nửa đêm mỗi ngày",
+      "descHourlyStart": "Vào đầu mỗi giờ",
+      "descEveryMinute": "Mỗi phút",
+      "descEveryNMinutes": "Mỗi {step} phút",
+      "partEveryNMinutes": "mỗi {step} phút",
+      "partAtMinute": "vào phút {minute}",
+      "partEveryNHours": "mỗi {step} giờ",
+      "partAtHour": "vào giờ {hour}",
+      "partOnDayOfMonth": "vào ngày {day} của tháng",
+      "partInMonth": "vào {month}",
+      "partInMonthNum": "vào tháng {month}",
+      "partInMonths": "vào các tháng {months}",
+      "partOnDay": "vào {day}",
+      "partOnDayOfWeek": "vào ngày {day} trong tuần",
+      "partOnWeekdays": "vào các ngày trong tuần {days}",
+      "descFallback": "Chạy theo lịch",
+      "errorFieldCount": "Lịch crontab có đúng 5 trường (phút giờ ngày-trong-tháng tháng ngày-trong-tuần) hoặc là một macro như @daily.",
+      "errorInvalid": "Biểu thức cron không hợp lệ",
+      "fullerToolText": "Cần thêm thời điểm chạy, trường giây hoặc bảng tham khảo đầy đủ các trường?",
+      "fullerToolLink": "Mở Trình phân tích biểu thức Cron"
     },
     "css-formatter": {
       "format": "Định dạng",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "Phân tích thời gian"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "Cảnh báo bảo mật:",
-      "securityWarningText": "Không bao giờ chia sẻ khóa riêng của bạn. Công cụ này minh họa cấu trúc permit EIP-2612. Với môi trường production, hãy tích hợp với ví (MetaMask, WalletConnect) để ký permit ở phía client.",
       "ownerAddressLabel": "Địa chỉ Owner",
       "spenderAddressLabel": "Địa chỉ Spender",
-      "tokenAmountLabel": "Số lượng token (đơn vị wei/raw)",
-      "tokenAddressLabel": "Địa chỉ hợp đồng Token",
+      "tokenAmountLabel": "Giá trị (đơn vị raw)",
+      "tokenAddressLabel": "Địa chỉ hợp đồng Token (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
-      "deadlineLabel": "Deadline (tùy chọn - mặc định 24h kể từ bây giờ)",
+      "deadlineLabel": "Deadline (giây Unix)",
       "nonceLabel": "Nonce",
-      "nonceHelp": "Thường là 0 cho permit đầu tiên. Truy vấn hợp đồng để lấy nonce hiện tại.",
-      "privateKeyLabel": "Khóa riêng (Tùy chọn - Không khuyến nghị)",
-      "privateKeyPlaceholder": "Để trống cho chế độ demo",
-      "generateButton": "Tạo cấu trúc Permit",
+      "nonceHelp": "Đọc nonces(owner) từ token. Mỗi permit chỉ dùng nonce hiện tại một lần.",
+      "generateButton": "Tạo Typed Data và Digest",
       "resetButton": "Đặt lại",
-      "errorRequiredFields": "Vui lòng điền tất cả các trường bắt buộc",
-      "errorInvalidOwner": "Định dạng địa chỉ owner không hợp lệ",
-      "errorInvalidSpender": "Định dạng địa chỉ spender không hợp lệ",
-      "errorInvalidToken": "Định dạng địa chỉ token không hợp lệ",
-      "errorPrivateKeySigning": "Tạo chữ ký bằng khóa riêng yêu cầu kết nối ví. Hãy dùng công cụ này để hiểu cấu trúc permit.",
       "errorGenerateFailed": "Không thể tạo permit",
-      "domainLabel": "EIP-712 Domain",
-      "messageLabel": "EIP-712 Message",
-      "signatureHeading": "Chữ ký Permit (Ví dụ)",
-      "signatureDeadlineLabel": "Deadline",
-      "permitCallInfo": "Các giá trị này có thể được dùng để gọi hàm permit() trên hợp đồng ERC-20:"
+      "intro": "Công cụ này không bao giờ yêu cầu khóa riêng. Nó tạo chính xác typed data EIP-2612 và digest EIP-712 mà owner ký. Hãy ký bằng ví (eth_signTypedData_v4) hoặc bằng viem, rồi truyền v, r và s vào permit().",
+      "loadExample": "Tải ví dụ USDC",
+      "tokenNameLabel": "Tên token",
+      "tokenNameHelp": "Chính xác giá trị token trả về từ name() (hoặc eip712Domain()), kể cả chữ hoa, chữ thường và khoảng trắng.",
+      "versionLabel": "Phiên bản",
+      "versionHelp": "Lấy từ version() hoặc eip712Domain() (EIP-5267). Hầu hết token ERC20Permit của OpenZeppelin dùng \"1\"; USDC dùng \"2\".",
+      "tokenAmountHelp": "Tính theo đơn vị nhỏ nhất của token: 1 USDC là 1000000 (6 chữ số thập phân), 1 token có 18 chữ số thập phân là 1000000000000000000.",
+      "deadlineHelp": "permit() sẽ revert sau thời điểm này. 2^256 - 1 nghĩa là không hết hạn.",
+      "deadlineIn24h": "Đặt thành 24 giờ kể từ bây giờ",
+      "errorEmpty": "{field} là bắt buộc.",
+      "errorAddress": "{field}: nhập địa chỉ hợp lệ (0x theo sau là 40 chữ số hex, checksum phải đúng nếu có cả chữ hoa và chữ thường).",
+      "errorUint256": "{field}: nhập số nguyên từ 0 đến 2^256 - 1.",
+      "errorChainId": "{field}: nhập số nguyên dương, ví dụ 1 cho Ethereum.",
+      "digestLabel": "Digest EIP-712 (giá trị owner ký)",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash). Ví ký typed data này thực chất là ký giá trị này.",
+      "domainSeparatorLabel": "Domain Separator",
+      "domainSeparatorHelp": "Phải bằng DOMAIN_SEPARATOR() của token. Nếu không, tên, phiên bản, chain ID hoặc địa chỉ đang sai.",
+      "structHashLabel": "Struct Hash của Permit",
+      "typedDataLabel": "Typed Data (JSON eth_signTypedData_v4)",
+      "signSnippetLabel": "Ký bằng ví và gửi (viem)"
     },
     "escape-unescape": {
       "inputLabel": "Văn bản nhập",
@@ -4097,6 +4141,7 @@
       "generators": "công cụ tạo trực tuyến, generator miễn phí, tạo online",
       "web3": "công cụ ethereum, công cụ lập trình web3, công cụ blockchain",
       "utilities": "công cụ lập trình, tiện ích trực tuyến, developer tool"
-    }
+    },
+    "closingNetwork": "Công cụ trực tuyến miễn phí, không cần đăng ký, chỉ gửi những yêu cầu đọc cần thiết để lấy dữ liệu thời gian thực."
   }
 }

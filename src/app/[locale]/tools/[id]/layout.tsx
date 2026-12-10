@@ -6,6 +6,7 @@ import {
   buildToolSeoDescription,
   buildToolSeoKeywords,
   buildToolSeoTitle,
+  isNetworkTool,
 } from "@/lib/seo";
 import { toolSeo } from "@/lib/tool-seo";
 import { routing } from "@/i18n/routing";
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: localizedDescription,
       qualifierPrimary: tSeo(`qualifiers.${tool.category}.primary`),
       qualifierFallback: tSeo(`qualifiers.${tool.category}.fallback`),
-      closing: tSeo("closing"),
+      closing: tSeo(isNetworkTool(id) ? "closingNetwork" : "closing"),
       keywordAngles: tSeo(`keywordAngles.${tool.category}`),
       customKeywords: seoOverrides?.keywords ?? [],
     });

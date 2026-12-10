@@ -74,14 +74,14 @@ export const web3HubGroups: HubGroup[] = [
     title: "Security and upgrades",
     tools: [
       { id: "bytecode-differ", anchor: "Bytecode differ", summary: "Compare two bytecodes, pasted or read from two addresses through an RPC." },
-      { id: "access-control-visualizer", anchor: "Access control visualizer", summary: "Paste a contract ABI to see its roles, owner-only functions and access patterns." },
+      { id: "access-control-visualizer", anchor: "Access control visualizer", summary: "Paste an ABI, or read a deployed contract over RPC, to see its owner, roles, role admins and privileged functions." },
       { id: "delegatecall-analyzer", anchor: "Delegatecall storage analyzer", summary: "Check that a proxy and its implementation use compatible storage layouts." },
     ],
   },
   {
     title: "Tokens, NFTs, DeFi and governance",
     tools: [
-      { id: "erc20-permit-generator", anchor: "ERC-20 permit (EIP-2612) template", summary: "Draft the EIP-2612 domain and Permit message JSON; set the token's real name and version before signing." },
+      { id: "erc20-permit-generator", anchor: "ERC-20 permit (EIP-2612) typed data", summary: "Build the EIP-2612 Permit typed data and its EIP-712 digest for a wallet to sign. It never asks for a private key." },
       { id: "nft-metadata-validator", anchor: "NFT metadata validator", summary: "Check NFT metadata JSON, pasted or fetched from a token URI, against common standards." },
       { id: "token-uri-generator", anchor: "Token URI generator", summary: "Build token URIs for IPFS, Arweave and data URIs." },
       { id: "uniswap-price-calculator", anchor: "Uniswap price calculator", summary: "Calculate pool prices, slippage and impermanent loss." },
@@ -140,6 +140,7 @@ export const web3NetworkUse: { id: string; where: RunsWhere; detail: string }[] 
   { id: "revert-reason-decoder", where: "rpc", detail: "Transaction mode only: fetches the receipt and transaction and replays the call through the RPC URL you enter. Revert data mode makes no request." },
   { id: "trace-visualizer", where: "rpc", detail: "Calls debug_traceTransaction on the RPC URL you enter, from your browser." },
   { id: "bytecode-differ", where: "rpc", detail: "Address mode only: reads both contracts' code with eth_getCode through the RPC URL you enter." },
+  { id: "access-control-visualizer", where: "rpc", detail: "Address mode only: reads the contract's code, proxy slots and owner and role functions through the RPC URL in the form (a public Ethereum mainnet endpoint by default), from your browser." },
   { id: "nft-metadata-validator", where: "url", detail: "URI mode fetches the metadata URL you give it from your browser; ipfs:// links go through the ipfs.io gateway." },
   { id: "ens-resolver", where: "server", detail: "Without a custom RPC, the name is resolved by a Buidl Now! server route that queries public Ethereum RPC endpoints. With your own RPC URL, the browser queries it directly." },
 ];
@@ -153,7 +154,7 @@ export const web3HubFaqs: GuideFaq[] = [
   {
     question: "Do the tools send my data to a server?",
     answer:
-      "Most tools compute in your browser and do not send what you type. The proxy checker, the revert decoder's transaction mode, the trace visualizer and the bytecode differ's address mode send JSON-RPC requests from your browser to the RPC URL you enter. The NFT metadata validator fetches the URL you give it, and the ENS resolver uses a Buidl Now! server route unless you enter your own RPC. The site also loads an analytics script.",
+      "Most tools compute in your browser and do not send what you type. The proxy checker, the revert decoder's transaction mode, the trace visualizer and the address modes of the bytecode differ and the access control visualizer send JSON-RPC requests from your browser to the RPC URL you enter. The NFT metadata validator fetches the URL you give it, and the ENS resolver uses a Buidl Now! server route unless you enter your own RPC. The site also loads an analytics script.",
   },
   {
     question: "Is it safe to paste a private key or seed phrase?",

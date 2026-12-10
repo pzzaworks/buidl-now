@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "免費線上開發者與 Web3 工具",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "{count} 款免費線上開發者與 Web3 工具，可轉換、編碼、解碼、雜湊、格式化及驗證資料。全部在瀏覽器中執行，免註冊、免安裝。",
+    "description": "{count} 款免費線上開發者與 Web3 工具，可轉換、編碼、解碼、雜湊、格式化及驗證資料。大多在瀏覽器中執行，免註冊、免安裝。",
     "ogImageAlt": "Buidl Now! - 開發者工具",
     "keywords": "免費開發者工具, 線上開發者工具, Web3 工具, 線上工具, ethereum 開發者工具, 轉換工具, 編碼解碼器, 雜湊產生器, json 格式化工具, 程式碼美化工具, 免註冊瀏覽器工具, 開發者實用工具"
   },
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "對於 mapping，儲存槽的計算方式為：keccak256(key . slot)，其中 key 是 mapping 的鍵（填補至 32 位元組），slot 是 mapping 的基底槽編號。// 範例：計算 balances[user] 的槽 con…"
+          "body": "對於位於槽 p 的 mapping，鍵 k 對應的值位於 keccak256(h(k) . p)：值型別的鍵會填補至 32 位元組，string 與 bytes 型別的鍵則不經填補、直接使用。位於槽 p 的動態陣列將長度存放在 p，元素則從 keccak256(p) 開始依序存放。"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 ERC-20 餘額 mapping、NFT 擁有者 mapping（uint256 鍵）與巢狀 mapping，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 ERC-20 餘額 mapping、巢狀 mapping 與動態陣列元素，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 ERC-20 Permit、Meta-transaction 與 NFT Order（OpenSea 風格），讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 EIP-712 規範中的 Ether Mail 範例，並附上預期的 domain separator 與摘要，方便你核對工具的結果。"
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "偵測過程：此工具透過以下方式檢查 proxy 合約：讀取 EIP-1967 與 EIP-1822 中定義的標準儲存槽；嘗試對自訂 proxy 呼叫 implementation() 函式；檢查 beacon proxy 模式。E…"
         },
         {
-          "title": "範例情境",
-          "body": "涵蓋 Aave V3 Pool，讓你能快速比較常見的輸入與輸出。"
+          "title": "支援的模式",
+          "body": "可偵測 ERC-1167 最小代理、EIP-1967 代理（透明代理與 UUPS）、EIP-1967 信標代理、舊版 EIP-1822 代理，以及具有 implementation() 函式的自訂代理。"
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋最小空合約、使用完整 Bytecode 與 Vanity 位址搜尋，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 EIP-1014 的範例 0、範例 2（非零 salt）與範例 4（十進位樣式的 salt），方便你用規範中的測試向量核對工具。"
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 Require 訊息 - 餘額不足、Panic Code 0x11 - 算術溢位與自訂錯誤 - InsufficientLiquidity，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 Solidity 文件中的 Error(string) 範例（\"Not enough Ether provided.\"）與 Panic Code 0x11（算術溢位），讓你能快速比較輸入與輸出。"
         }
       ]
     },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "ERC-20 Permit 產生器",
-      "description": "產生 EIP-2612 permit 簽章以實現免 gas 授權",
+      "description": "產生 EIP-2612 permit 型別化資料及其 EIP-712 摘要",
       "story": [
         {
           "title": "甚麼是 EIP-2612 Permit？",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋以太坊上的 USDC Permit、DAI Permit - Polygon 網路與自訂代幣 Permit - Arbitrum，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋以太坊上的 USDC（version 2）及其鏈上 domain separator、對 Permit2 的無上限核准，以及簽章如何傳入 permit()，讓你能快速比較輸入與輸出。"
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "已解碼的值"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "從地址擷取 ABI 需要 Etherscan API key。請改用直接輸入 ABI 模式。",
       "errorAddressRpc": "請提供合約地址與 RPC URL",
       "errorProvideAbi": "請提供合約 ABI",
       "errorGeneric": "發生錯誤",
@@ -2108,7 +2107,6 @@
       "directAbi": "直接輸入 ABI",
       "contractAddress": "合約地址",
       "contractAbiJson": "合約 ABI（JSON）",
-      "rpcUrlEtherscan": "RPC URL（搭配 Etherscan API）",
       "analyzing": "分析中...",
       "analyzeAccessControl": "分析存取控制",
       "reset": "重設",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "角色與函式",
       "protectedFunctions": "受保護的函式：",
       "stateChangingFunctions": "會改變狀態的函式",
-      "verifyAccessControl": "請確認這些函式具備適當的存取控制修飾詞"
+      "verifyAccessControl": "請確認這些函式具備適當的存取控制修飾詞",
+      "rpcUrlLabel": "RPC URL",
+      "rpcNote": "預設使用公開的以太坊主網 RPC。貼上其他鏈的 RPC URL 即可檢查該鏈上的合約。你的瀏覽器會直接向此 URL 傳送唯讀請求。",
+      "addressModeNote": "無需 ABI 或 API key：此工具會在已部署的位元組碼（位於代理之後時為實作合約的位元組碼）中尋找已知的存取控制函式，並在鏈上讀取擁有者、管理員與角色成員。其他名稱的函式不會列出；若要分析所有函式，請貼上經過驗證的 ABI。",
+      "errorInvalidAddress": "請輸入有效的合約位址（0x 後接 40 位十六進位數字）。",
+      "errorRpcUrl": "RPC URL 必須以 https:// 或 http:// 開頭",
+      "errorNoCode": "在此 RPC 所在鏈上，該位址沒有合約程式碼。",
+      "errorRpcFailed": "RPC 請求失敗：{message}",
+      "errorInvalidAbi": "ABI 必須是由 ABI 項目組成的 JSON 陣列。",
+      "onChainState": "鏈上狀態",
+      "proxyLabel": "代理",
+      "notAProxy": "非代理合約",
+      "implementationLabel": "實作",
+      "proxyAdminLabel": "代理管理員",
+      "ownerLabel": "擁有者",
+      "pendingOwnerLabel": "待定擁有者",
+      "defaultAdminLabel": "預設管理員",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, other {# 個成員}}",
+      "detectedFunctions": "在位元組碼中找到的存取控制函式",
+      "noKnownFunctions": "未在位元組碼中找到任何已知的存取控制函式。"
     },
     "address-checksum": {
       "addressLabel": "Ethereum 地址",
@@ -2571,14 +2589,34 @@
       "dayMonth": "日（月）",
       "month": "月",
       "dayWeek": "日（週）",
-      "nextRuns": "接下來 5 次執行時間",
+      "nextRuns": "接下來 5 次執行時間（UTC）",
       "commonExpressions": "常見 Cron 運算式",
       "quickReference": "快速參考",
       "anyValue": "任意值",
       "listSeparator": "值清單分隔符",
       "rangeOfValues": "值範圍",
       "stepValues": "間隔值",
-      "dayOfWeekNote": "星期：0 = 星期日、1 = 星期一、...、6 = 星期六"
+      "dayOfWeekNote": "星期：0 = 星期日、1 = 星期一、...、6 = 星期六",
+      "descMidnightDaily": "每天午夜",
+      "descHourlyStart": "每小時開始時",
+      "descEveryMinute": "每分鐘",
+      "descEveryNMinutes": "每 {step} 分鐘",
+      "partEveryNMinutes": "每 {step} 分鐘",
+      "partAtMinute": "在第 {minute} 分",
+      "partEveryNHours": "每 {step} 小時",
+      "partAtHour": "在第 {hour} 時",
+      "partOnDayOfMonth": "在每月第 {day} 日",
+      "partInMonth": "在 {month}",
+      "partInMonthNum": "在第 {month} 月",
+      "partInMonths": "在 {months} 月",
+      "partOnDay": "在 {day}",
+      "partOnDayOfWeek": "在每週第 {day} 天",
+      "partOnWeekdays": "在工作日 {days}",
+      "descFallback": "依排程執行",
+      "errorFieldCount": "crontab 排程必須剛好包含 5 個欄位（minute hour day-of-month month day-of-week），或使用 @daily 等巨集。",
+      "errorInvalid": "無效的 cron 運算式",
+      "fullerToolText": "需要更多執行時間、秒欄位或完整的欄位參考？",
+      "fullerToolLink": "開啟 CRON 表達式解析器"
     },
     "css-formatter": {
       "format": "格式化",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "時間明細"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "安全性警告：",
-      "securityWarningText": "切勿分享你的私鑰。此工具用於示範 EIP-2612 permit 結構。正式環境請整合錢包（MetaMask、WalletConnect）以在用戶端簽署 permit。",
       "ownerAddressLabel": "Owner 地址",
       "spenderAddressLabel": "Spender 地址",
-      "tokenAmountLabel": "代幣數量（以 wei/原始單位計）",
-      "tokenAddressLabel": "代幣合約地址",
+      "tokenAmountLabel": "數量（原始單位）",
+      "tokenAddressLabel": "代幣合約位址（verifyingContract）",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum、137 = Polygon、42161 = Arbitrum、10 = Optimism",
-      "deadlineLabel": "Deadline（選填 - 預設為目前起算 24 小時後）",
+      "deadlineLabel": "Deadline（Unix 秒數）",
       "nonceLabel": "Nonce",
-      "nonceHelp": "第一次 permit 通常為 0。請向合約查詢目前的 nonce。",
-      "privateKeyLabel": "私鑰（選填 - 不建議）",
-      "privateKeyPlaceholder": "留空以使用示範模式",
-      "generateButton": "產生 Permit 結構",
+      "nonceHelp": "從代幣讀取 nonces(owner)。每個 permit 只會使用一次目前的 nonce。",
+      "generateButton": "產生型別化資料與摘要",
       "resetButton": "重設",
-      "errorRequiredFields": "請填寫所有必填欄位",
-      "errorInvalidOwner": "無效的 owner 地址格式",
-      "errorInvalidSpender": "無效的 spender 地址格式",
-      "errorInvalidToken": "無效的代幣地址格式",
-      "errorPrivateKeySigning": "以私鑰產生簽章需要連接錢包。請用此工具來理解 permit 結構。",
       "errorGenerateFailed": "產生 permit 失敗",
-      "domainLabel": "EIP-712 Domain",
-      "messageLabel": "EIP-712 Message",
-      "signatureHeading": "Permit 簽章（範例）",
-      "signatureDeadlineLabel": "Deadline",
-      "permitCallInfo": "這些值可用來呼叫 ERC-20 合約上的 permit() 函式："
+      "intro": "此工具絕不會要求私鑰。它會精確建立 owner 要簽署的 EIP-2612 型別化資料與 EIP-712 摘要。請在錢包中（eth_signTypedData_v4）或使用 viem 簽署，再將 v、r、s 傳入 permit()。",
+      "loadExample": "載入 USDC 範例",
+      "tokenNameLabel": "代幣名稱",
+      "tokenNameHelp": "必須與代幣 name()（或 eip712Domain()）的回傳值完全一致，包含大小寫與空格。",
+      "versionLabel": "版本",
+      "versionHelp": "取自 version() 或 eip712Domain()（EIP-5267）。多數 OpenZeppelin ERC20Permit 代幣使用 \"1\"，USDC 使用 \"2\"。",
+      "tokenAmountHelp": "以代幣的最小單位表示：1 USDC 為 1000000（6 位小數），1 枚 18 位小數的代幣為 1000000000000000000。",
+      "deadlineHelp": "超過此時間後 permit() 會 revert。2^256 - 1 表示永不過期。",
+      "deadlineIn24h": "設為 24 小時後",
+      "errorEmpty": "{field} 為必填欄位。",
+      "errorAddress": "{field}：請輸入有效的位址（0x 後接 40 位十六進位數字；若大小寫混合，檢查碼必須正確）。",
+      "errorUint256": "{field}：請輸入 0 到 2^256 - 1 之間的整數。",
+      "errorChainId": "{field}：請輸入正整數，例如 Ethereum 為 1。",
+      "digestLabel": "EIP-712 摘要（owner 簽署的內容）",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash)。錢包簽署此型別化資料時，簽署的就是這個值。",
+      "domainSeparatorLabel": "Domain Separator",
+      "domainSeparatorHelp": "應與代幣的 DOMAIN_SEPARATOR() 相同。若不同，表示名稱、版本、鏈 ID 或位址有誤。",
+      "structHashLabel": "Permit Struct 雜湊",
+      "typedDataLabel": "型別化資料（eth_signTypedData_v4 JSON）",
+      "signSnippetLabel": "以錢包簽署並送出（viem）"
     },
     "escape-unescape": {
       "inputLabel": "輸入文字",
@@ -4097,6 +4141,7 @@
       "generators": "線上產生器, 免費產生器, online generator",
       "web3": "以太坊工具, web3 開發者工具, blockchain 工具",
       "utilities": "開發者工具, 線上工具, developer tool"
-    }
+    },
+    "closingNetwork": "免費線上工具，無需註冊，只會送出取得即時資料所需的唯讀請求。"
   }
 }

@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Ücretsiz Geliştirici ve Web3 Araçları (Online)",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "Veri dönüştürmek, encode, decode, hash almak, biçimlendirmek ve doğrulamak için {count} ücretsiz geliştirici ve web3 aracı. Tarayıcında çalışır, kayıt gerekmez.",
+    "description": "Veri dönüştürmek, encode, decode, hash almak, biçimlendirmek ve doğrulamak için {count} ücretsiz geliştirici ve web3 aracı. Çoğu tarayıcıda çalışır, kayıt gerekmez.",
     "ogImageAlt": "Buidl Now! - Geliştirici Araçları",
     "keywords": "ücretsiz geliştirici araçları, online geliştirici araçları, web3 araçları, online araçlar, ethereum geliştirici araçları, dönüştürücü araçları, encoder decoder, hash oluşturucu, json formatlayıcı, kod güzelleştirici, kayıtsız tarayıcı araçları, geliştirici yardımcıları"
   },
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "Nasıl çalışır?",
-          "body": "Mapping'ler için depolama slotu şöyle hesaplanır: keccak256(key . slot) Burada key mapping anahtarıdır (32 bayta doldurulmuş) ve slot mapping'in temel slot numarasıdır. // Örnek: balances[user] için slot hesapla con…"
+          "body": "p slotundaki bir mapping için k anahtarının değeri keccak256(h(k) . p) konumundadır: değer tipindeki anahtarlar 32 bayta doldurulur, string ve bytes anahtarlar doldurulmadan kullanılır. p slotundaki dinamik bir array uzunluğunu p'de, elemanlarını ise keccak256(p)'den itibaren tutar."
         },
         {
           "title": "Örnek Durumlar",
-          "body": "ERC-20 bakiye mapping'i, NFT sahip mapping'i (uint256 anahtar) ve iç içe mapping'i kapsar; böylece yaygın girdileri ve çıktıları hızlıca karşılaştırabilirsin."
+          "body": "ERC-20 bakiye mapping'ini, iç içe mapping'i ve dinamik array elemanını kapsar; böylece yaygın girdileri ve çıktıları hızlıca karşılaştırabilirsin."
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "Örnek Durumlar",
-          "body": "ERC-20 Permit, meta-işlem ve NFT Order'ı (OpenSea tarzı) kapsar; böylece yaygın girdileri ve çıktıları hızlıca karşılaştırabilirsin."
+          "body": "EIP-712 spesifikasyonundaki Ether Mail örneğini, aracı doğrulayabilmen için beklenen domain separator ve digest değerleriyle birlikte kapsar."
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "Tespit Süreci Bu araç proxy kontratlarını şöyle kontrol eder: EIP-1967 ve EIP-1822'de tanımlanan standart depolama slotlarını okuyarak Özel proxy'ler için implementation() fonksiyonunu çağırmayı deneyerek Beacon proxy desenlerini kontrol ederek E…"
         },
         {
-          "title": "Örnek Durum",
-          "body": "Aave V3 Pool'u kapsar; böylece yaygın girdileri ve çıktıları hızlıca karşılaştırabilirsin."
+          "title": "Desteklenen Desenler",
+          "body": "ERC-1167 minimal proxy'leri, EIP-1967 proxy'leri (transparent ve UUPS), EIP-1967 beacon proxy'leri, eski EIP-1822 proxy'leri ve implementation() fonksiyonu olan özel proxy'leri algılar."
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "Örnek Durumlar",
-          "body": "Minimal Boş Kontrat, Tam Bytecode Kullanımı ve Vanity Adres Aramasını kapsar; böylece yaygın girdileri ve çıktıları hızlıca karşılaştırabilirsin."
+          "body": "EIP-1014'teki örnek 0, örnek 2 (sıfır olmayan salt) ve örnek 4'ü (ondalık görünümlü salt) kapsar; böylece aracı spesifikasyonun test vektörleriyle karşılaştırabilirsin."
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "Örnek Durumlar",
-          "body": "Require Mesajı - Yetersiz Bakiye, Panic Kodu 0x11 - Aritmetik Taşma ve Özel Hata - InsufficientLiquidity durumlarını kapsar; böylece yaygın girdileri ve çıktıları hızlıca karşılaştırabilirsin."
+          "body": "Solidity dokümantasyonundaki Error(string) örneğini (\"Not enough Ether provided.\") ve Panic kodu 0x11'i (aritmetik taşma) kapsar; böylece girdileri ve çıktıları hızlıca karşılaştırabilirsin."
         }
       ]
     },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "ERC20 Permit Üretici",
-      "description": "Gassız onaylar için EIP-2612 permit imzaları üret",
+      "description": "EIP-2612 permit typed data'sını ve EIP-712 digest'ini oluştur",
       "story": [
         {
           "title": "EIP-2612 Permit nedir?",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "Örnek Durumlar",
-          "body": "Ethereum'da USDC Permit, DAI Permit - Polygon Ağı ve Özel Token Permit - Arbitrum durumlarını kapsar; böylece yaygın girdileri ve çıktıları hızlıca karşılaştırabilirsin."
+          "body": "Ethereum'da USDC'yi (sürüm 2) zincir üstü domain separator'ıyla, Permit2'ye sınırsız onayı ve imzanın permit()'e nasıl ulaştığını kapsar; böylece girdileri ve çıktıları hızlıca karşılaştırabilirsin."
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "Çözülmüş Değerler"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "Adresten ABI çekmek için bir Etherscan API anahtarı gerekir. Lütfen doğrudan ABI giriş modunu kullanın.",
       "errorAddressRpc": "Lütfen kontrat adresini ve RPC URL'sini girin",
       "errorProvideAbi": "Lütfen kontrat ABI'sini girin",
       "errorGeneric": "Bir hata oluştu",
@@ -2108,7 +2107,6 @@
       "directAbi": "Doğrudan ABI",
       "contractAddress": "Kontrat Adresi",
       "contractAbiJson": "Kontrat ABI (JSON)",
-      "rpcUrlEtherscan": "RPC URL (Etherscan API ile)",
       "analyzing": "Analiz ediliyor...",
       "analyzeAccessControl": "Erişim Kontrolünü Analiz Et",
       "reset": "Sıfırla",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "Roller ve Fonksiyonlar",
       "protectedFunctions": "Korumalı Fonksiyonlar:",
       "stateChangingFunctions": "Durum Değiştiren Fonksiyonlar",
-      "verifyAccessControl": "Bu fonksiyonların uygun erişim kontrolü değiştiricilerine sahip olduğunu doğrulayın"
+      "verifyAccessControl": "Bu fonksiyonların uygun erişim kontrolü değiştiricilerine sahip olduğunu doğrulayın",
+      "rpcUrlLabel": "RPC URL",
+      "rpcNote": "Varsayılan olarak herkese açık bir Ethereum mainnet RPC'si kullanılır. Başka bir zincirdeki kontratı incelemek için o zincirin RPC URL'sini yapıştır. Tarayıcın salt okunur istekleri doğrudan bu URL'ye gönderir.",
+      "addressModeNote": "ABI ya da API anahtarı gerekmez: araç, dağıtılmış bytecode'da (proxy arkasındaysa implementasyonunkinde) bilinen erişim kontrolü fonksiyonlarını arar ve sahibi, adminleri ve rol üyelerini zincir üzerinden okur. Farklı adlara sahip fonksiyonlar listelenmez; tüm fonksiyonları analiz etmek için doğrulanmış ABI'yi yapıştır.",
+      "errorInvalidAddress": "Geçerli bir kontrat adresi gir (0x ve ardından 40 hex basamak).",
+      "errorRpcUrl": "RPC URL'si https:// veya http:// ile başlamalı",
+      "errorNoCode": "Bu RPC'nin zincirinde bu adreste kontrat kodu yok.",
+      "errorRpcFailed": "RPC isteği başarısız oldu: {message}",
+      "errorInvalidAbi": "ABI, ABI girdilerinden oluşan bir JSON dizisi olmalı.",
+      "onChainState": "Zincir Üstü Durum",
+      "proxyLabel": "Proxy",
+      "notAProxy": "Proxy değil",
+      "implementationLabel": "Implementasyon",
+      "proxyAdminLabel": "Proxy admini",
+      "ownerLabel": "Sahip",
+      "pendingOwnerLabel": "Bekleyen sahip",
+      "defaultAdminLabel": "Varsayılan admin",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, other {# üye}}",
+      "detectedFunctions": "Bytecode'da bulunan erişim kontrolü fonksiyonları",
+      "noKnownFunctions": "Bytecode'da bilinen erişim kontrolü fonksiyonlarından hiçbiri bulunamadı."
     },
     "address-checksum": {
       "addressLabel": "Ethereum Adresi",
@@ -2571,14 +2589,34 @@
       "dayMonth": "gün (ay)",
       "month": "ay",
       "dayWeek": "gün (hafta)",
-      "nextRuns": "Sonraki 5 Çalışma Zamanı",
+      "nextRuns": "Sonraki 5 Çalışma Zamanı (UTC)",
       "commonExpressions": "Yaygın Cron İfadeleri",
       "quickReference": "Hızlı Referans",
       "anyValue": "herhangi bir değer",
       "listSeparator": "değer listesi ayırıcısı",
       "rangeOfValues": "değer aralığı",
       "stepValues": "adım değerleri",
-      "dayOfWeekNote": "Haftanın günü: 0 = Pazar, 1 = Pazartesi, ..., 6 = Cumartesi"
+      "dayOfWeekNote": "Haftanın günü: 0 = Pazar, 1 = Pazartesi, ..., 6 = Cumartesi",
+      "descMidnightDaily": "Her gün gece yarısı",
+      "descHourlyStart": "Her saatin başında",
+      "descEveryMinute": "Her dakika",
+      "descEveryNMinutes": "Her {step} dakikada bir",
+      "partEveryNMinutes": "her {step} dakikada bir",
+      "partAtMinute": "{minute}. dakikada",
+      "partEveryNHours": "her {step} saatte bir",
+      "partAtHour": "{hour}. saatte",
+      "partOnDayOfMonth": "ayın {day}. gününde",
+      "partInMonth": "{month} ayında",
+      "partInMonthNum": "{month}. ayda",
+      "partInMonths": "{months} aylarında",
+      "partOnDay": "{day} günü",
+      "partOnDayOfWeek": "haftanın {day}. gününde",
+      "partOnWeekdays": "hafta içi {days} günlerinde",
+      "descFallback": "Programa göre çalışır",
+      "errorFieldCount": "Bir crontab zamanlaması tam olarak 5 alandan (dakika saat ayın-günü ay haftanın-günü) oluşur ya da @daily gibi bir makrodur.",
+      "errorInvalid": "Geçersiz cron ifadesi",
+      "fullerToolText": "Daha fazla çalışma zamanı, saniye alanı ya da tam alan referansı mı lazım?",
+      "fullerToolLink": "Cron İfade Ayrıştırıcı'yı aç"
     },
     "css-formatter": {
       "format": "Biçimlendir",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "Zaman Dağılımı"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "Güvenlik Uyarısı:",
-      "securityWarningText": "Özel anahtarınızı asla paylaşmayın. Bu araç EIP-2612 permit yapısını gösterir. Üretim kullanımı için permit'leri istemci tarafında imzalamak üzere bir cüzdanla (MetaMask, WalletConnect) entegre edin.",
       "ownerAddressLabel": "Sahip Adresi",
       "spenderAddressLabel": "Harcayan Adresi",
-      "tokenAmountLabel": "Token Miktarı (wei/ham birim cinsinden)",
-      "tokenAddressLabel": "Token Kontrat Adresi",
+      "tokenAmountLabel": "Değer (ham birim)",
+      "tokenAddressLabel": "Token Kontrat Adresi (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
-      "deadlineLabel": "Son Tarih (isteğe bağlı - varsayılan şimdiden 24 saat sonra)",
+      "deadlineLabel": "Son Tarih (Unix saniye)",
       "nonceLabel": "Nonce",
-      "nonceHelp": "İlk permit için genellikle 0. Mevcut nonce için kontratı sorgulayın.",
-      "privateKeyLabel": "Özel Anahtar (İsteğe Bağlı - Önerilmez)",
-      "privateKeyPlaceholder": "Demo modu için boş bırakın",
-      "generateButton": "Permit Yapısını Oluştur",
+      "nonceHelp": "Token'dan nonces(owner) değerini oku. Her permit mevcut nonce'u yalnızca bir kez kullanır.",
+      "generateButton": "Typed Data ve Digest Oluştur",
       "resetButton": "Sıfırla",
-      "errorRequiredFields": "Lütfen tüm gerekli alanları doldurun",
-      "errorInvalidOwner": "Geçersiz sahip adresi formatı",
-      "errorInvalidSpender": "Geçersiz harcayan adresi formatı",
-      "errorInvalidToken": "Geçersiz token adresi formatı",
-      "errorPrivateKeySigning": "Özel anahtarla imza oluşturmak bir cüzdan bağlantısı gerektirir. Permit yapısını anlamak için bu aracı kullanın.",
       "errorGenerateFailed": "Permit oluşturulamadı",
-      "domainLabel": "EIP-712 Domain",
-      "messageLabel": "EIP-712 Mesaj",
-      "signatureHeading": "Permit İmzası (Örnek)",
-      "signatureDeadlineLabel": "Son Tarih",
-      "permitCallInfo": "Bu değerler, ERC-20 kontratındaki permit() fonksiyonunu çağırmak için kullanılabilir:"
+      "intro": "Bu araç asla özel anahtar istemez. Sahibin imzaladığı EIP-2612 typed data'sını ve EIP-712 digest'ini birebir oluşturur. Bunu bir cüzdanda (eth_signTypedData_v4) ya da viem ile imzala, ardından v, r ve s değerlerini permit()'e ver.",
+      "loadExample": "USDC Örneğini Yükle",
+      "tokenNameLabel": "Token Adı",
+      "tokenNameHelp": "Token'ın name() (veya eip712Domain()) çağrısından döndürdüğü değerin birebir aynısı; büyük/küçük harfler ve boşluklar dahil.",
+      "versionLabel": "Sürüm",
+      "versionHelp": "version() veya eip712Domain() (EIP-5267) üzerinden okunur. OpenZeppelin ERC20Permit token'larının çoğu \"1\", USDC ise \"2\" kullanır.",
+      "tokenAmountHelp": "Token'ın en küçük birimi cinsinden: 1 USDC = 1000000 (6 ondalık), 18 ondalıklı 1 token = 1000000000000000000.",
+      "deadlineHelp": "permit() bu zamandan sonra revert eder. 2^256 - 1 süresiz demektir.",
+      "deadlineIn24h": "Şu andan 24 saat sonrasına ayarla",
+      "errorEmpty": "{field} alanı zorunlu.",
+      "errorAddress": "{field}: geçerli bir adres gir (0x ve ardından 40 hex basamak; büyük/küçük harf karışıksa checksum doğru olmalı).",
+      "errorUint256": "{field}: 0 ile 2^256 - 1 arasında bir tam sayı gir.",
+      "errorChainId": "{field}: pozitif bir tam sayı gir, örneğin Ethereum için 1.",
+      "digestLabel": "EIP-712 Digest (sahibin imzaladığı değer)",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash). Bu typed data'yı imzalayan bir cüzdan aslında bu değeri imzalar.",
+      "domainSeparatorLabel": "Domain Separator",
+      "domainSeparatorHelp": "Token'ın DOMAIN_SEPARATOR() değerine eşit olmalı. Eşit değilse ad, sürüm, chain ID veya adres yanlıştır.",
+      "structHashLabel": "Permit Struct Hash'i",
+      "typedDataLabel": "Typed Data (eth_signTypedData_v4 JSON)",
+      "signSnippetLabel": "Cüzdanla İmzala ve Gönder (viem)"
     },
     "escape-unescape": {
       "inputLabel": "Giriş Metni",
@@ -4097,6 +4141,7 @@
       "generators": "online oluşturucu, ücretsiz oluşturucu",
       "web3": "ethereum aracı, web3 geliştirici aracı, blockchain aracı",
       "utilities": "geliştirici aracı, online yardımcı"
-    }
+    },
+    "closingNetwork": "Kayıt gerektirmeyen, canlı veri için yalnızca gerekli salt okunur istekleri gönderen ücretsiz online araç."
   }
 }

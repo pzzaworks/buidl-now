@@ -2,15 +2,18 @@ import { describe, expect, it } from "vitest";
 import { locales, defaultLocale } from "@/i18n/locales";
 import { tools } from "@/lib/tools-list";
 import { toolSeo } from "@/lib/tool-seo";
-import { buildLocalizedToolSeo, buildToolSeoDescription, truncateAtBoundary } from "@/lib/seo";
+import { buildLocalizedToolSeo, buildToolSeoDescription, isNetworkTool, truncateAtBoundary } from "@/lib/seo";
+import { web3NetworkUse } from "@/lib/web3-hub";
 
 interface SeoCatalog {
   qualifiers: Record<string, { primary: string; fallback: string }>;
   closing: string;
+  closingNetwork: string;
   keywordAngles: Record<string, string>;
 }
 
 interface Catalog {
+  metadata: { description: string };
   seo: SeoCatalog;
   toolMeta?: Record<string, { name?: string; description?: string } | undefined>;
 }
@@ -48,10 +51,10 @@ function describeTool(locale: string, id: string): { description: string; closin
     description: meta?.description ?? tool.description,
     qualifierPrimary: seo.qualifiers[tool.category].primary,
     qualifierFallback: seo.qualifiers[tool.category].fallback,
-    closing: seo.closing,
+    closing: isNetworkTool(id) ? seo.closingNetwork : seo.closing,
     keywordAngles: seo.keywordAngles[tool.category],
   });
-  return { description, closing: seo.closing };
+  return { description, closing: isNetworkTool(id) ? seo.closingNetwork : seo.closing };
 }
 
 describe("tool meta descriptions", () => {
@@ -96,6 +99,40 @@ describe("tool meta descriptions", () => {
         expect(describeTool(locale, tool.id).description).not.toMatch(/(^|[\s:])\p{Ll}\p{Lu}{2,}/u);
       }
     }
+  });
+});
+
+describe("network tools", () => {
+  const networkIds = tools.map((tool) => tool.id).filter(isNetworkTool);
+
+  it("are the tools the /web3 hub lists as making network requests", () => {
+    expect([...networkIds].sort()).toEqual(web3NetworkUse.map((entry) => entry.id).sort());
+  });
+
+  it("never get the in-browser, no-data-leaves closing", () => {
+    for (const locale of locales) {
+      const inBrowserClosing = collapse(catalogs[locale].seo.closing).replace(/[.。]+$/, "");
+      for (const id of networkIds) {
+        const { description } = describeTool(locale, id);
+        expect(description).not.toContain(inBrowserClosing);
+        if (locale === defaultLocale) {
+          expect(description).not.toMatch(/browser|leav|never leaves|private/i);
+        }
+      }
+    }
+  });
+});
+
+describe("site meta description", () => {
+  it("fits 160 characters with the tool count filled in, in every locale", () => {
+    for (const locale of locales) {
+      const description = catalogs[locale].metadata.description.replace("{count}", String(tools.length));
+      expect(description.length, locale).toBeLessThanOrEqual(maximumMetaDescriptionLength);
+    }
+  });
+
+  it("does not claim that everything runs in the browser", () => {
+    expect(catalogs.en.metadata.description).not.toMatch(/everything|all tools/i);
   });
 });
 

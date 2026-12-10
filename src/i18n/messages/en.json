@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Free Developer & Web3 Tools Online",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "{count} free online developer and web3 tools to convert, encode, decode, hash, format, and validate data. Everything runs in your browser, no signup or installs.",
+    "description": "{count} free online developer and web3 tools to convert, encode, decode, hash, format, and validate data. Most run in your browser, no signup or installs.",
     "ogImageAlt": "Buidl Now! - Developer Tools",
     "keywords": "free developer tools, online developer tools, web3 tools, online tools, ethereum developer tools, converter tools, encoder decoder, hash generator, json formatter, code beautifier, browser tools no signup, developer utilities"
   },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "ERC20 Permit Generator",
-      "description": "Generate EIP-2612 permit signatures for gasless approvals",
+      "description": "Build EIP-2612 permit typed data and its EIP-712 digest",
       "story": [
         {
           "title": "What is EIP-2612 Permit?",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "Sample Cases",
-          "body": "Covers USDC Permit on Ethereum, DAI Permit - Polygon Network, and Custom Token Permit - Arbitrum so you can compare common inputs and outputs quickly."
+          "body": "Covers USDC on Ethereum (version 2) with its on-chain domain separator, an unlimited approval to Permit2, and how the signature reaches permit(), so you can compare inputs and outputs quickly."
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "Decoded Values"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "Fetching ABI from address requires an Etherscan API key. Please use direct ABI input mode.",
       "errorAddressRpc": "Please provide contract address and RPC URL",
       "errorProvideAbi": "Please provide contract ABI",
       "errorGeneric": "An error occurred",
@@ -2108,7 +2107,6 @@
       "directAbi": "Direct ABI",
       "contractAddress": "Contract Address",
       "contractAbiJson": "Contract ABI (JSON)",
-      "rpcUrlEtherscan": "RPC URL (with Etherscan API)",
       "analyzing": "Analyzing...",
       "analyzeAccessControl": "Analyze Access Control",
       "reset": "Reset",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "Roles and Functions",
       "protectedFunctions": "Protected Functions:",
       "stateChangingFunctions": "State-Changing Functions",
-      "verifyAccessControl": "Verify these functions have proper access control modifiers"
+      "verifyAccessControl": "Verify these functions have proper access control modifiers",
+      "rpcUrlLabel": "RPC URL",
+      "rpcNote": "Defaults to a public Ethereum mainnet RPC. Paste another chain's RPC URL to inspect a contract there. Your browser sends read-only requests directly to this URL.",
+      "addressModeNote": "No ABI or API key needed: the tool looks for known access control functions in the deployed bytecode (the implementation's, behind a proxy) and reads the owner, admins and role members on-chain. Functions with other names are not listed; paste the verified ABI to analyze every function.",
+      "errorInvalidAddress": "Enter a valid contract address (0x followed by 40 hex digits).",
+      "errorRpcUrl": "The RPC URL must start with https:// or http://",
+      "errorNoCode": "No contract code at this address on this RPC's chain.",
+      "errorRpcFailed": "The RPC request failed: {message}",
+      "errorInvalidAbi": "The ABI must be a JSON array of ABI entries.",
+      "onChainState": "On-Chain State",
+      "proxyLabel": "Proxy",
+      "notAProxy": "Not a proxy",
+      "implementationLabel": "Implementation",
+      "proxyAdminLabel": "Proxy admin",
+      "ownerLabel": "Owner",
+      "pendingOwnerLabel": "Pending owner",
+      "defaultAdminLabel": "Default admin",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, one {# member} other {# members}}",
+      "detectedFunctions": "Access control functions found in the bytecode",
+      "noKnownFunctions": "None of the known access control functions was found in the bytecode."
     },
     "address-checksum": {
       "addressLabel": "Ethereum Address",
@@ -2571,14 +2589,34 @@
       "dayMonth": "day (month)",
       "month": "month",
       "dayWeek": "day (week)",
-      "nextRuns": "Next 5 Execution Times",
+      "nextRuns": "Next 5 Execution Times (UTC)",
       "commonExpressions": "Common Cron Expressions",
       "quickReference": "Quick Reference",
       "anyValue": "any value",
       "listSeparator": "value list separator",
       "rangeOfValues": "range of values",
       "stepValues": "step values",
-      "dayOfWeekNote": "Day of week: 0 = Sunday, 1 = Monday, ..., 6 = Saturday"
+      "dayOfWeekNote": "Day of week: 0 = Sunday, 1 = Monday, ..., 6 = Saturday",
+      "descMidnightDaily": "At midnight every day",
+      "descHourlyStart": "At the start of every hour",
+      "descEveryMinute": "Every minute",
+      "descEveryNMinutes": "Every {step} minutes",
+      "partEveryNMinutes": "every {step} minutes",
+      "partAtMinute": "at minute {minute}",
+      "partEveryNHours": "every {step} hours",
+      "partAtHour": "at hour {hour}",
+      "partOnDayOfMonth": "on day {day} of the month",
+      "partInMonth": "in {month}",
+      "partInMonthNum": "in month {month}",
+      "partInMonths": "in months {months}",
+      "partOnDay": "on {day}",
+      "partOnDayOfWeek": "on day {day} of the week",
+      "partOnWeekdays": "on weekdays {days}",
+      "descFallback": "Runs according to schedule",
+      "errorFieldCount": "A crontab schedule has exactly 5 fields (minute hour day-of-month month day-of-week) or is a macro such as @daily.",
+      "errorInvalid": "Invalid cron expression",
+      "fullerToolText": "Need more run times, a seconds field or the full field reference?",
+      "fullerToolLink": "Open the Cron Expression Parser"
     },
     "css-formatter": {
       "format": "Format",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "Time Breakdown"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "Security Warning:",
-      "securityWarningText": "Never share your private key. This tool demonstrates the EIP-2612 permit structure. For production use, integrate with a wallet (MetaMask, WalletConnect) to sign permits client-side.",
       "ownerAddressLabel": "Owner Address",
       "spenderAddressLabel": "Spender Address",
-      "tokenAmountLabel": "Token Amount (in wei/raw units)",
-      "tokenAddressLabel": "Token Contract Address",
+      "tokenAmountLabel": "Value (raw units)",
+      "tokenAddressLabel": "Token Contract Address (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
-      "deadlineLabel": "Deadline (optional - defaults to 24h from now)",
+      "deadlineLabel": "Deadline (Unix seconds)",
       "nonceLabel": "Nonce",
-      "nonceHelp": "Usually 0 for the first permit. Query the contract for the current nonce.",
-      "privateKeyLabel": "Private Key (Optional - Not Recommended)",
-      "privateKeyPlaceholder": "Leave empty for demo mode",
-      "generateButton": "Generate Permit Structure",
+      "nonceHelp": "Read nonces(owner) from the token. Each permit uses the current nonce once.",
+      "generateButton": "Build Typed Data and Digest",
       "resetButton": "Reset",
-      "errorRequiredFields": "Please fill in all required fields",
-      "errorInvalidOwner": "Invalid owner address format",
-      "errorInvalidSpender": "Invalid spender address format",
-      "errorInvalidToken": "Invalid token address format",
-      "errorPrivateKeySigning": "Signature generation with private key requires a wallet connection. Use this tool to understand the permit structure.",
       "errorGenerateFailed": "Failed to generate permit",
-      "domainLabel": "EIP-712 Domain",
-      "messageLabel": "EIP-712 Message",
-      "signatureHeading": "Permit Signature (Example)",
-      "signatureDeadlineLabel": "Deadline",
-      "permitCallInfo": "These values can be used to call the permit() function on the ERC-20 contract:"
+      "intro": "This tool never asks for a private key. It builds the exact EIP-2612 typed data and the EIP-712 digest the owner signs. Sign it in a wallet (eth_signTypedData_v4) or with viem, then pass v, r and s to permit().",
+      "loadExample": "Load USDC example",
+      "tokenNameLabel": "Token Name",
+      "tokenNameHelp": "Exactly what the token returns from name() (or eip712Domain()), including case and spaces.",
+      "versionLabel": "Version",
+      "versionHelp": "From version() or eip712Domain() (EIP-5267). Most OpenZeppelin ERC20Permit tokens use \"1\"; USDC uses \"2\".",
+      "tokenAmountHelp": "In the token's smallest unit: 1 USDC is 1000000 (6 decimals), 1 token with 18 decimals is 1000000000000000000.",
+      "deadlineHelp": "permit() reverts after this time. 2^256 - 1 means no expiry.",
+      "deadlineIn24h": "Set to 24 hours from now",
+      "errorEmpty": "{field} is required.",
+      "errorAddress": "{field}: enter a valid address (0x followed by 40 hex digits, with a correct checksum if mixed case).",
+      "errorUint256": "{field}: enter a whole number from 0 to 2^256 - 1.",
+      "errorChainId": "{field}: enter a positive whole number, such as 1 for Ethereum.",
+      "digestLabel": "EIP-712 Digest (what the owner signs)",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash). A wallet signing this typed data signs this value.",
+      "domainSeparatorLabel": "Domain Separator",
+      "domainSeparatorHelp": "Should equal the token's DOMAIN_SEPARATOR(). If it does not, the name, version, chain ID or address is wrong.",
+      "structHashLabel": "Permit Struct Hash",
+      "typedDataLabel": "Typed Data (eth_signTypedData_v4 JSON)",
+      "signSnippetLabel": "Sign with a Wallet and Submit (viem)"
     },
     "escape-unescape": {
       "inputLabel": "Input Text",
@@ -4097,6 +4141,7 @@
       "generators": "online generator, free generator",
       "web3": "ethereum tool, web3 developer tool, blockchain tool",
       "utilities": "developer tool, online utility"
-    }
+    },
+    "closingNetwork": "Free online tool with no signup that only sends the read-only requests needed to fetch live data."
   }
 }

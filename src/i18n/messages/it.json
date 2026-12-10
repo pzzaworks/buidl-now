@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Strumenti gratuiti per sviluppatori e Web3",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "{count} strumenti gratuiti per sviluppatori e Web3: converti, codifica, decodifica, genera hash, formatta e valida dati. Tutto nel browser, senza registrazione.",
+    "description": "{count} strumenti gratuiti per sviluppatori e Web3: converti, codifica, decodifica, genera hash, formatta e valida dati. Perlopiù nel browser, senza registrazione.",
     "ogImageAlt": "Buidl Now! - Strumenti per sviluppatori",
     "keywords": "strumenti gratuiti per sviluppatori, strumenti online per sviluppatori, strumenti web3, strumenti online, strumenti sviluppatori ethereum, strumenti di conversione, encoder decoder, generatore di hash, formattatore json, abbellitore di codice, strumenti browser senza registrazione, utility per sviluppatori"
   },
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "Come funziona?",
-          "body": "Per i mapping, lo slot di storage viene calcolato come: keccak256(key . slot) Dove key è la chiave del mapping (riempita fino a 32 byte) e slot è il numero dello slot di base del mapping. // Esempio: calcola lo slot per balances[user] con…"
+          "body": "Per un mapping allo slot p, il valore della chiave k si trova in keccak256(h(k) . p): le chiavi di tipo valore vengono riempite fino a 32 byte, le chiavi string e bytes vengono usate senza padding. Un array dinamico allo slot p memorizza la sua lunghezza in p e i suoi elementi a partire da keccak256(p)."
         },
         {
           "title": "Casi di esempio",
-          "body": "Copre il mapping dei saldi ERC-20, il mapping dei proprietari NFT (chiave uint256) e un mapping annidato, così puoi confrontare rapidamente input e output comuni."
+          "body": "Copre un mapping dei saldi ERC-20, un mapping annidato e un elemento di un array dinamico, così puoi confrontare rapidamente input e output comuni."
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "Casi di esempio",
-          "body": "Copre Permit ERC-20, meta-transazione e ordine NFT (stile OpenSea), così puoi confrontare rapidamente input e output comuni."
+          "body": "Copre l'esempio Ether Mail della specifica EIP-712, con il domain separator e il digest attesi per verificare lo strumento."
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "Processo di rilevamento Questo strumento controlla i contratti proxy: leggendo gli slot di storage standard definiti in EIP-1967 ed EIP-1822 Tentando di chiamare la funzione implementation() per i proxy personalizzati Verificando i pattern di beacon proxy E…"
         },
         {
-          "title": "Caso di esempio",
-          "body": "Copre l'Aave V3 Pool, così puoi confrontare rapidamente input e output comuni."
+          "title": "Pattern supportati",
+          "body": "Rileva i proxy minimali ERC-1167, i proxy EIP-1967 (trasparenti e UUPS), i beacon proxy EIP-1967, i proxy legacy EIP-1822 e i proxy personalizzati con una funzione implementation()."
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "Casi di esempio",
-          "body": "Copre un contratto vuoto minimale, l'uso del bytecode completo e la ricerca di un vanity address, così puoi confrontare rapidamente input e output comuni."
+          "body": "Copre gli esempi 0, 2 (salt diverso da zero) e 4 (salt in stile decimale) di EIP-1014, così puoi verificare lo strumento con i vettori di test della specifica."
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "Casi di esempio",
-          "body": "Copre il messaggio require - saldo insufficiente, il codice di panic 0x11 - overflow aritmetico e l'errore personalizzato - InsufficientLiquidity, così puoi confrontare rapidamente input e output comuni."
+          "body": "Copre l'esempio di Error(string) dalla documentazione di Solidity (\"Not enough Ether provided.\") e il codice Panic 0x11 (overflow aritmetico), così puoi confrontare rapidamente input e output."
         }
       ]
     },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "Generatore di permit ERC-20",
-      "description": "Genera firme permit EIP-2612 per approvazioni senza gas",
+      "description": "Genera i dati tipizzati di un permit EIP-2612 e il relativo digest EIP-712",
       "story": [
         {
           "title": "Cos'è il Permit EIP-2612?",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "Casi di esempio",
-          "body": "Copre il Permit USDC su Ethereum, il Permit DAI sulla rete Polygon e il Permit di un token personalizzato su Arbitrum, così puoi confrontare rapidamente input e output comuni."
+          "body": "Copre USDC su Ethereum (versione 2) con il suo domain separator on-chain, un'approvazione illimitata a Permit2 e il modo in cui la firma arriva a permit(), così puoi confrontare rapidamente input e output."
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "Valori decodificati"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "Il recupero dell'ABI dall'indirizzo richiede una chiave API Etherscan. Usa la modalità di inserimento diretto dell'ABI.",
       "errorAddressRpc": "Fornisci l'indirizzo del contratto e l'URL RPC",
       "errorProvideAbi": "Fornisci l'ABI del contratto",
       "errorGeneric": "Si è verificato un errore",
@@ -2108,7 +2107,6 @@
       "directAbi": "ABI diretto",
       "contractAddress": "Indirizzo del contratto",
       "contractAbiJson": "ABI del contratto (JSON)",
-      "rpcUrlEtherscan": "URL RPC (con API Etherscan)",
       "analyzing": "Analisi in corso...",
       "analyzeAccessControl": "Analizza il controllo di accesso",
       "reset": "Reimposta",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "Ruoli e funzioni",
       "protectedFunctions": "Funzioni protette:",
       "stateChangingFunctions": "Funzioni che modificano lo stato",
-      "verifyAccessControl": "Verifica che queste funzioni abbiano modificatori di controllo di accesso adeguati"
+      "verifyAccessControl": "Verifica che queste funzioni abbiano modificatori di controllo di accesso adeguati",
+      "rpcUrlLabel": "URL RPC",
+      "rpcNote": "Per impostazione predefinita usa un RPC pubblico di Ethereum mainnet. Incolla l'URL RPC di un'altra chain per ispezionare un contratto lì. Il tuo browser invia richieste di sola lettura direttamente a questo URL.",
+      "addressModeNote": "Non servono ABI né chiave API: lo strumento cerca le funzioni di controllo di accesso note nel bytecode deployato (quello dell'implementazione, se dietro un proxy) e legge on-chain proprietario, admin e membri dei ruoli. Le funzioni con altri nomi non vengono elencate; incolla l'ABI verificato per analizzare tutte le funzioni.",
+      "errorInvalidAddress": "Inserisci un indirizzo di contratto valido (0x seguito da 40 cifre esadecimali).",
+      "errorRpcUrl": "L'URL RPC deve iniziare con https:// o http://",
+      "errorNoCode": "Nessun codice di contratto a questo indirizzo sulla chain di questo RPC.",
+      "errorRpcFailed": "La richiesta RPC non è riuscita: {message}",
+      "errorInvalidAbi": "L'ABI deve essere un array JSON di voci ABI.",
+      "onChainState": "Stato on-chain",
+      "proxyLabel": "Proxy",
+      "notAProxy": "Non è un proxy",
+      "implementationLabel": "Implementazione",
+      "proxyAdminLabel": "Admin del proxy",
+      "ownerLabel": "Proprietario",
+      "pendingOwnerLabel": "Proprietario in attesa",
+      "defaultAdminLabel": "Admin predefinito",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, one {# membro} other {# membri}}",
+      "detectedFunctions": "Funzioni di controllo di accesso trovate nel bytecode",
+      "noKnownFunctions": "Nel bytecode non è stata trovata nessuna delle funzioni di controllo di accesso note."
     },
     "address-checksum": {
       "addressLabel": "Indirizzo Ethereum",
@@ -2571,14 +2589,34 @@
       "dayMonth": "giorno (mese)",
       "month": "mese",
       "dayWeek": "giorno (settimana)",
-      "nextRuns": "Prossimi 5 orari di esecuzione",
+      "nextRuns": "Prossimi 5 orari di esecuzione (UTC)",
       "commonExpressions": "Espressioni cron comuni",
       "quickReference": "Riferimento rapido",
       "anyValue": "qualsiasi valore",
       "listSeparator": "separatore di elenco di valori",
       "rangeOfValues": "intervallo di valori",
       "stepValues": "valori con passo",
-      "dayOfWeekNote": "Giorno della settimana: 0 = Domenica, 1 = Lunedì, ..., 6 = Sabato"
+      "dayOfWeekNote": "Giorno della settimana: 0 = Domenica, 1 = Lunedì, ..., 6 = Sabato",
+      "descMidnightDaily": "A mezzanotte ogni giorno",
+      "descHourlyStart": "All'inizio di ogni ora",
+      "descEveryMinute": "Ogni minuto",
+      "descEveryNMinutes": "Ogni {step} minuti",
+      "partEveryNMinutes": "ogni {step} minuti",
+      "partAtMinute": "al minuto {minute}",
+      "partEveryNHours": "ogni {step} ore",
+      "partAtHour": "all'ora {hour}",
+      "partOnDayOfMonth": "il giorno {day} del mese",
+      "partInMonth": "in {month}",
+      "partInMonthNum": "nel mese {month}",
+      "partInMonths": "nei mesi {months}",
+      "partOnDay": "di {day}",
+      "partOnDayOfWeek": "il giorno {day} della settimana",
+      "partOnWeekdays": "nei giorni feriali {days}",
+      "descFallback": "Viene eseguito secondo la pianificazione",
+      "errorFieldCount": "Una pianificazione crontab ha esattamente 5 campi (minuto ora giorno-del-mese mese giorno-della-settimana) oppure è una macro come @daily.",
+      "errorInvalid": "Espressione cron non valida",
+      "fullerToolText": "Ti servono più orari di esecuzione, un campo per i secondi o il riferimento completo dei campi?",
+      "fullerToolLink": "Apri il Parser di espressioni CRON"
     },
     "css-formatter": {
       "format": "Formatta",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "Dettaglio del tempo"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "Avviso di sicurezza:",
-      "securityWarningText": "Non condividere mai la tua chiave privata. Questo strumento mostra la struttura del permit EIP-2612. Per un uso in produzione, integra con un wallet (MetaMask, WalletConnect) per firmare i permit lato client.",
       "ownerAddressLabel": "Indirizzo del proprietario",
       "spenderAddressLabel": "Indirizzo dello spender",
-      "tokenAmountLabel": "Quantità di token (in wei/unità raw)",
-      "tokenAddressLabel": "Indirizzo del contratto del token",
+      "tokenAmountLabel": "Valore (unità raw)",
+      "tokenAddressLabel": "Indirizzo del contratto del token (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
-      "deadlineLabel": "Scadenza (opzionale - predefinita a 24h da adesso)",
+      "deadlineLabel": "Scadenza (secondi Unix)",
       "nonceLabel": "Nonce",
-      "nonceHelp": "Di solito 0 per il primo permit. Interroga il contratto per il nonce attuale.",
-      "privateKeyLabel": "Chiave privata (opzionale - sconsigliata)",
-      "privateKeyPlaceholder": "Lascia vuoto per la modalità demo",
-      "generateButton": "Genera struttura del permit",
+      "nonceHelp": "Leggi nonces(owner) dal token. Ogni permit usa il nonce attuale una sola volta.",
+      "generateButton": "Genera dati tipizzati e digest",
       "resetButton": "Reimposta",
-      "errorRequiredFields": "Compila tutti i campi obbligatori",
-      "errorInvalidOwner": "Formato dell'indirizzo del proprietario non valido",
-      "errorInvalidSpender": "Formato dell'indirizzo dello spender non valido",
-      "errorInvalidToken": "Formato dell'indirizzo del token non valido",
-      "errorPrivateKeySigning": "La generazione della firma con chiave privata richiede la connessione a un wallet. Usa questo strumento per comprendere la struttura del permit.",
       "errorGenerateFailed": "Impossibile generare il permit",
-      "domainLabel": "Domain EIP-712",
-      "messageLabel": "Message EIP-712",
-      "signatureHeading": "Firma del permit (esempio)",
-      "signatureDeadlineLabel": "Scadenza",
-      "permitCallInfo": "Questi valori possono essere usati per chiamare la funzione permit() sul contratto ERC-20:"
+      "intro": "Questo strumento non chiede mai una chiave privata. Costruisce esattamente i dati tipizzati EIP-2612 e il digest EIP-712 che il proprietario firma. Firmali in un wallet (eth_signTypedData_v4) o con viem, poi passa v, r e s a permit().",
+      "loadExample": "Carica l'esempio USDC",
+      "tokenNameLabel": "Nome del token",
+      "tokenNameHelp": "Esattamente ciò che il token restituisce da name() (o eip712Domain()), maiuscole e spazi inclusi.",
+      "versionLabel": "Versione",
+      "versionHelp": "Da version() o eip712Domain() (EIP-5267). La maggior parte dei token ERC20Permit di OpenZeppelin usa \"1\"; USDC usa \"2\".",
+      "tokenAmountHelp": "Nell'unità più piccola del token: 1 USDC è 1000000 (6 decimali), 1 token con 18 decimali è 1000000000000000000.",
+      "deadlineHelp": "Dopo questo momento permit() va in revert. 2^256 - 1 significa nessuna scadenza.",
+      "deadlineIn24h": "Imposta a 24 ore da adesso",
+      "errorEmpty": "Il campo {field} è obbligatorio.",
+      "errorAddress": "{field}: inserisci un indirizzo valido (0x seguito da 40 cifre esadecimali, con checksum corretto se usa maiuscole e minuscole).",
+      "errorUint256": "{field}: inserisci un numero intero da 0 a 2^256 - 1.",
+      "errorChainId": "{field}: inserisci un numero intero positivo, ad esempio 1 per Ethereum.",
+      "digestLabel": "Digest EIP-712 (ciò che firma il proprietario)",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash). Un wallet che firma questi dati tipizzati firma questo valore.",
+      "domainSeparatorLabel": "Domain separator",
+      "domainSeparatorHelp": "Dovrebbe coincidere con il DOMAIN_SEPARATOR() del token. In caso contrario, il nome, la versione, il chain ID o l'indirizzo sono errati.",
+      "structHashLabel": "Struct hash del Permit",
+      "typedDataLabel": "Dati tipizzati (JSON eth_signTypedData_v4)",
+      "signSnippetLabel": "Firma con un wallet e invia (viem)"
     },
     "escape-unescape": {
       "inputLabel": "Testo di input",
@@ -4097,6 +4141,7 @@
       "generators": "generatore online, generatore gratuito",
       "web3": "strumento ethereum, strumento per sviluppatori web3, strumento blockchain",
       "utilities": "strumento per sviluppatori, utility online"
-    }
+    },
+    "closingNetwork": "Strumento gratuito e senza registrazione che invia solo le richieste di lettura necessarie per i dati in tempo reale."
   }
 }

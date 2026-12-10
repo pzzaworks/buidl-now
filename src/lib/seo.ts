@@ -164,6 +164,48 @@ export function truncateAtBoundary(value: string, maxLength: number): string {
   return endSentence(clean.replace(/[.,;:!?-]+$/g, ""));
 }
 
+// Tools that send network requests (to an RPC URL, a URL the visitor gives, or a
+// Buidl Now! server route), so the "runs in your browser, no data leaves your
+// device" closing would be false for them. Kept in step with web3NetworkUse in
+// src/lib/web3-hub.ts (checked by a test).
+const networkToolIds: ReadonlySet<string> = new Set([
+  "proxy-implementation-checker",
+  "revert-reason-decoder",
+  "trace-visualizer",
+  "bytecode-differ",
+  "nft-metadata-validator",
+  "ens-resolver",
+  "access-control-visualizer",
+]);
+
+/** Whether a tool makes network requests (its meta description must not claim otherwise). */
+export function isNetworkTool(toolId: string): boolean {
+  return networkToolIds.has(toolId);
+}
+
+// Click-through closings of the English tool meta descriptions, longest first.
+// In-browser tools:
+const localClosings = [
+  "Free online tool that runs in your browser with no signup and no data leaving your device.",
+  "Free online tool that runs entirely in your browser, no signup and no upload required.",
+  "100% free, runs in your browser, no signup or installs and your data never leaves the page.",
+  "Free, fast, and private, running fully in your browser with no signup required.",
+  "Free online developer tool, runs in your browser with no signup.",
+  "Free, fast, and runs entirely in your browser, no signup required.",
+  "Free and runs in your browser, no signup required.",
+  "Free, in-browser, no signup.",
+  "Free online developer tool.",
+];
+
+// Tools that read live data over the network: no claim that nothing leaves the device.
+const networkClosings = [
+  "Free online tool with no signup; it only sends the read-only requests needed to fetch live data.",
+  "Free with no signup; it only sends read-only requests for the live data it shows.",
+  "Free, no signup, read-only requests for live data.",
+  "Free, no signup required.",
+  "Free online developer tool.",
+];
+
 export function buildToolSeoDescription(
   tool: Tool,
   preferredDescription?: string,
@@ -182,22 +224,12 @@ export function buildToolSeoDescription(
   // "Transform and analyze text:" would make dozens of snippets start alike.
   const intent = baseDescription;
 
-  // Click-through angle: free, in-browser, no signup. Choose the closing that
+  // Click-through angle: free, no signup, in-browser where that is true. Choose the closing that
   // best fills the ideal window without exceeding the max length, so the
   // description is never cut mid-thought.
   // Graduated closings from longest to shortest so a complete closing can
   // always be appended whole without cutting it mid-phrase.
-  const closings = [
-    "Free online tool that runs in your browser with no signup and no data leaving your device.",
-    "Free online tool that runs entirely in your browser, no signup and no upload required.",
-    "100% free, runs in your browser, no signup or installs and your data never leaves the page.",
-    "Free, fast, and private, running fully in your browser with no signup required.",
-    "Free online developer tool, runs in your browser with no signup.",
-    "Free, fast, and runs entirely in your browser, no signup required.",
-    "Free and runs in your browser, no signup required.",
-    "Free, in-browser, no signup.",
-    "Free online developer tool.",
-  ];
+  const closings = isNetworkTool(tool.id) ? networkClosings : localClosings;
 
   const candidates = closings
     .map((closing) => `${intent}. ${closing}`)

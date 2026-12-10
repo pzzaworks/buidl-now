@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "Bezplatné nástroje pre vývojárov a Web3 online",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "{count} bezplatných nástrojov pre vývojárov a Web3 na konverziu, kódovanie, dekódovanie, hashovanie, formátovanie a validáciu dát. V prehliadači, bez registrácie.",
+    "description": "{count} bezplatných nástrojov pre vývojárov a Web3: konverzia, (de)kódovanie, hashovanie, formátovanie a validácia dát. Väčšina beží v prehliadači, bez registrácie.",
     "ogImageAlt": "Buidl Now! - nástroje pre vývojárov",
     "keywords": "bezplatné nástroje pre vývojárov, online nástroje pre vývojárov, web3 nástroje, online nástroje, ethereum nástroje pre vývojárov, konverzné nástroje, encoder decoder, generátor hashov, json formatter, code beautifier, nástroje v prehliadači bez registrácie, utility pre vývojárov"
   },
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "Ako to funguje?",
-          "body": "Pri mapovaniach sa storage slot vypočíta ako: keccak256(key . slot) Kde key je kľúč mapovania (doplnený na 32 bajtov) a slot je číslo základného slotu mapovania. // Príklad: Vypočítať slot pre balances[user] con…"
+          "body": "Pri mapovaní v slote p je hodnota pre kľúč k uložená na keccak256(h(k) . p): kľúče hodnotových typov sa dopĺňajú na 32 bajtov, kľúče typu string a bytes sa použijú bez doplnenia. Dynamické pole v slote p má dĺžku uloženú v p a prvky od keccak256(p)."
         },
         {
           "title": "Ukážkové prípady",
-          "body": "Pokrýva mapovanie zostatkov ERC-20, mapovanie vlastníka NFT (kľúč uint256) a vnorené mapovanie, aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
+          "body": "Pokrýva mapovanie zostatkov ERC-20, vnorené mapovanie a prvok dynamického poľa, aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "Ukážkové prípady",
-          "body": "Pokrýva ERC-20 Permit, meta-transakciu a NFT Order (v štýle OpenSea), aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
+          "body": "Pokrýva príklad Ether Mail zo špecifikácie EIP-712 s očakávaným domain separatorom a digestom, podľa ktorých si môžete nástroj overiť."
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "Proces detekcie Tento nástroj kontroluje proxy kontrakty pomocou: Čítania štandardných storage slotov definovaných v EIP-1967 a EIP-1822 Pokusu zavolať funkciu implementation() pre vlastné proxy Kontroly vzorov beacon proxy E…"
         },
         {
-          "title": "Ukážkový prípad",
-          "body": "Pokrýva Aave V3 Pool, aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
+          "title": "Podporované vzory",
+          "body": "Rozpoznáva minimálne proxy ERC-1167, proxy EIP-1967 (transparentné aj UUPS), beacon proxy EIP-1967, staršie proxy EIP-1822 a vlastné proxy s funkciou implementation()."
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "Ukážkové prípady",
-          "body": "Pokrýva minimálny prázdny kontrakt, použitie plného bytecode a vyhľadávanie vanity adresy, aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
+          "body": "Pokrýva príklad 0, príklad 2 (nenulový salt) a príklad 4 (salt v desiatkovom tvare) z EIP-1014, aby ste mohli nástroj overiť podľa testovacích vektorov zo špecifikácie."
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "Ukážkové prípady",
-          "body": "Pokrýva správu Require - nedostatočný zostatok, panic kód 0x11 - aritmetické pretečenie a vlastnú chybu - InsufficientLiquidity, aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
+          "body": "Pokrýva príklad Error(string) z dokumentácie Solidity (\"Not enough Ether provided.\") a Panic kód 0x11 (aritmetické pretečenie), aby ste mohli rýchlo porovnať vstupy a výstupy."
         }
       ]
     },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "Generátor ERC-20 permit",
-      "description": "Generujte EIP-2612 permit podpisy pre schválenia bez gas",
+      "description": "Zostavte typované dáta permitu EIP-2612 a ich EIP-712 digest",
       "story": [
         {
           "title": "Čo je EIP-2612 Permit?",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "Ukážkové prípady",
-          "body": "Pokrýva USDC Permit na Ethereu, DAI Permit - sieť Polygon a Permit vlastného tokenu - Arbitrum, aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
+          "body": "Pokrýva USDC na Ethereu (verzia 2) s jeho on-chain domain separatorom, neobmedzené schválenie pre Permit2 a to, ako sa podpis dostane do permit(), aby ste mohli rýchlo porovnať vstupy a výstupy."
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "Dekódované hodnoty"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "Načítanie ABI z adresy vyžaduje API kľúč Etherscan. Použite režim priameho zadania ABI.",
       "errorAddressRpc": "Zadajte adresu kontraktu a RPC URL",
       "errorProvideAbi": "Zadajte ABI kontraktu",
       "errorGeneric": "Vyskytla sa chyba",
@@ -2108,7 +2107,6 @@
       "directAbi": "Priame ABI",
       "contractAddress": "Adresa kontraktu",
       "contractAbiJson": "ABI kontraktu (JSON)",
-      "rpcUrlEtherscan": "RPC URL (s Etherscan API)",
       "analyzing": "Analyzuje sa...",
       "analyzeAccessControl": "Analyzovať kontrolu prístupu",
       "reset": "Obnoviť",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "Roly a funkcie",
       "protectedFunctions": "Chránené funkcie:",
       "stateChangingFunctions": "Funkcie meniace stav",
-      "verifyAccessControl": "Overte, že tieto funkcie majú správne modifikátory kontroly prístupu"
+      "verifyAccessControl": "Overte, že tieto funkcie majú správne modifikátory kontroly prístupu",
+      "rpcUrlLabel": "RPC URL",
+      "rpcNote": "Predvolene sa používa verejné RPC pre Ethereum mainnet. Ak chcete preskúmať kontrakt na inom reťazci, vložte jeho RPC URL. Váš prehliadač posiela požiadavky iba na čítanie priamo na túto URL.",
+      "addressModeNote": "Nepotrebujete ABI ani API kľúč: nástroj hľadá známe funkcie kontroly prístupu v nasadenom bytecode (pri proxy v bytecode implementácie) a priamo z reťazca načíta vlastníka, adminov a členov rolí. Funkcie s inými názvami sa nezobrazia; ak chcete analyzovať všetky funkcie, vložte overené ABI.",
+      "errorInvalidAddress": "Zadajte platnú adresu kontraktu (0x a za ním 40 hex číslic).",
+      "errorRpcUrl": "RPC URL musí začínať https:// alebo http://",
+      "errorNoCode": "Na tejto adrese nie je kód kontraktu na reťazci tohto RPC.",
+      "errorRpcFailed": "Požiadavka RPC zlyhala: {message}",
+      "errorInvalidAbi": "ABI musí byť JSON pole položiek ABI.",
+      "onChainState": "On-chain stav",
+      "proxyLabel": "Proxy",
+      "notAProxy": "Nie je proxy",
+      "implementationLabel": "Implementácia",
+      "proxyAdminLabel": "Admin proxy",
+      "ownerLabel": "Vlastník",
+      "pendingOwnerLabel": "Čakajúci vlastník",
+      "defaultAdminLabel": "Predvolený admin",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, one {# člen} few {# členovia} many {# člena} other {# členov}}",
+      "detectedFunctions": "Funkcie kontroly prístupu nájdené v bytecode",
+      "noKnownFunctions": "V bytecode sa nenašla žiadna zo známych funkcií kontroly prístupu."
     },
     "address-checksum": {
       "addressLabel": "Ethereum adresa",
@@ -2571,14 +2589,34 @@
       "dayMonth": "deň (mesiac)",
       "month": "mesiac",
       "dayWeek": "deň (týždeň)",
-      "nextRuns": "Nasledujúcich 5 časov spustenia",
+      "nextRuns": "Nasledujúcich 5 časov spustenia (UTC)",
       "commonExpressions": "Bežné Cron výrazy",
       "quickReference": "Rýchla referencia",
       "anyValue": "akákoľvek hodnota",
       "listSeparator": "oddeľovač zoznamu hodnôt",
       "rangeOfValues": "rozsah hodnôt",
       "stepValues": "krokové hodnoty",
-      "dayOfWeekNote": "Deň v týždni: 0 = Nedeľa, 1 = Pondelok, ..., 6 = Sobota"
+      "dayOfWeekNote": "Deň v týždni: 0 = Nedeľa, 1 = Pondelok, ..., 6 = Sobota",
+      "descMidnightDaily": "O polnoci každý deň",
+      "descHourlyStart": "Na začiatku každej hodiny",
+      "descEveryMinute": "Každú minútu",
+      "descEveryNMinutes": "Každých {step} minút",
+      "partEveryNMinutes": "každých {step} minút",
+      "partAtMinute": "v minúte {minute}",
+      "partEveryNHours": "každých {step} hodín",
+      "partAtHour": "v hodine {hour}",
+      "partOnDayOfMonth": "v deň {day} v mesiaci",
+      "partInMonth": "v {month}",
+      "partInMonthNum": "v mesiaci {month}",
+      "partInMonths": "v mesiacoch {months}",
+      "partOnDay": "v {day}",
+      "partOnDayOfWeek": "v deň {day} v týždni",
+      "partOnWeekdays": "v pracovné dni {days}",
+      "descFallback": "Beží podľa harmonogramu",
+      "errorFieldCount": "Plán crontab má presne 5 polí (minúta hodina deň-v-mesiaci mesiac deň-v-týždni) alebo je to makro, napríklad @daily.",
+      "errorInvalid": "Neplatný cron výraz",
+      "fullerToolText": "Potrebujete viac časov spustenia, pole pre sekundy alebo úplnú referenciu polí?",
+      "fullerToolLink": "Otvoriť Parser cron výrazov"
     },
     "css-formatter": {
       "format": "Formátovať",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "Rozpis času"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "Bezpečnostné upozornenie:",
-      "securityWarningText": "Nikdy nezdieľajte svoj súkromný kľúč. Tento nástroj demonštruje štruktúru permit podľa EIP-2612. Pre produkčné použitie integrujte peňaženku (MetaMask, WalletConnect) na podpisovanie permitov na strane klienta.",
       "ownerAddressLabel": "Adresa vlastníka",
       "spenderAddressLabel": "Adresa výdavkára",
-      "tokenAmountLabel": "Množstvo tokenov (v jednotkách wei/raw)",
-      "tokenAddressLabel": "Adresa kontraktu tokenu",
+      "tokenAmountLabel": "Hodnota (v raw jednotkách)",
+      "tokenAddressLabel": "Adresa kontraktu tokenu (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
-      "deadlineLabel": "Termín (voliteľné - predvolene 24h od teraz)",
+      "deadlineLabel": "Termín (Unix čas v sekundách)",
       "nonceLabel": "Nonce",
-      "nonceHelp": "Zvyčajne 0 pre prvý permit. Dopytujte sa kontraktu na aktuálny nonce.",
-      "privateKeyLabel": "Súkromný kľúč (voliteľné - neodporúča sa)",
-      "privateKeyPlaceholder": "Nechajte prázdne pre demo režim",
-      "generateButton": "Vygenerovať štruktúru permit",
+      "nonceHelp": "Prečítajte nonces(owner) z tokenu. Každý permit použije aktuálny nonce iba raz.",
+      "generateButton": "Zostaviť typované dáta a digest",
       "resetButton": "Obnoviť",
-      "errorRequiredFields": "Vyplňte všetky povinné polia",
-      "errorInvalidOwner": "Neplatný formát adresy vlastníka",
-      "errorInvalidSpender": "Neplatný formát adresy výdavkára",
-      "errorInvalidToken": "Neplatný formát adresy tokenu",
-      "errorPrivateKeySigning": "Generovanie podpisu so súkromným kľúčom vyžaduje pripojenie peňaženky. Použite tento nástroj na pochopenie štruktúry permit.",
       "errorGenerateFailed": "Nepodarilo sa vygenerovať permit",
-      "domainLabel": "EIP-712 doména",
-      "messageLabel": "EIP-712 správa",
-      "signatureHeading": "Podpis permit (príklad)",
-      "signatureDeadlineLabel": "Termín",
-      "permitCallInfo": "Tieto hodnoty možno použiť na volanie funkcie permit() na ERC-20 kontrakte:"
+      "intro": "Tento nástroj nikdy nežiada súkromný kľúč. Zostaví presné typované dáta EIP-2612 a EIP-712 digest, ktorý podpisuje vlastník. Podpíšte ich v peňaženke (eth_signTypedData_v4) alebo cez viem a potom odovzdajte v, r a s do permit().",
+      "loadExample": "Načítať príklad USDC",
+      "tokenNameLabel": "Názov tokenu",
+      "tokenNameHelp": "Presne to, čo token vracia z name() (alebo eip712Domain()), vrátane veľkosti písmen a medzier.",
+      "versionLabel": "Verzia",
+      "versionHelp": "Z version() alebo eip712Domain() (EIP-5267). Väčšina tokenov ERC20Permit od OpenZeppelin používa \"1\"; USDC používa \"2\".",
+      "tokenAmountHelp": "V najmenšej jednotke tokenu: 1 USDC je 1000000 (6 desatinných miest), 1 token s 18 desatinnými miestami je 1000000000000000000.",
+      "deadlineHelp": "Po tomto čase permit() revertuje. 2^256 - 1 znamená bez expirácie.",
+      "deadlineIn24h": "Nastaviť na 24 hodín od teraz",
+      "errorEmpty": "Pole {field} je povinné.",
+      "errorAddress": "{field}: zadajte platnú adresu (0x a za ním 40 hex číslic, pri kombinácii veľkých a malých písmen so správnym checksumom).",
+      "errorUint256": "{field}: zadajte celé číslo od 0 do 2^256 - 1.",
+      "errorChainId": "{field}: zadajte kladné celé číslo, napríklad 1 pre Ethereum.",
+      "digestLabel": "EIP-712 digest (to, čo podpisuje vlastník)",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash). Peňaženka, ktorá podpisuje tieto typované dáta, podpisuje práve túto hodnotu.",
+      "domainSeparatorLabel": "Domain separator",
+      "domainSeparatorHelp": "Mal by sa rovnať DOMAIN_SEPARATOR() tokenu. Ak sa nerovná, názov, verzia, chain ID alebo adresa je nesprávna.",
+      "structHashLabel": "Struct hash permitu",
+      "typedDataLabel": "Typované dáta (JSON pre eth_signTypedData_v4)",
+      "signSnippetLabel": "Podpísať v peňaženke a odoslať (viem)"
     },
     "escape-unescape": {
       "inputLabel": "Vstupný text",
@@ -4097,6 +4141,7 @@
       "generators": "online generátor, bezplatný generátor",
       "web3": "ethereum nástroj, web3 developer tool, blockchain nástroj",
       "utilities": "developer tool, online utilita"
-    }
+    },
+    "closingNetwork": "Bezplatný online nástroj bez registrácie, ktorý odosiela iba požiadavky na čítanie potrebné na získanie aktuálnych dát."
   }
 }

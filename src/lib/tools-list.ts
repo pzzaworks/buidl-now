@@ -933,7 +933,7 @@ export const tools: Tool[] = [
   {
     id: "erc20-permit-generator",
     name: "ERC20 Permit Generator",
-    description: "Generate EIP-2612 permit signatures for gasless approvals",
+    description: "Build EIP-2612 permit typed data and its EIP-712 digest for gasless approvals",
     category: "web3",
     subcategory: "token-nft",
     path: "/tools/erc20-permit-generator",

@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "무료 개발자 및 Web3 도구 온라인",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "데이터를 변환, 인코딩, 디코딩, 해시, 포맷팅, 검증할 수 있는 {count}개의 무료 온라인 개발자 및 web3 도구. 모든 작업이 브라우저에서 실행되며 가입이나 설치가 필요 없습니다.",
+    "description": "데이터를 변환, 인코딩, 디코딩, 해시, 포맷팅, 검증할 수 있는 {count}개의 무료 온라인 개발자 및 web3 도구. 대부분 브라우저에서 실행되며 가입이나 설치가 필요 없습니다.",
     "ogImageAlt": "Buidl Now! - 개발자 도구",
     "keywords": "무료 개발자 도구, 온라인 개발자 도구, web3 도구, 온라인 도구, ethereum 개발자 도구, 변환 도구, 인코더 디코더, 해시 생성기, json 포맷터, 코드 정리 도구, 가입 없는 브라우저 도구, 개발자 유틸리티"
   },
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "어떻게 작동하나요?",
-          "body": "매핑의 경우 스토리지 슬롯은 다음과 같이 계산됩니다: keccak256(key . slot) 여기서 key는 매핑 키(32바이트로 패딩)이고 slot은 매핑의 기준 슬롯 번호입니다. // 예: balances[user]의 슬롯 계산…"
+          "body": "슬롯 p에 있는 매핑에서 키 k의 값은 keccak256(h(k) . p)에 저장됩니다. 값 타입 키는 32바이트로 패딩되고, string과 bytes 키는 패딩 없이 사용됩니다. 슬롯 p에 있는 동적 배열은 길이를 p에, 요소를 keccak256(p)부터 차례로 저장합니다."
         },
         {
           "title": "예시 케이스",
-          "body": "ERC-20 잔액 매핑, NFT 소유자 매핑(uint256 키), 중첩 매핑을 다루어 일반적인 입력과 출력을 빠르게 비교할 수 있습니다."
+          "body": "ERC-20 잔액 매핑, 중첩 매핑, 동적 배열 요소를 다루어 일반적인 입력과 출력을 빠르게 비교할 수 있습니다."
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "예시 케이스",
-          "body": "ERC-20 Permit, 메타 트랜잭션, NFT 주문(OpenSea 방식)을 다루어 일반적인 입력과 출력을 빠르게 비교할 수 있습니다."
+          "body": "EIP-712 명세의 Ether Mail 예시와 함께 예상 도메인 구분자와 다이제스트를 제공하여 도구의 결과를 검증할 수 있습니다."
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "탐지 과정 이 도구는 다음 방식으로 proxy 컨트랙트를 확인합니다: EIP-1967과 EIP-1822에 정의된 표준 스토리지 슬롯 읽기 커스텀 proxy를 위한 implementation() 함수 호출 시도 beacon proxy 패턴 확인…"
         },
         {
-          "title": "예시 사례",
-          "body": "Aave V3 Pool을 다루어 일반적인 입력과 출력을 빠르게 비교할 수 있습니다."
+          "title": "지원 패턴",
+          "body": "ERC-1167 미니멀 프록시, EIP-1967 프록시(트랜스페어런트 및 UUPS), EIP-1967 비콘 프록시, 레거시 EIP-1822 프록시, implementation() 함수가 있는 커스텀 프록시를 감지합니다."
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "예시 사례",
-          "body": "Minimal Empty Contract, Using Full Bytecode, Vanity Address Search를 다루어 일반적인 입력과 출력을 빠르게 비교할 수 있습니다."
+          "body": "EIP-1014 예시 0, 예시 2(0이 아닌 salt), 예시 4(10진수 형태의 salt)를 다루어 명세의 테스트 벡터로 도구를 검증할 수 있습니다."
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "예시 사례",
-          "body": "Require Message - Insufficient Balance, Panic Code 0x11 - Arithmetic Overflow, Custom Error - InsufficientLiquidity를 다루어 일반적인 입력과 출력을 빠르게 비교할 수 있습니다."
+          "body": "Solidity 문서의 Error(string) 예시(\"Not enough Ether provided.\")와 Panic 코드 0x11(산술 오버플로)을 다루어 입력과 출력을 빠르게 비교할 수 있습니다."
         }
       ]
     },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "ERC-20 Permit 생성기",
-      "description": "gas 없는 승인을 위한 EIP-2612 permit 서명을 생성합니다",
+      "description": "EIP-2612 permit 타입 데이터와 EIP-712 다이제스트를 생성합니다",
       "story": [
         {
           "title": "EIP-2612 Permit이란?",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "예시 사례",
-          "body": "USDC Permit on Ethereum, DAI Permit - Polygon Network, Custom Token Permit - Arbitrum을 다루어 일반적인 입력과 출력을 빠르게 비교할 수 있습니다."
+          "body": "Ethereum의 USDC(version 2)와 온체인 도메인 구분자, Permit2에 대한 무제한 승인, 서명이 permit()에 전달되는 과정을 다루어 입력과 출력을 빠르게 비교할 수 있습니다."
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "디코딩된 값"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "주소에서 ABI를 가져오려면 Etherscan API 키가 필요합니다. 직접 ABI 입력 모드를 사용하세요.",
       "errorAddressRpc": "컨트랙트 주소와 RPC URL을 입력하세요",
       "errorProvideAbi": "컨트랙트 ABI를 입력하세요",
       "errorGeneric": "오류가 발생했습니다",
@@ -2108,7 +2107,6 @@
       "directAbi": "직접 ABI",
       "contractAddress": "컨트랙트 주소",
       "contractAbiJson": "컨트랙트 ABI (JSON)",
-      "rpcUrlEtherscan": "RPC URL (Etherscan API 포함)",
       "analyzing": "분석 중...",
       "analyzeAccessControl": "접근 제어 분석",
       "reset": "초기화",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "역할 및 함수",
       "protectedFunctions": "보호된 함수:",
       "stateChangingFunctions": "상태 변경 함수",
-      "verifyAccessControl": "이 함수들에 적절한 접근 제어 모디파이어가 있는지 확인하세요"
+      "verifyAccessControl": "이 함수들에 적절한 접근 제어 모디파이어가 있는지 확인하세요",
+      "rpcUrlLabel": "RPC URL",
+      "rpcNote": "기본값은 공개 Ethereum 메인넷 RPC입니다. 다른 체인의 컨트랙트를 확인하려면 해당 체인의 RPC URL을 붙여 넣으세요. 브라우저가 이 URL로 읽기 전용 요청을 직접 보냅니다.",
+      "addressModeNote": "ABI나 API 키가 필요 없습니다. 배포된 바이트코드(프록시 뒤에 있으면 구현 컨트랙트의 바이트코드)에서 알려진 접근 제어 함수를 찾고, 소유자, 관리자, 역할 멤버를 온체인에서 읽어 옵니다. 다른 이름의 함수는 표시되지 않으므로, 모든 함수를 분석하려면 검증된 ABI를 붙여 넣으세요.",
+      "errorInvalidAddress": "유효한 컨트랙트 주소를 입력하세요(0x 뒤에 16진수 40자리).",
+      "errorRpcUrl": "RPC URL은 https:// 또는 http://로 시작해야 합니다",
+      "errorNoCode": "이 RPC의 체인에서 이 주소에는 컨트랙트 코드가 없습니다.",
+      "errorRpcFailed": "RPC 요청이 실패했습니다: {message}",
+      "errorInvalidAbi": "ABI는 ABI 항목으로 이루어진 JSON 배열이어야 합니다.",
+      "onChainState": "온체인 상태",
+      "proxyLabel": "프록시",
+      "notAProxy": "프록시 아님",
+      "implementationLabel": "구현",
+      "proxyAdminLabel": "프록시 관리자",
+      "ownerLabel": "소유자",
+      "pendingOwnerLabel": "대기 중인 소유자",
+      "defaultAdminLabel": "기본 관리자",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, other {멤버 #명}}",
+      "detectedFunctions": "바이트코드에서 찾은 접근 제어 함수",
+      "noKnownFunctions": "바이트코드에서 알려진 접근 제어 함수를 찾지 못했습니다."
     },
     "address-checksum": {
       "addressLabel": "Ethereum 주소",
@@ -2571,14 +2589,34 @@
       "dayMonth": "일 (월)",
       "month": "월",
       "dayWeek": "일 (주)",
-      "nextRuns": "다음 5회 실행 시각",
+      "nextRuns": "다음 5회 실행 시각 (UTC)",
       "commonExpressions": "일반 Cron 표현식",
       "quickReference": "빠른 참조",
       "anyValue": "모든 값",
       "listSeparator": "값 목록 구분자",
       "rangeOfValues": "값의 범위",
       "stepValues": "스텝 값",
-      "dayOfWeekNote": "요일: 0 = 일요일, 1 = 월요일, ..., 6 = 토요일"
+      "dayOfWeekNote": "요일: 0 = 일요일, 1 = 월요일, ..., 6 = 토요일",
+      "descMidnightDaily": "매일 자정에",
+      "descHourlyStart": "매시 정각에",
+      "descEveryMinute": "매분",
+      "descEveryNMinutes": "{step}분마다",
+      "partEveryNMinutes": "{step}분마다",
+      "partAtMinute": "{minute}분에",
+      "partEveryNHours": "{step}시간마다",
+      "partAtHour": "{hour}시에",
+      "partOnDayOfMonth": "매월 {day}일에",
+      "partInMonth": "{month}에",
+      "partInMonthNum": "{month}월에",
+      "partInMonths": "{months}월에",
+      "partOnDay": "{day}에",
+      "partOnDayOfWeek": "요일 {day}에",
+      "partOnWeekdays": "평일 {days}에",
+      "descFallback": "일정에 따라 실행됩니다",
+      "errorFieldCount": "crontab 일정은 정확히 5개 필드(분 시 일 월 요일)로 구성되거나 @daily 같은 매크로여야 합니다.",
+      "errorInvalid": "유효하지 않은 Cron 표현식",
+      "fullerToolText": "더 많은 실행 시각, 초 필드, 전체 필드 참조가 필요하신가요?",
+      "fullerToolLink": "CRON 표현식 파서 열기"
     },
     "css-formatter": {
       "format": "포맷",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "시간 분석"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "보안 경고:",
-      "securityWarningText": "절대 개인 키를 공유하지 마세요. 이 도구는 EIP-2612 permit 구조를 보여줍니다. 프로덕션에서는 지갑(MetaMask, WalletConnect)과 연동하여 클라이언트 측에서 permit에 서명하세요.",
       "ownerAddressLabel": "소유자 주소",
       "spenderAddressLabel": "Spender 주소",
-      "tokenAmountLabel": "토큰 수량 (wei/raw 단위)",
-      "tokenAddressLabel": "토큰 컨트랙트 주소",
+      "tokenAmountLabel": "수량 (raw 단위)",
+      "tokenAddressLabel": "토큰 컨트랙트 주소 (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
-      "deadlineLabel": "마감 시각 (선택 사항 - 기본값은 지금부터 24시간)",
+      "deadlineLabel": "마감 시각 (Unix 초)",
       "nonceLabel": "Nonce",
-      "nonceHelp": "일반적으로 첫 permit에는 0입니다. 현재 nonce는 컨트랙트에서 조회하세요.",
-      "privateKeyLabel": "개인 키 (선택 사항 - 권장하지 않음)",
-      "privateKeyPlaceholder": "데모 모드는 비워두세요",
-      "generateButton": "Permit 구조 생성",
+      "nonceHelp": "토큰에서 nonces(owner)를 읽어 오세요. 각 permit은 현재 nonce를 한 번만 사용합니다.",
+      "generateButton": "타입 데이터와 다이제스트 생성",
       "resetButton": "초기화",
-      "errorRequiredFields": "모든 필수 필드를 입력하세요",
-      "errorInvalidOwner": "유효하지 않은 소유자 주소 형식",
-      "errorInvalidSpender": "유효하지 않은 spender 주소 형식",
-      "errorInvalidToken": "유효하지 않은 토큰 주소 형식",
-      "errorPrivateKeySigning": "개인 키로 서명을 생성하려면 지갑 연결이 필요합니다. 이 도구를 사용하여 permit 구조를 이해하세요.",
       "errorGenerateFailed": "Permit 생성 실패",
-      "domainLabel": "EIP-712 Domain",
-      "messageLabel": "EIP-712 Message",
-      "signatureHeading": "Permit 서명 (예시)",
-      "signatureDeadlineLabel": "마감 시각",
-      "permitCallInfo": "이 값들은 ERC-20 컨트랙트의 permit() 함수를 호출하는 데 사용할 수 있습니다:"
+      "intro": "이 도구는 개인 키를 절대 요구하지 않습니다. 소유자가 서명할 EIP-2612 타입 데이터와 EIP-712 다이제스트를 정확히 만들어 줍니다. 지갑(eth_signTypedData_v4)이나 viem으로 서명한 뒤 v, r, s를 permit()에 전달하세요.",
+      "loadExample": "USDC 예시 불러오기",
+      "tokenNameLabel": "토큰 이름",
+      "tokenNameHelp": "토큰의 name()(또는 eip712Domain())이 반환하는 값을 대소문자와 공백까지 그대로 입력하세요.",
+      "versionLabel": "버전",
+      "versionHelp": "version() 또는 eip712Domain()(EIP-5267)에서 가져옵니다. 대부분의 OpenZeppelin ERC20Permit 토큰은 \"1\", USDC는 \"2\"를 사용합니다.",
+      "tokenAmountHelp": "토큰의 최소 단위로 입력합니다. 1 USDC는 1000000(소수점 6자리), 소수점 18자리 토큰 1개는 1000000000000000000입니다.",
+      "deadlineHelp": "이 시각이 지나면 permit()이 revert됩니다. 2^256 - 1은 만료 없음을 뜻합니다.",
+      "deadlineIn24h": "지금부터 24시간 후로 설정",
+      "errorEmpty": "{field} 항목은 필수입니다.",
+      "errorAddress": "{field}: 유효한 주소를 입력하세요(0x 뒤에 16진수 40자리, 대소문자가 섞여 있으면 체크섬도 올바라야 함).",
+      "errorUint256": "{field}: 0부터 2^256 - 1까지의 정수를 입력하세요.",
+      "errorChainId": "{field}: 양의 정수를 입력하세요(예: Ethereum은 1).",
+      "digestLabel": "EIP-712 다이제스트 (소유자가 서명하는 값)",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash). 이 타입 데이터에 서명하는 지갑은 바로 이 값에 서명합니다.",
+      "domainSeparatorLabel": "도메인 구분자",
+      "domainSeparatorHelp": "토큰의 DOMAIN_SEPARATOR()와 같아야 합니다. 다르다면 이름, 버전, 체인 ID 또는 주소가 잘못된 것입니다.",
+      "structHashLabel": "Permit 구조체 해시",
+      "typedDataLabel": "타입 데이터 (eth_signTypedData_v4 JSON)",
+      "signSnippetLabel": "지갑으로 서명 후 제출 (viem)"
     },
     "escape-unescape": {
       "inputLabel": "입력 텍스트",
@@ -4097,6 +4141,7 @@
       "generators": "온라인 생성기, 무료 생성기, online generator",
       "web3": "Ethereum 도구, Web3 개발자 도구, 블록체인 도구",
       "utilities": "개발자 도구, 온라인 유틸리티, developer tool"
-    }
+    },
+    "closingNetwork": "가입 없이 쓸 수 있고, 실시간 데이터 조회용 읽기 전용 요청만 보내는 무료 온라인 도구입니다."
   }
 }

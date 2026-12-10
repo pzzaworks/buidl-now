@@ -2,7 +2,7 @@
   "metadata": {
     "titleDefault": "免费在线开发者与 Web3 工具",
     "titleTemplate": "{page} | Buidl Now!",
-    "description": "{count} 款免费在线开发者与 Web3 工具，帮你转换、编码、解码、哈希、格式化和校验数据。全部在浏览器中运行，无需注册或安装。",
+    "description": "{count} 款免费在线开发者与 Web3 工具，帮你转换、编码、解码、哈希、格式化和校验数据。大部分在浏览器中运行，无需注册或安装。",
     "ogImageAlt": "Buidl Now! - 开发者工具",
     "keywords": "免费开发者工具, 在线开发者工具, Web3 工具, 在线工具, Ethereum 开发者工具, 转换工具, 编码解码, 哈希生成器, JSON 格式化, 代码美化, 免注册浏览器工具, 开发者实用工具"
   },
@@ -1543,11 +1543,11 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "对于映射，存储槽的计算方式为：keccak256(key . slot) 其中 key 是映射的键（填充到 32 字节），slot 是该映射的基础槽号。// 示例：计算 balances[user] 的槽 con……"
+          "body": "对于位于槽 p 的映射，键 k 对应的值位于 keccak256(h(k) . p)：值类型的键会填充到 32 字节，string 和 bytes 类型的键则不填充、直接使用。位于槽 p 的动态数组把长度存放在 p，元素从 keccak256(p) 开始依次存放。"
         },
         {
           "title": "示例场景",
-          "body": "涵盖 ERC-20 余额映射、NFT 拥有者映射（uint256 键）和嵌套映射，让你可以快速比较常见的输入与输出。"
+          "body": "涵盖 ERC-20 余额映射、嵌套映射和动态数组元素，让你可以快速比较常见的输入与输出。"
         }
       ]
     },
@@ -1565,7 +1565,7 @@
         },
         {
           "title": "示例场景",
-          "body": "涵盖 ERC-20 Permit、元交易和 NFT 订单（OpenSea 风格），让你可以快速比较常见的输入与输出。"
+          "body": "涵盖 EIP-712 规范中的 Ether Mail 示例，并附上预期的域分隔符和摘要，方便你核对工具的结果。"
         }
       ]
     },
@@ -1690,8 +1690,8 @@
           "body": "检测过程 该工具通过以下方式检查代理合约：读取 EIP-1967 和 EIP-1822 中定义的标准存储槽 尝试为自定义代理调用 implementation() 函数 检查 beacon 代理模式 E……"
         },
         {
-          "title": "示例场景",
-          "body": "涵盖 Aave V3 Pool，让你可以快速比较常见的输入与输出。"
+          "title": "支持的模式",
+          "body": "可检测 ERC-1167 最小代理、EIP-1967 代理（透明代理和 UUPS）、EIP-1967 信标代理、旧版 EIP-1822 代理，以及带有 implementation() 函数的自定义代理。"
         }
       ]
     },
@@ -1709,7 +1709,7 @@
         },
         {
           "title": "示例场景",
-          "body": "涵盖极简空合约、使用完整字节码和靓号地址搜索，让你可以快速比较常见的输入与输出。"
+          "body": "涵盖 EIP-1014 的示例 0、示例 2（非零 salt）和示例 4（十进制样式的 salt），方便你用规范中的测试向量核对工具。"
         }
       ]
     },
@@ -1781,7 +1781,7 @@
         },
         {
           "title": "示例场景",
-          "body": "涵盖 Require 信息 - 余额不足、Panic 代码 0x11 - 算术溢出和自定义错误 - InsufficientLiquidity，让你可以快速比较常见的输入与输出。"
+          "body": "涵盖 Solidity 文档中的 Error(string) 示例（\"Not enough Ether provided.\"）和 Panic 代码 0x11（算术溢出），让你可以快速比较输入与输出。"
         }
       ]
     },
@@ -1805,7 +1805,7 @@
     },
     "erc20-permit-generator": {
       "name": "ERC-20 Permit 生成器",
-      "description": "生成 EIP-2612 permit 签名，用于免 gas 授权",
+      "description": "生成 EIP-2612 permit 类型化数据及其 EIP-712 摘要",
       "story": [
         {
           "title": "什么是 EIP-2612 Permit？",
@@ -1817,7 +1817,7 @@
         },
         {
           "title": "示例场景",
-          "body": "涵盖 Ethereum 上的 USDC Permit、DAI Permit - Polygon 网络和自定义代币 Permit - Arbitrum，让你可以快速比较常见的输入与输出。"
+          "body": "涵盖 Ethereum 上的 USDC（version 2）及其链上域分隔符、对 Permit2 的无限额授权，以及签名如何传入 permit()，让你可以快速比较输入与输出。"
         }
       ]
     },
@@ -2096,7 +2096,6 @@
       "decodedValuesLabel": "解码后的值"
     },
     "access-control-visualizer": {
-      "errorAbiApiKey": "从地址获取 ABI 需要 Etherscan API 密钥。请使用直接输入 ABI 模式。",
       "errorAddressRpc": "请提供合约地址和 RPC URL",
       "errorProvideAbi": "请提供合约 ABI",
       "errorGeneric": "发生错误",
@@ -2108,7 +2107,6 @@
       "directAbi": "直接输入 ABI",
       "contractAddress": "合约地址",
       "contractAbiJson": "合约 ABI（JSON）",
-      "rpcUrlEtherscan": "RPC URL（含 Etherscan API）",
       "analyzing": "分析中...",
       "analyzeAccessControl": "分析访问控制",
       "reset": "重置",
@@ -2120,7 +2118,27 @@
       "rolesAndFunctions": "角色与函数",
       "protectedFunctions": "受保护的函数：",
       "stateChangingFunctions": "改变状态的函数",
-      "verifyAccessControl": "请确认这些函数具有恰当的访问控制修饰符"
+      "verifyAccessControl": "请确认这些函数具有恰当的访问控制修饰符",
+      "rpcUrlLabel": "RPC URL",
+      "rpcNote": "默认使用公共的以太坊主网 RPC。粘贴其他链的 RPC URL 即可检查该链上的合约。你的浏览器会直接向此 URL 发送只读请求。",
+      "addressModeNote": "无需 ABI 或 API 密钥：工具会在已部署的字节码（位于代理之后时为实现合约的字节码）中查找已知的访问控制函数，并在链上读取所有者、管理员和角色成员。其他名称的函数不会列出；如需分析所有函数，请粘贴经过验证的 ABI。",
+      "errorInvalidAddress": "请输入有效的合约地址（0x 后跟 40 位十六进制数字）。",
+      "errorRpcUrl": "RPC URL 必须以 https:// 或 http:// 开头",
+      "errorNoCode": "在此 RPC 所在链上，该地址没有合约代码。",
+      "errorRpcFailed": "RPC 请求失败：{message}",
+      "errorInvalidAbi": "ABI 必须是由 ABI 条目组成的 JSON 数组。",
+      "onChainState": "链上状态",
+      "proxyLabel": "代理",
+      "notAProxy": "非代理合约",
+      "implementationLabel": "实现",
+      "proxyAdminLabel": "代理管理员",
+      "ownerLabel": "所有者",
+      "pendingOwnerLabel": "待定所有者",
+      "defaultAdminLabel": "默认管理员",
+      "pausedLabel": "paused()",
+      "roleMembers": "{count, plural, other {# 个成员}}",
+      "detectedFunctions": "在字节码中找到的访问控制函数",
+      "noKnownFunctions": "未在字节码中找到任何已知的访问控制函数。"
     },
     "address-checksum": {
       "addressLabel": "Ethereum 地址",
@@ -2571,14 +2589,34 @@
       "dayMonth": "日（月）",
       "month": "月",
       "dayWeek": "日（周）",
-      "nextRuns": "接下来 5 次执行时间",
+      "nextRuns": "接下来 5 次执行时间（UTC）",
       "commonExpressions": "常用 Cron 表达式",
       "quickReference": "快速参考",
       "anyValue": "任意值",
       "listSeparator": "值列表分隔符",
       "rangeOfValues": "值范围",
       "stepValues": "步长值",
-      "dayOfWeekNote": "星期：0 = 星期日，1 = 星期一，...，6 = 星期六"
+      "dayOfWeekNote": "星期：0 = 星期日，1 = 星期一，...，6 = 星期六",
+      "descMidnightDaily": "每天午夜",
+      "descHourlyStart": "每小时开始时",
+      "descEveryMinute": "每分钟",
+      "descEveryNMinutes": "每 {step} 分钟",
+      "partEveryNMinutes": "每 {step} 分钟",
+      "partAtMinute": "在第 {minute} 分钟",
+      "partEveryNHours": "每 {step} 小时",
+      "partAtHour": "在第 {hour} 小时",
+      "partOnDayOfMonth": "在每月第 {day} 天",
+      "partInMonth": "在 {month}",
+      "partInMonthNum": "在第 {month} 月",
+      "partInMonths": "在第 {months} 月",
+      "partOnDay": "在 {day}",
+      "partOnDayOfWeek": "在一周的第 {day} 天",
+      "partOnWeekdays": "在工作日 {days}",
+      "descFallback": "按计划运行",
+      "errorFieldCount": "crontab 调度必须恰好包含 5 个字段（分钟 小时 日 月 星期），或使用 @daily 等宏。",
+      "errorInvalid": "无效的 cron 表达式",
+      "fullerToolText": "需要更多执行时间、秒字段或完整的字段参考？",
+      "fullerToolLink": "打开 CRON 表达式解析器"
     },
     "css-formatter": {
       "format": "格式化",
@@ -2748,32 +2786,38 @@
       "timeBreakdownLabel": "时间分解"
     },
     "erc20-permit-generator": {
-      "securityWarningLabel": "安全警告：",
-      "securityWarningText": "切勿分享您的私钥。此工具演示 EIP-2612 permit 结构。生产环境中，请集成钱包（MetaMask、WalletConnect）在客户端签名 permit。",
       "ownerAddressLabel": "所有者地址",
       "spenderAddressLabel": "被授权者地址",
-      "tokenAmountLabel": "代币数量（以 wei/原始单位）",
-      "tokenAddressLabel": "代币合约地址",
+      "tokenAmountLabel": "数量（原始单位）",
+      "tokenAddressLabel": "代币合约地址（verifyingContract）",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum，137 = Polygon，42161 = Arbitrum，10 = Optimism",
-      "deadlineLabel": "截止时间（可选 - 默认为当前起 24h）",
+      "deadlineLabel": "截止时间（Unix 秒）",
       "nonceLabel": "Nonce",
-      "nonceHelp": "首次 permit 通常为 0。请查询合约以获取当前 nonce。",
-      "privateKeyLabel": "私钥（可选 - 不推荐）",
-      "privateKeyPlaceholder": "留空以使用演示模式",
-      "generateButton": "生成 Permit 结构",
+      "nonceHelp": "从代币读取 nonces(owner)。每个 permit 只会使用一次当前 nonce。",
+      "generateButton": "生成类型化数据和摘要",
       "resetButton": "重置",
-      "errorRequiredFields": "请填写所有必填字段",
-      "errorInvalidOwner": "无效的所有者地址格式",
-      "errorInvalidSpender": "无效的被授权者地址格式",
-      "errorInvalidToken": "无效的代币地址格式",
-      "errorPrivateKeySigning": "使用私钥生成签名需要连接钱包。请用此工具了解 permit 结构。",
       "errorGenerateFailed": "生成 permit 失败",
-      "domainLabel": "EIP-712 Domain",
-      "messageLabel": "EIP-712 Message",
-      "signatureHeading": "Permit 签名（示例）",
-      "signatureDeadlineLabel": "截止时间",
-      "permitCallInfo": "这些值可用于调用 ERC-20 合约上的 permit() 函数："
+      "intro": "此工具绝不会索要私钥。它会精确构建所有者需要签名的 EIP-2612 类型化数据和 EIP-712 摘要。请在钱包中（eth_signTypedData_v4）或使用 viem 签名，然后将 v、r、s 传给 permit()。",
+      "loadExample": "加载 USDC 示例",
+      "tokenNameLabel": "代币名称",
+      "tokenNameHelp": "必须与代币 name()（或 eip712Domain()）的返回值完全一致，包括大小写和空格。",
+      "versionLabel": "版本",
+      "versionHelp": "来自 version() 或 eip712Domain()（EIP-5267）。大多数 OpenZeppelin ERC20Permit 代币使用 \"1\"，USDC 使用 \"2\"。",
+      "tokenAmountHelp": "以代币的最小单位表示：1 USDC 为 1000000（6 位小数），1 枚 18 位小数的代币为 1000000000000000000。",
+      "deadlineHelp": "超过此时间后 permit() 会 revert。2^256 - 1 表示永不过期。",
+      "deadlineIn24h": "设为 24 小时后",
+      "errorEmpty": "{field} 为必填项。",
+      "errorAddress": "{field}：请输入有效的地址（0x 后跟 40 位十六进制数字；如大小写混合，校验和必须正确）。",
+      "errorUint256": "{field}：请输入 0 到 2^256 - 1 之间的整数。",
+      "errorChainId": "{field}：请输入正整数，例如 Ethereum 为 1。",
+      "digestLabel": "EIP-712 摘要（所有者签名的内容）",
+      "digestHelp": "keccak256(0x1901 || domain separator || struct hash)。钱包对此类型化数据签名时，签的就是这个值。",
+      "domainSeparatorLabel": "域分隔符",
+      "domainSeparatorHelp": "应与代币的 DOMAIN_SEPARATOR() 相同。如果不同，说明名称、版本、链 ID 或地址有误。",
+      "structHashLabel": "Permit 结构体哈希",
+      "typedDataLabel": "类型化数据（eth_signTypedData_v4 JSON）",
+      "signSnippetLabel": "用钱包签名并提交（viem）"
     },
     "escape-unescape": {
       "inputLabel": "输入文本",
@@ -4097,6 +4141,7 @@
       "generators": "在线生成器, 免费生成器",
       "web3": "以太坊工具, web3 开发者工具, 区块链工具",
       "utilities": "开发者工具, 在线实用工具"
-    }
+    },
+    "closingNetwork": "免费在线工具，无需注册，仅发送获取实时数据所需的只读请求。"
   }
 }
