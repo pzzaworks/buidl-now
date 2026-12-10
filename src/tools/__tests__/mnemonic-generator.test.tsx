@@ -48,6 +48,35 @@ describe('MnemonicGeneratorTool', () => {
     expect(words.length).toBe(24)
   })
 
+  it.each([15, 18, 21])('generates a %i-word mnemonic', (count) => {
+    render(<MnemonicGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: `${count} Words` }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Mnemonic' }))
+
+    const words = getOutputTextarea()?.value?.split(' ') || []
+    expect(words.length).toBe(count)
+  })
+
+  it('accepts a checksum-valid mnemonic', () => {
+    render(<MnemonicGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Validate' }))
+    const textarea = screen.getByPlaceholderText('word1 word2 word3 word4 ...')
+    fireEvent.change(textarea, {
+      target: { value: 'legal winner thank year wave sausage worth useful legal winner thank yellow' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Validate Mnemonic' }))
+    expect(screen.getByText(/Valid BIP39 mnemonic/)).toBeInTheDocument()
+  })
+
+  it('rejects a mnemonic with a bad checksum', () => {
+    render(<MnemonicGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Validate' }))
+    const textarea = screen.getByPlaceholderText('word1 word2 word3 word4 ...')
+    fireEvent.change(textarea, { target: { value: 'abandon '.repeat(12).trim() } })
+    fireEvent.click(screen.getByRole('button', { name: 'Validate Mnemonic' }))
+    expect(screen.getByText(/Invalid checksum/)).toBeInTheDocument()
+  })
+
   it('switches to validate mode', () => {
     render(<MnemonicGeneratorTool />)
     fireEvent.click(screen.getByRole('button', { name: 'Validate' }))

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToolConfig } from "@/types/tool";
+import { secureRandomString } from "@/lib/secure-random";
 
 const LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
 const UPPERCASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -35,14 +36,7 @@ export function PasswordGeneratorTool() {
     }
 
     const passwordLength = Math.min(Math.max(parseInt(length) || 16, 4), 128);
-    let result = "";
-
-    for (let i = 0; i < passwordLength; i++) {
-      const randomIndex = Math.floor(Math.random() * chars.length);
-      result += chars[randomIndex];
-    }
-
-    setPassword(result);
+    setPassword(secureRandomString(chars, passwordLength));
   };
 
   return (
@@ -192,16 +186,23 @@ function generatePassword(options: PasswordOptions): string {
     throw new Error('At least one character type must be selected');
   }
 
-  // Use crypto.getRandomValues for secure random generation
-  const bytes = new Uint8Array(options.length);
-  crypto.getRandomValues(bytes);
-
   let password = '';
   for (let i = 0; i < options.length; i++) {
-    password += chars[bytes[i] % chars.length];
+    password += chars[secureRandomInt(chars.length)];
   }
 
   return password;
+}
+
+// Uniform integer in [0, max) from crypto.getRandomValues. Rejection sampling
+// discards the top partial range so \`value % max\` has no modulo bias.
+function secureRandomInt(max: number): number {
+  const limit = 2 ** 32 - (2 ** 32 % max);
+  const buffer = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(buffer);
+  } while (buffer[0] >= limit);
+  return buffer[0] % max;
 }
 
 function calculatePasswordStrength(password: string): string {

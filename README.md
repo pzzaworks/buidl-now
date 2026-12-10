@@ -13,6 +13,24 @@ Buidl Now! Developer tools for builders who ship fast. A comprehensive suite of 
 - 🔥 TypeScript
 - 📦 Modular tool architecture
 
+## What's inside
+
+109 tools, grouped the same way as the site (source of truth: `src/lib/tools-list.ts`).
+
+**Web3 (35)** - Function Selector, Keccak-256 Hash, ETH Unit Converter, ABI Encoder/Decoder, Address Checksum, Event Topic Calculator, Signature Verifier, ENS Name Resolver, Transaction Decoder, Private Key to Address, Mnemonic Generator/Validator, Gas Price Estimator, Token Decimals Converter, Smart Contract Method ID Finder, Contract Storage Slot Calculator, EIP-712 Message Hasher, ECDSA Signature Parser, Uniswap Price Calculator, Token Launch Calculator, Timelock Transaction Builder, Multi-Chain Address Deriver, Safe Batch Transaction Builder, Proxy Implementation Checker, CREATE2 Address Predictor, Contract Size Calculator, Foundry Cheatcode Generator, Block Number ⇔ Timestamp, Revert Reason Decoder, Transaction Trace Visualizer, ERC20 Permit Generator, NFT Metadata Validator, Token URI Generator, Bytecode Differ, Access Control Visualizer, Delegatecall Storage Analyzer
+
+**Converters (14)** - Color Converter, Image Color Picker, Epoch Timestamp Converter, JSON to Table/CSV, JSON to YAML, XML to JSON, CSV to JSON, JSON to TOON, Number Base Converter, Image to Base64, Markdown to HTML, TOML to JSON, Cron Expression Parser, Protobuf to JSON
+
+**Text (15)** - Case Converter, Escape / Unescape, Line Sorter, List Comparer, Lorem Ipsum Generator, Text Comparer, Text Analyzer, Regular Expression Tester, Reverse String, Remove Duplicates, Whitespace Remover, Slug Generator, String Truncator, Word Frequency Counter, Text to ASCII Art
+
+**Encoders / Decoders (10)** - Base64 Text, Binary Encoder/Decoder, HTML Encoder/Decoder, ROT13 Cipher, URL Encoder/Decoder, Hex Encoder/Decoder, JWT Decoder, Punycode Encoder/Decoder, Unicode Escape Encoder, Morse Code Translator
+
+**Formatters (10)** - CSS Formatter/Minifier, SQL Formatter, XML Formatter, SVG Viewer, YAML Validator, JSON Formatter, JavaScript/TypeScript Formatter, HTML Formatter, GraphQL Formatter, Markdown Preview
+
+**Generators (16)** - Color Palette Generator, Hash / Checksum, Nanoid Generator, Password Generator, QR Code Generator, Random String Generator, UUID Generator, Gradient Generator, Cron Expression Generator, .gitignore Generator, README Generator, License Generator, Regex Generator, Box Shadow Generator, Border Radius Generator, Favicon Generator
+
+**Utilities (9)** - JSON Path Finder, Diff Viewer, Chmod Calculator, HTTP Status Code Reference, ASCII Table Reference, IP Address Calculator, CIDR Calculator, User Agent Parser, Crontab Guru
+
 ## Getting Started
 
 ```bash

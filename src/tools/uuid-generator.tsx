@@ -8,14 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 
-function generateUUIDv4(): string {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
 export function UuidGeneratorTool() {
   const t = useTranslations("toolUI.uuid-generator");
   const [uuid, setUuid] = useState("");
@@ -27,11 +19,11 @@ export function UuidGeneratorTool() {
     const limited = Math.min(Math.max(num, 1), 100);
 
     if (limited === 1) {
-      const newUuid = generateUUIDv4();
+      const newUuid = crypto.randomUUID();
       setUuid(newUuid);
       setUuids([]);
     } else {
-      const newUuids = Array.from({ length: limited }, () => generateUUIDv4());
+      const newUuids = Array.from({ length: limited }, () => crypto.randomUUID());
       setUuids(newUuids);
       setUuid("");
     }

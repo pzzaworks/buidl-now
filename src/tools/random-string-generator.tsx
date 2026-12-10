@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToolConfig } from "@/types/tool";
+import { secureRandomString } from "@/lib/secure-random";
 
 const LOWERCASE = "abcdefghijklmnopqrstuvwxyz";
 const UPPERCASE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -56,15 +57,7 @@ export function RandomStringGeneratorTool() {
       return "";
     }
 
-    const bytes = new Uint8Array(len);
-    crypto.getRandomValues(bytes);
-
-    let result = "";
-    for (let i = 0; i < len; i++) {
-      result += chars[bytes[i] % chars.length];
-    }
-
-    return result;
+    return secureRandomString(chars, len);
   };
 
   const handleGenerate = () => {
@@ -308,16 +301,23 @@ function generateRandomString(options: RandomStringOptions): string {
     throw new Error('Character set cannot be empty');
   }
 
-  // Use crypto.getRandomValues for cryptographically secure random generation
-  const bytes = new Uint8Array(options.length);
-  crypto.getRandomValues(bytes);
-
   let result = '';
   for (let i = 0; i < options.length; i++) {
-    result += chars[bytes[i] % chars.length];
+    result += chars[secureRandomInt(chars.length)];
   }
 
   return result;
+}
+
+// Uniform integer in [0, max) from crypto.getRandomValues. Rejection sampling
+// discards the top partial range so \`value % max\` has no modulo bias.
+function secureRandomInt(max: number): number {
+  const limit = 2 ** 32 - (2 ** 32 % max);
+  const buffer = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(buffer);
+  } while (buffer[0] >= limit);
+  return buffer[0] % max;
 }
 
 function generateMultipleRandomStrings(

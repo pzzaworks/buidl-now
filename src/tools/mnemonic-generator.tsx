@@ -7,28 +7,17 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdWarning, MdCheck, MdClose } from "react-icons/md";
-
-// BIP39 word list (first 100 words for demo - in production use full 2048 word list)
-const WORD_LIST = [
-  "abandon", "ability", "able", "about", "above", "absent", "absorb", "abstract",
-  "absurd", "abuse", "access", "accident", "account", "accuse", "achieve", "acid",
-  "acoustic", "acquire", "across", "act", "action", "actor", "actress", "actual",
-  "adapt", "add", "addict", "address", "adjust", "admit", "adult", "advance",
-  "advice", "aerobic", "affair", "afford", "afraid", "again", "age", "agent",
-  "agree", "ahead", "aim", "air", "airport", "aisle", "alarm", "album",
-  "alcohol", "alert", "alien", "all", "alley", "allow", "almost", "alone",
-  "alpha", "already", "also", "alter", "always", "amateur", "amazing", "among",
-  "amount", "amused", "analyst", "anchor", "ancient", "anger", "angle", "angry",
-  "animal", "ankle", "announce", "annual", "another", "answer", "antenna", "antique",
-  "anxiety", "any", "apart", "apology", "appear", "apple", "approve", "april",
-  "arch", "arctic", "area", "arena", "argue", "arm", "armed", "armor",
-  "army", "around", "arrange", "arrest", "arrive", "arrow", "art", "artefact",
-];
+import {
+  MNEMONIC_WORD_COUNTS,
+  MnemonicWordCount,
+  generateMnemonic,
+  validateMnemonic,
+} from "@/lib/bip39";
 
 export function MnemonicGeneratorTool() {
   const t = useTranslations("toolUI.mnemonic-generator");
   const [mode, setMode] = useState<"generate" | "validate">("generate");
-  const [wordCount, setWordCount] = useState<12 | 24>(12);
+  const [wordCount, setWordCount] = useState<MnemonicWordCount>(12);
   const [mnemonic, setMnemonic] = useState("");
   const [validationResult, setValidationResult] = useState<{
     isValid: boolean;
@@ -36,12 +25,7 @@ export function MnemonicGeneratorTool() {
   } | null>(null);
 
   const handleGenerate = () => {
-    const words: string[] = [];
-    for (let i = 0; i < wordCount; i++) {
-      const randomIndex = Math.floor(Math.random() * WORD_LIST.length);
-      words.push(WORD_LIST[randomIndex]);
-    }
-    setMnemonic(words.join(" "));
+    setMnemonic(generateMnemonic(wordCount));
     setValidationResult(null);
   };
 
@@ -54,32 +38,25 @@ export function MnemonicGeneratorTool() {
       return;
     }
 
-    const words = mnemonic.trim().toLowerCase().split(/\s+/);
-
-    // Check word count
-    if (words.length !== 12 && words.length !== 24) {
-      setValidationResult({
-        isValid: false,
-        message: t("invalidWordCount", { count: words.length }),
-      });
+    const result = validateMnemonic(mnemonic);
+    if (result.isValid) {
+      setValidationResult({ isValid: true, message: t("validMnemonic") });
       return;
     }
 
-    // Check if all words are in the word list
-    const invalidWords = words.filter(word => !WORD_LIST.includes(word));
-    if (invalidWords.length > 0) {
-      setValidationResult({
-        isValid: false,
-        message: t("invalidWords", { words: invalidWords.join(", ") }),
-      });
-      return;
+    let message: string;
+    switch (result.reason) {
+      case "wordCount":
+        message = t("invalidWordCount", { count: result.count });
+        break;
+      case "unknownWords":
+        message = t("invalidWords", { words: result.words.join(", ") });
+        break;
+      case "checksum":
+        message = t("invalidChecksum");
+        break;
     }
-
-    // In production, you would also validate the checksum
-    setValidationResult({
-      isValid: true,
-      message: t("validMnemonic"),
-    });
+    setValidationResult({ isValid: false, message });
   };
 
   const handleReset = () => {
@@ -99,7 +76,6 @@ export function MnemonicGeneratorTool() {
               <li>{t("warnNeverShare")}</li>
               <li>{t("warnStoreOffline")}</li>
               <li>{t("warnAccessFunds")}</li>
-              <li>{t("warnDemoWordList")}</li>
             </ul>
           </div>
         </div>
@@ -137,21 +113,16 @@ export function MnemonicGeneratorTool() {
         <div className="space-y-4">
           <div>
             <Label className="mb-2 block text-sm">{t("wordCount")}</Label>
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setWordCount(12)}
-                variant={wordCount === 12 ? "primary" : "secondary"}
-                className="flex-1"
-              >
-                {t("words12")}
-              </Button>
-              <Button
-                onClick={() => setWordCount(24)}
-                variant={wordCount === 24 ? "primary" : "secondary"}
-                className="flex-1"
-              >
-                {t("words24")}
-              </Button>
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              {MNEMONIC_WORD_COUNTS.map((count) => (
+                <Button
+                  key={count}
+                  onClick={() => setWordCount(count)}
+                  variant={wordCount === count ? "primary" : "secondary"}
+                >
+                  {t(`words${count}`)}
+                </Button>
+              ))}
             </div>
           </div>
 

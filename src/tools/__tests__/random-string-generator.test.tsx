@@ -5,9 +5,9 @@ import { RandomStringGeneratorTool } from '../random-string-generator'
 // Mock crypto.getRandomValues
 beforeEach(() => {
   vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
-    if (array instanceof Uint8Array) {
+    if (array instanceof Uint32Array) {
       for (let i = 0; i < array.length; i++) {
-        array[i] = Math.floor(Math.random() * 256)
+        array[i] = Math.floor(Math.random() * 2 ** 32)
       }
     }
     return array
