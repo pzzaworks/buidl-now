@@ -285,7 +285,9 @@ export function RevertReasonDecoderTool() {
                 <div className="flex items-start gap-2">
                   <span className="text-xs text-muted-foreground shrink-0">{t("descriptionLabel")}</span>
                   <span className="text-sm text-[var(--color-red-500)]">
-                    {decoded.description ?? t("unknownPanicCode")}
+                    {decoded.description
+                      ? t(`panicDescriptions.${panicCodeHex(decoded.code)}`)
+                      : t("unknownPanicCode")}
                   </span>
                 </div>
               </div>
@@ -373,14 +375,16 @@ export function RevertReasonDecoderTool() {
           {t("panicCodesReference")}
         </div>
         <div className="grid gap-2 max-h-[300px] overflow-y-auto pr-2">
-          {panicCodes.map(({ code, description }) => (
+          {panicCodes.map(({ code }) => (
             <div
               key={code}
               className="p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)] text-sm"
             >
               <div className="flex items-start gap-3">
                 <span className="font-mono text-[var(--color-red-500)] shrink-0">{panicCodeHex(code)}</span>
-                <span className="text-muted-foreground">{description}</span>
+                <span className="text-muted-foreground">
+                  {t(`panicDescriptions.${panicCodeHex(code)}`)}
+                </span>
               </div>
             </div>
           ))}

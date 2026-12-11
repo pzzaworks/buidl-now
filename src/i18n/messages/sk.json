@@ -2136,7 +2136,8 @@
       "pausedLabel": "paused()",
       "roleMembers": "{count, plural, one {# člen} few {# členovia} many {# člena} other {# členov}}",
       "detectedFunctions": "Funkcie kontroly prístupu nájdené v bytecode",
-      "noKnownFunctions": "V bytecode sa nenašla žiadna zo známych funkcií kontroly prístupu."
+      "noKnownFunctions": "V bytecode sa nenašla žiadna zo známych funkcií kontroly prístupu.",
+      "proxyKindCustom": "Vlastný proxy (funkcia implementation())"
     },
     "address-checksum": {
       "addressLabel": "Ethereum adresa",
@@ -2173,7 +2174,9 @@
       "colBinary": "Binárne",
       "colChar": "Znak",
       "colDescription": "Popis",
-      "noResults": "Žiadne znaky nezodpovedajú vašim kritériám vyhľadávania"
+      "noResults": "Žiadne znaky nezodpovedajú vašim kritériám vyhľadávania",
+      "space": "Medzera",
+      "characterDescription": "Znak „{char}“"
     },
     "base64-text": {
       "encode": "Zakódovať",
@@ -2192,7 +2195,8 @@
       "decodePlaceholder": "Zadajte binárny kód na dekódovanie (medzery voliteľné)...",
       "invalidBinary": "Neplatný binárny reťazec. Povolené sú iba 0 a 1.",
       "invalidLength": "Dĺžka binárneho reťazca musí byť násobkom 8.",
-      "invalidUtf8": "Tieto bajty nie sú platný text UTF-8."
+      "invalidUtf8": "Tieto bajty nie sú platný text UTF-8.",
+      "binary": "Binárne"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Zadajte číslo bloku",
@@ -2230,7 +2234,9 @@
       "estimateNote": "Poznámka: Toto je odhad. Pre presné výsledky zadajte referenčný blok a časovú značku.",
       "howItWorksTitle": "Ako to funguje:",
       "howItWorksBody": "Časy blokov sa líšia podľa reťazca. Tento nástroj počíta časové značky na základe priemerných časov blokov. Pre najlepšiu presnosť zadajte referenčný bod (známe číslo bloku a jeho časovú značku).",
-      "blockTimesTitle": "Časy blokov:"
+      "blockTimesTitle": "Časy blokov:",
+      "examplePlaceholder": "napr. {value}",
+      "blockTimeValue": "~{seconds} s/blok"
     },
     "border-radius-generator": {
       "unit": "Jednotka",
@@ -2303,7 +2309,10 @@
     "case-converter": {
       "inputLabel": "Vstupný text",
       "inputPlaceholder": "Zadajte text na konverziu...",
-      "conversions": "Konverzie"
+      "conversions": "Konverzie",
+      "labelUppercase": "VEĽKÉ PÍSMENÁ",
+      "labelLowercase": "malé písmená",
+      "labelTitleCase": "Veľké Začiatočné Písmená"
     },
     "chmod-calculator": {
       "read": "Čítanie",
@@ -2322,7 +2331,10 @@
       "permissionBreakdown": "Rozpis oprávnení",
       "colRole": "Rola",
       "colValue": "Hodnota",
-      "colSymbolic": "Symbolické"
+      "colSymbolic": "Symbolické",
+      "roleOwner": "Vlastník",
+      "roleGroup": "Skupina",
+      "roleOther": "Ostatní"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Neplatná CIDR notácia. Použite formát: x.x.x.x/prefix",
@@ -2349,7 +2361,9 @@
       "usable": "použiteľných",
       "resetAll": "Obnoviť všetko",
       "quickReference": "Rýchla referencia",
-      "note31": "* /31 sa používa pre point-to-point spojenia (RFC 3021)"
+      "note31": "* /31 sa používa pre point-to-point spojenia (RFC 3021)",
+      "hostCount": "{count, plural, one {# hostiteľ} few {# hostitelia} many {# hostiteľa} other {# hostiteľov}}",
+      "hostCountMillions": "{value} mil. hostiteľov"
     },
     "color-converter": {
       "errorEmpty": "Zadajte hodnotu farby",
@@ -2412,7 +2426,9 @@
       "tipInheritanceDesc": "Dedťe iba z nevyhnutných kontraktov",
       "getBytecodeLabel": "Získať bytecode kontraktu",
       "hardhatConfigLabel": "Hardhat konfigurácia pre optimalizáciu",
-      "customErrorsLabel": "Príklad: Použitie vlastných chýb (šetrí miesto)"
+      "customErrorsLabel": "Príklad: Použitie vlastných chýb (šetrí miesto)",
+      "sizeSummary": "{bytes} bajtov ({kilobytes} KB)",
+      "byteValue": "{bytes} bajtov"
     },
     "contract-storage-slot": {
       "calcFailed": "Výpočet zlyhal",
@@ -2435,7 +2451,9 @@
       "elementSizeLabel": "Veľkosť prvku (bajty)",
       "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 alebo 96: struct s 2 alebo 3 slotmi.",
       "dataStartLabel": "Začiatok dát: keccak256(slot)",
-      "offsetLabel": "Bajtový posun v slote (sprava)"
+      "offsetLabel": "Bajtový posun v slote (sprava)",
+      "keyTypeAnyWidth": "ľubovoľný {type}",
+      "mappingKeyPlaceholder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 alebo 123"
     },
     "create2-address-predictor": {
       "errorSaltBytes": "Salt musí mať 32 bajtov v hexadecimálnom tvare (0x + 64 číslic) alebo byť desiatkové číslo menšie ako 2^256",
@@ -2468,7 +2486,12 @@
       "calculationStepsLabel": "Kroky výpočtu",
       "formulaLabel": "CREATE2 vzorec",
       "deploySolidityLabel": "Nasadiť s CREATE2 (Solidity)",
-      "errorInitCodeHex": "Init code musí byť 0x a za ním párny počet hexadecimálnych číslic"
+      "errorInitCodeHex": "Init code musí byť 0x a za ním párny počet hexadecimálnych číslic",
+      "stepPacked": "Zreťazené",
+      "stepByteCount": "{count, plural, one {# bajt} few {# bajty} many {# bajtu} other {# bajtov}}",
+      "stepPackedResult": "Zreťazený výsledok",
+      "stepLast20Bytes": "Vziať posledných 20 bajtov",
+      "saltPlaceholder": "0 alebo 0x0000000000000000000000000000000000000000000000000000000000000001"
     },
     "cron-generator": {
       "quickPresets": "Rýchle predvoľby",
@@ -2534,7 +2557,8 @@
       "onWeekdays": "cez pracovné dni",
       "onWeekends": "cez víkendy",
       "onDayOfWeek": "v {day}",
-      "onDayOfWeekNumber": "v {day}. deň týždňa"
+      "onDayOfWeekNumber": "v {day}. deň týždňa",
+      "dayOfWeekRange": "0-6, Ne-So"
     },
     "cron-parser": {
       "errorEmpty": "Zadajte cron výraz",
@@ -2636,7 +2660,10 @@
       "firstRow": "Prvý riadok",
       "containsHeaders": "Obsahuje hlavičky",
       "noHeaders": "Bez hlavičiek",
-      "swap": "Prehodiť"
+      "swap": "Prehodiť",
+      "errorCsvEmpty": "Vstup CSV je prázdny",
+      "errorJsonNotArray": "JSON musí byť pole objektov",
+      "errorJsonArrayEmpty": "Pole JSON je prázdne"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "Kolízia úložiska v slote {slot}: {proxyName} (proxy) je v konflikte s {implName} (implementácia)",
@@ -2717,7 +2744,8 @@
       "commonVValues": "Bežné hodnoty v:",
       "vLegacy": "27 alebo 28: Staršie Ethereum podpisy",
       "vCompact": "0 alebo 1: Moderné kompaktné podpisy EIP-2098",
-      "vChainId": "35+: EIP-155 podpisy s chain ID"
+      "vChainId": "35+: EIP-155 podpisy s chain ID",
+      "signaturePlaceholder": "0xabcdef...1b (130 hex znakov pre 65 bajtov alebo 128 pre 64 bajtov)"
     },
     "eip712-hasher": {
       "allFieldsRequired": "Všetky polia sú povinné",
@@ -2875,7 +2903,8 @@
       "colorSlate": "Bridlicová",
       "colorIndigo": "Indigová",
       "colorTeal": "Modrozelená",
-      "colorOrange": "Oranžová"
+      "colorOrange": "Oranžová",
+      "textPlaceholder": "B alebo 🚀"
     },
     "foundry-cheatcode-generator": {
       "categoryAll": "Všetky",
@@ -2895,7 +2924,47 @@
       "exampleUsage": "Príklad použitia",
       "resetAll": "Obnoviť všetko",
       "infoBoxTitle": "Foundry cheatcody:",
-      "infoBoxText": "Špeciálne testovacie funkcie, ktoré manipulujú so stavom EVM. Použite ich vo svojich Foundry testoch na ovládanie času, vydávanie sa za účty, mockovanie volaní a ďalšie. Všetky cheatcody majú prefix"
+      "infoBoxText": "Špeciálne testovacie funkcie, ktoré manipulujú so stavom EVM. Použite ich vo svojich Foundry testoch na ovládanie času, vydávanie sa za účty, mockovanie volaní a ďalšie. Všetky cheatcody majú prefix",
+      "cheatcodeDescriptions": {
+        "prank": "Nastaví msg.sender iba pre nasledujúce volanie",
+        "startPrank": "Nastaví msg.sender pre všetky nasledujúce volania až do stopPrank",
+        "stopPrank": "Ukončí aktuálny prank",
+        "prankWithOrigin": "Nastaví msg.sender aj tx.origin pre nasledujúce volanie",
+        "deal": "Nastaví ETH zostatok adresy",
+        "hoax": "Kombinuje prank a deal - nastaví msg.sender a pridelí ETH",
+        "warp": "Nastaví block.timestamp",
+        "skip": "Zvýši block.timestamp o zadaný počet sekúnd",
+        "rewind": "Zníži block.timestamp o zadaný počet sekúnd",
+        "roll": "Nastaví block.number",
+        "fee": "Nastaví block.basefee",
+        "chainId": "Nastaví block.chainid",
+        "coinbase": "Nastaví block.coinbase",
+        "mockCall": "Mockuje volanie na adresu a vráti zadané údaje",
+        "mockCallWithValue": "Mockuje volanie s hodnotou v ETH",
+        "clearMockedCalls": "Vymaže všetky mockované volania",
+        "expectCall": "Očakáva volanie na adresu s konkrétnymi údajmi"
+      },
+      "paramDescriptions": {
+        "addressToImpersonate": "Adresa, za ktorú sa vydávať",
+        "msgSenderAddress": "Adresa msg.sender",
+        "txOriginAddress": "Adresa tx.origin",
+        "addressToSetBalanceFor": "Adresa, ktorej sa nastaví zostatok",
+        "balanceInWei": "Zostatok vo wei",
+        "addressToImpersonateAndFund": "Adresa, za ktorú sa vydávať a ktorú financovať",
+        "newTimestamp": "Nová časová značka",
+        "secondsToSkip": "Počet sekúnd na preskočenie",
+        "secondsToRewind": "Počet sekúnd na pretočenie späť",
+        "newBlockNumber": "Nové číslo bloku",
+        "baseFeeInWei": "Základný poplatok vo wei",
+        "chainId": "Chain ID",
+        "coinbaseAddress": "Adresa coinbase",
+        "contractToMock": "Kontrakt na mockovanie",
+        "callDataToMatch": "Calldata na porovnanie",
+        "dataToReturn": "Údaje na vrátenie",
+        "ethValue": "Hodnota v ETH",
+        "expectedCallTarget": "Očakávaný cieľ volania",
+        "expectedCallData": "Očakávané calldata"
+      }
     },
     "gas-estimator": {
       "presetLow": "Nízka",
@@ -2919,14 +2988,22 @@
       "totalUsd": "Celkovo USD",
       "reset": "Obnoviť",
       "formula": "Vzorec:",
-      "typicalGasLimits": "Typické gas limity"
+      "typicalGasLimits": "Typické gas limity",
+      "formulaGwei": "Náklady na gas (Gwei) = Gas limit × Cena gas",
+      "formulaEth": "Náklady na gas (ETH) = Náklady na gas (Gwei) ÷ 10⁹",
+      "formulaUsd": "Náklady na gas (USD) = Náklady na gas (ETH) × Cena ETH"
     },
     "gitignore-generator": {
       "selectTemplates": "Vyberte šablóny",
       "selectAll": "Vybrať všetko",
       "clearAll": "Zrušiť všetko",
       "generate": "Vygenerovať .gitignore",
-      "generatedLabel": "Vygenerovaný .gitignore"
+      "generatedLabel": "Vygenerovaný .gitignore",
+      "categoryLanguages": "Jazyky",
+      "categoryFrameworks": "Frameworky",
+      "categoryOs": "Operačné systémy",
+      "categoryIde": "IDE",
+      "categoryTools": "Nástroje"
     },
     "gradient-generator": {
       "gradientType": "Typ gradientu",
@@ -2996,7 +3073,77 @@
       "showing": "Zobrazuje sa {count} z {total} stavových kódov",
       "collapse": "Kliknutím zbalíte",
       "expand": "Kliknutím rozbalíte",
-      "noResults": "Nenašli sa žiadne stavové kódy zodpovedajúce vášmu vyhľadávaniu."
+      "noResults": "Nenašli sa žiadne stavové kódy zodpovedajúce vášmu vyhľadávaniu.",
+      "descriptions": {
+        "100": "Server prijal hlavičky požiadavky a klient by mal pokračovať v odosielaní tela požiadavky.",
+        "101": "Server prepína protokoly podľa požiadavky klienta.",
+        "102": "Server prijal požiadavku a spracúva ju, ale odpoveď zatiaľ nie je k dispozícii.",
+        "103": "Slúži na vrátenie niektorých hlavičiek odpovede pred finálnou HTTP správou.",
+        "200": "Požiadavka bola úspešná. Význam závisí od použitej HTTP metódy.",
+        "201": "Požiadavka bola splnená a bol vytvorený nový zdroj.",
+        "202": "Požiadavka bola prijatá na spracovanie, ale spracovanie ešte nebolo dokončené.",
+        "203": "Vrátené metadáta nie sú úplne rovnaké ako tie, ktoré sú k dispozícii na pôvodnom serveri.",
+        "204": "Server úspešne spracoval požiadavku, ale nevracia žiadny obsah.",
+        "205": "Server úspešne spracoval požiadavku a žiada klienta o obnovenie zobrazenia dokumentu.",
+        "206": "Server doručuje iba časť zdroja na základe hlavičky Range odoslanej klientom.",
+        "207": "Telo správy obsahuje viacero stavových kódov pre viacero nezávislých operácií.",
+        "208": "Členovia väzby DAV už boli vymenovaní v predchádzajúcej odpovedi.",
+        "226": "Server splnil požiadavku GET a odpoveď je reprezentáciou jednej alebo viacerých manipulácií aplikovaných na inštanciu.",
+        "300": "Požiadavka má viac ako jednu možnú odpoveď. Používateľ alebo user agent by si mal jednu vybrať.",
+        "301": "URL požadovaného zdroja bola natrvalo zmenená. Nová URL je uvedená v odpovedi.",
+        "302": "URI požadovaného zdroja bola dočasne zmenená. V budúcnosti môžu nastať ďalšie zmeny.",
+        "303": "Server posiela túto odpoveď, aby klienta nasmeroval na získanie požadovaného zdroja z inej URI pomocou požiadavky GET.",
+        "304": "Používa sa pri cachovaní. Odpoveď nebola zmenená, takže klient môže použiť verziu z cache.",
+        "305": "Požadovaný zdroj je dostupný iba cez proxy. Zastarané z bezpečnostných dôvodov.",
+        "307": "Server posiela túto odpoveď, aby klienta nasmeroval na získanie zdroja z inej URI pomocou rovnakej metódy.",
+        "308": "Zdroj sa teraz natrvalo nachádza na inej URI, ktorú určuje hlavička Location.",
+        "400": "Server nemôže spracovať požiadavku pre chybu klienta (napr. nesprávna syntax požiadavky).",
+        "401": "Vyžaduje sa autentifikácia, ktorá zlyhala alebo nebola poskytnutá.",
+        "402": "Rezervované na budúce použitie. Pôvodne určené pre digitálne platobné systémy.",
+        "403": "Server požiadavke porozumel, ale odmieta ju autorizovať.",
+        "404": "Server nemôže nájsť požadovaný zdroj. URL nebola rozpoznaná.",
+        "405": "Metóda požiadavky nie je pre požadovaný zdroj podporovaná.",
+        "406": "Zdroj nie je dostupný vo formáte, ktorý by bol prijateľný podľa hlavičiek Accept.",
+        "407": "Klient sa musí najprv autentifikovať voči proxy.",
+        "408": "Serveru vypršal časový limit pri čakaní na požiadavku.",
+        "409": "Požiadavka je v konflikte s aktuálnym stavom servera.",
+        "410": "Požadovaný zdroj už nie je dostupný a nebude dostupný ani v budúcnosti.",
+        "411": "Požiadavka neuviedla dĺžku svojho obsahu, ktorá je povinná.",
+        "412": "Server nespĺňa jednu z podmienok uvedených v hlavičkách požiadavky.",
+        "413": "Entita požiadavky je väčšia ako limity definované serverom.",
+        "414": "URI požadovaná klientom je dlhšia, ako je server ochotný interpretovať.",
+        "415": "Formát médií požadovaných údajov server nepodporuje.",
+        "416": "Rozsah určený hlavičkou Range nie je možné splniť.",
+        "417": "Server nemôže splniť očakávanie uvedené v hlavičke Expect.",
+        "418": "Server odmieta uvariť kávu, pretože je čajník (aprílový žart, RFC 2324).",
+        "421": "Požiadavka bola nasmerovaná na server, ktorý nedokáže vytvoriť odpoveď.",
+        "422": "Požiadavka bola správne vytvorená, ale nebolo možné ju spracovať pre sémantické chyby.",
+        "423": "Zdroj, ku ktorému sa pristupuje, je uzamknutý.",
+        "424": "Požiadavka zlyhala, pretože závisela od inej požiadavky, ktorá zlyhala.",
+        "425": "Server nie je ochotný riskovať spracovanie požiadavky, ktorá môže byť zopakovaná.",
+        "426": "Klient by mal prejsť na iný protokol.",
+        "428": "Pôvodný server vyžaduje, aby bola požiadavka podmienená.",
+        "429": "Používateľ odoslal príliš veľa požiadaviek v danom časovom úseku (rate limiting).",
+        "431": "Server nie je ochotný spracovať požiadavku, pretože jej polia hlavičky sú príliš veľké.",
+        "451": "Zdroj nie je dostupný z právnych dôvodov (napr. cenzúra).",
+        "500": "Server sa dostal do situácie, ktorú nevie spracovať.",
+        "501": "Metódu požiadavky server nepodporuje a nemôže ju spracovať.",
+        "502": "Server v úlohe brány dostal neplatnú odpoveď od nadradeného servera.",
+        "503": "Server nie je pripravený spracovať požiadavku. Bežnými príčinami sú údržba alebo preťaženie.",
+        "504": "Server v úlohe brány nedostal včas odpoveď od nadradeného servera.",
+        "505": "Verziu HTTP použitú v požiadavke server nepodporuje.",
+        "506": "Server má internú chybu konfigurácie: transparentné vyjednávanie obsahu vedie ku kruhovému odkazu.",
+        "507": "Server nedokáže uložiť reprezentáciu potrebnú na dokončenie požiadavky.",
+        "508": "Server pri spracovaní požiadavky zistil nekonečnú slučku.",
+        "510": "Na to, aby server mohol požiadavku splniť, sú potrebné ďalšie rozšírenia požiadavky.",
+        "511": "Klient sa musí autentifikovať, aby získal prístup k sieti."
+      },
+      "categoryAll": "Všetky",
+      "category1xx": "1xx Informačné",
+      "category2xx": "2xx Úspech",
+      "category3xx": "3xx Presmerovanie",
+      "category4xx": "4xx Chyba klienta",
+      "category5xx": "5xx Chyba servera"
     },
     "image-base64": {
       "errorInvalidImage": "Vyberte platný obrázkový súbor",
@@ -3010,7 +3157,8 @@
       "encodedSize": "Zakódovaná veľkosť",
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "Poznámka: Base64 kódovanie zväčšuje veľkosť súboru približne o 33%. Pre veľké obrázky zvážte použitie priamych odkazov na súbory.",
-      "reset": "Obnoviť"
+      "reset": "Obnoviť",
+      "bytesUnit": "Bajty"
     },
     "image-color-picker": {
       "errorInvalidFile": "Vyberte platný obrázkový súbor",
@@ -3050,7 +3198,14 @@
       "totalAddresses": "Celkový počet adries",
       "usableHosts": "Použiteľní hostitelia",
       "addressType": "Typ adresy",
-      "binaryRep": "Binárna reprezentácia"
+      "binaryRep": "Binárna reprezentácia",
+      "ipTypePrivate": "Súkromná ({range})",
+      "ipTypeLoopback": "Loopback",
+      "ipTypeLinkLocal": "Link-local",
+      "ipTypeMulticast": "Multicast",
+      "ipTypeReserved": "Rezervovaná",
+      "ipTypePublic": "Verejná",
+      "ipPlaceholder": "192.168.1.100 alebo 192.168.1.100/24"
     },
     "js-formatter": {
       "format": "Formátovať",
@@ -3086,7 +3241,8 @@
       "extract": "Extrahovať hodnoty",
       "reset": "Obnoviť",
       "matchesFound": "Nájdených {count, plural, one {# zhoda} few {# zhody} other {# zhôd}}",
-      "extractedValues": "Extrahované hodnoty"
+      "extractedValues": "Extrahované hodnoty",
+      "pathPlaceholder": "$.store.books[0].title alebo store.books[*].price"
     },
     "json-to-table": {
       "errorNotArray": "Vstup musí byť JSON pole",
@@ -3105,7 +3261,9 @@
       "aboutTokens": "30-60% menej tokenov na veľkých uniformných poliach v porovnaní s JSON",
       "aboutTabular": "Tabuľkové polia: Deklarujte kľúče raz, streamujte dáta ako riadky",
       "aboutIndentation": "Založené na odsadení: Ako YAML, používa medzery namiesto zložených zátvoriek",
-      "aboutMinimal": "Minimálna syntax: Odstraňuje nadbytočnú interpunkciu"
+      "aboutMinimal": "Minimálna syntax: Odstraňuje nadbytočnú interpunkciu",
+      "errorToonFormat": "Neplatný formát TOON",
+      "errorParseToon": "Nepodarilo sa spracovať TOON: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "Neplatné JSON",
@@ -3155,7 +3313,30 @@
       "authorPlaceholder": "John Doe",
       "generate": "Vygenerovať licenciu",
       "reset": "Obnoviť",
-      "outputLabel": "Vygenerovaná LICENSE"
+      "outputLabel": "Vygenerovaná LICENSE",
+      "rules": {
+        "commercialUse": "Komerčné použitie",
+        "modification": "Úpravy",
+        "distribution": "Distribúcia",
+        "privateUse": "Súkromné použitie",
+        "patentUse": "Použitie patentov",
+        "licenseNotice": "Licenčné upozornenie a upozornenie o autorských právach",
+        "stateChanges": "Uvedenie zmien",
+        "discloseSource": "Zverejnenie zdrojového kódu",
+        "sameLicense": "Rovnaká licencia",
+        "sameLicenseFile": "Rovnaká licencia (súbor)",
+        "liability": "Zodpovednosť",
+        "trademarkUse": "Použitie ochrannej známky",
+        "warranty": "Záruka"
+      },
+      "descMit": "Krátka a jednoduchá permisívna licencia, ktorej podmienky vyžadujú iba zachovanie upozornení o autorských právach a licencii.",
+      "descApache2": "Permisívna licencia, ktorej hlavné podmienky vyžadujú zachovanie upozornení o autorských právach a licencii. Prispievatelia výslovne udeľujú patentové práva.",
+      "descGpl3": "Oprávnenia tejto silnej copyleft licencie sú podmienené sprístupnením úplného zdrojového kódu licencovaných diel a ich úprav.",
+      "descBsd3": "Permisívna licencia podobná licencii BSD 2-Clause, ale s 3. klauzulou, ktorá ostatným zakazuje používať názov projektu alebo jeho prispievateľov na propagáciu odvodených produktov.",
+      "descBsd2": "Permisívna licencia, ktorá existuje v dvoch variantoch, BSD 2-Clause a BSD 3-Clause. Obe majú veľmi minimálne požiadavky na to, ako možno softvér ďalej šíriť.",
+      "descIsc": "Permisívna licencia, ktorá umožňuje robiť s vaším kódom čokoľvek pri riadnom uvedení autorstva a bez záruky. Licencia ISC je funkčne ekvivalentná licenciám BSD 2-Clause a MIT.",
+      "descUnlicense": "Licencia bez akýchkoľvek podmienok, ktorá dáva diela do verejnej domény. Nelicencované diela, úpravy a väčšie diela možno šíriť za iných podmienok a bez zdrojového kódu.",
+      "descMpl2": "Oprávnenia tejto slabej copyleft licencie sú podmienené sprístupnením zdrojového kódu licencovaných súborov a úprav týchto súborov pod rovnakou licenciou."
     },
     "line-sorter": {
       "inputLabel": "Vstupný text (jedna položka na riadok)",
@@ -3240,7 +3421,8 @@
       "validateMnemonic": "Overiť mnemotechnickú frázu",
       "reset": "Obnoviť",
       "aboutTitle": "O BIP39:",
-      "aboutBody": "BIP39 je štandard na generovanie mnemotechnických fráz (seed fráz), ktoré možno použiť na odvodenie HD peňaženiek. Frázy s 12, 15, 18, 21 alebo 24 slovami kódujú 128 až 256 bitov entropie spolu s kontrolným súčtom SHA-256 a používajú úplný anglický zoznam 2048 slov. Frázy sa generujú lokálne vo vašom prehliadači pomocou crypto.getRandomValues."
+      "aboutBody": "BIP39 je štandard na generovanie mnemotechnických fráz (seed fráz), ktoré možno použiť na odvodenie HD peňaženiek. Frázy s 12, 15, 18, 21 alebo 24 slovami kódujú 128 až 256 bitov entropie spolu s kontrolným súčtom SHA-256 a používajú úplný anglický zoznam 2048 slov. Frázy sa generujú lokálne vo vašom prehliadači pomocou crypto.getRandomValues.",
+      "mnemonicPlaceholder": "slovo1 slovo2 slovo3 slovo4 ..."
     },
     "morse-code": {
       "textToMorseTab": "Text na morzeovku",
@@ -3290,7 +3472,11 @@
       "pathDesc3": "Tretia adresa",
       "pathDesc4": "Druhý účet, prvá adresa",
       "useButton": "Použiť",
-      "resetButton": "Obnoviť a vymazať údaje"
+      "resetButton": "Obnoviť a vymazať údaje",
+      "bip44FirstAccount": "prvý účet",
+      "bip44ExternalChain": "externý reťazec",
+      "bip44AddressNumber": "číslo adresy",
+      "mnemonicPlaceholder": "slovo1 slovo2 slovo3 ... slovo12"
     },
     "nanoid-generator": {
       "length": "Dĺžka (1-128)",
@@ -3423,7 +3609,9 @@
       "viewProxyOn": "Zobraziť proxy na {explorer}",
       "viewImplementationOn": "Zobraziť implementáciu na {explorer}",
       "viewAdminOn": "Zobraziť admina na {explorer}",
-      "viewBeaconOn": "Zobraziť beacon na {explorer}"
+      "viewBeaconOn": "Zobraziť beacon na {explorer}",
+      "kindCustomProxy": "Vlastný proxy (funkcia implementation())",
+      "kindCloneNote": "klon, nie je aktualizovateľný"
     },
     "punycode": {
       "conversionFailed": "Prevod zlyhal",
@@ -3435,7 +3623,10 @@
       "punycodePlaceholder": "Zadajte Punycode doménu (napr. xn--mnchen-3ya.de)",
       "encodeButton": "Zakódovať na Punycode",
       "decodeButton": "Dekódovať na Unicode",
-      "reset": "Obnoviť"
+      "reset": "Obnoviť",
+      "errorNonAsciiBasic": "Neplatný Punycode: znak mimo ASCII v základnej časti",
+      "errorUnexpectedEnd": "Neplatný Punycode: neočakávaný koniec vstupu",
+      "errorInvalidDigit": "Neplatný Punycode: neplatná číslica"
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Zadajte text alebo URL",
@@ -3644,7 +3835,19 @@
       "emptyRevert": "Volanie skončilo revertom bez dát: revert() alebo require() bez správy, alebo RPC dáta nevrátilo.",
       "decodedArguments": "Argumenty",
       "errInvalidRpcUrl": "Zadaj platnú RPC URL začínajúcu https:// alebo http://",
-      "errInvalidTxHash": "Hash transakcie je 0x a za ním 64 hexadecimálnych číslic"
+      "errInvalidTxHash": "Hash transakcie je 0x a za ním 64 hexadecimálnych číslic",
+      "panicDescriptions": {
+        "0x00": "Všeobecný panic vložený kompilátorom",
+        "0x01": "assert zavolaný s nepravdivou podmienkou",
+        "0x11": "Aritmetické pretečenie alebo podtečenie mimo bloku unchecked",
+        "0x12": "Delenie alebo modulo nulou",
+        "0x21": "Konverzia príliš veľkej alebo zápornej hodnoty na typ enum",
+        "0x22": "Prístup k nesprávne zakódovanému bajtovému poľu v storage",
+        "0x31": ".pop() na prázdnom poli",
+        "0x32": "Index poľa, bytesN alebo výrezu poľa mimo rozsahu alebo záporný",
+        "0x41": "Alokovaných príliš veľa pamäte alebo príliš veľké pole",
+        "0x51": "Volanie premennej typu internej funkcie inicializovanej na nulu"
+      }
     },
     "rot13": {
       "inputLabel": "Vstupný text",
@@ -4010,7 +4213,8 @@
       "impermanentLossHelp": "Odhadovaná IL zo zmeny ceny",
       "priceImpactFormulaTitle": "Vplyv na cenu",
       "impermanentLossFormulaTitle": "Dočasná strata",
-      "resetButton": "Obnoviť kalkulačku"
+      "resetButton": "Obnoviť kalkulačku",
+      "v2FormulaTitle": "Vzorec Uniswap V2 (x * y = k)"
     },
     "url-encoder": {
       "decodedLabel": "Dekódovaný text",
@@ -4037,7 +4241,13 @@
       "vendor": "Výrobca",
       "model": "Model",
       "renderingEngine": "Vykresľovací engine",
-      "exampleUas": "Príklady User-Agent"
+      "exampleUas": "Príklady User-Agent",
+      "unknown": "Neznáme",
+      "deviceDesktop": "Stolný počítač",
+      "deviceMobile": "Mobil",
+      "deviceTablet": "Tablet",
+      "deviceSmartTv": "Smart TV",
+      "exampleOn": "{browser} na {os}"
     },
     "uuid-generator": {
       "numberOfUuids": "Počet UUID (1-100)",
@@ -4086,7 +4296,8 @@
     "xml-json": {
       "errorInvalidXml": "Neplatný XML",
       "errorInvalidJson": "Neplatný JSON",
-      "swap": "Prehodiť"
+      "swap": "Prehodiť",
+      "errorInvalidXmlDetail": "Neplatné XML: {detail}"
     },
     "yaml-validator": {
       "invalidSyntax": "Neplatná syntax YAML",
@@ -4096,7 +4307,10 @@
       "valid": "Platný YAML",
       "invalid": "Neplatný YAML",
       "parsedAsJsonLabel": "Spracované ako JSON",
-      "infoText": "Tento validátor spracuje YAML a zobrazí výsledok ako JSON. Podporuje základné funkcie YAML vrátane vnorených objektov, polí, reťazcov, čísel, boolovských hodnôt a hodnôt null."
+      "infoText": "Tento validátor spracuje YAML a zobrazí výsledok ako JSON. Podporuje základné funkcie YAML vrátane vnorených objektov, polí, reťazcov, čísel, boolovských hodnôt a hodnôt null.",
+      "errorArrayWithoutParent": "Riadok {line}: položka poľa bez nadradeného kľúča",
+      "errorMissingKey": "Riadok {line}: chýba kľúč pred dvojbodkou",
+      "errorExpectedPair": "Riadok {line}: neplatná syntax YAML - očakáva sa pár kľúč:hodnota alebo položka poľa"
     }
   },
   "seo": {

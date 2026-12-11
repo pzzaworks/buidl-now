@@ -126,6 +126,12 @@ export function ChmodCalculatorTool() {
     });
   };
 
+  const roleLabels: Record<"owner" | "group" | "other", string> = {
+    owner: t("roleOwner"),
+    group: t("roleGroup"),
+    other: t("roleOther"),
+  };
+
   const presets = [
     { label: "755 (rwxr-xr-x)", value: "755", desc: "Standard for directories/executables" },
     { label: "644 (rw-r--r--)", value: "644", desc: "Standard for files" },
@@ -253,7 +259,7 @@ export function ChmodCalculatorTool() {
           <tbody>
             {(["owner", "group", "other"] as const).map((role) => (
               <tr key={role}>
-                <td className="px-3 py-2 border-b border-border capitalize">{role}</td>
+                <td className="px-3 py-2 border-b border-border">{roleLabels[role]}</td>
                 <td className="px-3 py-2 text-center border-b border-border">
                   {permissions[role].read ? "4" : "-"}
                 </td>

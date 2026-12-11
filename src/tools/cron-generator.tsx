@@ -292,11 +292,11 @@ export function CronGeneratorTool() {
       <div className="p-4 rounded-[12px] bg-[var(--color-gray-50)] border border-[var(--color-gray-200)]">
         <Label className="block text-sm mb-2">{t("cronFormatReference")}</Label>
         <code className="text-xs font-mono text-[var(--color-gray-600)]">
-          ┌───────────── minute (0-59)<br />
-          │ ┌───────────── hour (0-23)<br />
-          │ │ ┌───────────── day of month (1-31)<br />
-          │ │ │ ┌───────────── month (1-12)<br />
-          │ │ │ │ ┌───────────── day of week (0-6, Sun-Sat)<br />
+          ┌───────────── {t("minute")} (0-59)<br />
+          │ ┌───────────── {t("hour")} (0-23)<br />
+          │ │ ┌───────────── {t("dayOfMonth")} (1-31)<br />
+          │ │ │ ┌───────────── {t("month")} (1-12)<br />
+          │ │ │ │ ┌───────────── {t("dayOfWeek")} ({t("dayOfWeekRange")})<br />
           │ │ │ │ │<br />
           * * * * *
         </code>

@@ -10,22 +10,40 @@ import { ToolConfig } from "@/types/tool";
 
 type LicenseType = "mit" | "apache-2.0" | "gpl-3.0" | "bsd-3-clause" | "bsd-2-clause" | "isc" | "unlicense" | "mpl-2.0";
 
+// Rule ids of the summary lists; their labels live in the catalog under `rules`.
+type LicenseRule =
+  | "commercialUse"
+  | "modification"
+  | "distribution"
+  | "privateUse"
+  | "patentUse"
+  | "licenseNotice"
+  | "stateChanges"
+  | "discloseSource"
+  | "sameLicense"
+  | "sameLicenseFile"
+  | "liability"
+  | "trademarkUse"
+  | "warranty";
+
+// `name` is the license's official title and `template` its legal text, both kept
+// in English; the summary shown above them is translated.
 interface LicenseInfo {
   name: string;
-  description: string;
-  permissions: string[];
-  conditions: string[];
-  limitations: string[];
+  descriptionKey: string;
+  permissions: LicenseRule[];
+  conditions: LicenseRule[];
+  limitations: LicenseRule[];
   template: (year: string, author: string) => string;
 }
 
 const LICENSES: Record<LicenseType, LicenseInfo> = {
   mit: {
     name: "MIT License",
-    description: "A short and simple permissive license with conditions only requiring preservation of copyright and license notices.",
-    permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
-    conditions: ["License and copyright notice"],
-    limitations: ["Liability", "Warranty"],
+    descriptionKey: "descMit",
+    permissions: ["commercialUse", "modification", "distribution", "privateUse"],
+    conditions: ["licenseNotice"],
+    limitations: ["liability", "warranty"],
     template: (year, author) => `MIT License
 
 Copyright (c) ${year} ${author}
@@ -50,10 +68,10 @@ SOFTWARE.`,
   },
   "apache-2.0": {
     name: "Apache License 2.0",
-    description: "A permissive license whose main conditions require preservation of copyright and license notices. Contributors provide an express grant of patent rights.",
-    permissions: ["Commercial use", "Modification", "Distribution", "Patent use", "Private use"],
-    conditions: ["License and copyright notice", "State changes"],
-    limitations: ["Liability", "Trademark use", "Warranty"],
+    descriptionKey: "descApache2",
+    permissions: ["commercialUse", "modification", "distribution", "patentUse", "privateUse"],
+    conditions: ["licenseNotice", "stateChanges"],
+    limitations: ["liability", "trademarkUse", "warranty"],
     template: (year, author) => `                                 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -247,10 +265,10 @@ SOFTWARE.`,
   },
   "gpl-3.0": {
     name: "GNU General Public License v3.0",
-    description: "Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications.",
-    permissions: ["Commercial use", "Modification", "Distribution", "Patent use", "Private use"],
-    conditions: ["License and copyright notice", "State changes", "Disclose source", "Same license"],
-    limitations: ["Liability", "Warranty"],
+    descriptionKey: "descGpl3",
+    permissions: ["commercialUse", "modification", "distribution", "patentUse", "privateUse"],
+    conditions: ["licenseNotice", "stateChanges", "discloseSource", "sameLicense"],
+    limitations: ["liability", "warranty"],
     template: (year, author) => `                    GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
@@ -282,10 +300,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.`,
   },
   "bsd-3-clause": {
     name: "BSD 3-Clause License",
-    description: "A permissive license similar to the BSD 2-Clause License, but with a 3rd clause that prohibits others from using the name of the project or its contributors to promote derived products.",
-    permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
-    conditions: ["License and copyright notice"],
-    limitations: ["Liability", "Warranty"],
+    descriptionKey: "descBsd3",
+    permissions: ["commercialUse", "modification", "distribution", "privateUse"],
+    conditions: ["licenseNotice"],
+    limitations: ["liability", "warranty"],
     template: (year, author) => `BSD 3-Clause License
 
 Copyright (c) ${year}, ${author}
@@ -318,10 +336,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`,
   },
   "bsd-2-clause": {
     name: "BSD 2-Clause License",
-    description: "A permissive license that comes in two variants, the BSD 2-Clause and BSD 3-Clause. Both have very minimal requirements about how the software can be redistributed.",
-    permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
-    conditions: ["License and copyright notice"],
-    limitations: ["Liability", "Warranty"],
+    descriptionKey: "descBsd2",
+    permissions: ["commercialUse", "modification", "distribution", "privateUse"],
+    conditions: ["licenseNotice"],
+    limitations: ["liability", "warranty"],
     template: (year, author) => `BSD 2-Clause License
 
 Copyright (c) ${year}, ${author}
@@ -350,10 +368,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`,
   },
   isc: {
     name: "ISC License",
-    description: "A permissive license lets people do anything with your code with proper attribution and without warranty. The ISC license is functionally equivalent to the BSD 2-Clause and MIT licenses.",
-    permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
-    conditions: ["License and copyright notice"],
-    limitations: ["Liability", "Warranty"],
+    descriptionKey: "descIsc",
+    permissions: ["commercialUse", "modification", "distribution", "privateUse"],
+    conditions: ["licenseNotice"],
+    limitations: ["liability", "warranty"],
     template: (year, author) => `ISC License
 
 Copyright (c) ${year}, ${author}
@@ -372,10 +390,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`,
   },
   unlicense: {
     name: "The Unlicense",
-    description: "A license with no conditions whatsoever which dedicates works to the public domain. Unlicensed works, modifications, and larger works may be distributed under different terms and without source code.",
-    permissions: ["Commercial use", "Modification", "Distribution", "Private use"],
+    descriptionKey: "descUnlicense",
+    permissions: ["commercialUse", "modification", "distribution", "privateUse"],
     conditions: [],
-    limitations: ["Liability", "Warranty"],
+    limitations: ["liability", "warranty"],
     template: () => `This is free and unencumbered software released into the public domain.
 
 Anyone is free to copy, modify, publish, use, compile, sell, or
@@ -403,10 +421,10 @@ For more information, please refer to <https://unlicense.org>`,
   },
   "mpl-2.0": {
     name: "Mozilla Public License 2.0",
-    description: "Permissions of this weak copyleft license are conditioned on making available source code of licensed files and modifications of those files under the same license.",
-    permissions: ["Commercial use", "Modification", "Distribution", "Patent use", "Private use"],
-    conditions: ["Disclose source", "License and copyright notice", "Same license (file)"],
-    limitations: ["Liability", "Trademark use", "Warranty"],
+    descriptionKey: "descMpl2",
+    permissions: ["commercialUse", "modification", "distribution", "patentUse", "privateUse"],
+    conditions: ["discloseSource", "licenseNotice", "sameLicenseFile"],
+    limitations: ["liability", "trademarkUse", "warranty"],
     template: (year, author) => `Mozilla Public License Version 2.0
 ==================================
 
@@ -467,13 +485,13 @@ export function LicenseGeneratorTool() {
 
       {/* License Info */}
       <div className="p-4 rounded-[12px] bg-[var(--color-gray-50)] border border-[var(--color-gray-200)]">
-        <p className="text-sm text-[var(--color-gray-700)] mb-3">{selectedLicense.description}</p>
+        <p className="text-sm text-[var(--color-gray-700)] mb-3">{t(selectedLicense.descriptionKey)}</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div>
             <Label className="text-[var(--color-green-600)] mb-1 block">{t("permissions")}</Label>
             <ul className="space-y-0.5">
               {selectedLicense.permissions.map((p) => (
-                <li key={p} className="text-[var(--color-gray-600)]">+ {p}</li>
+                <li key={p} className="text-[var(--color-gray-600)]">+ {t(`rules.${p}`)}</li>
               ))}
             </ul>
           </div>
@@ -482,7 +500,7 @@ export function LicenseGeneratorTool() {
             <ul className="space-y-0.5">
               {selectedLicense.conditions.length > 0 ? (
                 selectedLicense.conditions.map((c) => (
-                  <li key={c} className="text-[var(--color-gray-600)]">= {c}</li>
+                  <li key={c} className="text-[var(--color-gray-600)]">= {t(`rules.${c}`)}</li>
                 ))
               ) : (
                 <li className="text-[var(--color-gray-600)]">{t("none")}</li>
@@ -493,7 +511,7 @@ export function LicenseGeneratorTool() {
             <Label className="text-[var(--color-red-600)] mb-1 block">{t("limitations")}</Label>
             <ul className="space-y-0.5">
               {selectedLicense.limitations.map((l) => (
-                <li key={l} className="text-[var(--color-gray-600)]">- {l}</li>
+                <li key={l} className="text-[var(--color-gray-600)]">- {t(`rules.${l}`)}</li>
               ))}
             </ul>
           </div>

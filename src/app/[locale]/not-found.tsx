@@ -21,11 +21,14 @@ const sansStyle = {
 // so this page drops the robots value inherited from the layout instead of adding
 // a second, conflicting one. It also drops the layout's canonical and hreflang
 // links, which point at the home page and do not describe an error page.
-export const metadata: Metadata = {
-  title: "Page Not Found",
-  robots: null,
-  alternates: null,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("notFound");
+  return {
+    title: t("metaTitle"),
+    robots: null,
+    alternates: null,
+  };
+}
 
 /**
  * The home page's bar and yellow ground, then the code, one line and a key back

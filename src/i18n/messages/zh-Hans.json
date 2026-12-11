@@ -2136,7 +2136,8 @@
       "pausedLabel": "paused()",
       "roleMembers": "{count, plural, other {# 个成员}}",
       "detectedFunctions": "在字节码中找到的访问控制函数",
-      "noKnownFunctions": "未在字节码中找到任何已知的访问控制函数。"
+      "noKnownFunctions": "未在字节码中找到任何已知的访问控制函数。",
+      "proxyKindCustom": "自定义代理（implementation() 函数）"
     },
     "address-checksum": {
       "addressLabel": "Ethereum 地址",
@@ -2173,7 +2174,9 @@
       "colBinary": "Binary",
       "colChar": "Char",
       "colDescription": "描述",
-      "noResults": "没有符合搜索条件的字符"
+      "noResults": "没有符合搜索条件的字符",
+      "space": "空格",
+      "characterDescription": "字符“{char}”"
     },
     "base64-text": {
       "encode": "编码",
@@ -2192,7 +2195,8 @@
       "decodePlaceholder": "输入要解码的二进制（空格可选）...",
       "invalidBinary": "无效的二进制字符串。只允许 0 和 1。",
       "invalidLength": "二进制字符串长度必须是 8 的倍数。",
-      "invalidUtf8": "这些字节不是有效的 UTF-8 文本。"
+      "invalidUtf8": "这些字节不是有效的 UTF-8 文本。",
+      "binary": "二进制"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "请输入区块号",
@@ -2230,7 +2234,9 @@
       "estimateNote": "注意：这是一个估算值。若需准确结果，请提供参考区块和时间戳。",
       "howItWorksTitle": "工作原理：",
       "howItWorksBody": "区块时间因链而异。此工具基于平均区块时间计算时间戳。为获得最佳准确性，请提供一个参考点（已知的区块号及其时间戳）。",
-      "blockTimesTitle": "区块时间："
+      "blockTimesTitle": "区块时间：",
+      "examplePlaceholder": "例如 {value}",
+      "blockTimeValue": "约 {seconds} 秒/区块"
     },
     "border-radius-generator": {
       "unit": "单位",
@@ -2303,7 +2309,10 @@
     "case-converter": {
       "inputLabel": "输入文本",
       "inputPlaceholder": "输入要转换的文本...",
-      "conversions": "转换结果"
+      "conversions": "转换结果",
+      "labelUppercase": "大写",
+      "labelLowercase": "小写",
+      "labelTitleCase": "标题格式"
     },
     "chmod-calculator": {
       "read": "读取",
@@ -2322,7 +2331,10 @@
       "permissionBreakdown": "权限明细",
       "colRole": "角色",
       "colValue": "值",
-      "colSymbolic": "符号"
+      "colSymbolic": "符号",
+      "roleOwner": "所有者",
+      "roleGroup": "组",
+      "roleOther": "其他"
     },
     "cidr-calculator": {
       "errInvalidCidr": "无效的 CIDR 表示法。请使用格式：x.x.x.x/prefix",
@@ -2349,7 +2361,9 @@
       "usable": "可用",
       "resetAll": "全部重置",
       "quickReference": "快速参考",
-      "note31": "* /31 用于点对点链路（RFC 3021）"
+      "note31": "* /31 用于点对点链路（RFC 3021）",
+      "hostCount": "{count, plural, other {# 个主机}}",
+      "hostCountMillions": "{value}M 个主机"
     },
     "color-converter": {
       "errorEmpty": "请输入颜色值",
@@ -2412,7 +2426,9 @@
       "tipInheritanceDesc": "只从必要的合约继承",
       "getBytecodeLabel": "获取合约字节码",
       "hardhatConfigLabel": "用于优化的 Hardhat 配置",
-      "customErrorsLabel": "示例：使用自定义错误（节省空间）"
+      "customErrorsLabel": "示例：使用自定义错误（节省空间）",
+      "sizeSummary": "{bytes} 字节（{kilobytes} KB）",
+      "byteValue": "{bytes} 字节"
     },
     "contract-storage-slot": {
       "calcFailed": "计算失败",
@@ -2435,7 +2451,9 @@
       "elementSizeLabel": "元素大小（字节）",
       "elementSizeHelp": "32：uint256、bytes32。20：address。1：uint8、bool。64 或 96：占 2 或 3 个槽的 struct。",
       "dataStartLabel": "数据起点：keccak256(slot)",
-      "offsetLabel": "槽内字节偏移（从右侧算起）"
+      "offsetLabel": "槽内字节偏移（从右侧算起）",
+      "keyTypeAnyWidth": "任意 {type}",
+      "mappingKeyPlaceholder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 或 123"
     },
     "create2-address-predictor": {
       "errorSaltBytes": "Salt 必须是 32 字节的十六进制值（0x + 64 位数字），或小于 2^256 的十进制数",
@@ -2468,7 +2486,12 @@
       "calculationStepsLabel": "计算步骤",
       "formulaLabel": "CREATE2 公式",
       "deploySolidityLabel": "使用 CREATE2 部署（Solidity）",
-      "errorInitCodeHex": "Init code 必须是 0x 后跟偶数个十六进制数字"
+      "errorInitCodeHex": "Init code 必须是 0x 后跟偶数个十六进制数字",
+      "stepPacked": "打包",
+      "stepByteCount": "{count, plural, other {# 字节}}",
+      "stepPackedResult": "打包结果",
+      "stepLast20Bytes": "取最后 20 字节",
+      "saltPlaceholder": "0 或 0x0000000000000000000000000000000000000000000000000000000000000001"
     },
     "cron-generator": {
       "quickPresets": "快速预设",
@@ -2534,7 +2557,8 @@
       "onWeekdays": "在工作日",
       "onWeekends": "在周末",
       "onDayOfWeek": "在{day}",
-      "onDayOfWeekNumber": "在一周的第 {day} 天"
+      "onDayOfWeekNumber": "在一周的第 {day} 天",
+      "dayOfWeekRange": "0-6，周日-周六"
     },
     "cron-parser": {
       "errorEmpty": "请输入 cron 表达式",
@@ -2636,7 +2660,10 @@
       "firstRow": "首行",
       "containsHeaders": "包含表头",
       "noHeaders": "无表头",
-      "swap": "交换"
+      "swap": "交换",
+      "errorCsvEmpty": "CSV 输入为空",
+      "errorJsonNotArray": "JSON 必须是由对象组成的数组",
+      "errorJsonArrayEmpty": "JSON 数组为空"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "存储冲突，槽 {slot}：{proxyName}（代理）与 {implName}（实现）冲突",
@@ -2717,7 +2744,8 @@
       "commonVValues": "常见 v 值：",
       "vLegacy": "27 或 28：传统 Ethereum 签名",
       "vCompact": "0 或 1：现代 EIP-2098 紧凑签名",
-      "vChainId": "35+：带 chain ID 的 EIP-155 签名"
+      "vChainId": "35+：带 chain ID 的 EIP-155 签名",
+      "signaturePlaceholder": "0xabcdef...1b（65 字节为 130 个 hex 字符，64 字节为 128 个）"
     },
     "eip712-hasher": {
       "allFieldsRequired": "所有字段均为必填",
@@ -2875,7 +2903,8 @@
       "colorSlate": "石板灰",
       "colorIndigo": "靛蓝色",
       "colorTeal": "青色",
-      "colorOrange": "橙色"
+      "colorOrange": "橙色",
+      "textPlaceholder": "B 或 🚀"
     },
     "foundry-cheatcode-generator": {
       "categoryAll": "全部",
@@ -2895,7 +2924,47 @@
       "exampleUsage": "用法示例",
       "resetAll": "全部重置",
       "infoBoxTitle": "Foundry Cheatcode：",
-      "infoBoxText": "用于操纵 EVM 状态的特殊测试函数。在您的 Foundry 测试中使用它们来控制时间、伪装账户、mock 调用等等。所有 cheatcode 都以此为前缀"
+      "infoBoxText": "用于操纵 EVM 状态的特殊测试函数。在您的 Foundry 测试中使用它们来控制时间、伪装账户、mock 调用等等。所有 cheatcode 都以此为前缀",
+      "cheatcodeDescriptions": {
+        "prank": "仅为下一次调用设置 msg.sender",
+        "startPrank": "为之后的所有调用设置 msg.sender，直到调用 stopPrank",
+        "stopPrank": "停止当前的伪装",
+        "prankWithOrigin": "为下一次调用同时设置 msg.sender 和 tx.origin",
+        "deal": "设置某个地址的 ETH 余额",
+        "hoax": "结合 prank 与 deal - 设置 msg.sender 并提供 ETH",
+        "warp": "设置 block.timestamp",
+        "skip": "将 block.timestamp 增加指定秒数",
+        "rewind": "将 block.timestamp 减少指定秒数",
+        "roll": "设置 block.number",
+        "fee": "设置 block.basefee",
+        "chainId": "设置 block.chainid",
+        "coinbase": "设置 block.coinbase",
+        "mockCall": "mock 对某个地址的调用，并返回指定的数据",
+        "mockCallWithValue": "mock 一次附带 ETH 金额的调用",
+        "clearMockedCalls": "清除所有被 mock 的调用",
+        "expectCall": "预期会以指定数据调用某个地址"
+      },
+      "paramDescriptions": {
+        "addressToImpersonate": "要伪装的地址",
+        "msgSenderAddress": "msg.sender 地址",
+        "txOriginAddress": "tx.origin 地址",
+        "addressToSetBalanceFor": "要设置余额的地址",
+        "balanceInWei": "余额（wei）",
+        "addressToImpersonateAndFund": "要伪装并注资的地址",
+        "newTimestamp": "新时间戳",
+        "secondsToSkip": "要跳过的秒数",
+        "secondsToRewind": "要回退的秒数",
+        "newBlockNumber": "新区块号",
+        "baseFeeInWei": "基础费用（wei）",
+        "chainId": "链 ID",
+        "coinbaseAddress": "Coinbase 地址",
+        "contractToMock": "要 mock 的合约",
+        "callDataToMatch": "要匹配的调用数据",
+        "dataToReturn": "要返回的数据",
+        "ethValue": "ETH 金额",
+        "expectedCallTarget": "预期的调用目标",
+        "expectedCallData": "预期的调用数据"
+      }
     },
     "gas-estimator": {
       "presetLow": "低",
@@ -2919,14 +2988,22 @@
       "totalUsd": "总计 USD",
       "reset": "重置",
       "formula": "公式：",
-      "typicalGasLimits": "典型 Gas Limit"
+      "typicalGasLimits": "典型 Gas Limit",
+      "formulaGwei": "Gas 费用（Gwei）= Gas Limit × Gas 价格",
+      "formulaEth": "Gas 费用（ETH）= Gas 费用（Gwei）÷ 10⁹",
+      "formulaUsd": "Gas 费用（USD）= Gas 费用（ETH）× ETH 价格"
     },
     "gitignore-generator": {
       "selectTemplates": "选择模板",
       "selectAll": "全选",
       "clearAll": "清除全部",
       "generate": "生成 .gitignore",
-      "generatedLabel": "生成的 .gitignore"
+      "generatedLabel": "生成的 .gitignore",
+      "categoryLanguages": "语言",
+      "categoryFrameworks": "框架",
+      "categoryOs": "操作系统",
+      "categoryIde": "IDE",
+      "categoryTools": "工具"
     },
     "gradient-generator": {
       "gradientType": "渐变类型",
@@ -2996,7 +3073,77 @@
       "showing": "显示 {total} 个状态码中的 {count} 个",
       "collapse": "点击折叠",
       "expand": "点击展开",
-      "noResults": "未找到与搜索匹配的状态码。"
+      "noResults": "未找到与搜索匹配的状态码。",
+      "descriptions": {
+        "100": "服务器已收到请求头，客户端应继续发送请求体。",
+        "101": "服务器正按客户端的请求切换协议。",
+        "102": "服务器已收到并正在处理该请求，但尚无可用的响应。",
+        "103": "用于在最终 HTTP 消息之前先返回部分响应头。",
+        "200": "请求已成功。具体含义取决于所使用的 HTTP 方法。",
+        "201": "请求已完成，并创建了一个新资源。",
+        "202": "请求已被接受处理，但处理尚未完成。",
+        "203": "返回的元数据与源服务器上的并不完全相同。",
+        "204": "服务器已成功处理请求，但不返回任何内容。",
+        "205": "服务器已成功处理请求，并要求客户端重置文档视图。",
+        "206": "由于客户端发送了 Range 头，服务器仅返回资源的一部分。",
+        "207": "消息体包含针对多个独立操作的多个状态码。",
+        "208": "DAV 绑定的成员已在之前的响应中列举过。",
+        "226": "服务器已完成 GET 请求，响应是对一个或多个实例操作结果的表示。",
+        "300": "请求有多个可能的响应，用户或用户代理应从中选择一个。",
+        "301": "所请求资源的 URL 已永久更改，新的 URL 会在响应中给出。",
+        "302": "所请求资源的 URI 已临时更改，将来还可能再次变更。",
+        "303": "服务器发送此响应，指示客户端使用 GET 请求到另一个 URI 获取所请求的资源。",
+        "304": "用于缓存。响应未被修改，客户端可以继续使用缓存的版本。",
+        "305": "所请求的资源只能通过代理访问。出于安全考虑已被弃用。",
+        "307": "服务器发送此响应，指示客户端使用相同的方法到另一个 URI 获取资源。",
+        "308": "资源现已永久位于另一个 URI，由 Location 头指定。",
+        "400": "由于客户端错误（例如请求语法格式错误），服务器无法处理该请求。",
+        "401": "需要身份验证，但验证失败或未提供凭据。",
+        "402": "保留供将来使用。最初是为数字支付系统设计的。",
+        "403": "服务器理解该请求，但拒绝授权。",
+        "404": "服务器找不到所请求的资源，无法识别该 URL。",
+        "405": "所请求的资源不支持该请求方法。",
+        "406": "资源没有符合 Accept 头要求的可接受格式。",
+        "407": "客户端必须先通过代理的身份验证。",
+        "408": "服务器等待请求超时。",
+        "409": "请求与服务器的当前状态冲突。",
+        "410": "所请求的资源已不再可用，且以后也不会再可用。",
+        "411": "请求未指定其内容长度，而这是必需的。",
+        "412": "服务器不满足请求头中指定的某个前提条件。",
+        "413": "请求实体超出了服务器定义的大小限制。",
+        "414": "客户端请求的 URI 超出了服务器愿意解析的长度。",
+        "415": "服务器不支持所请求数据的媒体格式。",
+        "416": "无法满足 Range 头所指定的范围。",
+        "417": "服务器无法满足 Expect 头所表示的期望。",
+        "418": "服务器拒绝冲泡咖啡，因为它是一把茶壶（愚人节玩笑，RFC 2324）。",
+        "421": "请求被发送到了一台无法生成响应的服务器。",
+        "422": "请求格式正确，但由于语义错误而无法执行。",
+        "423": "正在访问的资源已被锁定。",
+        "424": "由于该请求依赖的另一个请求失败，此请求也失败了。",
+        "425": "服务器不愿冒险处理一个可能被重放的请求。",
+        "426": "客户端应切换到其他协议。",
+        "428": "源服务器要求该请求必须是条件请求。",
+        "429": "用户在给定时间内发送了过多请求（速率限制）。",
+        "431": "由于请求头字段过大，服务器不愿处理该请求。",
+        "451": "由于法律原因（例如审查），该资源不可用。",
+        "500": "服务器遇到了不知道如何处理的情况。",
+        "501": "服务器不支持该请求方法，无法处理。",
+        "502": "服务器作为网关时，从上游服务器收到了无效的响应。",
+        "503": "服务器尚未准备好处理该请求。常见原因是维护或过载。",
+        "504": "服务器作为网关时，未能及时从上游服务器获得响应。",
+        "505": "服务器不支持请求中使用的 HTTP 版本。",
+        "506": "服务器存在内部配置错误：透明内容协商导致了循环引用。",
+        "507": "服务器无法存储完成该请求所需的表示。",
+        "508": "服务器在处理请求时检测到无限循环。",
+        "510": "服务器需要对请求进行进一步扩展才能完成它。",
+        "511": "客户端需要进行身份验证才能获得网络访问权限。"
+      },
+      "categoryAll": "全部",
+      "category1xx": "1xx 信息",
+      "category2xx": "2xx 成功",
+      "category3xx": "3xx 重定向",
+      "category4xx": "4xx 客户端错误",
+      "category5xx": "5xx 服务器错误"
     },
     "image-base64": {
       "errorInvalidImage": "请选择有效的图像文件",
@@ -3010,7 +3157,8 @@
       "encodedSize": "编码后大小",
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "注意：Base64 编码会使文件大小增加约 33%。对于大图像，建议使用直接文件引用。",
-      "reset": "重置"
+      "reset": "重置",
+      "bytesUnit": "字节"
     },
     "image-color-picker": {
       "errorInvalidFile": "请选择有效的图像文件",
@@ -3050,7 +3198,14 @@
       "totalAddresses": "地址总数",
       "usableHosts": "可用主机数",
       "addressType": "地址类型",
-      "binaryRep": "二进制表示"
+      "binaryRep": "二进制表示",
+      "ipTypePrivate": "私有（{range}）",
+      "ipTypeLoopback": "环回",
+      "ipTypeLinkLocal": "链路本地",
+      "ipTypeMulticast": "组播",
+      "ipTypeReserved": "保留",
+      "ipTypePublic": "公共",
+      "ipPlaceholder": "192.168.1.100 或 192.168.1.100/24"
     },
     "js-formatter": {
       "format": "格式化",
@@ -3086,7 +3241,8 @@
       "extract": "提取值",
       "reset": "重置",
       "matchesFound": "找到 {count, plural, one {# 个匹配} other {# 个匹配}}",
-      "extractedValues": "提取的值"
+      "extractedValues": "提取的值",
+      "pathPlaceholder": "$.store.books[0].title 或 store.books[*].price"
     },
     "json-to-table": {
       "errorNotArray": "输入必须是 JSON 数组",
@@ -3105,7 +3261,9 @@
       "aboutTokens": "在大型统一数组上，比 JSON 少用 30-60% 的 token",
       "aboutTabular": "表格数组：只声明一次键，以行的形式流式传输数据",
       "aboutIndentation": "基于缩进：类似 YAML，使用空白字符而非花括号",
-      "aboutMinimal": "极简语法：移除冗余的标点符号"
+      "aboutMinimal": "极简语法：移除冗余的标点符号",
+      "errorToonFormat": "无效的 TOON 格式",
+      "errorParseToon": "解析 TOON 失败：{detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "无效的 JSON",
@@ -3155,7 +3313,30 @@
       "authorPlaceholder": "John Doe",
       "generate": "生成许可证",
       "reset": "重置",
-      "outputLabel": "生成的 LICENSE"
+      "outputLabel": "生成的 LICENSE",
+      "rules": {
+        "commercialUse": "商业用途",
+        "modification": "修改",
+        "distribution": "分发",
+        "privateUse": "私人使用",
+        "patentUse": "专利使用",
+        "licenseNotice": "许可证和版权声明",
+        "stateChanges": "声明变更",
+        "discloseSource": "公开源代码",
+        "sameLicense": "相同许可证",
+        "sameLicenseFile": "相同许可证（文件级）",
+        "liability": "责任",
+        "trademarkUse": "商标使用",
+        "warranty": "担保"
+      },
+      "descMit": "一种简短而简单的宽松许可证，唯一的条件是保留版权和许可证声明。",
+      "descApache2": "一种宽松许可证，主要条件是保留版权和许可证声明。贡献者明确授予专利权。",
+      "descGpl3": "这种强 copyleft 许可证授予的权限，以公开受许可作品及其修改版本的完整源代码为条件。",
+      "descBsd3": "一种与 BSD 2-Clause 许可证类似的宽松许可证，但增加了第三条，禁止他人使用本项目或其贡献者的名义来推广衍生产品。",
+      "descBsd2": "一种宽松许可证，有 BSD 2-Clause 和 BSD 3-Clause 两种变体。两者对软件的再分发方式要求都极少。",
+      "descIsc": "一种宽松许可证，允许他人在适当署名且不提供担保的前提下对你的代码做任何事情。ISC 许可证在功能上等同于 BSD 2-Clause 和 MIT 许可证。",
+      "descUnlicense": "一种没有任何条件的许可证，将作品贡献给公有领域。采用 Unlicense 的作品、其修改版本以及包含它们的更大作品可以按不同条款分发，且无需提供源代码。",
+      "descMpl2": "这种弱 copyleft 许可证授予的权限，以按相同许可证公开受许可文件及其修改版本的源代码为条件。"
     },
     "line-sorter": {
       "inputLabel": "输入文本（每行一项）",
@@ -3240,7 +3421,8 @@
       "validateMnemonic": "验证助记词",
       "reset": "重置",
       "aboutTitle": "关于 BIP39：",
-      "aboutBody": "BIP39 是一种用于生成助记词短语（种子短语）的标准，可用于派生 HD 钱包。12、15、18、21 或 24 个单词的短语使用完整的 2048 词英文词库，编码 128 到 256 位熵以及 SHA-256 校验和。短语在你的浏览器中通过 crypto.getRandomValues 本地生成。"
+      "aboutBody": "BIP39 是一种用于生成助记词短语（种子短语）的标准，可用于派生 HD 钱包。12、15、18、21 或 24 个单词的短语使用完整的 2048 词英文词库，编码 128 到 256 位熵以及 SHA-256 校验和。短语在你的浏览器中通过 crypto.getRandomValues 本地生成。",
+      "mnemonicPlaceholder": "单词1 单词2 单词3 单词4 ..."
     },
     "morse-code": {
       "textToMorseTab": "文本转摩尔斯电码",
@@ -3290,7 +3472,11 @@
       "pathDesc3": "第三个地址",
       "pathDesc4": "第二个账户，第一个地址",
       "useButton": "使用",
-      "resetButton": "重置并清除数据"
+      "resetButton": "重置并清除数据",
+      "bip44FirstAccount": "第一个账户",
+      "bip44ExternalChain": "外部链",
+      "bip44AddressNumber": "地址编号",
+      "mnemonicPlaceholder": "单词1 单词2 单词3 ... 单词12"
     },
     "nanoid-generator": {
       "length": "长度（1-128）",
@@ -3423,7 +3609,9 @@
       "viewProxyOn": "在 {explorer} 上查看代理",
       "viewImplementationOn": "在 {explorer} 上查看实现",
       "viewAdminOn": "在 {explorer} 上查看管理员",
-      "viewBeaconOn": "在 {explorer} 上查看信标"
+      "viewBeaconOn": "在 {explorer} 上查看信标",
+      "kindCustomProxy": "自定义代理（implementation() 函数）",
+      "kindCloneNote": "克隆合约，不可升级"
     },
     "punycode": {
       "conversionFailed": "转换失败",
@@ -3435,7 +3623,10 @@
       "punycodePlaceholder": "输入 Punycode 域名（例如 xn--mnchen-3ya.de）",
       "encodeButton": "编码为 Punycode",
       "decodeButton": "解码为 Unicode",
-      "reset": "重置"
+      "reset": "重置",
+      "errorNonAsciiBasic": "无效的 Punycode：基本部分包含非 ASCII 字符",
+      "errorUnexpectedEnd": "无效的 Punycode：输入意外结束",
+      "errorInvalidDigit": "无效的 Punycode：无效的数字"
     },
     "qr-code-generator": {
       "enterTextOrUrl": "请输入文本或 URL",
@@ -3644,7 +3835,19 @@
       "emptyRevert": "调用在没有数据的情况下回滚：不带消息的 revert() 或 require()，或者 RPC 没有返回数据。",
       "decodedArguments": "参数",
       "errInvalidRpcUrl": "请输入以 https:// 或 http:// 开头的有效 RPC URL",
-      "errInvalidTxHash": "交易哈希是 0x 后跟 64 个十六进制数字"
+      "errInvalidTxHash": "交易哈希是 0x 后跟 64 个十六进制数字",
+      "panicDescriptions": {
+        "0x00": "编译器插入的通用 panic",
+        "0x01": "以值为 false 的条件调用 assert",
+        "0x11": "在 unchecked 块之外发生算术上溢或下溢",
+        "0x12": "除以零或对零取模",
+        "0x21": "将过大或为负的值转换为 enum 类型",
+        "0x22": "访问编码错误的存储字节数组",
+        "0x31": "对空数组调用 .pop()",
+        "0x32": "数组、bytesN 或数组切片的索引越界或为负",
+        "0x41": "分配的内存过多或数组过大",
+        "0x51": "调用了零初始化的内部函数类型变量"
+      }
     },
     "rot13": {
       "inputLabel": "输入文本",
@@ -4010,7 +4213,8 @@
       "impermanentLossHelp": "由价格变化估算的无常损失",
       "priceImpactFormulaTitle": "价格影响",
       "impermanentLossFormulaTitle": "无常损失",
-      "resetButton": "重置计算器"
+      "resetButton": "重置计算器",
+      "v2FormulaTitle": "Uniswap V2 公式（x * y = k）"
     },
     "url-encoder": {
       "decodedLabel": "解码后的文本",
@@ -4037,7 +4241,13 @@
       "vendor": "厂商",
       "model": "型号",
       "renderingEngine": "渲染引擎",
-      "exampleUas": "示例 User-Agent"
+      "exampleUas": "示例 User-Agent",
+      "unknown": "未知",
+      "deviceDesktop": "桌面设备",
+      "deviceMobile": "手机",
+      "deviceTablet": "平板",
+      "deviceSmartTv": "智能电视",
+      "exampleOn": "{os} 上的 {browser}"
     },
     "uuid-generator": {
       "numberOfUuids": "UUID 数量（1-100）",
@@ -4086,7 +4296,8 @@
     "xml-json": {
       "errorInvalidXml": "无效的 XML",
       "errorInvalidJson": "无效的 JSON",
-      "swap": "交换"
+      "swap": "交换",
+      "errorInvalidXmlDetail": "无效的 XML：{detail}"
     },
     "yaml-validator": {
       "invalidSyntax": "无效的 YAML 语法",
@@ -4096,7 +4307,10 @@
       "valid": "有效的 YAML",
       "invalid": "无效的 YAML",
       "parsedAsJsonLabel": "解析为 JSON",
-      "infoText": "此验证器会解析 YAML 并将结果显示为 JSON。它支持基本的 YAML 特性，包括嵌套对象、数组、字符串、数字、布尔值和 null 值。"
+      "infoText": "此验证器会解析 YAML 并将结果显示为 JSON。它支持基本的 YAML 特性，包括嵌套对象、数组、字符串、数字、布尔值和 null 值。",
+      "errorArrayWithoutParent": "第 {line} 行：数组项缺少父键",
+      "errorMissingKey": "第 {line} 行：冒号前缺少键",
+      "errorExpectedPair": "第 {line} 行：无效的 YAML 语法 - 应为 key:value 键值对或数组项"
     }
   },
   "seo": {

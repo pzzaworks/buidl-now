@@ -152,7 +152,7 @@ export function MnemonicGeneratorTool() {
               setMnemonic(e.target.value);
               setValidationResult(null);
             }}
-            placeholder="word1 word2 word3 word4 ..."
+            placeholder={t("mnemonicPlaceholder")}
             className="font-mono text-sm min-h-[100px]"
           />
 

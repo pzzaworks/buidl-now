@@ -186,9 +186,9 @@ export function GasEstimatorTool() {
         <div className="text-sm text-blue-400">
           <strong>{t("formula")}</strong>
           <div className="font-mono text-xs mt-2 space-y-1">
-            <div>Gas Cost (Gwei) = Gas Limit × Gas Price</div>
-            <div>Gas Cost (ETH) = Gas Cost (Gwei) ÷ 10⁹</div>
-            <div>Gas Cost (USD) = Gas Cost (ETH) × ETH Price</div>
+            <div>{t("formulaGwei")}</div>
+            <div>{t("formulaEth")}</div>
+            <div>{t("formulaUsd")}</div>
           </div>
         </div>
       </div>
@@ -197,11 +197,11 @@ export function GasEstimatorTool() {
       <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
         <div className="text-sm font-medium mb-2">{t("typicalGasLimits")}</div>
         <div className="text-xs space-y-1 font-mono text-muted-foreground">
-          <div>ETH Transfer: 21,000 gas</div>
-          <div>ERC20 Transfer: ~65,000 gas</div>
-          <div>DEX Swap: ~150,000 gas</div>
-          <div>NFT Transfer: ~100,000 gas</div>
-          <div>Contract Interaction: ~200,000+ gas</div>
+          <div>{t("typeEthTransfer")}: 21,000 gas</div>
+          <div>{t("typeErc20Transfer")}: ~65,000 gas</div>
+          <div>{t("typeDexSwap")}: ~150,000 gas</div>
+          <div>{t("typeNftTransfer")}: ~100,000 gas</div>
+          <div>{t("typeContractInteraction")}: ~200,000+ gas</div>
         </div>
       </div>
     </div>

@@ -35,12 +35,14 @@ const implementationAbi = [
 ] as const;
 
 // Standard names of the detected patterns (not translated: they are spec names).
+// The custom implementation() pattern has no spec name, so its label and the
+// clone note on ERC-1167 come from the catalog (see `kindLabel` in the tool).
 const kindLabels: Record<ProxyKind, string> = {
-  erc1167: "ERC-1167 minimal proxy (clone, not upgradeable)",
+  erc1167: "ERC-1167 minimal proxy",
   eip1967: "EIP-1967 proxy",
   "eip1967-beacon": "EIP-1967 beacon proxy",
   eip1822: "EIP-1822 (UUPS, legacy PROXIABLE slot)",
-  "implementation-function": "Custom proxy (implementation() function)",
+  "implementation-function": "",
   "not-a-proxy": "",
   "no-code": "",
 };
@@ -52,6 +54,11 @@ interface CheckResult extends ProxyDetection {
 
 export function ProxyImplementationCheckerTool() {
   const t = useTranslations("toolUI.proxy-implementation-checker");
+  const kindLabel = (kind: ProxyKind): string => {
+    if (kind === "implementation-function") return t("kindCustomProxy");
+    if (kind === "erc1167") return `${kindLabels.erc1167} (${t("kindCloneNote")})`;
+    return kindLabels[kind];
+  };
   const [proxyAddress, setProxyAddress] = useState("");
   const [rpcUrl, setRpcUrl] = useState(defaultRpcUrl);
   const [result, setResult] = useState<CheckResult | null>(null);
@@ -165,7 +172,7 @@ export function ProxyImplementationCheckerTool() {
             <Label className="mb-2 block text-sm font-semibold text-[var(--color-green-500)]">
               {t("proxyTypeDetected")}
             </Label>
-            <div className="text-sm font-mono">{kindLabels[result.kind]}</div>
+            <div className="text-sm font-mono">{kindLabel(result.kind)}</div>
             {result.kind === "eip1967" && (
               <div className="mt-2 text-xs text-muted-foreground">
                 {result.admin ? t("adminSetHint") : t("adminEmptyHint")}

@@ -17,6 +17,18 @@ interface CidrInfo {
   usableHosts: number;
 }
 
+// Usable hosts per prefix for the quick reference (/8 is shown rounded). `note`
+// marks /31, whose two addresses are both usable on point-to-point links.
+const QUICK_REFERENCE: { prefix: number; hosts: number; note?: boolean }[] = [
+  { prefix: 16, hosts: 65534 },
+  { prefix: 24, hosts: 254 },
+  { prefix: 28, hosts: 14 },
+  { prefix: 29, hosts: 6 },
+  { prefix: 30, hosts: 2 },
+  { prefix: 31, hosts: 2, note: true },
+  { prefix: 32, hosts: 1 },
+];
+
 function ipToNumber(ip: string): number {
   const parts = ip.split(".").map(Number);
   return (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
@@ -376,14 +388,13 @@ export function CidrCalculatorTool() {
       <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
         <div className="text-sm font-semibold mb-3">{t("quickReference")}</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
-          <div>/8 = 16.7M hosts</div>
-          <div>/16 = 65,534 hosts</div>
-          <div>/24 = 254 hosts</div>
-          <div>/28 = 14 hosts</div>
-          <div>/29 = 6 hosts</div>
-          <div>/30 = 2 hosts</div>
-          <div>/31 = 2 hosts*</div>
-          <div>/32 = 1 host</div>
+          <div>/8 = {t("hostCountMillions", { value: "16.7" })}</div>
+          {QUICK_REFERENCE.map(({ prefix, hosts, note }) => (
+            <div key={prefix}>
+              /{prefix} = {t("hostCount", { count: hosts })}
+              {note ? "*" : ""}
+            </div>
+          ))}
         </div>
         <div className="text-xs text-muted-foreground mt-2">
           {t("note31")}

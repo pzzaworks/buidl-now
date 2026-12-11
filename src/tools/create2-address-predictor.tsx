@@ -83,10 +83,10 @@ export function Create2AddressPredictorTool() {
         initCodeHash: codeHash,
       });
 
-      steps.push(`Packed: 0xff ++ deployer ++ salt ++ initCodeHash (85 bytes)`);
-      steps.push(`Packed result: ${result.preimage}`);
+      steps.push(`${t("stepPacked")}: 0xff ++ deployer ++ salt ++ initCodeHash (${t("stepByteCount", { count: 85 })})`);
+      steps.push(`${t("stepPackedResult")}: ${result.preimage}`);
       steps.push(`Keccak256(packed): ${result.hash}`);
-      steps.push(`Take last 20 bytes: ${result.address}`);
+      steps.push(`${t("stepLast20Bytes")}: ${result.address}`);
 
       setPredictedAddress(result.address);
       setCalculationSteps(steps);
@@ -207,7 +207,7 @@ export function Create2AddressPredictorTool() {
             <Input
               value={salt}
               onChange={(e) => setSalt(e.target.value)}
-              placeholder="0 or 0x0000000000000000000000000000000000000000000000000000000000000001"
+              placeholder={t("saltPlaceholder")}
               className="font-mono text-sm mb-2"
             />
             <div className="text-xs text-muted-foreground mb-4">

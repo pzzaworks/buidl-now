@@ -203,7 +203,7 @@ export function UniswapPriceCalculatorTool() {
           {/* Formula Display */}
           <div className="bg-[var(--color-gray-0)] rounded-[12px] border border-border p-4 space-y-3">
             <div>
-              <div className="text-xs font-semibold text-blue-400 mb-1">Uniswap V2 Formula (x * y = k)</div>
+              <div className="text-xs font-semibold text-blue-400 mb-1">{t("v2FormulaTitle")}</div>
               <div className="text-xs font-mono text-muted-foreground">
                 amountOut = (amountIn × (1 - fee) × reserve1) / (reserve0 + amountIn × (1 - fee))
               </div>

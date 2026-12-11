@@ -94,7 +94,7 @@ export function CaseConverterTool() {
         <div className="text-sm font-medium">{t("conversions")}</div>
 
         <Input
-          label="UPPERCASE"
+          label={t("labelUppercase")}
           value={conversions.uppercase}
           readOnly
           showCopy
@@ -102,7 +102,7 @@ export function CaseConverterTool() {
         />
 
         <Input
-          label="lowercase"
+          label={t("labelLowercase")}
           value={conversions.lowercase}
           readOnly
           showCopy
@@ -110,7 +110,7 @@ export function CaseConverterTool() {
         />
 
         <Input
-          label="Title Case"
+          label={t("labelTitleCase")}
           value={conversions.titleCase}
           readOnly
           showCopy

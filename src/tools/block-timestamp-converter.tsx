@@ -217,7 +217,7 @@ export function BlockTimestampConverterTool() {
               />
               <div className="text-sm font-medium">{chain.name}</div>
               <div className="text-xs text-muted-foreground">
-                ~{chain.blockTime}s/block
+                {t("blockTimeValue", { seconds: chain.blockTime })}
               </div>
             </Button>
           ))}
@@ -266,7 +266,7 @@ export function BlockTimestampConverterTool() {
             label={t("referenceBlock")}
             value={referenceBlock}
             onChange={(e) => setReferenceBlock(e.target.value)}
-            placeholder="e.g., 18000000"
+            placeholder={t("examplePlaceholder", { value: "18000000" })}
             className="font-mono text-sm"
           />
           <div className="space-y-1">
@@ -275,7 +275,7 @@ export function BlockTimestampConverterTool() {
                 label={t("referenceTimestamp")}
                 value={referenceTimestamp}
                 onChange={(e) => setReferenceTimestamp(e.target.value)}
-                placeholder="e.g., 1693526400"
+                placeholder={t("examplePlaceholder", { value: "1693526400" })}
                 className="font-mono text-sm flex-1"
               />
               <div className="flex items-end">
@@ -304,7 +304,7 @@ export function BlockTimestampConverterTool() {
               setError("");
               setResult(null);
             }}
-            placeholder="e.g., 18000000"
+            placeholder={t("examplePlaceholder", { value: "18000000" })}
             className="font-mono text-sm"
             type="number"
           />
@@ -320,7 +320,7 @@ export function BlockTimestampConverterTool() {
               setError("");
               setResult(null);
             }}
-            placeholder="e.g., 1693526400"
+            placeholder={t("examplePlaceholder", { value: "1693526400" })}
             className="font-mono text-sm flex-1"
             type="number"
           />

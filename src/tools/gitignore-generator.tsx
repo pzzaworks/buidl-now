@@ -8,10 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToolConfig } from "@/types/tool";
 
-const GITIGNORE_TEMPLATES: Record<string, { label: string; category: string; content: string }> = {
+type TemplateCategory = "languages" | "frameworks" | "os" | "ide" | "tools";
+
+const GITIGNORE_TEMPLATES: Record<string, { label: string; category: TemplateCategory; content: string }> = {
   nodejs: {
     label: "Node.js",
-    category: "Languages",
+    category: "languages",
     content: `# Node.js
 node_modules/
 npm-debug.log*
@@ -41,7 +43,7 @@ jspm_packages/
   },
   python: {
     label: "Python",
-    category: "Languages",
+    category: "languages",
     content: `# Python
 __pycache__/
 *.py[cod]
@@ -86,7 +88,7 @@ venv.bak/
   },
   java: {
     label: "Java",
-    category: "Languages",
+    category: "languages",
     content: `# Java
 *.class
 *.log
@@ -119,7 +121,7 @@ build/
   },
   go: {
     label: "Go",
-    category: "Languages",
+    category: "languages",
     content: `# Go
 # Binaries
 *.exe
@@ -142,7 +144,7 @@ vendor/`,
   },
   rust: {
     label: "Rust",
-    category: "Languages",
+    category: "languages",
     content: `# Rust
 /target/
 **/*.rs.bk
@@ -154,7 +156,7 @@ Cargo.lock
   },
   react: {
     label: "React",
-    category: "Frameworks",
+    category: "frameworks",
     content: `# React / Create React App
 /build
 /.pnp
@@ -172,7 +174,7 @@ Cargo.lock
   },
   vue: {
     label: "Vue",
-    category: "Frameworks",
+    category: "frameworks",
     content: `# Vue
 /dist
 /dist-ssr
@@ -185,7 +187,7 @@ Cargo.lock
   },
   nextjs: {
     label: "Next.js",
-    category: "Frameworks",
+    category: "frameworks",
     content: `# Next.js
 /.next/
 /out/
@@ -203,7 +205,7 @@ yarn-error.log*
   },
   macos: {
     label: "macOS",
-    category: "OS",
+    category: "os",
     content: `# macOS
 .DS_Store
 .AppleDouble
@@ -219,7 +221,7 @@ yarn-error.log*
   },
   windows: {
     label: "Windows",
-    category: "OS",
+    category: "os",
     content: `# Windows
 Thumbs.db
 Thumbs.db:encryptable
@@ -237,7 +239,7 @@ $RECYCLE.BIN/
   },
   linux: {
     label: "Linux",
-    category: "OS",
+    category: "os",
     content: `# Linux
 *~
 .fuse_hidden*
@@ -247,7 +249,7 @@ $RECYCLE.BIN/
   },
   vscode: {
     label: "VS Code",
-    category: "IDE",
+    category: "ide",
     content: `# VS Code
 .vscode/*
 !.vscode/settings.json
@@ -259,7 +261,7 @@ $RECYCLE.BIN/
   },
   jetbrains: {
     label: "JetBrains",
-    category: "IDE",
+    category: "ide",
     content: `# JetBrains IDEs
 .idea/
 *.iws
@@ -275,7 +277,7 @@ fabric.properties`,
   },
   vim: {
     label: "Vim",
-    category: "IDE",
+    category: "ide",
     content: `# Vim
 [._]*.s[a-v][a-z]
 !*.svg
@@ -292,14 +294,14 @@ tags
   },
   docker: {
     label: "Docker",
-    category: "Tools",
+    category: "tools",
     content: `# Docker
 docker-compose*.yml
 .docker/`,
   },
   terraform: {
     label: "Terraform",
-    category: "Tools",
+    category: "tools",
     content: `# Terraform
 **/.terraform/*
 *.tfstate
@@ -359,6 +361,13 @@ export function GitignoreGeneratorTool() {
   };
 
   const categories = Array.from(new Set(Object.values(GITIGNORE_TEMPLATES).map((t) => t.category)));
+  const categoryLabels: Record<TemplateCategory, string> = {
+    languages: t("categoryLanguages"),
+    frameworks: t("categoryFrameworks"),
+    os: t("categoryOs"),
+    ide: t("categoryIde"),
+    tools: t("categoryTools"),
+  };
 
   return (
     <div className="space-y-6">
@@ -379,7 +388,7 @@ export function GitignoreGeneratorTool() {
         {categories.map((category) => (
           <div key={category}>
             <Label className="mb-2 block text-xs text-[var(--color-gray-600)] uppercase tracking-wide">
-              {category}
+              {categoryLabels[category]}
             </Label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {Object.entries(GITIGNORE_TEMPLATES)

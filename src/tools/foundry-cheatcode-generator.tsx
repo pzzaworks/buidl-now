@@ -11,14 +11,16 @@ import { MdContentCopy, MdCheck, MdSearch } from "react-icons/md";
 interface CheatcodeParam {
   name: string;
   type: string;
-  description: string;
+  // Key under `paramDescriptions` in the tool's catalog.
+  descriptionKey: string;
   placeholder?: string;
 }
 
 interface Cheatcode {
   name: string;
   syntax: string;
-  description: string;
+  // Key under `cheatcodeDescriptions` in the tool's catalog.
+  descriptionKey: string;
   params: CheatcodeParam[];
   example: string;
   category: string;
@@ -29,27 +31,27 @@ const cheatcodes: Cheatcode[] = [
   {
     name: "vm.prank",
     syntax: "vm.prank(address)",
-    description: "Sets msg.sender for the next call only",
+    descriptionKey: "prank",
     category: "Pranking",
     params: [
-      { name: "sender", type: "address", description: "Address to impersonate", placeholder: "0x..." }
+      { name: "sender", type: "address", descriptionKey: "addressToImpersonate", placeholder: "0x..." }
     ],
     example: "vm.prank(alice);\ntoken.transfer(bob, 100);"
   },
   {
     name: "vm.startPrank",
     syntax: "vm.startPrank(address)",
-    description: "Sets msg.sender for all subsequent calls until stopPrank",
+    descriptionKey: "startPrank",
     category: "Pranking",
     params: [
-      { name: "sender", type: "address", description: "Address to impersonate", placeholder: "0x..." }
+      { name: "sender", type: "address", descriptionKey: "addressToImpersonate", placeholder: "0x..." }
     ],
     example: "vm.startPrank(alice);\ntoken.transfer(bob, 100);\ntoken.approve(spender, 200);\nvm.stopPrank();"
   },
   {
     name: "vm.stopPrank",
     syntax: "vm.stopPrank()",
-    description: "Stops the current prank",
+    descriptionKey: "stopPrank",
     category: "Pranking",
     params: [],
     example: "vm.startPrank(alice);\n// calls as alice\nvm.stopPrank();"
@@ -57,11 +59,11 @@ const cheatcodes: Cheatcode[] = [
   {
     name: "vm.pranks with origin",
     syntax: "vm.prank(address sender, address origin)",
-    description: "Sets both msg.sender and tx.origin for the next call",
+    descriptionKey: "prankWithOrigin",
     category: "Pranking",
     params: [
-      { name: "sender", type: "address", description: "msg.sender address", placeholder: "0x..." },
-      { name: "origin", type: "address", description: "tx.origin address", placeholder: "0x..." }
+      { name: "sender", type: "address", descriptionKey: "msgSenderAddress", placeholder: "0x..." },
+      { name: "origin", type: "address", descriptionKey: "txOriginAddress", placeholder: "0x..." }
     ],
     example: "vm.prank(alice, bob);\ncontract.requireAuth();"
   },
@@ -70,22 +72,22 @@ const cheatcodes: Cheatcode[] = [
   {
     name: "vm.deal",
     syntax: "vm.deal(address, uint256)",
-    description: "Sets the ETH balance of an address",
+    descriptionKey: "deal",
     category: "Balance",
     params: [
-      { name: "account", type: "address", description: "Address to set balance for", placeholder: "0x..." },
-      { name: "amount", type: "uint256", description: "Balance in wei", placeholder: "1000000000000000000" }
+      { name: "account", type: "address", descriptionKey: "addressToSetBalanceFor", placeholder: "0x..." },
+      { name: "amount", type: "uint256", descriptionKey: "balanceInWei", placeholder: "1000000000000000000" }
     ],
     example: "vm.deal(alice, 100 ether);\nassertEq(alice.balance, 100 ether);"
   },
   {
     name: "vm.hoax",
     syntax: "vm.hoax(address, uint256)",
-    description: "Combines prank and deal - sets msg.sender and gives ETH",
+    descriptionKey: "hoax",
     category: "Balance",
     params: [
-      { name: "account", type: "address", description: "Address to impersonate and fund", placeholder: "0x..." },
-      { name: "amount", type: "uint256", description: "Balance in wei", placeholder: "1000000000000000000" }
+      { name: "account", type: "address", descriptionKey: "addressToImpersonateAndFund", placeholder: "0x..." },
+      { name: "amount", type: "uint256", descriptionKey: "balanceInWei", placeholder: "1000000000000000000" }
     ],
     example: "vm.hoax(alice, 10 ether);\npayable(bob).transfer(5 ether);"
   },
@@ -94,30 +96,30 @@ const cheatcodes: Cheatcode[] = [
   {
     name: "vm.warp",
     syntax: "vm.warp(uint256)",
-    description: "Sets block.timestamp",
+    descriptionKey: "warp",
     category: "Time",
     params: [
-      { name: "timestamp", type: "uint256", description: "New timestamp", placeholder: "1640000000" }
+      { name: "timestamp", type: "uint256", descriptionKey: "newTimestamp", placeholder: "1640000000" }
     ],
     example: "vm.warp(1640000000);\nassertEq(block.timestamp, 1640000000);"
   },
   {
     name: "vm.skip",
     syntax: "skip(uint256)",
-    description: "Increases block.timestamp by the specified number of seconds",
+    descriptionKey: "skip",
     category: "Time",
     params: [
-      { name: "seconds", type: "uint256", description: "Seconds to skip", placeholder: "86400" }
+      { name: "seconds", type: "uint256", descriptionKey: "secondsToSkip", placeholder: "86400" }
     ],
     example: "skip(1 days);\n// block.timestamp is now 1 day later"
   },
   {
     name: "vm.rewind",
     syntax: "rewind(uint256)",
-    description: "Decreases block.timestamp by the specified number of seconds",
+    descriptionKey: "rewind",
     category: "Time",
     params: [
-      { name: "seconds", type: "uint256", description: "Seconds to rewind", placeholder: "3600" }
+      { name: "seconds", type: "uint256", descriptionKey: "secondsToRewind", placeholder: "3600" }
     ],
     example: "rewind(1 hours);\n// block.timestamp is now 1 hour earlier"
   },
@@ -126,40 +128,40 @@ const cheatcodes: Cheatcode[] = [
   {
     name: "vm.roll",
     syntax: "vm.roll(uint256)",
-    description: "Sets block.number",
+    descriptionKey: "roll",
     category: "Block",
     params: [
-      { name: "blockNumber", type: "uint256", description: "New block number", placeholder: "15000000" }
+      { name: "blockNumber", type: "uint256", descriptionKey: "newBlockNumber", placeholder: "15000000" }
     ],
     example: "vm.roll(15000000);\nassertEq(block.number, 15000000);"
   },
   {
     name: "vm.fee",
     syntax: "vm.fee(uint256)",
-    description: "Sets block.basefee",
+    descriptionKey: "fee",
     category: "Block",
     params: [
-      { name: "baseFee", type: "uint256", description: "Base fee in wei", placeholder: "20000000000" }
+      { name: "baseFee", type: "uint256", descriptionKey: "baseFeeInWei", placeholder: "20000000000" }
     ],
     example: "vm.fee(20 gwei);\nassertEq(block.basefee, 20 gwei);"
   },
   {
     name: "vm.chainId",
     syntax: "vm.chainId(uint256)",
-    description: "Sets block.chainid",
+    descriptionKey: "chainId",
     category: "Block",
     params: [
-      { name: "chainId", type: "uint256", description: "Chain ID", placeholder: "1" }
+      { name: "chainId", type: "uint256", descriptionKey: "chainId", placeholder: "1" }
     ],
     example: "vm.chainId(137);\nassertEq(block.chainid, 137);"
   },
   {
     name: "vm.coinbase",
     syntax: "vm.coinbase(address)",
-    description: "Sets block.coinbase",
+    descriptionKey: "coinbase",
     category: "Block",
     params: [
-      { name: "coinbase", type: "address", description: "Coinbase address", placeholder: "0x..." }
+      { name: "coinbase", type: "address", descriptionKey: "coinbaseAddress", placeholder: "0x..." }
     ],
     example: "vm.coinbase(alice);\nassertEq(block.coinbase, alice);"
   },
@@ -168,32 +170,32 @@ const cheatcodes: Cheatcode[] = [
   {
     name: "vm.mockCall",
     syntax: "vm.mockCall(address, bytes, bytes)",
-    description: "Mocks a call to an address, returns the specified data",
+    descriptionKey: "mockCall",
     category: "Mock",
     params: [
-      { name: "target", type: "address", description: "Contract to mock", placeholder: "0x..." },
-      { name: "callData", type: "bytes", description: "Call data to match", placeholder: "0x..." },
-      { name: "returnData", type: "bytes", description: "Data to return", placeholder: "0x..." }
+      { name: "target", type: "address", descriptionKey: "contractToMock", placeholder: "0x..." },
+      { name: "callData", type: "bytes", descriptionKey: "callDataToMatch", placeholder: "0x..." },
+      { name: "returnData", type: "bytes", descriptionKey: "dataToReturn", placeholder: "0x..." }
     ],
     example: "vm.mockCall(\n  address(token),\n  abi.encodeWithSelector(token.balanceOf.selector, alice),\n  abi.encode(1000)\n);"
   },
   {
     name: "vm.mockCall with value",
     syntax: "vm.mockCall(address, uint256, bytes, bytes)",
-    description: "Mocks a call with ETH value",
+    descriptionKey: "mockCallWithValue",
     category: "Mock",
     params: [
-      { name: "target", type: "address", description: "Contract to mock", placeholder: "0x..." },
-      { name: "value", type: "uint256", description: "ETH value", placeholder: "1000000000000000000" },
-      { name: "callData", type: "bytes", description: "Call data to match", placeholder: "0x..." },
-      { name: "returnData", type: "bytes", description: "Data to return", placeholder: "0x..." }
+      { name: "target", type: "address", descriptionKey: "contractToMock", placeholder: "0x..." },
+      { name: "value", type: "uint256", descriptionKey: "ethValue", placeholder: "1000000000000000000" },
+      { name: "callData", type: "bytes", descriptionKey: "callDataToMatch", placeholder: "0x..." },
+      { name: "returnData", type: "bytes", descriptionKey: "dataToReturn", placeholder: "0x..." }
     ],
     example: "vm.mockCall(\n  address(vault),\n  1 ether,\n  abi.encodeWithSelector(vault.deposit.selector),\n  abi.encode(true)\n);"
   },
   {
     name: "vm.clearMockedCalls",
     syntax: "vm.clearMockedCalls()",
-    description: "Clears all mocked calls",
+    descriptionKey: "clearMockedCalls",
     category: "Mock",
     params: [],
     example: "vm.clearMockedCalls();\n// All mocks are now cleared"
@@ -201,11 +203,11 @@ const cheatcodes: Cheatcode[] = [
   {
     name: "vm.expectCall",
     syntax: "vm.expectCall(address, bytes)",
-    description: "Expects a call to be made to an address with specific data",
+    descriptionKey: "expectCall",
     category: "Mock",
     params: [
-      { name: "target", type: "address", description: "Expected call target", placeholder: "0x..." },
-      { name: "callData", type: "bytes", description: "Expected call data", placeholder: "0x..." }
+      { name: "target", type: "address", descriptionKey: "expectedCallTarget", placeholder: "0x..." },
+      { name: "callData", type: "bytes", descriptionKey: "expectedCallData", placeholder: "0x..." }
     ],
     example: "vm.expectCall(\n  address(token),\n  abi.encodeWithSelector(token.transfer.selector, bob, 100)\n);\ncontract.transferTokens();"
   },
@@ -233,7 +235,7 @@ export function FoundryCheatcodeGeneratorTool() {
   const filteredCheatcodes = cheatcodes.filter(cheat => {
     const matchesCategory = selectedCategory === "All" || cheat.category === selectedCategory;
     const matchesSearch = cheat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         cheat.description.toLowerCase().includes(searchQuery.toLowerCase());
+                         t(`cheatcodeDescriptions.${cheat.descriptionKey}`).toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -326,7 +328,7 @@ export function FoundryCheatcodeGeneratorTool() {
                     {cheatcode.name}
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
-                    {cheatcode.description}
+                    {t(`cheatcodeDescriptions.${cheatcode.descriptionKey}`)}
                   </div>
                 </div>
                 <div className="text-xs px-2 py-0.5 rounded-[12px] bg-[var(--color-gray-0)] text-muted-foreground shrink-0">
@@ -362,7 +364,7 @@ export function FoundryCheatcodeGeneratorTool() {
                     className="font-mono text-sm"
                   />
                   <div className="text-xs text-muted-foreground mt-1 ml-1">
-                    {param.description}
+                    {t(`paramDescriptions.${param.descriptionKey}`)}
                   </div>
                 </div>
               ))}

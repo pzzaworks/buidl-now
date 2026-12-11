@@ -10,6 +10,13 @@ import { MdSwapVert } from "react-icons/md";
 
 type DelimiterType = "comma" | "semicolon" | "tab";
 
+// A conversion error the UI shows in the visitor's language; `code` is its catalog key.
+class CsvJsonError extends Error {
+  constructor(readonly code: "errorCsvEmpty" | "errorJsonNotArray" | "errorJsonArrayEmpty") {
+    super(code);
+  }
+}
+
 // CSV to JSON converter
 function csvToJson(
   csv: string,
@@ -17,7 +24,7 @@ function csvToJson(
   hasHeaders: boolean
 ): string {
   if (!csv.trim()) {
-    throw new Error("CSV input is empty");
+    throw new CsvJsonError("errorCsvEmpty");
   }
 
   const delimiterChar =
@@ -25,7 +32,7 @@ function csvToJson(
 
   const lines = csv.trim().split("\n");
   if (lines.length === 0) {
-    throw new Error("CSV input is empty");
+    throw new CsvJsonError("errorCsvEmpty");
   }
 
   // Parse a CSV line (handles quoted values)
@@ -84,11 +91,11 @@ function jsonToCsv(json: string, delimiter: DelimiterType): string {
   const data = JSON.parse(json);
 
   if (!Array.isArray(data)) {
-    throw new Error("JSON must be an array of objects");
+    throw new CsvJsonError("errorJsonNotArray");
   }
 
   if (data.length === 0) {
-    throw new Error("JSON array is empty");
+    throw new CsvJsonError("errorJsonArrayEmpty");
   }
 
   const delimiterChar =
@@ -144,6 +151,12 @@ export function CsvJsonTool() {
   const [error, setError] = useState("");
   const [lastEdited, setLastEdited] = useState<"csv" | "json" | null>(null);
 
+  // Own validation errors are translated; parser errors (JSON.parse) pass through.
+  const conversionError = (e: unknown, fallbackKey: "errorInvalidCsv" | "errorInvalidJson") => {
+    if (e instanceof CsvJsonError) return t(e.code);
+    return e instanceof Error ? e.message : t(fallbackKey);
+  };
+
   // Converts from the side last typed in, with the given options. Called from the change
   // handlers rather than an effect, which rendered every keystroke and option change twice.
   const convert = (
@@ -158,14 +171,14 @@ export function CsvJsonTool() {
         setJsonInput(csvToJson(csv, nextDelimiter, nextHasHeaders));
         setError("");
       } catch (e) {
-        setError(e instanceof Error ? e.message : t("errorInvalidCsv"));
+        setError(conversionError(e, "errorInvalidCsv"));
       }
     } else if (side === "json" && json) {
       try {
         setCsvInput(jsonToCsv(json, nextDelimiter));
         setError("");
       } catch (e) {
-        setError(e instanceof Error ? e.message : t("errorInvalidJson"));
+        setError(conversionError(e, "errorInvalidJson"));
       }
     }
   };

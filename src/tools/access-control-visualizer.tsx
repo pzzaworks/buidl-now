@@ -25,12 +25,14 @@ import {
 const defaultRpcUrl = "https://ethereum-rpc.publicnode.com";
 
 // Standard names of the proxy patterns (not translated: they are spec names).
+// The custom implementation() pattern has no spec name; its label comes from the
+// catalog (`proxyKindCustom`).
 const proxyKindLabels: Record<OnChainAccessControl["proxyKind"], string> = {
   erc1167: "ERC-1167 minimal proxy",
   eip1967: "EIP-1967 proxy",
   "eip1967-beacon": "EIP-1967 beacon proxy",
   eip1822: "EIP-1822 (UUPS, PROXIABLE slot)",
-  "implementation-function": "Custom proxy (implementation() function)",
+  "implementation-function": "",
   zos: "OpenZeppelin AdminUpgradeabilityProxy (zos slot)",
   "not-a-proxy": "",
   "no-code": "",
@@ -236,7 +238,11 @@ export function AccessControlVisualizerTool() {
           <Label className="text-sm block">{t("onChainState")}</Label>
           <AddressRow
             label={t("proxyLabel")}
-            value={proxyKindLabels[onChain.proxyKind] || t("notAProxy")}
+            value={
+              onChain.proxyKind === "implementation-function"
+                ? t("proxyKindCustom")
+                : proxyKindLabels[onChain.proxyKind] || t("notAProxy")
+            }
           />
           {onChain.implementation && (
             <AddressRow label={t("implementationLabel")} value={onChain.implementation} />

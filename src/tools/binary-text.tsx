@@ -111,7 +111,7 @@ export function BinaryTextTool() {
       {/* Input Section */}
       <div>
         <Label className="mb-2 block text-sm">
-          {mode === "encode" ? t("text") : "Binary"}
+          {mode === "encode" ? t("text") : t("binary")}
         </Label>
         <Textarea
           value={input}
@@ -144,7 +144,7 @@ export function BinaryTextTool() {
       {/* Output Section */}
       {output && (
         <Textarea
-          label={mode === "encode" ? "Binary" : t("text")}
+          label={mode === "encode" ? t("binary") : t("text")}
           value={output}
           readOnly
           showCopy

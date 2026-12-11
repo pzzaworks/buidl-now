@@ -133,6 +133,14 @@ function objectToToon(obj: any, indent: number = 0): string {
 /**
  * Converts TOON to JSON format
  */
+// A TOON parse failure the UI shows in the visitor's language. `detail` carries the
+// underlying parser message, if any.
+class ToonParseError extends Error {
+  constructor(readonly detail?: string) {
+    super(detail ?? "Invalid TOON format");
+  }
+}
+
 function toonToJson(toonString: string): string {
   try {
     const lines = toonString.trim().split("\n");
@@ -192,9 +200,10 @@ function toonToJson(toonString: string): string {
     }
 
     // If not recognized format, return error
-    throw new Error("Invalid TOON format");
+    throw new ToonParseError();
   } catch (err) {
-    throw new Error(`Failed to parse TOON: ${err instanceof Error ? err.message : String(err)}`);
+    if (err instanceof ToonParseError) throw err;
+    throw new ToonParseError(err instanceof Error ? err.message : String(err));
   }
 }
 
@@ -276,7 +285,15 @@ export function JsonToonTool() {
       setJsonInput(json);
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errorInvalidToon"));
+      setError(
+        e instanceof ToonParseError
+          ? e.detail
+            ? t("errorParseToon", { detail: e.detail })
+            : t("errorToonFormat")
+          : e instanceof Error
+            ? e.message
+            : t("errorInvalidToon"),
+      );
     }
   };
 

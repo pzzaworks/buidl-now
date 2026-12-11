@@ -2136,7 +2136,8 @@
       "pausedLabel": "paused()",
       "roleMembers": "{count, plural, one {# member} other {# members}}",
       "detectedFunctions": "Access control functions found in the bytecode",
-      "noKnownFunctions": "None of the known access control functions was found in the bytecode."
+      "noKnownFunctions": "None of the known access control functions was found in the bytecode.",
+      "proxyKindCustom": "Custom proxy (implementation() function)"
     },
     "address-checksum": {
       "addressLabel": "Ethereum Address",
@@ -2173,7 +2174,9 @@
       "colBinary": "Binary",
       "colChar": "Char",
       "colDescription": "Description",
-      "noResults": "No characters match your search criteria"
+      "noResults": "No characters match your search criteria",
+      "space": "Space",
+      "characterDescription": "Character ''{char}''"
     },
     "base64-text": {
       "encode": "Encode",
@@ -2192,7 +2195,8 @@
       "decodePlaceholder": "Enter binary to decode (spaces optional)...",
       "invalidBinary": "Invalid binary string. Only 0 and 1 are allowed.",
       "invalidLength": "Binary string length must be a multiple of 8.",
-      "invalidUtf8": "These bytes are not valid UTF-8 text."
+      "invalidUtf8": "These bytes are not valid UTF-8 text.",
+      "binary": "Binary"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Please enter a block number",
@@ -2230,7 +2234,9 @@
       "estimateNote": "Note: This is an estimate. For accurate results, provide a reference block and timestamp.",
       "howItWorksTitle": "How it works:",
       "howItWorksBody": "Block times vary by chain. This tool calculates timestamps based on average block times. For best accuracy, provide a reference point (a known block number and its timestamp).",
-      "blockTimesTitle": "Block Times:"
+      "blockTimesTitle": "Block Times:",
+      "examplePlaceholder": "e.g., {value}",
+      "blockTimeValue": "~{seconds}s/block"
     },
     "border-radius-generator": {
       "unit": "Unit",
@@ -2303,7 +2309,10 @@
     "case-converter": {
       "inputLabel": "Input Text",
       "inputPlaceholder": "Enter text to convert...",
-      "conversions": "Conversions"
+      "conversions": "Conversions",
+      "labelUppercase": "UPPERCASE",
+      "labelLowercase": "lowercase",
+      "labelTitleCase": "Title Case"
     },
     "chmod-calculator": {
       "read": "Read",
@@ -2322,7 +2331,10 @@
       "permissionBreakdown": "Permission Breakdown",
       "colRole": "Role",
       "colValue": "Value",
-      "colSymbolic": "Symbolic"
+      "colSymbolic": "Symbolic",
+      "roleOwner": "Owner",
+      "roleGroup": "Group",
+      "roleOther": "Other"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Invalid CIDR notation. Use format: x.x.x.x/prefix",
@@ -2349,7 +2361,9 @@
       "usable": "usable",
       "resetAll": "Reset All",
       "quickReference": "Quick Reference",
-      "note31": "* /31 is used for point-to-point links (RFC 3021)"
+      "note31": "* /31 is used for point-to-point links (RFC 3021)",
+      "hostCount": "{count, plural, one {# host} other {# hosts}}",
+      "hostCountMillions": "{value}M hosts"
     },
     "color-converter": {
       "errorEmpty": "Please enter a color value",
@@ -2412,7 +2426,9 @@
       "tipInheritanceDesc": "Only inherit from necessary contracts",
       "getBytecodeLabel": "Get Contract Bytecode",
       "hardhatConfigLabel": "Hardhat Config for Optimization",
-      "customErrorsLabel": "Example: Using Custom Errors (Saves Space)"
+      "customErrorsLabel": "Example: Using Custom Errors (Saves Space)",
+      "sizeSummary": "{bytes} bytes ({kilobytes} KB)",
+      "byteValue": "{bytes} bytes"
     },
     "contract-storage-slot": {
       "calcFailed": "Calculation failed",
@@ -2435,7 +2451,9 @@
       "elementSizeLabel": "Element size (bytes)",
       "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 or 96: a struct of 2 or 3 slots.",
       "dataStartLabel": "Data start: keccak256(slot)",
-      "offsetLabel": "Byte offset in the slot (from the right)"
+      "offsetLabel": "Byte offset in the slot (from the right)",
+      "keyTypeAnyWidth": "any {type}",
+      "mappingKeyPlaceholder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 or 123"
     },
     "create2-address-predictor": {
       "errorSaltBytes": "Salt must be 32 bytes of hex (0x + 64 hex digits) or a decimal number below 2^256",
@@ -2468,7 +2486,12 @@
       "calculationStepsLabel": "Calculation Steps",
       "formulaLabel": "CREATE2 Formula",
       "deploySolidityLabel": "Deploy with CREATE2 (Solidity)",
-      "errorInitCodeHex": "Init code must be 0x followed by an even number of hex digits"
+      "errorInitCodeHex": "Init code must be 0x followed by an even number of hex digits",
+      "stepPacked": "Packed",
+      "stepByteCount": "{count, plural, one {# byte} other {# bytes}}",
+      "stepPackedResult": "Packed result",
+      "stepLast20Bytes": "Take last 20 bytes",
+      "saltPlaceholder": "0 or 0x0000000000000000000000000000000000000000000000000000000000000001"
     },
     "cron-generator": {
       "quickPresets": "Quick Presets",
@@ -2534,7 +2557,8 @@
       "onWeekdays": "on weekdays",
       "onWeekends": "on weekends",
       "onDayOfWeek": "on {day}",
-      "onDayOfWeekNumber": "on day {day} of the week"
+      "onDayOfWeekNumber": "on day {day} of the week",
+      "dayOfWeekRange": "0-6, Sun-Sat"
     },
     "cron-parser": {
       "errorEmpty": "Please enter a cron expression",
@@ -2636,7 +2660,10 @@
       "firstRow": "First Row",
       "containsHeaders": "Contains Headers",
       "noHeaders": "No Headers",
-      "swap": "Swap"
+      "swap": "Swap",
+      "errorCsvEmpty": "CSV input is empty",
+      "errorJsonNotArray": "JSON must be an array of objects",
+      "errorJsonArrayEmpty": "JSON array is empty"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "Storage collision at slot {slot}: {proxyName} (proxy) conflicts with {implName} (implementation)",
@@ -2717,7 +2744,8 @@
       "commonVValues": "Common v values:",
       "vLegacy": "27 or 28: Legacy Ethereum signatures",
       "vCompact": "0 or 1: Modern EIP-2098 compact signatures",
-      "vChainId": "35+: EIP-155 signatures with chain ID"
+      "vChainId": "35+: EIP-155 signatures with chain ID",
+      "signaturePlaceholder": "0xabcdef...1b (130 hex chars for 65 bytes, or 128 for 64 bytes)"
     },
     "eip712-hasher": {
       "allFieldsRequired": "All fields are required",
@@ -2875,7 +2903,8 @@
       "colorSlate": "Slate",
       "colorIndigo": "Indigo",
       "colorTeal": "Teal",
-      "colorOrange": "Orange"
+      "colorOrange": "Orange",
+      "textPlaceholder": "B or 🚀"
     },
     "foundry-cheatcode-generator": {
       "categoryAll": "All",
@@ -2895,7 +2924,47 @@
       "exampleUsage": "Example Usage",
       "resetAll": "Reset All",
       "infoBoxTitle": "Foundry Cheatcodes:",
-      "infoBoxText": "Special testing functions that manipulate the EVM state. Use these in your Foundry tests to control time, impersonate accounts, mock calls, and more. All cheatcodes are prefixed with"
+      "infoBoxText": "Special testing functions that manipulate the EVM state. Use these in your Foundry tests to control time, impersonate accounts, mock calls, and more. All cheatcodes are prefixed with",
+      "cheatcodeDescriptions": {
+        "prank": "Sets msg.sender for the next call only",
+        "startPrank": "Sets msg.sender for all subsequent calls until stopPrank",
+        "stopPrank": "Stops the current prank",
+        "prankWithOrigin": "Sets both msg.sender and tx.origin for the next call",
+        "deal": "Sets the ETH balance of an address",
+        "hoax": "Combines prank and deal - sets msg.sender and gives ETH",
+        "warp": "Sets block.timestamp",
+        "skip": "Increases block.timestamp by the specified number of seconds",
+        "rewind": "Decreases block.timestamp by the specified number of seconds",
+        "roll": "Sets block.number",
+        "fee": "Sets block.basefee",
+        "chainId": "Sets block.chainid",
+        "coinbase": "Sets block.coinbase",
+        "mockCall": "Mocks a call to an address, returns the specified data",
+        "mockCallWithValue": "Mocks a call with ETH value",
+        "clearMockedCalls": "Clears all mocked calls",
+        "expectCall": "Expects a call to be made to an address with specific data"
+      },
+      "paramDescriptions": {
+        "addressToImpersonate": "Address to impersonate",
+        "msgSenderAddress": "msg.sender address",
+        "txOriginAddress": "tx.origin address",
+        "addressToSetBalanceFor": "Address to set balance for",
+        "balanceInWei": "Balance in wei",
+        "addressToImpersonateAndFund": "Address to impersonate and fund",
+        "newTimestamp": "New timestamp",
+        "secondsToSkip": "Seconds to skip",
+        "secondsToRewind": "Seconds to rewind",
+        "newBlockNumber": "New block number",
+        "baseFeeInWei": "Base fee in wei",
+        "chainId": "Chain ID",
+        "coinbaseAddress": "Coinbase address",
+        "contractToMock": "Contract to mock",
+        "callDataToMatch": "Call data to match",
+        "dataToReturn": "Data to return",
+        "ethValue": "ETH value",
+        "expectedCallTarget": "Expected call target",
+        "expectedCallData": "Expected call data"
+      }
     },
     "gas-estimator": {
       "presetLow": "Low",
@@ -2919,14 +2988,22 @@
       "totalUsd": "Total USD",
       "reset": "Reset",
       "formula": "Formula:",
-      "typicalGasLimits": "Typical Gas Limits"
+      "typicalGasLimits": "Typical Gas Limits",
+      "formulaGwei": "Gas Cost (Gwei) = Gas Limit × Gas Price",
+      "formulaEth": "Gas Cost (ETH) = Gas Cost (Gwei) ÷ 10⁹",
+      "formulaUsd": "Gas Cost (USD) = Gas Cost (ETH) × ETH Price"
     },
     "gitignore-generator": {
       "selectTemplates": "Select Templates",
       "selectAll": "Select All",
       "clearAll": "Clear All",
       "generate": "Generate .gitignore",
-      "generatedLabel": "Generated .gitignore"
+      "generatedLabel": "Generated .gitignore",
+      "categoryLanguages": "Languages",
+      "categoryFrameworks": "Frameworks",
+      "categoryOs": "OS",
+      "categoryIde": "IDE",
+      "categoryTools": "Tools"
     },
     "gradient-generator": {
       "gradientType": "Gradient Type",
@@ -2996,7 +3073,77 @@
       "showing": "Showing {count} of {total} status codes",
       "collapse": "Click to collapse",
       "expand": "Click to expand",
-      "noResults": "No status codes found matching your search."
+      "noResults": "No status codes found matching your search.",
+      "descriptions": {
+        "100": "The server has received the request headers and the client should proceed to send the request body.",
+        "101": "The server is switching protocols as requested by the client.",
+        "102": "The server has received and is processing the request, but no response is available yet.",
+        "103": "Used to return some response headers before final HTTP message.",
+        "200": "The request has succeeded. The meaning depends on the HTTP method used.",
+        "201": "The request has been fulfilled and a new resource has been created.",
+        "202": "The request has been accepted for processing, but processing has not been completed.",
+        "203": "The returned metadata is not exactly the same as available from the origin server.",
+        "204": "The server successfully processed the request but is not returning any content.",
+        "205": "The server successfully processed the request and is asking the client to reset the document view.",
+        "206": "The server is delivering only part of the resource due to a range header sent by the client.",
+        "207": "The message body contains multiple status codes for multiple independent operations.",
+        "208": "The members of a DAV binding have already been enumerated in a previous reply.",
+        "226": "The server has fulfilled a GET request and the response is a representation of one or more instance-manipulations.",
+        "300": "The request has more than one possible response. The user or user agent should choose one.",
+        "301": "The URL of the requested resource has been changed permanently. The new URL is given in the response.",
+        "302": "The URI of requested resource has been changed temporarily. Further changes might be made in the future.",
+        "303": "The server sent this response to direct the client to get the requested resource at another URI with a GET request.",
+        "304": "Used for caching. The response has not been modified, so the client can use the cached version.",
+        "305": "The requested resource is available only through a proxy. Deprecated due to security concerns.",
+        "307": "The server sends this response to direct the client to get the resource at another URI with the same method.",
+        "308": "The resource is now permanently located at another URI, specified by the Location header.",
+        "400": "The server cannot process the request due to a client error (e.g., malformed request syntax).",
+        "401": "Authentication is required and has failed or has not been provided.",
+        "402": "Reserved for future use. Originally intended for digital payment systems.",
+        "403": "The server understood the request but refuses to authorize it.",
+        "404": "The server cannot find the requested resource. The URL is not recognized.",
+        "405": "The request method is not supported for the requested resource.",
+        "406": "The resource is not available in a format that would be acceptable according to the Accept headers.",
+        "407": "The client must first authenticate itself with the proxy.",
+        "408": "The server timed out waiting for the request.",
+        "409": "The request conflicts with the current state of the server.",
+        "410": "The resource requested is no longer available and will not be available again.",
+        "411": "The request did not specify the length of its content, which is required.",
+        "412": "The server does not meet one of the preconditions specified in the request headers.",
+        "413": "The request entity is larger than limits defined by server.",
+        "414": "The URI requested by the client is longer than the server is willing to interpret.",
+        "415": "The media format of the requested data is not supported by the server.",
+        "416": "The range specified by the Range header cannot be fulfilled.",
+        "417": "The expectation indicated by the Expect header cannot be met by the server.",
+        "418": "The server refuses to brew coffee because it is a teapot (April Fools' joke, RFC 2324).",
+        "421": "The request was directed at a server that is not able to produce a response.",
+        "422": "The request was well-formed but was unable to be followed due to semantic errors.",
+        "423": "The resource that is being accessed is locked.",
+        "424": "The request failed because it depended on another request and that request failed.",
+        "425": "The server is unwilling to risk processing a request that might be replayed.",
+        "426": "The client should switch to a different protocol.",
+        "428": "The origin server requires the request to be conditional.",
+        "429": "The user has sent too many requests in a given amount of time (rate limiting).",
+        "431": "The server is unwilling to process the request because its header fields are too large.",
+        "451": "The resource is not available due to legal reasons (e.g., censorship).",
+        "500": "The server has encountered a situation it doesn't know how to handle.",
+        "501": "The request method is not supported by the server and cannot be handled.",
+        "502": "The server, while acting as a gateway, received an invalid response from the upstream server.",
+        "503": "The server is not ready to handle the request. Common causes are maintenance or overloading.",
+        "504": "The server, while acting as a gateway, did not get a response in time from the upstream server.",
+        "505": "The HTTP version used in the request is not supported by the server.",
+        "506": "The server has an internal configuration error: transparent content negotiation results in a circular reference.",
+        "507": "The server is unable to store the representation needed to complete the request.",
+        "508": "The server detected an infinite loop while processing the request.",
+        "510": "Further extensions to the request are required for the server to fulfill it.",
+        "511": "The client needs to authenticate to gain network access."
+      },
+      "categoryAll": "All",
+      "category1xx": "1xx Informational",
+      "category2xx": "2xx Success",
+      "category3xx": "3xx Redirection",
+      "category4xx": "4xx Client Error",
+      "category5xx": "5xx Server Error"
     },
     "image-base64": {
       "errorInvalidImage": "Please select a valid image file",
@@ -3010,7 +3157,8 @@
       "encodedSize": "Encoded Size",
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "Note: Base64 encoding increases file size by approximately 33%. Consider using direct file references for large images.",
-      "reset": "Reset"
+      "reset": "Reset",
+      "bytesUnit": "Bytes"
     },
     "image-color-picker": {
       "errorInvalidFile": "Please select a valid image file",
@@ -3050,7 +3198,14 @@
       "totalAddresses": "Total Addresses",
       "usableHosts": "Usable Hosts",
       "addressType": "Address Type",
-      "binaryRep": "Binary Representation"
+      "binaryRep": "Binary Representation",
+      "ipTypePrivate": "Private ({range})",
+      "ipTypeLoopback": "Loopback",
+      "ipTypeLinkLocal": "Link-local",
+      "ipTypeMulticast": "Multicast",
+      "ipTypeReserved": "Reserved",
+      "ipTypePublic": "Public",
+      "ipPlaceholder": "192.168.1.100 or 192.168.1.100/24"
     },
     "js-formatter": {
       "format": "Format",
@@ -3086,7 +3241,8 @@
       "extract": "Extract Values",
       "reset": "Reset",
       "matchesFound": "Found {count, plural, one {# match} other {# matches}}",
-      "extractedValues": "Extracted Values"
+      "extractedValues": "Extracted Values",
+      "pathPlaceholder": "$.store.books[0].title or store.books[*].price"
     },
     "json-to-table": {
       "errorNotArray": "Input must be a JSON array",
@@ -3105,7 +3261,9 @@
       "aboutTokens": "30-60% fewer tokens on large uniform arrays vs JSON",
       "aboutTabular": "Tabular arrays: Declare keys once, stream data as rows",
       "aboutIndentation": "Indentation-based: Like YAML, uses whitespace instead of braces",
-      "aboutMinimal": "Minimal syntax: Removes redundant punctuation"
+      "aboutMinimal": "Minimal syntax: Removes redundant punctuation",
+      "errorToonFormat": "Invalid TOON format",
+      "errorParseToon": "Failed to parse TOON: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "Invalid JSON",
@@ -3155,7 +3313,30 @@
       "authorPlaceholder": "John Doe",
       "generate": "Generate License",
       "reset": "Reset",
-      "outputLabel": "Generated LICENSE"
+      "outputLabel": "Generated LICENSE",
+      "rules": {
+        "commercialUse": "Commercial use",
+        "modification": "Modification",
+        "distribution": "Distribution",
+        "privateUse": "Private use",
+        "patentUse": "Patent use",
+        "licenseNotice": "License and copyright notice",
+        "stateChanges": "State changes",
+        "discloseSource": "Disclose source",
+        "sameLicense": "Same license",
+        "sameLicenseFile": "Same license (file)",
+        "liability": "Liability",
+        "trademarkUse": "Trademark use",
+        "warranty": "Warranty"
+      },
+      "descMit": "A short and simple permissive license with conditions only requiring preservation of copyright and license notices.",
+      "descApache2": "A permissive license whose main conditions require preservation of copyright and license notices. Contributors provide an express grant of patent rights.",
+      "descGpl3": "Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications.",
+      "descBsd3": "A permissive license similar to the BSD 2-Clause License, but with a 3rd clause that prohibits others from using the name of the project or its contributors to promote derived products.",
+      "descBsd2": "A permissive license that comes in two variants, the BSD 2-Clause and BSD 3-Clause. Both have very minimal requirements about how the software can be redistributed.",
+      "descIsc": "A permissive license lets people do anything with your code with proper attribution and without warranty. The ISC license is functionally equivalent to the BSD 2-Clause and MIT licenses.",
+      "descUnlicense": "A license with no conditions whatsoever which dedicates works to the public domain. Unlicensed works, modifications, and larger works may be distributed under different terms and without source code.",
+      "descMpl2": "Permissions of this weak copyleft license are conditioned on making available source code of licensed files and modifications of those files under the same license."
     },
     "line-sorter": {
       "inputLabel": "Input Text (one item per line)",
@@ -3240,7 +3421,8 @@
       "validateMnemonic": "Validate Mnemonic",
       "reset": "Reset",
       "aboutTitle": "About BIP39:",
-      "aboutBody": "BIP39 is a standard for generating mnemonic phrases (seed phrases) that can be used to derive HD wallets. Phrases of 12, 15, 18, 21 or 24 words encode 128 to 256 bits of entropy plus a SHA-256 checksum, using the full 2048-word English list. Phrases are generated locally in your browser with crypto.getRandomValues."
+      "aboutBody": "BIP39 is a standard for generating mnemonic phrases (seed phrases) that can be used to derive HD wallets. Phrases of 12, 15, 18, 21 or 24 words encode 128 to 256 bits of entropy plus a SHA-256 checksum, using the full 2048-word English list. Phrases are generated locally in your browser with crypto.getRandomValues.",
+      "mnemonicPlaceholder": "word1 word2 word3 word4 ..."
     },
     "morse-code": {
       "textToMorseTab": "Text to Morse",
@@ -3290,7 +3472,11 @@
       "pathDesc3": "Third address",
       "pathDesc4": "Second account, first address",
       "useButton": "Use",
-      "resetButton": "Reset & Clear Data"
+      "resetButton": "Reset & Clear Data",
+      "bip44FirstAccount": "first account",
+      "bip44ExternalChain": "external chain",
+      "bip44AddressNumber": "address number",
+      "mnemonicPlaceholder": "word1 word2 word3 ... word12"
     },
     "nanoid-generator": {
       "length": "Length (1-128)",
@@ -3423,7 +3609,9 @@
       "viewProxyOn": "View proxy on {explorer}",
       "viewImplementationOn": "View implementation on {explorer}",
       "viewAdminOn": "View admin on {explorer}",
-      "viewBeaconOn": "View beacon on {explorer}"
+      "viewBeaconOn": "View beacon on {explorer}",
+      "kindCustomProxy": "Custom proxy (implementation() function)",
+      "kindCloneNote": "clone, not upgradeable"
     },
     "punycode": {
       "conversionFailed": "Conversion failed",
@@ -3435,7 +3623,10 @@
       "punycodePlaceholder": "Enter Punycode domain (e.g., xn--mnchen-3ya.de)",
       "encodeButton": "Encode to Punycode",
       "decodeButton": "Decode to Unicode",
-      "reset": "Reset"
+      "reset": "Reset",
+      "errorNonAsciiBasic": "Invalid Punycode: non-ASCII character in basic portion",
+      "errorUnexpectedEnd": "Invalid Punycode: unexpected end of input",
+      "errorInvalidDigit": "Invalid Punycode: invalid digit"
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Please enter text or URL",
@@ -3644,7 +3835,19 @@
       "emptyRevert": "The call reverted without data: revert() or require() without a message, or the RPC did not return the data.",
       "decodedArguments": "Arguments",
       "errInvalidRpcUrl": "Enter a valid RPC URL starting with https:// or http://",
-      "errInvalidTxHash": "A transaction hash is 0x followed by 64 hex digits"
+      "errInvalidTxHash": "A transaction hash is 0x followed by 64 hex digits",
+      "panicDescriptions": {
+        "0x00": "Generic compiler-inserted panic",
+        "0x01": "assert called with a condition that is false",
+        "0x11": "Arithmetic overflow or underflow outside an unchecked block",
+        "0x12": "Division or modulo by zero",
+        "0x21": "Conversion of a too big or negative value into an enum type",
+        "0x22": "Access to an incorrectly encoded storage byte array",
+        "0x31": ".pop() on an empty array",
+        "0x32": "Array, bytesN or array slice index out of bounds or negative",
+        "0x41": "Too much memory allocated or an array that is too large",
+        "0x51": "Call to a zero-initialized variable of internal function type"
+      }
     },
     "rot13": {
       "inputLabel": "Input Text",
@@ -4010,7 +4213,8 @@
       "impermanentLossHelp": "Estimated IL from price change",
       "priceImpactFormulaTitle": "Price Impact",
       "impermanentLossFormulaTitle": "Impermanent Loss",
-      "resetButton": "Reset Calculator"
+      "resetButton": "Reset Calculator",
+      "v2FormulaTitle": "Uniswap V2 Formula (x * y = k)"
     },
     "url-encoder": {
       "decodedLabel": "Decoded Text",
@@ -4037,7 +4241,13 @@
       "vendor": "Vendor",
       "model": "Model",
       "renderingEngine": "Rendering Engine",
-      "exampleUas": "Example User-Agents"
+      "exampleUas": "Example User-Agents",
+      "unknown": "Unknown",
+      "deviceDesktop": "Desktop",
+      "deviceMobile": "Mobile",
+      "deviceTablet": "Tablet",
+      "deviceSmartTv": "Smart TV",
+      "exampleOn": "{browser} on {os}"
     },
     "uuid-generator": {
       "numberOfUuids": "Number of UUIDs (1-100)",
@@ -4086,7 +4296,8 @@
     "xml-json": {
       "errorInvalidXml": "Invalid XML",
       "errorInvalidJson": "Invalid JSON",
-      "swap": "Swap"
+      "swap": "Swap",
+      "errorInvalidXmlDetail": "Invalid XML: {detail}"
     },
     "yaml-validator": {
       "invalidSyntax": "Invalid YAML syntax",
@@ -4096,7 +4307,10 @@
       "valid": "Valid YAML",
       "invalid": "Invalid YAML",
       "parsedAsJsonLabel": "Parsed as JSON",
-      "infoText": "This validator parses YAML and displays the result as JSON. It supports basic YAML features including nested objects, arrays, strings, numbers, booleans, and null values."
+      "infoText": "This validator parses YAML and displays the result as JSON. It supports basic YAML features including nested objects, arrays, strings, numbers, booleans, and null values.",
+      "errorArrayWithoutParent": "Line {line}: Array item without parent key",
+      "errorMissingKey": "Line {line}: Missing key before colon",
+      "errorExpectedPair": "Line {line}: Invalid YAML syntax - expected key:value pair or array item"
     }
   },
   "seo": {

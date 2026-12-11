@@ -183,7 +183,7 @@ export function MultiChainAddressDeriverTool() {
               <textarea
                 value={mnemonic}
                 onChange={(e) => setMnemonic(e.target.value)}
-                placeholder="word1 word2 word3 ... word12"
+                placeholder={t("mnemonicPlaceholder")}
                 className="flex w-full rounded-[12px] border border-[var(--color-gray-200)] bg-[var(--color-gray-0)] px-4 py-3 text-sm font-mono
                   placeholder:text-[var(--color-gray-400)]
                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue-500)]/20 focus-visible:border-[var(--color-blue-500)]
@@ -299,9 +299,9 @@ export function MultiChainAddressDeriverTool() {
                 <div className="mt-2 space-y-0.5 text-muted-foreground">
                   <div>• purpose: 44 (BIP44)</div>
                   <div>• coin_type: 60 (Ethereum)</div>
-                  <div>• account: 0 (first account)</div>
-                  <div>• change: 0 (external chain)</div>
-                  <div>• address_index: 0, 1, 2... (address number)</div>
+                  <div>• account: 0 ({t("bip44FirstAccount")})</div>
+                  <div>• change: 0 ({t("bip44ExternalChain")})</div>
+                  <div>• address_index: 0, 1, 2... ({t("bip44AddressNumber")})</div>
                 </div>
               </div>
             </div>

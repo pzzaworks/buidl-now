@@ -23,10 +23,11 @@ const selectClassName =
   "flex h-11 w-full rounded-[var(--radius-12)] bg-[var(--color-gray-0)] px-4 text-sm text-[var(--color-gray-950)] border border-[var(--color-gray-200)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue-500)]/20 focus-visible:border-[var(--color-blue-500)]";
 
 // Solidity type names shown for each key encoding (not translated: they are code).
+// The uint and int options add a translated note (`keyTypeAnyWidth`).
 const keyTypeLabels: Record<MappingKeyType, string> = {
   address: "address",
-  uint: "uint256 (any uintN)",
-  int: "int256 (any intN)",
+  uint: "uint256",
+  int: "int256",
   bytes32: "bytes1 ... bytes32",
   bool: "bool",
   string: "string",
@@ -157,7 +158,9 @@ export function ContractStorageSlotTool() {
                   >
                     {mappingKeyTypes.map((type) => (
                       <option key={type} value={type}>
-                        {keyTypeLabels[type]}
+                        {type === "uint" || type === "int"
+                          ? `${keyTypeLabels[type]} (${t("keyTypeAnyWidth", { type: `${type}N` })})`
+                          : keyTypeLabels[type]}
                       </option>
                     ))}
                   </select>
@@ -170,7 +173,7 @@ export function ContractStorageSlotTool() {
                     <Input
                       value={key.value}
                       onChange={(e) => updateKey(index, { value: e.target.value })}
-                      placeholder={index === 0 ? "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 or 123" : "1"}
+                      placeholder={index === 0 ? t("mappingKeyPlaceholder") : "1"}
                       className="font-mono text-sm"
                     />
                     {index > 0 ? (

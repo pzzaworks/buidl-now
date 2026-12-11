@@ -112,7 +112,7 @@ export function EcdsaSignatureTool() {
         <Textarea
           value={signature}
           onChange={handleInputChange}
-          placeholder="0xabcdef...1b (130 hex chars for 65 bytes, or 128 for 64 bytes)"
+          placeholder={t("signaturePlaceholder")}
           className="font-mono min-h-[100px]"
         />
         <div className="flex gap-2 mt-2">

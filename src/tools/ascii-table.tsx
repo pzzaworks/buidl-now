@@ -53,7 +53,12 @@ const controlCharDescriptions: Record<number, string> = {
   127: "DEL (Delete)",
 };
 
-function generateAsciiTable(): AsciiChar[] {
+// Control characters keep their standard ASCII names; the space and printable
+// characters are described with the translated `labels`.
+function generateAsciiTable(labels: {
+  space: string;
+  character: (char: string) => string;
+}): AsciiChar[] {
   const table: AsciiChar[] = [];
   for (let i = 0; i <= 127; i++) {
     let char = "";
@@ -64,10 +69,10 @@ function generateAsciiTable(): AsciiChar[] {
       description = controlCharDescriptions[i] || "";
     } else if (i === 32) {
       char = "␣";
-      description = "Space";
+      description = labels.space;
     } else {
       char = String.fromCharCode(i);
-      description = `Character '${char}'`;
+      description = labels.character(char);
     }
 
     table.push({
@@ -89,7 +94,14 @@ export function AsciiTableTool() {
   const [rangeEnd, setRangeEnd] = useState("");
   const [filterType, setFilterType] = useState<"all" | "printable" | "control">("all");
 
-  const asciiTable = useMemo(() => generateAsciiTable(), []);
+  const asciiTable = useMemo(
+    () =>
+      generateAsciiTable({
+        space: t("space"),
+        character: (char) => t("characterDescription", { char }),
+      }),
+    [t],
+  );
 
   const filteredTable = useMemo(() => {
     let filtered = asciiTable;

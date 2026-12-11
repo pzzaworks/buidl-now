@@ -2136,7 +2136,8 @@
       "pausedLabel": "paused()",
       "roleMembers": "{count, plural, other {# üye}}",
       "detectedFunctions": "Bytecode'da bulunan erişim kontrolü fonksiyonları",
-      "noKnownFunctions": "Bytecode'da bilinen erişim kontrolü fonksiyonlarından hiçbiri bulunamadı."
+      "noKnownFunctions": "Bytecode'da bilinen erişim kontrolü fonksiyonlarından hiçbiri bulunamadı.",
+      "proxyKindCustom": "Özel proxy (implementation() fonksiyonu)"
     },
     "address-checksum": {
       "addressLabel": "Ethereum Adresi",
@@ -2173,7 +2174,9 @@
       "colBinary": "İkilik",
       "colChar": "Karakter",
       "colDescription": "Açıklama",
-      "noResults": "Arama kriterlerinize uyan karakter yok"
+      "noResults": "Arama kriterlerinize uyan karakter yok",
+      "space": "Boşluk",
+      "characterDescription": "Karakter ''{char}''"
     },
     "base64-text": {
       "encode": "Kodla",
@@ -2192,7 +2195,8 @@
       "decodePlaceholder": "Çözülecek ikili değeri girin (boşluklar isteğe bağlı)...",
       "invalidBinary": "Geçersiz ikili dizi. Yalnızca 0 ve 1'e izin verilir.",
       "invalidLength": "İkili dizi uzunluğu 8'in katı olmalıdır.",
-      "invalidUtf8": "Bu baytlar geçerli bir UTF-8 metni değil."
+      "invalidUtf8": "Bu baytlar geçerli bir UTF-8 metni değil.",
+      "binary": "İkili"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Lütfen bir blok numarası girin",
@@ -2230,7 +2234,9 @@
       "estimateNote": "Not: Bu bir tahmindir. Doğru sonuçlar için bir referans blok ve zaman damgası girin.",
       "howItWorksTitle": "Nasıl çalışır:",
       "howItWorksBody": "Blok süreleri zincire göre değişir. Bu araç, ortalama blok sürelerine dayanarak zaman damgalarını hesaplar. En iyi doğruluk için bir referans noktası (bilinen bir blok numarası ve zaman damgası) girin.",
-      "blockTimesTitle": "Blok Süreleri:"
+      "blockTimesTitle": "Blok Süreleri:",
+      "examplePlaceholder": "örn. {value}",
+      "blockTimeValue": "~{seconds} sn/blok"
     },
     "border-radius-generator": {
       "unit": "Birim",
@@ -2303,7 +2309,10 @@
     "case-converter": {
       "inputLabel": "Giriş Metni",
       "inputPlaceholder": "Dönüştürülecek metni girin...",
-      "conversions": "Dönüşümler"
+      "conversions": "Dönüşümler",
+      "labelUppercase": "BÜYÜK HARF",
+      "labelLowercase": "küçük harf",
+      "labelTitleCase": "Başlık Biçimi"
     },
     "chmod-calculator": {
       "read": "Okuma",
@@ -2322,7 +2331,10 @@
       "permissionBreakdown": "İzin Dağılımı",
       "colRole": "Rol",
       "colValue": "Değer",
-      "colSymbolic": "Sembolik"
+      "colSymbolic": "Sembolik",
+      "roleOwner": "Sahip",
+      "roleGroup": "Grup",
+      "roleOther": "Diğer"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Geçersiz CIDR gösterimi. Şu formatı kullanın: x.x.x.x/prefix",
@@ -2349,7 +2361,9 @@
       "usable": "kullanılabilir",
       "resetAll": "Tümünü Sıfırla",
       "quickReference": "Hızlı Referans",
-      "note31": "* /31 noktadan noktaya bağlantılar için kullanılır (RFC 3021)"
+      "note31": "* /31 noktadan noktaya bağlantılar için kullanılır (RFC 3021)",
+      "hostCount": "{count, plural, one {# host} other {# host}}",
+      "hostCountMillions": "{value} milyon host"
     },
     "color-converter": {
       "errorEmpty": "Lütfen bir renk değeri girin",
@@ -2412,7 +2426,9 @@
       "tipInheritanceDesc": "Yalnızca gerekli kontratlardan kalıtım alın",
       "getBytecodeLabel": "Kontrat Bytecode'unu Al",
       "hardhatConfigLabel": "Optimizasyon için Hardhat Yapılandırması",
-      "customErrorsLabel": "Örnek: Özel Hatalar Kullanımı (Yer Kazandırır)"
+      "customErrorsLabel": "Örnek: Özel Hatalar Kullanımı (Yer Kazandırır)",
+      "sizeSummary": "{bytes} bayt ({kilobytes} KB)",
+      "byteValue": "{bytes} bayt"
     },
     "contract-storage-slot": {
       "calcFailed": "Hesaplama başarısız",
@@ -2435,7 +2451,9 @@
       "elementSizeLabel": "Eleman boyutu (bayt)",
       "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 veya 96: 2 ya da 3 slotluk bir struct.",
       "dataStartLabel": "Veri başlangıcı: keccak256(slot)",
-      "offsetLabel": "Slot içindeki bayt ofseti (sağdan)"
+      "offsetLabel": "Slot içindeki bayt ofseti (sağdan)",
+      "keyTypeAnyWidth": "herhangi bir {type}",
+      "mappingKeyPlaceholder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 veya 123"
     },
     "create2-address-predictor": {
       "errorSaltBytes": "Salt, 32 baytlık onaltılık değer (0x + 64 basamak) veya 2^256'dan küçük bir ondalık sayı olmalı",
@@ -2468,7 +2486,12 @@
       "calculationStepsLabel": "Hesaplama Adımları",
       "formulaLabel": "CREATE2 Formülü",
       "deploySolidityLabel": "CREATE2 ile Deploy Et (Solidity)",
-      "errorInitCodeHex": "Init code, 0x ve ardından çift sayıda onaltılık basamaktan oluşmalı"
+      "errorInitCodeHex": "Init code, 0x ve ardından çift sayıda onaltılık basamaktan oluşmalı",
+      "stepPacked": "Paketlenmiş",
+      "stepByteCount": "{count, plural, one {# bayt} other {# bayt}}",
+      "stepPackedResult": "Paketlenmiş sonuç",
+      "stepLast20Bytes": "Son 20 baytı al",
+      "saltPlaceholder": "0 veya 0x0000000000000000000000000000000000000000000000000000000000000001"
     },
     "cron-generator": {
       "quickPresets": "Hızlı Hazır Ayarlar",
@@ -2534,7 +2557,8 @@
       "onWeekdays": "hafta içi günlerde",
       "onWeekends": "hafta sonu günlerinde",
       "onDayOfWeek": "{day} günü",
-      "onDayOfWeekNumber": "haftanın {day}. gününde"
+      "onDayOfWeekNumber": "haftanın {day}. gününde",
+      "dayOfWeekRange": "0-6, Paz-Cmt"
     },
     "cron-parser": {
       "errorEmpty": "Lütfen bir cron ifadesi girin",
@@ -2636,7 +2660,10 @@
       "firstRow": "İlk Satır",
       "containsHeaders": "Başlık İçerir",
       "noHeaders": "Başlık Yok",
-      "swap": "Değiştir"
+      "swap": "Değiştir",
+      "errorCsvEmpty": "CSV girdisi boş",
+      "errorJsonNotArray": "JSON bir nesne dizisi olmalıdır",
+      "errorJsonArrayEmpty": "JSON dizisi boş"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "{slot} slotunda depolama çakışması: {proxyName} (proxy) ile {implName} (uygulama) çakışıyor",
@@ -2717,7 +2744,8 @@
       "commonVValues": "Yaygın v değerleri:",
       "vLegacy": "27 veya 28: Eski Ethereum imzaları",
       "vCompact": "0 veya 1: Modern EIP-2098 kompakt imzalar",
-      "vChainId": "35+: Chain ID içeren EIP-155 imzaları"
+      "vChainId": "35+: Chain ID içeren EIP-155 imzaları",
+      "signaturePlaceholder": "0xabcdef...1b (65 bayt için 130 hex karakter veya 64 bayt için 128)"
     },
     "eip712-hasher": {
       "allFieldsRequired": "Tüm alanlar gereklidir",
@@ -2875,7 +2903,8 @@
       "colorSlate": "Arduvaz",
       "colorIndigo": "Çivit",
       "colorTeal": "Turkuaz",
-      "colorOrange": "Turuncu"
+      "colorOrange": "Turuncu",
+      "textPlaceholder": "B veya 🚀"
     },
     "foundry-cheatcode-generator": {
       "categoryAll": "Tümü",
@@ -2895,7 +2924,47 @@
       "exampleUsage": "Örnek Kullanım",
       "resetAll": "Tümünü Sıfırla",
       "infoBoxTitle": "Foundry Cheatcode'ları:",
-      "infoBoxText": "EVM durumunu manipüle eden özel test fonksiyonları. Bunları Foundry testlerinizde zamanı kontrol etmek, hesapları taklit etmek, çağrıları mock'lamak ve daha fazlası için kullanın. Tüm cheatcode'lar şununla öneklenir"
+      "infoBoxText": "EVM durumunu manipüle eden özel test fonksiyonları. Bunları Foundry testlerinizde zamanı kontrol etmek, hesapları taklit etmek, çağrıları mock'lamak ve daha fazlası için kullanın. Tüm cheatcode'lar şununla öneklenir",
+      "cheatcodeDescriptions": {
+        "prank": "Yalnızca bir sonraki çağrı için msg.sender'ı ayarlar",
+        "startPrank": "stopPrank çağrılana kadar sonraki tüm çağrılar için msg.sender'ı ayarlar",
+        "stopPrank": "Mevcut prank'i durdurur",
+        "prankWithOrigin": "Bir sonraki çağrı için hem msg.sender'ı hem de tx.origin'i ayarlar",
+        "deal": "Bir adresin ETH bakiyesini ayarlar",
+        "hoax": "prank ve deal'ı birleştirir - msg.sender'ı ayarlar ve ETH verir",
+        "warp": "block.timestamp'i ayarlar",
+        "skip": "block.timestamp'i belirtilen saniye kadar artırır",
+        "rewind": "block.timestamp'i belirtilen saniye kadar azaltır",
+        "roll": "block.number'ı ayarlar",
+        "fee": "block.basefee'yi ayarlar",
+        "chainId": "block.chainid'yi ayarlar",
+        "coinbase": "block.coinbase'i ayarlar",
+        "mockCall": "Bir adrese yapılan çağrıyı mock'lar ve belirtilen veriyi döndürür",
+        "mockCallWithValue": "ETH değeri içeren bir çağrıyı mock'lar",
+        "clearMockedCalls": "Mock'lanan tüm çağrıları temizler",
+        "expectCall": "Bir adrese belirli verilerle çağrı yapılmasını bekler"
+      },
+      "paramDescriptions": {
+        "addressToImpersonate": "Taklit edilecek adres",
+        "msgSenderAddress": "msg.sender adresi",
+        "txOriginAddress": "tx.origin adresi",
+        "addressToSetBalanceFor": "Bakiyesi ayarlanacak adres",
+        "balanceInWei": "wei cinsinden bakiye",
+        "addressToImpersonateAndFund": "Taklit edilip fonlanacak adres",
+        "newTimestamp": "Yeni zaman damgası",
+        "secondsToSkip": "İleri atlanacak saniye",
+        "secondsToRewind": "Geri sarılacak saniye",
+        "newBlockNumber": "Yeni blok numarası",
+        "baseFeeInWei": "wei cinsinden taban ücret",
+        "chainId": "Zincir ID",
+        "coinbaseAddress": "Coinbase adresi",
+        "contractToMock": "Mock'lanacak kontrat",
+        "callDataToMatch": "Eşleşecek çağrı verisi",
+        "dataToReturn": "Döndürülecek veri",
+        "ethValue": "ETH değeri",
+        "expectedCallTarget": "Beklenen çağrı hedefi",
+        "expectedCallData": "Beklenen çağrı verisi"
+      }
     },
     "gas-estimator": {
       "presetLow": "Düşük",
@@ -2919,14 +2988,22 @@
       "totalUsd": "Toplam USD",
       "reset": "Sıfırla",
       "formula": "Formül:",
-      "typicalGasLimits": "Tipik Gas Limitleri"
+      "typicalGasLimits": "Tipik Gas Limitleri",
+      "formulaGwei": "Gas Maliyeti (Gwei) = Gas Limiti × Gas Fiyatı",
+      "formulaEth": "Gas Maliyeti (ETH) = Gas Maliyeti (Gwei) ÷ 10⁹",
+      "formulaUsd": "Gas Maliyeti (USD) = Gas Maliyeti (ETH) × ETH Fiyatı"
     },
     "gitignore-generator": {
       "selectTemplates": "Şablon Seç",
       "selectAll": "Tümünü Seç",
       "clearAll": "Tümünü Temizle",
       "generate": ".gitignore Oluştur",
-      "generatedLabel": "Oluşturulan .gitignore"
+      "generatedLabel": "Oluşturulan .gitignore",
+      "categoryLanguages": "Diller",
+      "categoryFrameworks": "Framework'ler",
+      "categoryOs": "İşletim Sistemi",
+      "categoryIde": "IDE",
+      "categoryTools": "Araçlar"
     },
     "gradient-generator": {
       "gradientType": "Gradyan Türü",
@@ -2996,7 +3073,77 @@
       "showing": "{total} durum kodundan {count} tanesi gösteriliyor",
       "collapse": "Daraltmak için tıklayın",
       "expand": "Genişletmek için tıklayın",
-      "noResults": "Aramanızla eşleşen durum kodu bulunamadı."
+      "noResults": "Aramanızla eşleşen durum kodu bulunamadı.",
+      "descriptions": {
+        "100": "Sunucu istek başlıklarını aldı; istemci istek gövdesini göndermeye devam etmelidir.",
+        "101": "Sunucu, istemcinin isteği doğrultusunda protokol değiştiriyor.",
+        "102": "Sunucu isteği aldı ve işliyor, ancak henüz bir yanıt mevcut değil.",
+        "103": "Nihai HTTP mesajından önce bazı yanıt başlıklarını döndürmek için kullanılır.",
+        "200": "İstek başarılı oldu. Anlamı, kullanılan HTTP metoduna bağlıdır.",
+        "201": "İstek yerine getirildi ve yeni bir kaynak oluşturuldu.",
+        "202": "İstek işlenmek üzere kabul edildi, ancak işlem henüz tamamlanmadı.",
+        "203": "Döndürülen meta veriler, kaynak sunucudakiyle tam olarak aynı değil.",
+        "204": "Sunucu isteği başarıyla işledi ancak herhangi bir içerik döndürmüyor.",
+        "205": "Sunucu isteği başarıyla işledi ve istemciden belge görünümünü sıfırlamasını istiyor.",
+        "206": "Sunucu, istemcinin gönderdiği Range başlığı nedeniyle kaynağın yalnızca bir kısmını iletiyor.",
+        "207": "Mesaj gövdesi, birden fazla bağımsız işlem için birden fazla durum kodu içerir.",
+        "208": "Bir DAV bağlamasının üyeleri önceki bir yanıtta zaten listelendi.",
+        "226": "Sunucu bir GET isteğini yerine getirdi ve yanıt, bir veya daha fazla örnek manipülasyonunun bir temsilidir.",
+        "300": "İsteğin birden fazla olası yanıtı var. Kullanıcı veya kullanıcı aracısı bunlardan birini seçmelidir.",
+        "301": "İstenen kaynağın URL'si kalıcı olarak değişti. Yeni URL yanıtta belirtilir.",
+        "302": "İstenen kaynağın URI'si geçici olarak değişti. İleride başka değişiklikler de yapılabilir.",
+        "303": "Sunucu bu yanıtı, istemciyi istenen kaynağı başka bir URI'den GET isteğiyle almaya yönlendirmek için gönderdi.",
+        "304": "Önbellekleme için kullanılır. Yanıt değişmedi, bu yüzden istemci önbellekteki sürümü kullanabilir.",
+        "305": "İstenen kaynağa yalnızca bir proxy üzerinden erişilebilir. Güvenlik endişeleri nedeniyle kullanımdan kaldırıldı.",
+        "307": "Sunucu bu yanıtı, istemciyi kaynağı aynı metotla başka bir URI'den almaya yönlendirmek için gönderir.",
+        "308": "Kaynak artık kalıcı olarak Location başlığında belirtilen başka bir URI'de bulunuyor.",
+        "400": "Sunucu, bir istemci hatası nedeniyle isteği işleyemiyor (örn. hatalı istek sözdizimi).",
+        "401": "Kimlik doğrulama gerekli ve başarısız oldu veya sağlanmadı.",
+        "402": "İleride kullanılmak üzere ayrılmıştır. Başlangıçta dijital ödeme sistemleri için tasarlanmıştı.",
+        "403": "Sunucu isteği anladı ancak yetkilendirmeyi reddediyor.",
+        "404": "Sunucu istenen kaynağı bulamıyor. URL tanınmıyor.",
+        "405": "İstek metodu, istenen kaynak için desteklenmiyor.",
+        "406": "Kaynak, Accept başlıklarına göre kabul edilebilir bir formatta mevcut değil.",
+        "407": "İstemcinin önce proxy ile kimlik doğrulaması yapması gerekir.",
+        "408": "Sunucu isteği beklerken zaman aşımına uğradı.",
+        "409": "İstek, sunucunun mevcut durumuyla çakışıyor.",
+        "410": "İstenen kaynak artık mevcut değil ve bir daha da mevcut olmayacak.",
+        "411": "İstek, zorunlu olan içerik uzunluğunu belirtmedi.",
+        "412": "Sunucu, istek başlıklarında belirtilen ön koşullardan birini karşılamıyor.",
+        "413": "İstek varlığı, sunucunun tanımladığı sınırlardan büyük.",
+        "414": "İstemcinin istediği URI, sunucunun yorumlamaya razı olduğundan daha uzun.",
+        "415": "İstenen verinin medya formatı sunucu tarafından desteklenmiyor.",
+        "416": "Range başlığında belirtilen aralık karşılanamıyor.",
+        "417": "Expect başlığında belirtilen beklenti sunucu tarafından karşılanamıyor.",
+        "418": "Sunucu bir çaydanlık olduğu için kahve demlemeyi reddediyor (1 Nisan şakası, RFC 2324).",
+        "421": "İstek, yanıt üretemeyen bir sunucuya yönlendirildi.",
+        "422": "İstek doğru biçimlendirilmiş ancak anlamsal hatalar nedeniyle işlenemedi.",
+        "423": "Erişilmeye çalışılan kaynak kilitli.",
+        "424": "İstek, bağlı olduğu başka bir istek başarısız olduğu için başarısız oldu.",
+        "425": "Sunucu, yeniden oynatılabilecek bir isteği işleme riskini almak istemiyor.",
+        "426": "İstemcinin farklı bir protokole geçmesi gerekir.",
+        "428": "Kaynak sunucu, isteğin koşullu olmasını gerektiriyor.",
+        "429": "Kullanıcı belirli bir süre içinde çok fazla istek gönderdi (hız sınırlama).",
+        "431": "Sunucu, başlık alanları çok büyük olduğu için isteği işlemek istemiyor.",
+        "451": "Kaynak yasal nedenlerle erişilebilir değil (örn. sansür).",
+        "500": "Sunucu, nasıl ele alacağını bilmediği bir durumla karşılaştı.",
+        "501": "İstek metodu sunucu tarafından desteklenmiyor ve işlenemiyor.",
+        "502": "Sunucu, ağ geçidi olarak çalışırken üst akış sunucusundan geçersiz bir yanıt aldı.",
+        "503": "Sunucu isteği işlemeye hazır değil. Yaygın nedenler bakım veya aşırı yüklenmedir.",
+        "504": "Sunucu, ağ geçidi olarak çalışırken üst akış sunucusundan zamanında yanıt alamadı.",
+        "505": "İstekte kullanılan HTTP sürümü sunucu tarafından desteklenmiyor.",
+        "506": "Sunucuda dahili bir yapılandırma hatası var: şeffaf içerik müzakeresi döngüsel bir referansla sonuçlanıyor.",
+        "507": "Sunucu, isteği tamamlamak için gereken temsili depolayamıyor.",
+        "508": "Sunucu, isteği işlerken sonsuz bir döngü tespit etti.",
+        "510": "Sunucunun isteği yerine getirebilmesi için isteğe ek uzantılar gerekiyor.",
+        "511": "İstemcinin ağ erişimi kazanmak için kimlik doğrulaması yapması gerekiyor."
+      },
+      "categoryAll": "Tümü",
+      "category1xx": "1xx Bilgilendirme",
+      "category2xx": "2xx Başarılı",
+      "category3xx": "3xx Yönlendirme",
+      "category4xx": "4xx İstemci Hatası",
+      "category5xx": "5xx Sunucu Hatası"
     },
     "image-base64": {
       "errorInvalidImage": "Lütfen geçerli bir görsel dosyası seçin",
@@ -3010,7 +3157,8 @@
       "encodedSize": "Kodlanmış Boyut",
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "Not: Base64 kodlaması dosya boyutunu yaklaşık %33 artırır. Büyük görseller için doğrudan dosya referansları kullanmayı değerlendirin.",
-      "reset": "Sıfırla"
+      "reset": "Sıfırla",
+      "bytesUnit": "Bayt"
     },
     "image-color-picker": {
       "errorInvalidFile": "Lütfen geçerli bir görsel dosyası seçin",
@@ -3050,7 +3198,14 @@
       "totalAddresses": "Toplam Adres",
       "usableHosts": "Kullanılabilir Host",
       "addressType": "Adres Türü",
-      "binaryRep": "İkilik Gösterim"
+      "binaryRep": "İkilik Gösterim",
+      "ipTypePrivate": "Özel ({range})",
+      "ipTypeLoopback": "Loopback",
+      "ipTypeLinkLocal": "Link-local",
+      "ipTypeMulticast": "Multicast",
+      "ipTypeReserved": "Ayrılmış",
+      "ipTypePublic": "Genel",
+      "ipPlaceholder": "192.168.1.100 veya 192.168.1.100/24"
     },
     "js-formatter": {
       "format": "Biçimlendir",
@@ -3086,7 +3241,8 @@
       "extract": "Değerleri Çıkar",
       "reset": "Sıfırla",
       "matchesFound": "{count, plural, one {# eşleşme} other {# eşleşme}} bulundu",
-      "extractedValues": "Çıkarılan Değerler"
+      "extractedValues": "Çıkarılan Değerler",
+      "pathPlaceholder": "$.store.books[0].title veya store.books[*].price"
     },
     "json-to-table": {
       "errorNotArray": "Giriş bir JSON dizisi olmalıdır",
@@ -3105,7 +3261,9 @@
       "aboutTokens": "Büyük tekdüze dizilerde JSON'a kıyasla %30-60 daha az token",
       "aboutTabular": "Tablo dizileri: Anahtarları bir kez tanımlayın, veriyi satırlar halinde akıtın",
       "aboutIndentation": "Girinti tabanlı: YAML gibi, süslü parantez yerine boşluk kullanır",
-      "aboutMinimal": "Minimal sözdizimi: Gereksiz noktalama işaretlerini kaldırır"
+      "aboutMinimal": "Minimal sözdizimi: Gereksiz noktalama işaretlerini kaldırır",
+      "errorToonFormat": "Geçersiz TOON formatı",
+      "errorParseToon": "TOON ayrıştırılamadı: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "Geçersiz JSON",
@@ -3155,7 +3313,30 @@
       "authorPlaceholder": "John Doe",
       "generate": "Lisans Oluştur",
       "reset": "Sıfırla",
-      "outputLabel": "Oluşturulan LICENSE"
+      "outputLabel": "Oluşturulan LICENSE",
+      "rules": {
+        "commercialUse": "Ticari kullanım",
+        "modification": "Değiştirme",
+        "distribution": "Dağıtım",
+        "privateUse": "Özel kullanım",
+        "patentUse": "Patent kullanımı",
+        "licenseNotice": "Lisans ve telif hakkı bildirimi",
+        "stateChanges": "Değişiklikleri belirtme",
+        "discloseSource": "Kaynak kodunu açıklama",
+        "sameLicense": "Aynı lisans",
+        "sameLicenseFile": "Aynı lisans (dosya)",
+        "liability": "Sorumluluk",
+        "trademarkUse": "Ticari marka kullanımı",
+        "warranty": "Garanti"
+      },
+      "descMit": "Yalnızca telif hakkı ve lisans bildirimlerinin korunmasını şart koşan kısa ve basit bir serbest lisans.",
+      "descApache2": "Temel koşulları telif hakkı ve lisans bildirimlerinin korunmasını gerektiren serbest bir lisans. Katkıda bulunanlar açıkça patent hakları tanır.",
+      "descGpl3": "Bu güçlü copyleft lisansın izinleri, lisanslı eserlerin ve değişikliklerin tam kaynak kodunun erişilebilir kılınması koşuluna bağlıdır.",
+      "descBsd3": "BSD 2-Clause Lisansına benzeyen, ancak başkalarının türetilmiş ürünleri tanıtmak için projenin veya katkıda bulunanların adını kullanmasını yasaklayan üçüncü bir madde içeren serbest bir lisans.",
+      "descBsd2": "BSD 2-Clause ve BSD 3-Clause olmak üzere iki varyantı bulunan serbest bir lisans. Her ikisi de yazılımın nasıl yeniden dağıtılabileceğine dair çok az gereklilik içerir.",
+      "descIsc": "İnsanların uygun atıfta bulunarak ve garanti olmaksızın kodunuzla her şeyi yapmasına izin veren serbest bir lisans. ISC lisansı işlevsel olarak BSD 2-Clause ve MIT lisanslarına eşdeğerdir.",
+      "descUnlicense": "Eserleri kamu malına adayan, hiçbir koşul içermeyen bir lisans. Lisanssız eserler, değişiklikler ve daha büyük eserler farklı koşullar altında ve kaynak kodu olmadan dağıtılabilir.",
+      "descMpl2": "Bu zayıf copyleft lisansın izinleri, lisanslı dosyaların ve bu dosyalardaki değişikliklerin kaynak kodunun aynı lisans altında erişilebilir kılınması koşuluna bağlıdır."
     },
     "line-sorter": {
       "inputLabel": "Girdi Metni (her satırda bir öğe)",
@@ -3240,7 +3421,8 @@
       "validateMnemonic": "Mnemonic Doğrula",
       "reset": "Sıfırla",
       "aboutTitle": "BIP39 Hakkında:",
-      "aboutBody": "BIP39, HD cüzdanlar türetmek için kullanılabilen mnemonic ifadeler (seed ifadeleri) oluşturmaya yönelik bir standarttır. 12, 15, 18, 21 veya 24 kelimelik ifadeler, 2048 kelimelik tam İngilizce listeyi kullanarak 128 ile 256 bit arası entropiyi ve bir SHA-256 sağlama toplamını kodlar. İfadeler tarayıcınızda crypto.getRandomValues ile yerel olarak oluşturulur."
+      "aboutBody": "BIP39, HD cüzdanlar türetmek için kullanılabilen mnemonic ifadeler (seed ifadeleri) oluşturmaya yönelik bir standarttır. 12, 15, 18, 21 veya 24 kelimelik ifadeler, 2048 kelimelik tam İngilizce listeyi kullanarak 128 ile 256 bit arası entropiyi ve bir SHA-256 sağlama toplamını kodlar. İfadeler tarayıcınızda crypto.getRandomValues ile yerel olarak oluşturulur.",
+      "mnemonicPlaceholder": "kelime1 kelime2 kelime3 kelime4 ..."
     },
     "morse-code": {
       "textToMorseTab": "Metinden Mors'a",
@@ -3290,7 +3472,11 @@
       "pathDesc3": "Üçüncü adres",
       "pathDesc4": "İkinci hesap, ilk adres",
       "useButton": "Kullan",
-      "resetButton": "Sıfırla ve Verileri Temizle"
+      "resetButton": "Sıfırla ve Verileri Temizle",
+      "bip44FirstAccount": "ilk hesap",
+      "bip44ExternalChain": "harici zincir",
+      "bip44AddressNumber": "adres numarası",
+      "mnemonicPlaceholder": "kelime1 kelime2 kelime3 ... kelime12"
     },
     "nanoid-generator": {
       "length": "Uzunluk (1-128)",
@@ -3423,7 +3609,9 @@
       "viewProxyOn": "Proxy'yi {explorer} üzerinde gör",
       "viewImplementationOn": "İmplementasyonu {explorer} üzerinde gör",
       "viewAdminOn": "Admini {explorer} üzerinde gör",
-      "viewBeaconOn": "Beacon'ı {explorer} üzerinde gör"
+      "viewBeaconOn": "Beacon'ı {explorer} üzerinde gör",
+      "kindCustomProxy": "Özel proxy (implementation() fonksiyonu)",
+      "kindCloneNote": "klon, yükseltilemez"
     },
     "punycode": {
       "conversionFailed": "Dönüştürme başarısız oldu",
@@ -3435,7 +3623,10 @@
       "punycodePlaceholder": "Punycode alan adı girin (örn. xn--mnchen-3ya.de)",
       "encodeButton": "Punycode'a Kodla",
       "decodeButton": "Unicode'a Çöz",
-      "reset": "Sıfırla"
+      "reset": "Sıfırla",
+      "errorNonAsciiBasic": "Geçersiz Punycode: temel kısımda ASCII olmayan karakter",
+      "errorUnexpectedEnd": "Geçersiz Punycode: beklenmeyen girdi sonu",
+      "errorInvalidDigit": "Geçersiz Punycode: geçersiz basamak"
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Lütfen metin veya URL girin",
@@ -3644,7 +3835,19 @@
       "emptyRevert": "Çağrı veri olmadan revert etti: mesajsız revert() veya require(), ya da RPC veriyi döndürmedi.",
       "decodedArguments": "Argümanlar",
       "errInvalidRpcUrl": "https:// veya http:// ile başlayan geçerli bir RPC URL'si gir",
-      "errInvalidTxHash": "İşlem hash'i, 0x ve ardından 64 onaltılık basamaktan oluşur"
+      "errInvalidTxHash": "İşlem hash'i, 0x ve ardından 64 onaltılık basamaktan oluşur",
+      "panicDescriptions": {
+        "0x00": "Derleyicinin eklediği genel panic",
+        "0x01": "assert yanlış bir koşulla çağrıldı",
+        "0x11": "unchecked bloğu dışında aritmetik taşma veya alttan taşma",
+        "0x12": "Sıfıra bölme veya sıfıra göre mod alma",
+        "0x21": "Çok büyük veya negatif bir değerin enum türüne dönüştürülmesi",
+        "0x22": "Yanlış kodlanmış bir depolama bayt dizisine erişim",
+        "0x31": "Boş bir dizide .pop()",
+        "0x32": "Dizi, bytesN veya dizi dilimi indeksi sınır dışında ya da negatif",
+        "0x41": "Çok fazla bellek ayrıldı veya dizi çok büyük",
+        "0x51": "Sıfırla başlatılmış dahili fonksiyon türündeki bir değişkene çağrı"
+      }
     },
     "rot13": {
       "inputLabel": "Girdi Metni",
@@ -4010,7 +4213,8 @@
       "impermanentLossHelp": "Fiyat değişiminden tahmini IL",
       "priceImpactFormulaTitle": "Fiyat Etkisi",
       "impermanentLossFormulaTitle": "Geçici Kayıp",
-      "resetButton": "Hesaplayıcıyı Sıfırla"
+      "resetButton": "Hesaplayıcıyı Sıfırla",
+      "v2FormulaTitle": "Uniswap V2 Formülü (x * y = k)"
     },
     "url-encoder": {
       "decodedLabel": "Çözümlenmiş Metin",
@@ -4037,7 +4241,13 @@
       "vendor": "Üretici",
       "model": "Model",
       "renderingEngine": "İşleme Motoru",
-      "exampleUas": "Örnek User-Agent'lar"
+      "exampleUas": "Örnek User-Agent'lar",
+      "unknown": "Bilinmiyor",
+      "deviceDesktop": "Masaüstü",
+      "deviceMobile": "Mobil",
+      "deviceTablet": "Tablet",
+      "deviceSmartTv": "Akıllı TV",
+      "exampleOn": "{os} üzerinde {browser}"
     },
     "uuid-generator": {
       "numberOfUuids": "UUID Sayısı (1-100)",
@@ -4086,7 +4296,8 @@
     "xml-json": {
       "errorInvalidXml": "Geçersiz XML",
       "errorInvalidJson": "Geçersiz JSON",
-      "swap": "Değiştir"
+      "swap": "Değiştir",
+      "errorInvalidXmlDetail": "Geçersiz XML: {detail}"
     },
     "yaml-validator": {
       "invalidSyntax": "Geçersiz YAML sözdizimi",
@@ -4096,7 +4307,10 @@
       "valid": "Geçerli YAML",
       "invalid": "Geçersiz YAML",
       "parsedAsJsonLabel": "JSON Olarak Ayrıştırıldı",
-      "infoText": "Bu doğrulayıcı YAML'ı ayrıştırır ve sonucu JSON olarak görüntüler. İç içe nesneler, diziler, string'ler, sayılar, booleanlar ve null değerler dahil temel YAML özelliklerini destekler."
+      "infoText": "Bu doğrulayıcı YAML'ı ayrıştırır ve sonucu JSON olarak görüntüler. İç içe nesneler, diziler, string'ler, sayılar, booleanlar ve null değerler dahil temel YAML özelliklerini destekler.",
+      "errorArrayWithoutParent": "Satır {line}: Üst anahtarı olmayan dizi öğesi",
+      "errorMissingKey": "Satır {line}: İki nokta üst üsteden önce anahtar eksik",
+      "errorExpectedPair": "Satır {line}: Geçersiz YAML sözdizimi - key:value çifti veya dizi öğesi bekleniyordu"
     }
   },
   "seo": {

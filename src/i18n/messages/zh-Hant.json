@@ -2136,7 +2136,8 @@
       "pausedLabel": "paused()",
       "roleMembers": "{count, plural, other {# 個成員}}",
       "detectedFunctions": "在位元組碼中找到的存取控制函式",
-      "noKnownFunctions": "未在位元組碼中找到任何已知的存取控制函式。"
+      "noKnownFunctions": "未在位元組碼中找到任何已知的存取控制函式。",
+      "proxyKindCustom": "自訂代理（implementation() 函式）"
     },
     "address-checksum": {
       "addressLabel": "Ethereum 地址",
@@ -2173,7 +2174,9 @@
       "colBinary": "Binary",
       "colChar": "Char",
       "colDescription": "說明",
-      "noResults": "沒有字元符合你的搜尋條件"
+      "noResults": "沒有字元符合你的搜尋條件",
+      "space": "空格",
+      "characterDescription": "字元「{char}」"
     },
     "base64-text": {
       "encode": "編碼",
@@ -2192,7 +2195,8 @@
       "decodePlaceholder": "輸入要解碼的二進位（空格可有可無）...",
       "invalidBinary": "無效的二進位字串。只允許 0 和 1。",
       "invalidLength": "二進位字串長度必須是 8 的倍數。",
-      "invalidUtf8": "這些位元組不是有效的 UTF-8 文字。"
+      "invalidUtf8": "這些位元組不是有效的 UTF-8 文字。",
+      "binary": "二進位"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "請輸入區塊編號",
@@ -2230,7 +2234,9 @@
       "estimateNote": "注意：這是估算值。若要得到準確結果，請提供參考區塊與時間戳記。",
       "howItWorksTitle": "運作方式：",
       "howItWorksBody": "各條鏈的出塊時間不同。此工具根據平均出塊時間計算時間戳記。為求最佳準確度，請提供一個參考點（已知的區塊編號及其時間戳記）。",
-      "blockTimesTitle": "出塊時間："
+      "blockTimesTitle": "出塊時間：",
+      "examplePlaceholder": "例如 {value}",
+      "blockTimeValue": "約 {seconds} 秒/區塊"
     },
     "border-radius-generator": {
       "unit": "單位",
@@ -2303,7 +2309,10 @@
     "case-converter": {
       "inputLabel": "輸入文字",
       "inputPlaceholder": "輸入要轉換的文字...",
-      "conversions": "轉換結果"
+      "conversions": "轉換結果",
+      "labelUppercase": "大寫",
+      "labelLowercase": "小寫",
+      "labelTitleCase": "標題格式"
     },
     "chmod-calculator": {
       "read": "讀取",
@@ -2322,7 +2331,10 @@
       "permissionBreakdown": "權限明細",
       "colRole": "角色",
       "colValue": "值",
-      "colSymbolic": "符號"
+      "colSymbolic": "符號",
+      "roleOwner": "擁有者",
+      "roleGroup": "群組",
+      "roleOther": "其他"
     },
     "cidr-calculator": {
       "errInvalidCidr": "無效的 CIDR 記法。請使用格式：x.x.x.x/prefix",
@@ -2349,7 +2361,9 @@
       "usable": "可用",
       "resetAll": "全部重設",
       "quickReference": "快速參考",
-      "note31": "* /31 用於點對點連線（RFC 3021）"
+      "note31": "* /31 用於點對點連線（RFC 3021）",
+      "hostCount": "{count, plural, other {# 台主機}}",
+      "hostCountMillions": "{value}M 台主機"
     },
     "color-converter": {
       "errorEmpty": "請輸入顏色值",
@@ -2412,7 +2426,9 @@
       "tipInheritanceDesc": "只繼承必要的合約",
       "getBytecodeLabel": "取得合約 Bytecode",
       "hardhatConfigLabel": "最佳化用的 Hardhat Config",
-      "customErrorsLabel": "範例：使用自訂 Errors（節省空間）"
+      "customErrorsLabel": "範例：使用自訂 Errors（節省空間）",
+      "sizeSummary": "{bytes} 位元組（{kilobytes} KB）",
+      "byteValue": "{bytes} 位元組"
     },
     "contract-storage-slot": {
       "calcFailed": "計算失敗",
@@ -2435,7 +2451,9 @@
       "elementSizeLabel": "元素大小（位元組）",
       "elementSizeHelp": "32：uint256、bytes32。20：address。1：uint8、bool。64 或 96：佔 2 或 3 個槽的 struct。",
       "dataStartLabel": "資料起點：keccak256(slot)",
-      "offsetLabel": "槽內位元組偏移（從右側算起）"
+      "offsetLabel": "槽內位元組偏移（從右側算起）",
+      "keyTypeAnyWidth": "任意 {type}",
+      "mappingKeyPlaceholder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 或 123"
     },
     "create2-address-predictor": {
       "errorSaltBytes": "Salt 必須是 32 位元組的十六進位值（0x + 64 位數字），或小於 2^256 的十進位數",
@@ -2468,7 +2486,12 @@
       "calculationStepsLabel": "計算步驟",
       "formulaLabel": "CREATE2 公式",
       "deploySolidityLabel": "以 CREATE2 部署（Solidity）",
-      "errorInitCodeHex": "Init code 必須是 0x 後接偶數個十六進位數字"
+      "errorInitCodeHex": "Init code 必須是 0x 後接偶數個十六進位數字",
+      "stepPacked": "打包",
+      "stepByteCount": "{count, plural, other {# 位元組}}",
+      "stepPackedResult": "打包結果",
+      "stepLast20Bytes": "取最後 20 位元組",
+      "saltPlaceholder": "0 或 0x0000000000000000000000000000000000000000000000000000000000000001"
     },
     "cron-generator": {
       "quickPresets": "快速預設值",
@@ -2534,7 +2557,8 @@
       "onWeekdays": "在工作日",
       "onWeekends": "在週末",
       "onDayOfWeek": "在{day}",
-      "onDayOfWeekNumber": "在一週的第 {day} 天"
+      "onDayOfWeekNumber": "在一週的第 {day} 天",
+      "dayOfWeekRange": "0-6，週日-週六"
     },
     "cron-parser": {
       "errorEmpty": "請輸入 cron 運算式",
@@ -2636,7 +2660,10 @@
       "firstRow": "第一列",
       "containsHeaders": "包含標題列",
       "noHeaders": "無標題列",
-      "swap": "對調"
+      "swap": "對調",
+      "errorCsvEmpty": "CSV 輸入為空",
+      "errorJsonNotArray": "JSON 必須是由物件組成的陣列",
+      "errorJsonArrayEmpty": "JSON 陣列為空"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "Slot {slot} 發生 storage 衝突：{proxyName}（proxy）與 {implName}（implementation）衝突",
@@ -2717,7 +2744,8 @@
       "commonVValues": "常見 v 值：",
       "vLegacy": "27 或 28：傳統 Ethereum 簽章",
       "vCompact": "0 或 1：現代 EIP-2098 精簡簽章",
-      "vChainId": "35+：帶 chain ID 的 EIP-155 簽章"
+      "vChainId": "35+：帶 chain ID 的 EIP-155 簽章",
+      "signaturePlaceholder": "0xabcdef...1b（65 位元組為 130 個 hex 字元，64 位元組為 128 個）"
     },
     "eip712-hasher": {
       "allFieldsRequired": "所有欄位皆為必填",
@@ -2875,7 +2903,8 @@
       "colorSlate": "石板灰",
       "colorIndigo": "靛藍色",
       "colorTeal": "青色",
-      "colorOrange": "橙色"
+      "colorOrange": "橙色",
+      "textPlaceholder": "B 或 🚀"
     },
     "foundry-cheatcode-generator": {
       "categoryAll": "全部",
@@ -2895,7 +2924,47 @@
       "exampleUsage": "使用範例",
       "resetAll": "全部重設",
       "infoBoxTitle": "Foundry Cheatcodes：",
-      "infoBoxText": "用來操控 EVM 狀態的特殊測試函式。在你的 Foundry 測試中使用它們來控制時間、假冒帳號、mock 呼叫等等。所有 cheatcode 皆以此為前綴"
+      "infoBoxText": "用來操控 EVM 狀態的特殊測試函式。在你的 Foundry 測試中使用它們來控制時間、假冒帳號、mock 呼叫等等。所有 cheatcode 皆以此為前綴",
+      "cheatcodeDescriptions": {
+        "prank": "僅為下一次呼叫設定 msg.sender",
+        "startPrank": "為之後的所有呼叫設定 msg.sender，直到呼叫 stopPrank 為止",
+        "stopPrank": "停止目前的假冒",
+        "prankWithOrigin": "為下一次呼叫同時設定 msg.sender 與 tx.origin",
+        "deal": "設定某個位址的 ETH 餘額",
+        "hoax": "結合 prank 與 deal - 設定 msg.sender 並提供 ETH",
+        "warp": "設定 block.timestamp",
+        "skip": "將 block.timestamp 增加指定的秒數",
+        "rewind": "將 block.timestamp 減少指定的秒數",
+        "roll": "設定 block.number",
+        "fee": "設定 block.basefee",
+        "chainId": "設定 block.chainid",
+        "coinbase": "設定 block.coinbase",
+        "mockCall": "mock 對某個位址的呼叫，並傳回指定的資料",
+        "mockCallWithValue": "mock 一次附帶 ETH 金額的呼叫",
+        "clearMockedCalls": "清除所有被 mock 的呼叫",
+        "expectCall": "預期會以指定資料呼叫某個位址"
+      },
+      "paramDescriptions": {
+        "addressToImpersonate": "要假冒的位址",
+        "msgSenderAddress": "msg.sender 位址",
+        "txOriginAddress": "tx.origin 位址",
+        "addressToSetBalanceFor": "要設定餘額的位址",
+        "balanceInWei": "餘額（wei）",
+        "addressToImpersonateAndFund": "要假冒並注資的位址",
+        "newTimestamp": "新的時間戳記",
+        "secondsToSkip": "要跳過的秒數",
+        "secondsToRewind": "要倒回的秒數",
+        "newBlockNumber": "新的區塊編號",
+        "baseFeeInWei": "基本費用（wei）",
+        "chainId": "鏈 ID",
+        "coinbaseAddress": "Coinbase 位址",
+        "contractToMock": "要 mock 的合約",
+        "callDataToMatch": "要比對的呼叫資料",
+        "dataToReturn": "要傳回的資料",
+        "ethValue": "ETH 金額",
+        "expectedCallTarget": "預期的呼叫目標",
+        "expectedCallData": "預期的呼叫資料"
+      }
     },
     "gas-estimator": {
       "presetLow": "低",
@@ -2919,14 +2988,22 @@
       "totalUsd": "USD 總計",
       "reset": "重設",
       "formula": "公式：",
-      "typicalGasLimits": "典型 Gas Limit"
+      "typicalGasLimits": "典型 Gas Limit",
+      "formulaGwei": "Gas 成本（Gwei）= Gas Limit × Gas 價格",
+      "formulaEth": "Gas 成本（ETH）= Gas 成本（Gwei）÷ 10⁹",
+      "formulaUsd": "Gas 成本（USD）= Gas 成本（ETH）× ETH 價格"
     },
     "gitignore-generator": {
       "selectTemplates": "選擇範本",
       "selectAll": "全選",
       "clearAll": "全部清除",
       "generate": "產生 .gitignore",
-      "generatedLabel": "產生的 .gitignore"
+      "generatedLabel": "產生的 .gitignore",
+      "categoryLanguages": "程式語言",
+      "categoryFrameworks": "框架",
+      "categoryOs": "作業系統",
+      "categoryIde": "IDE",
+      "categoryTools": "工具"
     },
     "gradient-generator": {
       "gradientType": "漸層類型",
@@ -2996,7 +3073,77 @@
       "showing": "顯示 {total} 個狀態碼中的 {count} 個",
       "collapse": "點擊以收合",
       "expand": "點擊以展開",
-      "noResults": "找不到符合你搜尋的狀態碼。"
+      "noResults": "找不到符合你搜尋的狀態碼。",
+      "descriptions": {
+        "100": "伺服器已收到請求標頭，用戶端應繼續傳送請求本文。",
+        "101": "伺服器正依用戶端的要求切換通訊協定。",
+        "102": "伺服器已收到並正在處理該請求，但目前尚無可用的回應。",
+        "103": "用於在最終 HTTP 訊息之前先傳回部分回應標頭。",
+        "200": "請求已成功。實際意義取決於所使用的 HTTP 方法。",
+        "201": "請求已完成，並建立了新的資源。",
+        "202": "請求已接受處理，但處理尚未完成。",
+        "203": "傳回的中繼資料與原始伺服器上可取得的並不完全相同。",
+        "204": "伺服器已成功處理請求，但不傳回任何內容。",
+        "205": "伺服器已成功處理請求，並要求用戶端重設文件檢視。",
+        "206": "由於用戶端傳送了 Range 標頭，伺服器只傳回資源的一部分。",
+        "207": "訊息本文包含多個獨立操作各自的狀態碼。",
+        "208": "DAV 繫結的成員已在先前的回應中列舉過。",
+        "226": "伺服器已完成 GET 請求，回應是一或多個實例操作結果的表示。",
+        "300": "請求有多個可能的回應，使用者或使用者代理程式應從中選擇一個。",
+        "301": "所請求資源的 URL 已永久變更，新的 URL 會在回應中提供。",
+        "302": "所請求資源的 URI 已暫時變更，未來可能還會再變更。",
+        "303": "伺服器傳送此回應，指示用戶端以 GET 請求到另一個 URI 取得所請求的資源。",
+        "304": "用於快取。回應未被修改，用戶端可以繼續使用快取的版本。",
+        "305": "所請求的資源只能透過代理伺服器存取。基於安全考量已被棄用。",
+        "307": "伺服器傳送此回應，指示用戶端以相同的方法到另一個 URI 取得資源。",
+        "308": "資源現已永久位於另一個 URI，由 Location 標頭指定。",
+        "400": "由於用戶端錯誤（例如請求語法格式錯誤），伺服器無法處理該請求。",
+        "401": "需要驗證身分，但驗證失敗或未提供憑證。",
+        "402": "保留供日後使用。原本是為數位支付系統而設計。",
+        "403": "伺服器理解該請求，但拒絕授權。",
+        "404": "伺服器找不到所請求的資源，無法辨識該 URL。",
+        "405": "所請求的資源不支援該請求方法。",
+        "406": "資源沒有符合 Accept 標頭要求的可接受格式。",
+        "407": "用戶端必須先通過代理伺服器的身分驗證。",
+        "408": "伺服器等待請求逾時。",
+        "409": "請求與伺服器目前的狀態衝突。",
+        "410": "所請求的資源已不再提供，日後也不會再提供。",
+        "411": "請求未指定內容長度，而這是必要的。",
+        "412": "伺服器不符合請求標頭中指定的某項前提條件。",
+        "413": "請求實體超出伺服器定義的大小限制。",
+        "414": "用戶端請求的 URI 超出伺服器願意解譯的長度。",
+        "415": "伺服器不支援所請求資料的媒體格式。",
+        "416": "無法滿足 Range 標頭所指定的範圍。",
+        "417": "伺服器無法滿足 Expect 標頭所表示的期望。",
+        "418": "伺服器拒絕沖煮咖啡，因為它是一個茶壺（愚人節玩笑，RFC 2324）。",
+        "421": "請求被導向一台無法產生回應的伺服器。",
+        "422": "請求格式正確，但因語意錯誤而無法執行。",
+        "423": "正在存取的資源已被鎖定。",
+        "424": "由於該請求所依賴的另一個請求失敗，此請求也隨之失敗。",
+        "425": "伺服器不願冒險處理可能被重送的請求。",
+        "426": "用戶端應切換到其他通訊協定。",
+        "428": "原始伺服器要求該請求必須是條件式請求。",
+        "429": "使用者在指定時間內傳送了過多請求（速率限制）。",
+        "431": "由於請求標頭欄位過大，伺服器不願處理該請求。",
+        "451": "由於法律因素（例如審查），該資源無法提供。",
+        "500": "伺服器遇到了不知道如何處理的狀況。",
+        "501": "伺服器不支援該請求方法，無法處理。",
+        "502": "伺服器作為閘道時，從上游伺服器收到了無效的回應。",
+        "503": "伺服器尚未準備好處理該請求。常見原因是維護或過載。",
+        "504": "伺服器作為閘道時，未能及時從上游伺服器取得回應。",
+        "505": "伺服器不支援請求中所使用的 HTTP 版本。",
+        "506": "伺服器發生內部設定錯誤：透明內容協商造成循環參照。",
+        "507": "伺服器無法儲存完成該請求所需的表示。",
+        "508": "伺服器在處理請求時偵測到無限迴圈。",
+        "510": "伺服器需要對請求進一步擴充才能完成。",
+        "511": "用戶端需要驗證身分才能取得網路存取權。"
+      },
+      "categoryAll": "全部",
+      "category1xx": "1xx 資訊",
+      "category2xx": "2xx 成功",
+      "category3xx": "3xx 重新導向",
+      "category4xx": "4xx 用戶端錯誤",
+      "category5xx": "5xx 伺服器錯誤"
     },
     "image-base64": {
       "errorInvalidImage": "請選擇有效的圖片檔",
@@ -3010,7 +3157,8 @@
       "encodedSize": "編碼後大小",
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "注意：Base64 編碼會讓檔案大小增加約 33%。大圖片建議改用直接檔案參照。",
-      "reset": "重設"
+      "reset": "重設",
+      "bytesUnit": "位元組"
     },
     "image-color-picker": {
       "errorInvalidFile": "請選擇有效的圖片檔",
@@ -3050,7 +3198,14 @@
       "totalAddresses": "地址總數",
       "usableHosts": "可用主機數",
       "addressType": "地址類型",
-      "binaryRep": "二進位表示"
+      "binaryRep": "二進位表示",
+      "ipTypePrivate": "私有（{range}）",
+      "ipTypeLoopback": "回送",
+      "ipTypeLinkLocal": "連結本機",
+      "ipTypeMulticast": "多點傳送",
+      "ipTypeReserved": "保留",
+      "ipTypePublic": "公用",
+      "ipPlaceholder": "192.168.1.100 或 192.168.1.100/24"
     },
     "js-formatter": {
       "format": "格式化",
@@ -3086,7 +3241,8 @@
       "extract": "擷取值",
       "reset": "重設",
       "matchesFound": "找到 {count, plural, one {# 個相符項目} other {# 個相符項目}}",
-      "extractedValues": "擷取的值"
+      "extractedValues": "擷取的值",
+      "pathPlaceholder": "$.store.books[0].title 或 store.books[*].price"
     },
     "json-to-table": {
       "errorNotArray": "輸入必須是 JSON array",
@@ -3105,7 +3261,9 @@
       "aboutTokens": "在大型均勻 array 上，比 JSON 少用 30-60% 的 tokens",
       "aboutTabular": "表格式 array：只宣告一次 keys，資料以列串流輸出",
       "aboutIndentation": "以縮排為基礎：如同 YAML，使用空白字元而非大括號",
-      "aboutMinimal": "極簡語法：移除多餘的標點符號"
+      "aboutMinimal": "極簡語法：移除多餘的標點符號",
+      "errorToonFormat": "無效的 TOON 格式",
+      "errorParseToon": "無法解析 TOON：{detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "無效的 JSON",
@@ -3155,7 +3313,30 @@
       "authorPlaceholder": "John Doe",
       "generate": "產生授權條款",
       "reset": "重設",
-      "outputLabel": "產生的 LICENSE"
+      "outputLabel": "產生的 LICENSE",
+      "rules": {
+        "commercialUse": "商業用途",
+        "modification": "修改",
+        "distribution": "散布",
+        "privateUse": "私人使用",
+        "patentUse": "專利使用",
+        "licenseNotice": "授權條款與著作權聲明",
+        "stateChanges": "聲明變更",
+        "discloseSource": "公開原始碼",
+        "sameLicense": "相同授權條款",
+        "sameLicenseFile": "相同授權條款（檔案層級）",
+        "liability": "責任",
+        "trademarkUse": "商標使用",
+        "warranty": "擔保"
+      },
+      "descMit": "一種簡短而簡單的寬鬆授權條款，唯一的條件是保留著作權與授權聲明。",
+      "descApache2": "一種寬鬆授權條款，主要條件是保留著作權與授權聲明。貢獻者明確授予專利權。",
+      "descGpl3": "這種強 copyleft 授權條款所授予的權限，以公開受授權作品及其修改版本的完整原始碼為條件。",
+      "descBsd3": "一種與 BSD 2-Clause 授權條款類似的寬鬆授權條款，但多了第三條，禁止他人使用本專案或其貢獻者的名義來推廣衍生產品。",
+      "descBsd2": "一種寬鬆授權條款，有 BSD 2-Clause 與 BSD 3-Clause 兩種版本。兩者對軟體再散布方式的要求都極少。",
+      "descIsc": "一種寬鬆授權條款，允許他人在適當標示出處且不提供擔保的前提下，對你的程式碼做任何事。ISC 授權條款在功能上等同於 BSD 2-Clause 與 MIT 授權條款。",
+      "descUnlicense": "一種完全沒有任何條件的授權條款，將作品貢獻至公眾領域。採用 Unlicense 的作品、其修改版本以及包含它們的更大作品，可依不同條款散布，且無須提供原始碼。",
+      "descMpl2": "這種弱 copyleft 授權條款所授予的權限，以依相同授權條款公開受授權檔案及其修改版本的原始碼為條件。"
     },
     "line-sorter": {
       "inputLabel": "輸入文字（每行一個項目）",
@@ -3240,7 +3421,8 @@
       "validateMnemonic": "驗證助記詞",
       "reset": "重設",
       "aboutTitle": "關於 BIP39：",
-      "aboutBody": "BIP39 是產生助記詞（種子片語）的標準，可用於衍生 HD 錢包。12、15、18、21 或 24 個字的片語使用完整的 2048 字英文字表，編碼 128 到 256 bits 的熵以及 SHA-256 校驗和。片語會在你的瀏覽器中透過 crypto.getRandomValues 於本機產生。"
+      "aboutBody": "BIP39 是產生助記詞（種子片語）的標準，可用於衍生 HD 錢包。12、15、18、21 或 24 個字的片語使用完整的 2048 字英文字表，編碼 128 到 256 bits 的熵以及 SHA-256 校驗和。片語會在你的瀏覽器中透過 crypto.getRandomValues 於本機產生。",
+      "mnemonicPlaceholder": "單字1 單字2 單字3 單字4 ..."
     },
     "morse-code": {
       "textToMorseTab": "文字轉摩斯電碼",
@@ -3290,7 +3472,11 @@
       "pathDesc3": "第三個位址",
       "pathDesc4": "第二個帳戶的第一個位址",
       "useButton": "使用",
-      "resetButton": "重設並清除資料"
+      "resetButton": "重設並清除資料",
+      "bip44FirstAccount": "第一個帳戶",
+      "bip44ExternalChain": "外部鏈",
+      "bip44AddressNumber": "位址編號",
+      "mnemonicPlaceholder": "單字1 單字2 單字3 ... 單字12"
     },
     "nanoid-generator": {
       "length": "長度（1-128）",
@@ -3423,7 +3609,9 @@
       "viewProxyOn": "在 {explorer} 上檢視代理",
       "viewImplementationOn": "在 {explorer} 上檢視實作",
       "viewAdminOn": "在 {explorer} 上檢視管理員",
-      "viewBeaconOn": "在 {explorer} 上檢視信標"
+      "viewBeaconOn": "在 {explorer} 上檢視信標",
+      "kindCustomProxy": "自訂代理（implementation() 函式）",
+      "kindCloneNote": "複製合約，無法升級"
     },
     "punycode": {
       "conversionFailed": "轉換失敗",
@@ -3435,7 +3623,10 @@
       "punycodePlaceholder": "輸入 Punycode 網域（例如 xn--mnchen-3ya.de）",
       "encodeButton": "編碼為 Punycode",
       "decodeButton": "解碼為 Unicode",
-      "reset": "重設"
+      "reset": "重設",
+      "errorNonAsciiBasic": "無效的 Punycode：基本部分含有非 ASCII 字元",
+      "errorUnexpectedEnd": "無效的 Punycode：輸入意外結束",
+      "errorInvalidDigit": "無效的 Punycode：無效的數字"
     },
     "qr-code-generator": {
       "enterTextOrUrl": "請輸入文字或 URL",
@@ -3644,7 +3835,19 @@
       "emptyRevert": "呼叫在沒有資料的情況下回滾：不帶訊息的 revert() 或 require()，或者 RPC 沒有傳回資料。",
       "decodedArguments": "參數",
       "errInvalidRpcUrl": "請輸入以 https:// 或 http:// 開頭的有效 RPC URL",
-      "errInvalidTxHash": "交易雜湊是 0x 後接 64 個十六進位數字"
+      "errInvalidTxHash": "交易雜湊是 0x 後接 64 個十六進位數字",
+      "panicDescriptions": {
+        "0x00": "編譯器插入的一般 panic",
+        "0x01": "以值為 false 的條件呼叫 assert",
+        "0x11": "在 unchecked 區塊之外發生算術溢位或下溢",
+        "0x12": "除以零或對零取模數",
+        "0x21": "將過大或負數的值轉換為 enum 型別",
+        "0x22": "存取編碼錯誤的 storage 位元組陣列",
+        "0x31": "對空陣列呼叫 .pop()",
+        "0x32": "陣列、bytesN 或陣列切片的索引超出範圍或為負數",
+        "0x41": "配置過多記憶體或陣列過大",
+        "0x51": "呼叫了以零初始化的內部函式型別變數"
+      }
     },
     "rot13": {
       "inputLabel": "輸入文字",
@@ -4010,7 +4213,8 @@
       "impermanentLossHelp": "價格變動造成的預估 IL",
       "priceImpactFormulaTitle": "價格影響",
       "impermanentLossFormulaTitle": "無常損失",
-      "resetButton": "重設計算器"
+      "resetButton": "重設計算器",
+      "v2FormulaTitle": "Uniswap V2 公式（x * y = k）"
     },
     "url-encoder": {
       "decodedLabel": "已解碼的文字",
@@ -4037,7 +4241,13 @@
       "vendor": "廠商",
       "model": "型號",
       "renderingEngine": "算繪引擎",
-      "exampleUas": "User-Agent 範例"
+      "exampleUas": "User-Agent 範例",
+      "unknown": "未知",
+      "deviceDesktop": "桌上型電腦",
+      "deviceMobile": "手機",
+      "deviceTablet": "平板",
+      "deviceSmartTv": "智慧電視",
+      "exampleOn": "{os} 上的 {browser}"
     },
     "uuid-generator": {
       "numberOfUuids": "UUID 數量（1-100）",
@@ -4086,7 +4296,8 @@
     "xml-json": {
       "errorInvalidXml": "無效的 XML",
       "errorInvalidJson": "無效的 JSON",
-      "swap": "交換"
+      "swap": "交換",
+      "errorInvalidXmlDetail": "無效的 XML：{detail}"
     },
     "yaml-validator": {
       "invalidSyntax": "無效的 YAML 語法",
@@ -4096,7 +4307,10 @@
       "valid": "有效的 YAML",
       "invalid": "無效的 YAML",
       "parsedAsJsonLabel": "解析為 JSON",
-      "infoText": "此驗證器會解析 YAML 並將結果以 JSON 顯示。它支援基本的 YAML 功能，包含巢狀物件、陣列、字串、數字、布林值與 null 值。"
+      "infoText": "此驗證器會解析 YAML 並將結果以 JSON 顯示。它支援基本的 YAML 功能，包含巢狀物件、陣列、字串、數字、布林值與 null 值。",
+      "errorArrayWithoutParent": "第 {line} 行：陣列項目缺少父層鍵",
+      "errorMissingKey": "第 {line} 行：冒號前缺少鍵",
+      "errorExpectedPair": "第 {line} 行：無效的 YAML 語法 - 應為 key:value 鍵值對或陣列項目"
     }
   },
   "seo": {

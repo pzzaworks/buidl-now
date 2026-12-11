@@ -2136,7 +2136,8 @@
       "pausedLabel": "paused()",
       "roleMembers": "{count, plural, other {# thành viên}}",
       "detectedFunctions": "Các hàm kiểm soát truy cập tìm thấy trong bytecode",
-      "noKnownFunctions": "Không tìm thấy hàm kiểm soát truy cập đã biết nào trong bytecode."
+      "noKnownFunctions": "Không tìm thấy hàm kiểm soát truy cập đã biết nào trong bytecode.",
+      "proxyKindCustom": "Proxy tùy chỉnh (hàm implementation())"
     },
     "address-checksum": {
       "addressLabel": "Địa chỉ Ethereum",
@@ -2173,7 +2174,9 @@
       "colBinary": "Binary",
       "colChar": "Char",
       "colDescription": "Mô tả",
-      "noResults": "Không có ký tự nào khớp với tiêu chí tìm kiếm của bạn"
+      "noResults": "Không có ký tự nào khớp với tiêu chí tìm kiếm của bạn",
+      "space": "Dấu cách",
+      "characterDescription": "Ký tự ''{char}''"
     },
     "base64-text": {
       "encode": "Mã hóa",
@@ -2192,7 +2195,8 @@
       "decodePlaceholder": "Nhập chuỗi nhị phân để giải mã (dấu cách tùy chọn)...",
       "invalidBinary": "Chuỗi nhị phân không hợp lệ. Chỉ cho phép 0 và 1.",
       "invalidLength": "Độ dài chuỗi nhị phân phải là bội số của 8.",
-      "invalidUtf8": "Các byte này không phải văn bản UTF-8 hợp lệ."
+      "invalidUtf8": "Các byte này không phải văn bản UTF-8 hợp lệ.",
+      "binary": "Nhị phân"
     },
     "block-timestamp-converter": {
       "errEnterBlockNumber": "Vui lòng nhập số block",
@@ -2230,7 +2234,9 @@
       "estimateNote": "Lưu ý: Đây là ước tính. Để có kết quả chính xác, hãy cung cấp block và timestamp tham chiếu.",
       "howItWorksTitle": "Cách hoạt động:",
       "howItWorksBody": "Thời gian block khác nhau tùy theo chain. Công cụ này tính timestamp dựa trên thời gian block trung bình. Để độ chính xác tốt nhất, hãy cung cấp một điểm tham chiếu (số block đã biết và timestamp của nó).",
-      "blockTimesTitle": "Thời gian block:"
+      "blockTimesTitle": "Thời gian block:",
+      "examplePlaceholder": "ví dụ: {value}",
+      "blockTimeValue": "~{seconds} giây/block"
     },
     "border-radius-generator": {
       "unit": "Đơn vị",
@@ -2303,7 +2309,10 @@
     "case-converter": {
       "inputLabel": "Văn bản nhập",
       "inputPlaceholder": "Nhập văn bản để chuyển đổi...",
-      "conversions": "Các dạng chuyển đổi"
+      "conversions": "Các dạng chuyển đổi",
+      "labelUppercase": "CHỮ HOA",
+      "labelLowercase": "chữ thường",
+      "labelTitleCase": "Viết Hoa Đầu Từ"
     },
     "chmod-calculator": {
       "read": "Read",
@@ -2322,7 +2331,10 @@
       "permissionBreakdown": "Phân tích quyền",
       "colRole": "Vai trò",
       "colValue": "Giá trị",
-      "colSymbolic": "Symbolic"
+      "colSymbolic": "Symbolic",
+      "roleOwner": "Owner",
+      "roleGroup": "Group",
+      "roleOther": "Other"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Ký hiệu CIDR không hợp lệ. Dùng định dạng: x.x.x.x/prefix",
@@ -2349,7 +2361,9 @@
       "usable": "khả dụng",
       "resetAll": "Đặt lại tất cả",
       "quickReference": "Tham khảo nhanh",
-      "note31": "* /31 được dùng cho liên kết điểm-điểm (RFC 3021)"
+      "note31": "* /31 được dùng cho liên kết điểm-điểm (RFC 3021)",
+      "hostCount": "{count, plural, one {# host} other {# host}}",
+      "hostCountMillions": "{value} triệu host"
     },
     "color-converter": {
       "errorEmpty": "Vui lòng nhập giá trị màu",
@@ -2412,7 +2426,9 @@
       "tipInheritanceDesc": "Chỉ kế thừa từ những hợp đồng cần thiết",
       "getBytecodeLabel": "Lấy Bytecode hợp đồng",
       "hardhatConfigLabel": "Cấu hình Hardhat để tối ưu hóa",
-      "customErrorsLabel": "Ví dụ: Dùng Custom Errors (Tiết kiệm dung lượng)"
+      "customErrorsLabel": "Ví dụ: Dùng Custom Errors (Tiết kiệm dung lượng)",
+      "sizeSummary": "{bytes} byte ({kilobytes} KB)",
+      "byteValue": "{bytes} byte"
     },
     "contract-storage-slot": {
       "calcFailed": "Tính toán thất bại",
@@ -2435,7 +2451,9 @@
       "elementSizeLabel": "Kích thước phần tử (byte)",
       "elementSizeHelp": "32: uint256, bytes32. 20: address. 1: uint8, bool. 64 hoặc 96: struct chiếm 2 hoặc 3 slot.",
       "dataStartLabel": "Điểm bắt đầu dữ liệu: keccak256(slot)",
-      "offsetLabel": "Độ lệch byte trong slot (tính từ phải)"
+      "offsetLabel": "Độ lệch byte trong slot (tính từ phải)",
+      "keyTypeAnyWidth": "{type} bất kỳ",
+      "mappingKeyPlaceholder": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 hoặc 123"
     },
     "create2-address-predictor": {
       "errorSaltBytes": "Salt phải là 32 byte thập lục phân (0x + 64 chữ số) hoặc một số thập phân nhỏ hơn 2^256",
@@ -2468,7 +2486,12 @@
       "calculationStepsLabel": "Các bước tính toán",
       "formulaLabel": "Công thức CREATE2",
       "deploySolidityLabel": "Triển khai với CREATE2 (Solidity)",
-      "errorInitCodeHex": "Init code phải là 0x theo sau bởi một số chẵn chữ số thập lục phân"
+      "errorInitCodeHex": "Init code phải là 0x theo sau bởi một số chẵn chữ số thập lục phân",
+      "stepPacked": "Đóng gói",
+      "stepByteCount": "{count, plural, one {# byte} other {# byte}}",
+      "stepPackedResult": "Kết quả đóng gói",
+      "stepLast20Bytes": "Lấy 20 byte cuối",
+      "saltPlaceholder": "0 hoặc 0x0000000000000000000000000000000000000000000000000000000000000001"
     },
     "cron-generator": {
       "quickPresets": "Mẫu nhanh",
@@ -2534,7 +2557,8 @@
       "onWeekdays": "vào các ngày trong tuần",
       "onWeekends": "vào cuối tuần",
       "onDayOfWeek": "vào {day}",
-      "onDayOfWeekNumber": "vào ngày {day} trong tuần"
+      "onDayOfWeekNumber": "vào ngày {day} trong tuần",
+      "dayOfWeekRange": "0-6, CN-T7"
     },
     "cron-parser": {
       "errorEmpty": "Vui lòng nhập biểu thức cron",
@@ -2636,7 +2660,10 @@
       "firstRow": "Hàng đầu tiên",
       "containsHeaders": "Chứa tiêu đề",
       "noHeaders": "Không có tiêu đề",
-      "swap": "Hoán đổi"
+      "swap": "Hoán đổi",
+      "errorCsvEmpty": "Dữ liệu CSV trống",
+      "errorJsonNotArray": "JSON phải là một mảng các đối tượng",
+      "errorJsonArrayEmpty": "Mảng JSON trống"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "Xung đột storage tại slot {slot}: {proxyName} (proxy) xung đột với {implName} (implementation)",
@@ -2717,7 +2744,8 @@
       "commonVValues": "Các giá trị v thường gặp:",
       "vLegacy": "27 hoặc 28: Chữ ký Ethereum cũ",
       "vCompact": "0 hoặc 1: Chữ ký compact EIP-2098 hiện đại",
-      "vChainId": "35+: Chữ ký EIP-155 với chain ID"
+      "vChainId": "35+: Chữ ký EIP-155 với chain ID",
+      "signaturePlaceholder": "0xabcdef...1b (130 ký tự hex cho 65 byte, hoặc 128 cho 64 byte)"
     },
     "eip712-hasher": {
       "allFieldsRequired": "Tất cả các trường đều bắt buộc",
@@ -2875,7 +2903,8 @@
       "colorSlate": "Xám đá",
       "colorIndigo": "Chàm",
       "colorTeal": "Xanh mòng két",
-      "colorOrange": "Cam"
+      "colorOrange": "Cam",
+      "textPlaceholder": "B hoặc 🚀"
     },
     "foundry-cheatcode-generator": {
       "categoryAll": "Tất cả",
@@ -2895,7 +2924,47 @@
       "exampleUsage": "Ví dụ sử dụng",
       "resetAll": "Đặt lại tất cả",
       "infoBoxTitle": "Foundry Cheatcodes:",
-      "infoBoxText": "Các hàm kiểm thử đặc biệt thao tác trạng thái EVM. Dùng chúng trong các bài kiểm thử Foundry để kiểm soát thời gian, giả mạo tài khoản, mock các lệnh gọi và nhiều hơn nữa. Tất cả cheatcode đều có tiền tố là"
+      "infoBoxText": "Các hàm kiểm thử đặc biệt thao tác trạng thái EVM. Dùng chúng trong các bài kiểm thử Foundry để kiểm soát thời gian, giả mạo tài khoản, mock các lệnh gọi và nhiều hơn nữa. Tất cả cheatcode đều có tiền tố là",
+      "cheatcodeDescriptions": {
+        "prank": "Đặt msg.sender chỉ cho lệnh gọi tiếp theo",
+        "startPrank": "Đặt msg.sender cho mọi lệnh gọi tiếp theo cho đến khi gọi stopPrank",
+        "stopPrank": "Dừng prank hiện tại",
+        "prankWithOrigin": "Đặt cả msg.sender và tx.origin cho lệnh gọi tiếp theo",
+        "deal": "Đặt số dư ETH của một địa chỉ",
+        "hoax": "Kết hợp prank và deal - đặt msg.sender và cấp ETH",
+        "warp": "Đặt block.timestamp",
+        "skip": "Tăng block.timestamp thêm số giây được chỉ định",
+        "rewind": "Giảm block.timestamp đi số giây được chỉ định",
+        "roll": "Đặt block.number",
+        "fee": "Đặt block.basefee",
+        "chainId": "Đặt block.chainid",
+        "coinbase": "Đặt block.coinbase",
+        "mockCall": "Mock một lệnh gọi đến một địa chỉ, trả về dữ liệu được chỉ định",
+        "mockCallWithValue": "Mock một lệnh gọi kèm giá trị ETH",
+        "clearMockedCalls": "Xóa tất cả lệnh gọi đã mock",
+        "expectCall": "Kỳ vọng một lệnh gọi đến một địa chỉ với dữ liệu cụ thể"
+      },
+      "paramDescriptions": {
+        "addressToImpersonate": "Địa chỉ cần giả mạo",
+        "msgSenderAddress": "Địa chỉ msg.sender",
+        "txOriginAddress": "Địa chỉ tx.origin",
+        "addressToSetBalanceFor": "Địa chỉ cần đặt số dư",
+        "balanceInWei": "Số dư tính bằng wei",
+        "addressToImpersonateAndFund": "Địa chỉ cần giả mạo và nạp tiền",
+        "newTimestamp": "Timestamp mới",
+        "secondsToSkip": "Số giây cần bỏ qua",
+        "secondsToRewind": "Số giây cần lùi lại",
+        "newBlockNumber": "Số block mới",
+        "baseFeeInWei": "Base fee tính bằng wei",
+        "chainId": "Chain ID",
+        "coinbaseAddress": "Địa chỉ coinbase",
+        "contractToMock": "Hợp đồng cần mock",
+        "callDataToMatch": "Call data cần khớp",
+        "dataToReturn": "Dữ liệu trả về",
+        "ethValue": "Giá trị ETH",
+        "expectedCallTarget": "Đích lệnh gọi kỳ vọng",
+        "expectedCallData": "Call data kỳ vọng"
+      }
     },
     "gas-estimator": {
       "presetLow": "Thấp",
@@ -2919,14 +2988,22 @@
       "totalUsd": "Tổng USD",
       "reset": "Đặt lại",
       "formula": "Công thức:",
-      "typicalGasLimits": "Gas Limit điển hình"
+      "typicalGasLimits": "Gas Limit điển hình",
+      "formulaGwei": "Chi phí Gas (Gwei) = Gas Limit × Gas Price",
+      "formulaEth": "Chi phí Gas (ETH) = Chi phí Gas (Gwei) ÷ 10⁹",
+      "formulaUsd": "Chi phí Gas (USD) = Chi phí Gas (ETH) × Giá ETH"
     },
     "gitignore-generator": {
       "selectTemplates": "Chọn mẫu",
       "selectAll": "Chọn tất cả",
       "clearAll": "Xóa tất cả",
       "generate": "Tạo .gitignore",
-      "generatedLabel": ".gitignore đã tạo"
+      "generatedLabel": ".gitignore đã tạo",
+      "categoryLanguages": "Ngôn ngữ",
+      "categoryFrameworks": "Framework",
+      "categoryOs": "Hệ điều hành",
+      "categoryIde": "IDE",
+      "categoryTools": "Công cụ"
     },
     "gradient-generator": {
       "gradientType": "Loại Gradient",
@@ -2996,7 +3073,77 @@
       "showing": "Đang hiển thị {count} trong {total} mã trạng thái",
       "collapse": "Nhấp để thu gọn",
       "expand": "Nhấp để mở rộng",
-      "noResults": "Không tìm thấy mã trạng thái nào khớp với tìm kiếm của bạn."
+      "noResults": "Không tìm thấy mã trạng thái nào khớp với tìm kiếm của bạn.",
+      "descriptions": {
+        "100": "Máy chủ đã nhận các header của yêu cầu và máy khách nên tiếp tục gửi phần thân yêu cầu.",
+        "101": "Máy chủ đang chuyển đổi giao thức theo yêu cầu của máy khách.",
+        "102": "Máy chủ đã nhận và đang xử lý yêu cầu, nhưng chưa có phản hồi.",
+        "103": "Dùng để trả về một số header phản hồi trước thông điệp HTTP cuối cùng.",
+        "200": "Yêu cầu đã thành công. Ý nghĩa phụ thuộc vào phương thức HTTP được sử dụng.",
+        "201": "Yêu cầu đã được thực hiện và một tài nguyên mới đã được tạo.",
+        "202": "Yêu cầu đã được chấp nhận để xử lý, nhưng việc xử lý chưa hoàn tất.",
+        "203": "Metadata được trả về không hoàn toàn giống với dữ liệu có trên máy chủ gốc.",
+        "204": "Máy chủ đã xử lý thành công yêu cầu nhưng không trả về nội dung nào.",
+        "205": "Máy chủ đã xử lý thành công yêu cầu và yêu cầu máy khách đặt lại chế độ xem tài liệu.",
+        "206": "Máy chủ chỉ gửi một phần tài nguyên do header Range mà máy khách gửi.",
+        "207": "Phần thân thông điệp chứa nhiều mã trạng thái cho nhiều thao tác độc lập.",
+        "208": "Các thành viên của một DAV binding đã được liệt kê trong một phản hồi trước đó.",
+        "226": "Máy chủ đã thực hiện yêu cầu GET và phản hồi là biểu diễn của một hoặc nhiều thao tác biến đổi trên instance.",
+        "300": "Yêu cầu có nhiều hơn một phản hồi khả dĩ. Người dùng hoặc user agent nên chọn một.",
+        "301": "URL của tài nguyên được yêu cầu đã thay đổi vĩnh viễn. URL mới được cung cấp trong phản hồi.",
+        "302": "URI của tài nguyên được yêu cầu đã thay đổi tạm thời. Có thể có thêm thay đổi trong tương lai.",
+        "303": "Máy chủ gửi phản hồi này để chỉ dẫn máy khách lấy tài nguyên được yêu cầu tại một URI khác bằng yêu cầu GET.",
+        "304": "Dùng cho bộ nhớ đệm. Phản hồi chưa bị thay đổi, nên máy khách có thể dùng phiên bản đã lưu trong bộ nhớ đệm.",
+        "305": "Tài nguyên được yêu cầu chỉ có thể truy cập qua proxy. Đã bị ngừng sử dụng vì lý do bảo mật.",
+        "307": "Máy chủ gửi phản hồi này để chỉ dẫn máy khách lấy tài nguyên tại một URI khác với cùng phương thức.",
+        "308": "Tài nguyên giờ đây nằm vĩnh viễn tại một URI khác, được chỉ định bởi header Location.",
+        "400": "Máy chủ không thể xử lý yêu cầu do lỗi phía máy khách (ví dụ: cú pháp yêu cầu sai định dạng).",
+        "401": "Yêu cầu xác thực, nhưng xác thực đã thất bại hoặc chưa được cung cấp.",
+        "402": "Dành riêng cho mục đích sử dụng trong tương lai. Ban đầu được dự định cho các hệ thống thanh toán số.",
+        "403": "Máy chủ hiểu yêu cầu nhưng từ chối cấp quyền.",
+        "404": "Máy chủ không tìm thấy tài nguyên được yêu cầu. URL không được nhận diện.",
+        "405": "Phương thức yêu cầu không được hỗ trợ cho tài nguyên được yêu cầu.",
+        "406": "Tài nguyên không có sẵn ở định dạng có thể chấp nhận theo các header Accept.",
+        "407": "Máy khách phải xác thực với proxy trước.",
+        "408": "Máy chủ đã hết thời gian chờ yêu cầu.",
+        "409": "Yêu cầu xung đột với trạng thái hiện tại của máy chủ.",
+        "410": "Tài nguyên được yêu cầu không còn tồn tại và sẽ không có lại nữa.",
+        "411": "Yêu cầu không chỉ định độ dài nội dung, vốn là bắt buộc.",
+        "412": "Máy chủ không đáp ứng một trong các điều kiện tiên quyết được chỉ định trong header yêu cầu.",
+        "413": "Thực thể yêu cầu lớn hơn giới hạn mà máy chủ quy định.",
+        "414": "URI mà máy khách yêu cầu dài hơn mức máy chủ sẵn sàng xử lý.",
+        "415": "Định dạng media của dữ liệu được yêu cầu không được máy chủ hỗ trợ.",
+        "416": "Không thể đáp ứng phạm vi được chỉ định trong header Range.",
+        "417": "Máy chủ không thể đáp ứng kỳ vọng được nêu trong header Expect.",
+        "418": "Máy chủ từ chối pha cà phê vì nó là một ấm trà (trò đùa Cá tháng Tư, RFC 2324).",
+        "421": "Yêu cầu được gửi đến một máy chủ không thể tạo phản hồi.",
+        "422": "Yêu cầu đúng định dạng nhưng không thể thực hiện do lỗi ngữ nghĩa.",
+        "423": "Tài nguyên đang được truy cập bị khóa.",
+        "424": "Yêu cầu thất bại vì nó phụ thuộc vào một yêu cầu khác và yêu cầu đó đã thất bại.",
+        "425": "Máy chủ không muốn mạo hiểm xử lý một yêu cầu có thể bị phát lại.",
+        "426": "Máy khách nên chuyển sang một giao thức khác.",
+        "428": "Máy chủ gốc yêu cầu yêu cầu phải có điều kiện.",
+        "429": "Người dùng đã gửi quá nhiều yêu cầu trong một khoảng thời gian nhất định (giới hạn tốc độ).",
+        "431": "Máy chủ không muốn xử lý yêu cầu vì các trường header quá lớn.",
+        "451": "Tài nguyên không khả dụng vì lý do pháp lý (ví dụ: kiểm duyệt).",
+        "500": "Máy chủ gặp phải một tình huống mà nó không biết cách xử lý.",
+        "501": "Phương thức yêu cầu không được máy chủ hỗ trợ và không thể xử lý.",
+        "502": "Máy chủ, khi hoạt động như một gateway, đã nhận được phản hồi không hợp lệ từ máy chủ upstream.",
+        "503": "Máy chủ chưa sẵn sàng xử lý yêu cầu. Nguyên nhân thường gặp là bảo trì hoặc quá tải.",
+        "504": "Máy chủ, khi hoạt động như một gateway, không nhận được phản hồi kịp thời từ máy chủ upstream.",
+        "505": "Phiên bản HTTP dùng trong yêu cầu không được máy chủ hỗ trợ.",
+        "506": "Máy chủ gặp lỗi cấu hình nội bộ: thương lượng nội dung minh bạch dẫn đến tham chiếu vòng.",
+        "507": "Máy chủ không thể lưu trữ biểu diễn cần thiết để hoàn tất yêu cầu.",
+        "508": "Máy chủ phát hiện vòng lặp vô hạn khi xử lý yêu cầu.",
+        "510": "Yêu cầu cần thêm các phần mở rộng để máy chủ có thể thực hiện.",
+        "511": "Máy khách cần xác thực để có quyền truy cập mạng."
+      },
+      "categoryAll": "Tất cả",
+      "category1xx": "1xx Thông tin",
+      "category2xx": "2xx Thành công",
+      "category3xx": "3xx Chuyển hướng",
+      "category4xx": "4xx Lỗi máy khách",
+      "category5xx": "5xx Lỗi máy chủ"
     },
     "image-base64": {
       "errorInvalidImage": "Vui lòng chọn một tệp hình ảnh hợp lệ",
@@ -3010,7 +3157,8 @@
       "encodedSize": "Kích thước sau mã hóa",
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "Lưu ý: Mã hóa Base64 làm tăng kích thước tệp khoảng 33%. Cân nhắc dùng tham chiếu tệp trực tiếp cho hình ảnh lớn.",
-      "reset": "Đặt lại"
+      "reset": "Đặt lại",
+      "bytesUnit": "Byte"
     },
     "image-color-picker": {
       "errorInvalidFile": "Vui lòng chọn một tệp hình ảnh hợp lệ",
@@ -3050,7 +3198,14 @@
       "totalAddresses": "Tổng số địa chỉ",
       "usableHosts": "Host khả dụng",
       "addressType": "Loại địa chỉ",
-      "binaryRep": "Biểu diễn nhị phân"
+      "binaryRep": "Biểu diễn nhị phân",
+      "ipTypePrivate": "Riêng tư ({range})",
+      "ipTypeLoopback": "Loopback",
+      "ipTypeLinkLocal": "Link-local",
+      "ipTypeMulticast": "Multicast",
+      "ipTypeReserved": "Dành riêng",
+      "ipTypePublic": "Công khai",
+      "ipPlaceholder": "192.168.1.100 hoặc 192.168.1.100/24"
     },
     "js-formatter": {
       "format": "Định dạng",
@@ -3086,7 +3241,8 @@
       "extract": "Trích xuất giá trị",
       "reset": "Đặt lại",
       "matchesFound": "Tìm thấy {count, plural, one {# kết quả} other {# kết quả}}",
-      "extractedValues": "Giá trị đã trích xuất"
+      "extractedValues": "Giá trị đã trích xuất",
+      "pathPlaceholder": "$.store.books[0].title hoặc store.books[*].price"
     },
     "json-to-table": {
       "errorNotArray": "Đầu vào phải là một mảng JSON",
@@ -3105,7 +3261,9 @@
       "aboutTokens": "Ít hơn 30-60% token trên các mảng đồng nhất lớn so với JSON",
       "aboutTabular": "Mảng dạng bảng: Khai báo khóa một lần, truyền dữ liệu theo hàng",
       "aboutIndentation": "Dựa trên thụt lề: Giống YAML, dùng khoảng trắng thay vì dấu ngoặc nhọn",
-      "aboutMinimal": "Cú pháp tối giản: Loại bỏ dấu câu dư thừa"
+      "aboutMinimal": "Cú pháp tối giản: Loại bỏ dấu câu dư thừa",
+      "errorToonFormat": "Định dạng TOON không hợp lệ",
+      "errorParseToon": "Không thể phân tích TOON: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "JSON không hợp lệ",
@@ -3155,7 +3313,30 @@
       "authorPlaceholder": "John Doe",
       "generate": "Tạo giấy phép",
       "reset": "Đặt lại",
-      "outputLabel": "LICENSE đã tạo"
+      "outputLabel": "LICENSE đã tạo",
+      "rules": {
+        "commercialUse": "Sử dụng thương mại",
+        "modification": "Sửa đổi",
+        "distribution": "Phân phối",
+        "privateUse": "Sử dụng cá nhân",
+        "patentUse": "Sử dụng bằng sáng chế",
+        "licenseNotice": "Thông báo giấy phép và bản quyền",
+        "stateChanges": "Ghi rõ thay đổi",
+        "discloseSource": "Công khai mã nguồn",
+        "sameLicense": "Cùng giấy phép",
+        "sameLicenseFile": "Cùng giấy phép (tệp)",
+        "liability": "Trách nhiệm pháp lý",
+        "trademarkUse": "Sử dụng nhãn hiệu",
+        "warranty": "Bảo hành"
+      },
+      "descMit": "Giấy phép dễ dãi ngắn gọn và đơn giản, với điều kiện duy nhất là giữ nguyên thông báo bản quyền và giấy phép.",
+      "descApache2": "Giấy phép dễ dãi với điều kiện chính là giữ nguyên thông báo bản quyền và giấy phép. Người đóng góp cấp quyền sáng chế một cách rõ ràng.",
+      "descGpl3": "Các quyền của giấy phép copyleft mạnh này có điều kiện là phải công khai toàn bộ mã nguồn của các tác phẩm được cấp phép và các bản sửa đổi.",
+      "descBsd3": "Giấy phép dễ dãi tương tự BSD 2-Clause License, nhưng có thêm điều khoản thứ 3 cấm người khác dùng tên dự án hoặc tên người đóng góp để quảng bá sản phẩm phái sinh.",
+      "descBsd2": "Giấy phép dễ dãi có hai biến thể, BSD 2-Clause và BSD 3-Clause. Cả hai đều có rất ít yêu cầu về cách phân phối lại phần mềm.",
+      "descIsc": "Giấy phép dễ dãi cho phép mọi người làm bất cứ điều gì với mã của bạn, miễn là ghi nguồn đúng cách và không kèm bảo hành. Giấy phép ISC tương đương về chức năng với giấy phép BSD 2-Clause và MIT.",
+      "descUnlicense": "Giấy phép không có bất kỳ điều kiện nào, đưa tác phẩm vào phạm vi công cộng. Tác phẩm không giấy phép, bản sửa đổi và tác phẩm lớn hơn có thể được phân phối theo các điều khoản khác và không kèm mã nguồn.",
+      "descMpl2": "Các quyền của giấy phép copyleft yếu này có điều kiện là phải công khai mã nguồn của các tệp được cấp phép và các bản sửa đổi của những tệp đó theo cùng giấy phép."
     },
     "line-sorter": {
       "inputLabel": "Văn bản đầu vào (mỗi mục một dòng)",
@@ -3240,7 +3421,8 @@
       "validateMnemonic": "Xác thực Mnemonic",
       "reset": "Đặt lại",
       "aboutTitle": "Về BIP39:",
-      "aboutBody": "BIP39 là một tiêu chuẩn để tạo cụm từ mnemonic (cụm từ seed) có thể dùng để suy ra ví HD. Cụm từ gồm 12, 15, 18, 21 hoặc 24 từ mã hóa 128 đến 256 bit entropy cùng một checksum SHA-256, sử dụng danh sách đầy đủ 2048 từ tiếng Anh. Cụm từ được tạo cục bộ trong trình duyệt của bạn bằng crypto.getRandomValues."
+      "aboutBody": "BIP39 là một tiêu chuẩn để tạo cụm từ mnemonic (cụm từ seed) có thể dùng để suy ra ví HD. Cụm từ gồm 12, 15, 18, 21 hoặc 24 từ mã hóa 128 đến 256 bit entropy cùng một checksum SHA-256, sử dụng danh sách đầy đủ 2048 từ tiếng Anh. Cụm từ được tạo cục bộ trong trình duyệt của bạn bằng crypto.getRandomValues.",
+      "mnemonicPlaceholder": "từ1 từ2 từ3 từ4 ..."
     },
     "morse-code": {
       "textToMorseTab": "Văn bản sang Morse",
@@ -3290,7 +3472,11 @@
       "pathDesc3": "Địa chỉ thứ ba",
       "pathDesc4": "Tài khoản thứ hai, địa chỉ đầu tiên",
       "useButton": "Dùng",
-      "resetButton": "Đặt lại & Xóa dữ liệu"
+      "resetButton": "Đặt lại & Xóa dữ liệu",
+      "bip44FirstAccount": "tài khoản đầu tiên",
+      "bip44ExternalChain": "chuỗi bên ngoài",
+      "bip44AddressNumber": "số thứ tự địa chỉ",
+      "mnemonicPlaceholder": "từ1 từ2 từ3 ... từ12"
     },
     "nanoid-generator": {
       "length": "Độ dài (1-128)",
@@ -3423,7 +3609,9 @@
       "viewProxyOn": "Xem proxy trên {explorer}",
       "viewImplementationOn": "Xem implementation trên {explorer}",
       "viewAdminOn": "Xem admin trên {explorer}",
-      "viewBeaconOn": "Xem beacon trên {explorer}"
+      "viewBeaconOn": "Xem beacon trên {explorer}",
+      "kindCustomProxy": "Proxy tùy chỉnh (hàm implementation())",
+      "kindCloneNote": "clone, không thể nâng cấp"
     },
     "punycode": {
       "conversionFailed": "Chuyển đổi thất bại",
@@ -3435,7 +3623,10 @@
       "punycodePlaceholder": "Nhập tên miền Punycode (ví dụ: xn--mnchen-3ya.de)",
       "encodeButton": "Mã hóa sang Punycode",
       "decodeButton": "Giải mã sang Unicode",
-      "reset": "Đặt lại"
+      "reset": "Đặt lại",
+      "errorNonAsciiBasic": "Punycode không hợp lệ: ký tự không phải ASCII trong phần cơ bản",
+      "errorUnexpectedEnd": "Punycode không hợp lệ: dữ liệu đầu vào kết thúc bất ngờ",
+      "errorInvalidDigit": "Punycode không hợp lệ: chữ số không hợp lệ"
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Vui lòng nhập văn bản hoặc URL",
@@ -3644,7 +3835,19 @@
       "emptyRevert": "Lệnh gọi đã revert mà không có dữ liệu: revert() hoặc require() không có thông báo, hoặc RPC không trả về dữ liệu.",
       "decodedArguments": "Đối số",
       "errInvalidRpcUrl": "Nhập URL RPC hợp lệ bắt đầu bằng https:// hoặc http://",
-      "errInvalidTxHash": "Hash giao dịch là 0x theo sau bởi 64 chữ số thập lục phân"
+      "errInvalidTxHash": "Hash giao dịch là 0x theo sau bởi 64 chữ số thập lục phân",
+      "panicDescriptions": {
+        "0x00": "Panic chung do trình biên dịch chèn vào",
+        "0x01": "assert được gọi với điều kiện sai",
+        "0x11": "Tràn số học (overflow hoặc underflow) bên ngoài khối unchecked",
+        "0x12": "Chia hoặc chia lấy dư cho 0",
+        "0x21": "Chuyển đổi một giá trị quá lớn hoặc âm sang kiểu enum",
+        "0x22": "Truy cập một mảng byte trong storage được mã hóa sai",
+        "0x31": ".pop() trên mảng rỗng",
+        "0x32": "Chỉ số mảng, bytesN hoặc lát cắt mảng nằm ngoài phạm vi hoặc âm",
+        "0x41": "Cấp phát quá nhiều bộ nhớ hoặc mảng quá lớn",
+        "0x51": "Gọi một biến kiểu hàm internal được khởi tạo bằng 0"
+      }
     },
     "rot13": {
       "inputLabel": "Văn bản đầu vào",
@@ -4010,7 +4213,8 @@
       "impermanentLossHelp": "IL ước tính từ thay đổi giá",
       "priceImpactFormulaTitle": "Tác động giá",
       "impermanentLossFormulaTitle": "Impermanent Loss",
-      "resetButton": "Đặt lại máy tính"
+      "resetButton": "Đặt lại máy tính",
+      "v2FormulaTitle": "Công thức Uniswap V2 (x * y = k)"
     },
     "url-encoder": {
       "decodedLabel": "Văn bản đã giải mã",
@@ -4037,7 +4241,13 @@
       "vendor": "Nhà cung cấp",
       "model": "Kiểu máy",
       "renderingEngine": "Rendering Engine",
-      "exampleUas": "Ví dụ User-Agent"
+      "exampleUas": "Ví dụ User-Agent",
+      "unknown": "Không xác định",
+      "deviceDesktop": "Máy tính để bàn",
+      "deviceMobile": "Di động",
+      "deviceTablet": "Máy tính bảng",
+      "deviceSmartTv": "Smart TV",
+      "exampleOn": "{browser} trên {os}"
     },
     "uuid-generator": {
       "numberOfUuids": "Số lượng UUID (1-100)",
@@ -4086,7 +4296,8 @@
     "xml-json": {
       "errorInvalidXml": "XML không hợp lệ",
       "errorInvalidJson": "JSON không hợp lệ",
-      "swap": "Hoán đổi"
+      "swap": "Hoán đổi",
+      "errorInvalidXmlDetail": "XML không hợp lệ: {detail}"
     },
     "yaml-validator": {
       "invalidSyntax": "Cú pháp YAML không hợp lệ",
@@ -4096,7 +4307,10 @@
       "valid": "YAML hợp lệ",
       "invalid": "YAML không hợp lệ",
       "parsedAsJsonLabel": "Phân tích thành JSON",
-      "infoText": "Trình xác thực này phân tích YAML và hiển thị kết quả dưới dạng JSON. Nó hỗ trợ các tính năng YAML cơ bản bao gồm đối tượng lồng nhau, mảng, chuỗi, số, boolean và giá trị null."
+      "infoText": "Trình xác thực này phân tích YAML và hiển thị kết quả dưới dạng JSON. Nó hỗ trợ các tính năng YAML cơ bản bao gồm đối tượng lồng nhau, mảng, chuỗi, số, boolean và giá trị null.",
+      "errorArrayWithoutParent": "Dòng {line}: Phần tử mảng không có khóa cha",
+      "errorMissingKey": "Dòng {line}: Thiếu khóa trước dấu hai chấm",
+      "errorExpectedPair": "Dòng {line}: Cú pháp YAML không hợp lệ - cần cặp key:value hoặc phần tử mảng"
     }
   },
   "seo": {

@@ -99,6 +99,13 @@ function encodePunycode(input: string): string {
   return output.join("");
 }
 
+// A malformed Punycode label; `code` is the catalog key of its message.
+class PunycodeError extends Error {
+  constructor(readonly code: "errorNonAsciiBasic" | "errorUnexpectedEnd" | "errorInvalidDigit") {
+    super(code);
+  }
+}
+
 function decodePunycode(input: string): string {
   const output: number[] = [];
 
@@ -108,7 +115,7 @@ function decodePunycode(input: string): string {
   for (let i = 0; i < basicEnd; i++) {
     const cp = input.charCodeAt(i);
     if (cp >= 128) {
-      throw new Error("Invalid Punycode: non-ASCII character in basic portion");
+      throw new PunycodeError("errorNonAsciiBasic");
     }
     output.push(cp);
   }
@@ -123,11 +130,11 @@ function decodePunycode(input: string): string {
 
     for (let k = BASE; ; k += BASE) {
       if (inputIdx >= input.length) {
-        throw new Error("Invalid Punycode: unexpected end of input");
+        throw new PunycodeError("errorUnexpectedEnd");
       }
       const digit = decodeDigit(input.charCodeAt(inputIdx++));
       if (digit >= BASE) {
-        throw new Error("Invalid Punycode: invalid digit");
+        throw new PunycodeError("errorInvalidDigit");
       }
       i += digit * w;
       const t = k <= bias ? TMIN : k >= bias + TMAX ? TMAX : k - bias;
@@ -195,7 +202,13 @@ export function PunycodeTool() {
         setOutput(toUnicode(input));
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("conversionFailed"));
+      setError(
+        e instanceof PunycodeError
+          ? t(e.code)
+          : e instanceof Error
+            ? e.message
+            : t("conversionFailed"),
+      );
       setOutput("");
     }
   };

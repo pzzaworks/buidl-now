@@ -7,6 +7,13 @@ import { ToolConfig } from "@/types/tool";
 import { MdSwapVert } from "react-icons/md";
 
 // Simple XML to JSON converter
+// The browser parser rejected the XML; `detail` is its own (untranslated) report.
+class XmlParseError extends Error {
+  constructor(readonly detail: string) {
+    super(detail);
+  }
+}
+
 function xmlToJson(xml: string): string {
   const parser = new DOMParser();
   const xmlDoc = parser.parseFromString(xml, "text/xml");
@@ -14,7 +21,7 @@ function xmlToJson(xml: string): string {
   // Check for parsing errors
   const parserError = xmlDoc.querySelector("parsererror");
   if (parserError) {
-    throw new Error("Invalid XML: " + parserError.textContent);
+    throw new XmlParseError(parserError.textContent ?? "");
   }
 
   function parseNode(node: Element): any {
@@ -146,7 +153,13 @@ export function XmlJsonTool() {
       setJsonInput(json);
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("errorInvalidXml"));
+      setError(
+        e instanceof XmlParseError
+          ? t("errorInvalidXmlDetail", { detail: e.detail })
+          : e instanceof Error
+            ? e.message
+            : t("errorInvalidXml"),
+      );
     }
   };
 

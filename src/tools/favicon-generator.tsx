@@ -165,7 +165,7 @@ export function FaviconGeneratorTool() {
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="B or 🚀"
+          placeholder={t("textPlaceholder")}
           className="text-2xl text-center"
           maxLength={2}
         />

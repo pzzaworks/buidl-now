@@ -9,6 +9,16 @@ import { ToolConfig } from "@/types/tool";
 import { MdCheck, MdClose } from "react-icons/md";
 
 // Simple YAML parser and validator
+// A syntax error at a 1-based line; `code` is the catalog key of its message.
+class YamlSyntaxError extends Error {
+  constructor(
+    readonly code: "errorArrayWithoutParent" | "errorMissingKey" | "errorExpectedPair",
+    readonly line: number,
+  ) {
+    super(code);
+  }
+}
+
 function parseYaml(yaml: string): any {
   const lines = yaml.split("\n");
   const result: any = {};
@@ -53,9 +63,7 @@ function parseYaml(yaml: string): any {
         if (lastKey && currentObj[lastKey] === null) {
           currentObj[lastKey] = currentArray;
         } else {
-          throw new Error(
-            `Line ${lineNum + 1}: Array item without parent key`
-          );
+          throw new YamlSyntaxError("errorArrayWithoutParent", lineNum + 1);
         }
       }
 
@@ -83,7 +91,7 @@ function parseYaml(yaml: string): any {
       const value = trimmed.substring(colonIndex + 1).trim();
 
       if (!key) {
-        throw new Error(`Line ${lineNum + 1}: Missing key before colon`);
+        throw new YamlSyntaxError("errorMissingKey", lineNum + 1);
       }
 
       if (value === "") {
@@ -117,9 +125,7 @@ function parseYaml(yaml: string): any {
         currentObj[key] = parseValue(value);
       }
     } else {
-      throw new Error(
-        `Line ${lineNum + 1}: Invalid YAML syntax - expected key:value pair or array item`
-      );
+      throw new YamlSyntaxError("errorExpectedPair", lineNum + 1);
     }
   }
 
@@ -173,7 +179,12 @@ export function YamlValidatorTool() {
       setIsValid(true);
       setError("");
     } catch (e) {
-      const errorMsg = e instanceof Error ? e.message : t("invalidSyntax");
+      const errorMsg =
+        e instanceof YamlSyntaxError
+          ? t(e.code, { line: e.line })
+          : e instanceof Error
+            ? e.message
+            : t("invalidSyntax");
       setError(errorMsg);
       setOutput("");
       setIsValid(false);

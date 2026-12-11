@@ -6,7 +6,8 @@ describe('ChmodCalculatorTool', () => {
   it('renders without crashing', () => {
     render(<ChmodCalculatorTool />)
     expect(screen.getByText('Owner (User)')).toBeInTheDocument()
-    expect(screen.getByText('Group')).toBeInTheDocument()
+    // "Group" is both the checkbox group label and a row of the breakdown table.
+    expect(screen.getByText('Group', { selector: 'label' })).toBeInTheDocument()
     expect(screen.getByText('Other (World)')).toBeInTheDocument()
     expect(screen.getByText('Numeric (Octal)')).toBeInTheDocument()
     expect(screen.getAllByText('Symbolic').length).toBeGreaterThan(0)

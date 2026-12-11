@@ -19,7 +19,7 @@ interface SubnetInfo {
   totalHosts: number;
   usableHosts: number;
   ipClass: string;
-  ipType: string;
+  ipType: IpType;
   binarySubnetMask: string;
   binaryIpAddress: string;
 }
@@ -53,19 +53,24 @@ function getIpClass(firstOctet: number): string {
   return "E (Reserved)";
 }
 
-function getIpType(ip: string): string {
+// The kind of address; the UI turns it into a translated label.
+type IpType =
+  | { kind: "private"; range: string }
+  | { kind: "loopback" | "linkLocal" | "multicast" | "reserved" | "public" };
+
+function getIpType(ip: string): IpType {
   const parts = ip.split(".").map(Number);
 
   // Check for private ranges
-  if (parts[0] === 10) return "Private (10.0.0.0/8)";
-  if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return "Private (172.16.0.0/12)";
-  if (parts[0] === 192 && parts[1] === 168) return "Private (192.168.0.0/16)";
-  if (parts[0] === 127) return "Loopback";
-  if (parts[0] === 169 && parts[1] === 254) return "Link-local";
-  if (parts[0] >= 224 && parts[0] <= 239) return "Multicast";
-  if (parts[0] >= 240) return "Reserved";
+  if (parts[0] === 10) return { kind: "private", range: "10.0.0.0/8" };
+  if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return { kind: "private", range: "172.16.0.0/12" };
+  if (parts[0] === 192 && parts[1] === 168) return { kind: "private", range: "192.168.0.0/16" };
+  if (parts[0] === 127) return { kind: "loopback" };
+  if (parts[0] === 169 && parts[1] === 254) return { kind: "linkLocal" };
+  if (parts[0] >= 224 && parts[0] <= 239) return { kind: "multicast" };
+  if (parts[0] >= 240) return { kind: "reserved" };
 
-  return "Public";
+  return { kind: "public" };
 }
 
 function calculateSubnet(ipAddress: string, cidr: number): SubnetInfo | null {
@@ -117,6 +122,13 @@ function calculateSubnet(ipAddress: string, cidr: number): SubnetInfo | null {
 
 export function IpCalculatorTool() {
   const t = useTranslations("toolUI.ip-calculator");
+  const ipTypeLabels: Record<Exclude<IpType["kind"], "private">, string> = {
+    loopback: t("ipTypeLoopback"),
+    linkLocal: t("ipTypeLinkLocal"),
+    multicast: t("ipTypeMulticast"),
+    reserved: t("ipTypeReserved"),
+    public: t("ipTypePublic"),
+  };
   const [ipInput, setIpInput] = useState("");
   const [cidrInput, setCidrInput] = useState("");
   const [result, setResult] = useState<SubnetInfo | null>(null);
@@ -172,7 +184,7 @@ export function IpCalculatorTool() {
             label={t("ipLabel")}
             value={ipInput}
             onChange={(e) => setIpInput(e.target.value)}
-            placeholder="192.168.1.100 or 192.168.1.100/24"
+            placeholder={t("ipPlaceholder")}
             className="font-mono text-sm"
           />
           <div className="text-xs text-muted-foreground mt-1">
@@ -274,7 +286,9 @@ export function IpCalculatorTool() {
             <h3 className="text-sm font-semibold mb-3">{t("addressType")}</h3>
             <div className="text-sm">
               <span className="px-2 py-1 rounded bg-[var(--color-gray-100)] font-mono">
-                {result.ipType}
+                {result.ipType.kind === "private"
+                  ? t("ipTypePrivate", { range: result.ipType.range })
+                  : ipTypeLabels[result.ipType.kind]}
               </span>
             </div>
           </div>

@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
 
+type DeviceType = "desktop" | "mobile" | "tablet" | "smartTv";
+
 interface ParsedUserAgent {
   browser: {
     name: string;
@@ -18,7 +20,7 @@ interface ParsedUserAgent {
     version: string;
   };
   device: {
-    type: string;
+    type: DeviceType;
     vendor: string;
     model: string;
   };
@@ -29,12 +31,14 @@ interface ParsedUserAgent {
   raw: string;
 }
 
+// Names stay empty when the parser does not recognize them; the UI shows them
+// as unknown in the visitor's language.
 function parseUserAgent(ua: string): ParsedUserAgent {
   const result: ParsedUserAgent = {
-    browser: { name: "Unknown", version: "" },
-    os: { name: "Unknown", version: "" },
-    device: { type: "Desktop", vendor: "", model: "" },
-    engine: { name: "Unknown", version: "" },
+    browser: { name: "", version: "" },
+    os: { name: "", version: "" },
+    device: { type: "desktop", vendor: "", model: "" },
+    engine: { name: "", version: "" },
     raw: ua,
   };
 
@@ -110,11 +114,11 @@ function parseUserAgent(ua: string): ParsedUserAgent {
   // Detect Device Type
   if (ua.includes("Mobile") || ua.includes("Android") && !ua.includes("Tablet")) {
     if (ua.includes("iPhone")) {
-      result.device.type = "Mobile";
+      result.device.type = "mobile";
       result.device.vendor = "Apple";
       result.device.model = "iPhone";
     } else if (ua.includes("Android")) {
-      result.device.type = "Mobile";
+      result.device.type = "mobile";
       const match = ua.match(/;\s*([^;]+)\s*Build/);
       if (match) {
         result.device.model = match[1].trim();
@@ -127,18 +131,18 @@ function parseUserAgent(ua: string): ParsedUserAgent {
         }
       }
     } else {
-      result.device.type = "Mobile";
+      result.device.type = "mobile";
     }
   } else if (ua.includes("iPad") || ua.includes("Tablet") || (ua.includes("Android") && !ua.includes("Mobile"))) {
-    result.device.type = "Tablet";
+    result.device.type = "tablet";
     if (ua.includes("iPad")) {
       result.device.vendor = "Apple";
       result.device.model = "iPad";
     }
   } else if (ua.includes("TV") || ua.includes("SmartTV")) {
-    result.device.type = "Smart TV";
+    result.device.type = "smartTv";
   } else {
-    result.device.type = "Desktop";
+    result.device.type = "desktop";
   }
 
   // Detect Engine
@@ -170,6 +174,12 @@ function subscribeNever(): () => void {
 
 export function UserAgentParserTool() {
   const t = useTranslations("toolUI.user-agent-parser");
+  const deviceTypeLabels: Record<DeviceType, string> = {
+    desktop: t("deviceDesktop"),
+    mobile: t("deviceMobile"),
+    tablet: t("deviceTablet"),
+    smartTv: t("deviceSmartTv"),
+  };
   const [input, setInput] = useState("");
   const [parsed, setParsed] = useState<ParsedUserAgent | null>(null);
   // Read from the browser; empty on the server and during hydration (shown as loading).
@@ -232,7 +242,7 @@ export function UserAgentParserTool() {
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <Label className="text-xs text-muted-foreground">{t("name")}</Label>
-                <div className="font-mono">{parsed.browser.name}</div>
+                <div className="font-mono">{parsed.browser.name || t("unknown")}</div>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">{t("version")}</Label>
@@ -247,7 +257,7 @@ export function UserAgentParserTool() {
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <Label className="text-xs text-muted-foreground">{t("name")}</Label>
-                <div className="font-mono">{parsed.os.name}</div>
+                <div className="font-mono">{parsed.os.name || t("unknown")}</div>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">{t("version")}</Label>
@@ -262,7 +272,7 @@ export function UserAgentParserTool() {
             <div className="grid grid-cols-3 gap-3 text-sm">
               <div>
                 <Label className="text-xs text-muted-foreground">{t("type")}</Label>
-                <div className="font-mono">{parsed.device.type}</div>
+                <div className="font-mono">{deviceTypeLabels[parsed.device.type]}</div>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">{t("vendor")}</Label>
@@ -281,7 +291,7 @@ export function UserAgentParserTool() {
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <Label className="text-xs text-muted-foreground">{t("name")}</Label>
-                <div className="font-mono">{parsed.engine.name}</div>
+                <div className="font-mono">{parsed.engine.name || t("unknown")}</div>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">{t("version")}</Label>
@@ -304,7 +314,7 @@ export function UserAgentParserTool() {
             }}
             className="w-full text-left p-2 bg-[var(--color-gray-50)] hover:bg-[var(--color-gray-100)] rounded cursor-pointer transition-colors"
           >
-            <div className="font-semibold">Chrome on Windows</div>
+            <div className="font-semibold">{t("exampleOn", { browser: "Chrome", os: "Windows" })}</div>
             <div className="text-muted-foreground truncate">Chrome 120 / Windows 10/11</div>
           </button>
           <button
@@ -315,7 +325,7 @@ export function UserAgentParserTool() {
             }}
             className="w-full text-left p-2 bg-[var(--color-gray-50)] hover:bg-[var(--color-gray-100)] rounded cursor-pointer transition-colors"
           >
-            <div className="font-semibold">Safari on iPhone</div>
+            <div className="font-semibold">{t("exampleOn", { browser: "Safari", os: "iPhone" })}</div>
             <div className="text-muted-foreground truncate">Safari 17 / iOS 17</div>
           </button>
           <button
@@ -326,7 +336,7 @@ export function UserAgentParserTool() {
             }}
             className="w-full text-left p-2 bg-[var(--color-gray-50)] hover:bg-[var(--color-gray-100)] rounded cursor-pointer transition-colors"
           >
-            <div className="font-semibold">Chrome on macOS</div>
+            <div className="font-semibold">{t("exampleOn", { browser: "Chrome", os: "macOS" })}</div>
             <div className="text-muted-foreground truncate">Chrome 120 / macOS 10.15</div>
           </button>
         </div>

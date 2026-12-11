@@ -1,5 +1,6 @@
 import { InputHTMLAttributes, forwardRef, useState } from "react";
 import { clsx } from "clsx";
+import { useTranslations } from "next-intl";
 import { MdContentCopy, MdCheck } from "react-icons/md";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -9,6 +10,8 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, label, showCopy, value, onBlur, onChange, ...props }, ref) => {
+    // The copy button shares its strings with the code block (`code` namespace).
+    const t = useTranslations("code");
     const [copied, setCopied] = useState(false);
 
     const handleCopy = async () => {
@@ -60,7 +63,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             type="button"
             onClick={handleCopy}
             className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-[var(--color-gray-0)] border border-[var(--color-gray-200)] hover:bg-[var(--color-gray-50)] flex items-center justify-center transition-colors cursor-pointer"
-            title={copied ? "Copied!" : "Copy to clipboard"}
+            title={copied ? t("copied") : t("copy")}
+            aria-label={copied ? t("copied") : t("copy")}
           >
             {copied ? (
               <MdCheck style={{ width: 16, height: 16, color: 'var(--color-green-500)' }} />

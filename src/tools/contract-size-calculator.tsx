@@ -217,7 +217,10 @@ export function ContractSizeCalculatorTool() {
               {getStatusMessage(sizeResult.status)}
             </Label>
             <div className="text-base font-mono font-semibold">
-              {sizeResult.bytes.toLocaleString()} bytes ({sizeResult.kilobytes.toFixed(2)} KB)
+              {t("sizeSummary", {
+                bytes: sizeResult.bytes.toLocaleString(),
+                kilobytes: sizeResult.kilobytes.toFixed(2),
+              })}
             </div>
           </div>
 
@@ -242,12 +245,14 @@ export function ContractSizeCalculatorTool() {
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
               <Label className="mb-1 block text-xs text-muted-foreground">{t("currentSize")}</Label>
-              <div className="font-mono text-base font-semibold">{sizeResult.bytes} bytes</div>
+              <div className="font-mono text-base font-semibold">
+                {t("byteValue", { bytes: sizeResult.bytes })}
+              </div>
             </div>
             <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
               <Label className="mb-1 block text-xs text-muted-foreground">{t("remaining")}</Label>
               <div className="font-mono text-base font-semibold">
-                {sizeResult.remainingBytes > 0 ? sizeResult.remainingBytes : 0} bytes
+                {t("byteValue", { bytes: Math.max(sizeResult.remainingBytes, 0) })}
               </div>
             </div>
           </div>

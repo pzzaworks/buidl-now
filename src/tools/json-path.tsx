@@ -198,7 +198,7 @@ export function JsonPathTool() {
         <Input
           value={pathExpression}
           onChange={(e) => setPathExpression(e.target.value)}
-          placeholder="$.store.books[0].title or store.books[*].price"
+          placeholder={t("pathPlaceholder")}
           className="font-mono"
         />
         <p className="text-xs text-muted-foreground mt-1">
