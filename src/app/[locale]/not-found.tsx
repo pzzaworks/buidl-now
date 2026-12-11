@@ -20,51 +20,30 @@ export const metadata: Metadata = {
   alternates: null,
 };
 
+/** The code, one line and a key back home. */
 export default async function NotFound() {
   const t = await getTranslations("notFound");
 
   return (
     <div className="flex min-h-[70vh] w-full flex-col items-center justify-center px-6 py-24 text-center">
-      <div className="w-full max-w-[640px]">
-        <div
-          className="text-[12px] font-medium uppercase tracking-[0.22em] text-foreground/72"
-          style={monoStyle}
-        >
-          / {t("label")}
-        </div>
+      <h1
+        className="text-[96px] font-medium leading-none tracking-[-4px] text-foreground lg:text-[128px]"
+        style={sansStyle}
+      >
+        404
+      </h1>
 
-        <h1
-          className="mt-6 text-[40px] font-medium leading-[44px] tracking-[-2px] text-foreground"
-          style={sansStyle}
-        >
-          {t("heading")}
-        </h1>
+      <p className="mt-6 max-w-[640px] text-[18px] leading-8 text-foreground" style={sansStyle}>
+        {t("body")}
+      </p>
 
-        <p
-          className="mt-6 text-[18px] leading-8 text-foreground"
-          style={sansStyle}
-        >
-          {t("body")}
-        </p>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <Link
-            href="/"
-            className="inline-flex rounded-none border border-brand-ink bg-brand-ink px-8 py-5 text-[13px] font-medium uppercase tracking-[0.22em] text-brand-yellow transition-colors duration-300 hover:bg-brand-yellow hover:text-brand-ink"
-            style={monoStyle}
-          >
-            {t("goHome")}
-          </Link>
-
-          <Link
-            href="/#tools"
-            className="inline-flex rounded-none border border-brand-ink px-8 py-5 text-[13px] font-medium uppercase tracking-[0.22em] text-brand-ink transition-colors hover:bg-brand-ink hover:text-brand-yellow dark:border-brand-yellow dark:text-brand-yellow dark:hover:bg-brand-yellow dark:hover:text-brand-ink"
-            style={monoStyle}
-          >
-            {t("browseTools")}
-          </Link>
-        </div>
-      </div>
+      <Link
+        href="/"
+        className="mt-10 inline-flex rounded-none border border-brand-ink bg-brand-ink px-6 py-4 text-[13px] font-medium uppercase tracking-[0.22em] text-brand-yellow transition-colors duration-300 hover:bg-brand-yellow hover:text-brand-ink dark:border-brand-yellow dark:bg-brand-yellow dark:text-brand-ink dark:hover:bg-transparent dark:hover:text-brand-yellow"
+        style={monoStyle}
+      >
+        {t("goHome")}
+      </Link>
     </div>
   );
 }

@@ -25,13 +25,7 @@
     "sectionSelectedTool": "選定的工具",
     "sectionCode": "程式碼",
     "sectionFaq": "常見問題",
-    "sectionDemo": "示範",
     "sectionGuide": "指南",
-    "demoHeading": "看看實際效果",
-    "demoIntro": "帶你快速認識 Buidl Now! 及其工具。",
-    "demoPrivacy": "只有在你按下播放後，影片才會從 YouTube（隱私強化模式）載入。",
-    "demoVideoTitle": "Buidl Now! 示範影片",
-    "demoPlay": "播放 Buidl Now! 示範影片",
     "toolFinder": "工具搜尋",
     "searchPlaceholder": "搜尋所有工具…",
     "resultsCount": "{count, plural, one {# 項結果} other {# 項結果}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "此工具尚未推出。",
     "breadcrumbHome": "首頁",
     "toolHeadingWithKind": "{name} - 免費{kind}工具",
-    "relatedTools": "相關工具",
     "sourceCode": "原始碼",
     "snippetBadge": "程式碼片段",
     "codeIntro": "選定工具的原始碼，與右側的即時版本並列顯示。",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "找不到頁面",
-    "label": "404 - 找不到頁面",
-    "heading": "這個頁面走錯路了。",
-    "body": "你要找的頁面不存在或已經移動。回到首頁，或直接跳進工具區吧。",
-    "goHome": "回到首頁",
-    "browseTools": "瀏覽工具"
+    "body": "你要找的頁面不存在或已經移動。",
+    "goHome": "回到首頁"
   },
   "manifest": {
     "name": "Buidl Now! - 為講求快速交付的建構者打造的開發者工具",

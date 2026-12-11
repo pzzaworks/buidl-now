@@ -25,13 +25,7 @@
     "sectionSelectedTool": "Ausgewähltes Tool",
     "sectionCode": "Code",
     "sectionFaq": "FAQ",
-    "sectionDemo": "Demo",
     "sectionGuide": "Anleitung",
-    "demoHeading": "So sieht es aus",
-    "demoIntro": "Ein kurzer Rundgang durch Buidl Now! und seine Tools.",
-    "demoPrivacy": "Das Video wird erst von YouTube (erweiterter Datenschutzmodus) geladen, wenn du auf Abspielen drückst.",
-    "demoVideoTitle": "Demovideo von Buidl Now!",
-    "demoPlay": "Demovideo von Buidl Now! abspielen",
     "toolFinder": "Tool-Finder",
     "searchPlaceholder": "Alle Tools durchsuchen...",
     "resultsCount": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "Dieses Tool ist noch nicht verfügbar.",
     "breadcrumbHome": "Startseite",
     "toolHeadingWithKind": "{name} - kostenloses {kind}-Tool",
-    "relatedTools": "Verwandte Tools",
     "sourceCode": "Quellcode",
     "snippetBadge": "Snippet",
     "codeIntro": "Quellcode des ausgewählten Tools, hier neben der Live-Version auf der rechten Seite gezeigt.",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "Seite nicht gefunden",
-    "label": "404 - Nicht gefunden",
-    "heading": "Diese Seite hat sich verirrt.",
-    "body": "Die Seite, die du suchst, existiert nicht oder wurde verschoben. Kehre zur Startseite zurück oder spring direkt in die Tools.",
-    "goHome": "Zur Startseite",
-    "browseTools": "Tools durchsuchen"
+    "body": "Die Seite, die du suchst, existiert nicht oder wurde verschoben.",
+    "goHome": "Zur Startseite"
   },
   "manifest": {
     "name": "Buidl Now! - Entwickler-Tools für Builder, die schnell shippen",

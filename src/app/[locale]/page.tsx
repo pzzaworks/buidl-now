@@ -50,8 +50,7 @@ import {
   withToolMessages,
   type ToolMessages,
 } from "@/i18n/client-messages";
-import { demoVideoId, homeToolId } from "@/lib/site";
-import { DemoVideo } from "@/components/demo-video";
+import { homeToolId } from "@/lib/site";
 import { copyrightYear, PzzaworksLogo, studioUrl } from "@/components/copyright";
 import { type Tool } from "@/types/tools";
 import { type ToolConfig } from "@/types/tool";
@@ -834,17 +833,6 @@ export function HomePageClient({
     toolCategoryOptions.find((option) => option.value === selectedToolCategory) ??
     toolCategoryOptions[0];
 
-  // An in-category "Related Tools" set for the dedicated tool route.
-  const relatedTools = activeToolMeta
-    ? tools
-        .filter(
-          (tool) =>
-            tool.category === activeToolMeta.category &&
-            tool.id !== activeToolMeta.id,
-        )
-        .slice(0, 4)
-    : [];
-
   const normalizedToolSearch = toolSearchQuery.trim().toLowerCase();
   const filteredTools = tools.filter((tool) => {
     const matchesCategory =
@@ -1372,58 +1360,6 @@ export function HomePageClient({
           </div>
         </section>
 
-        {/* The demo video sits between the hero and the tools on the home page only;
-            tool pages open straight on their tool. The hero's "Open tools" button
-            and the header link jump past it. */}
-        {!isToolRoute ? (
-          <section id="demo" className="bg-[#f5f5f5]">
-            <RevealSection
-              className="mx-auto w-full max-w-[1920px] px-6 pt-24 lg:px-16"
-              pageReady={isPageReady}
-              shouldReduceMotion={Boolean(shouldReduceMotion)}
-              variants={shouldReduceMotion ? undefined : staggerParentVariants}
-            >
-              <SectionLabel title={`/ ${t("sectionDemo")}`} />
-
-              <div className="grid grid-cols-1 gap-y-10 pt-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-8 lg:pt-12">
-                <div>
-                  <h2
-                    className="max-w-[320px] text-[32px] font-medium leading-[36px] tracking-[-2px] text-brand-ink"
-                    style={sansStyle}
-                  >
-                    {t("demoHeading")}
-                  </h2>
-
-                  <p
-                    className="mt-6 max-w-[320px] text-[18px] leading-8 text-brand-ink"
-                    style={sansStyle}
-                  >
-                    {t("demoIntro")}
-                  </p>
-
-                  <p
-                    className="mt-4 max-w-[320px] text-[13px] leading-5 text-brand-ink/68"
-                    style={sansStyle}
-                  >
-                    {t("demoPrivacy")}
-                  </p>
-                </div>
-
-                <motion.div
-                  className="min-w-0"
-                  variants={shouldReduceMotion ? undefined : fadeUpVariants}
-                >
-                  <DemoVideo
-                    videoId={demoVideoId}
-                    title={t("demoVideoTitle")}
-                    playLabel={t("demoPlay")}
-                  />
-                </motion.div>
-              </div>
-            </RevealSection>
-          </section>
-        ) : null}
-
         {/* -scroll-mt-18: jumping to the tools skips 72px of the 96px top padding, so the label
             sits 24px below the viewport edge and the workspace below it fits the screen. */}
         <section
@@ -1731,50 +1667,6 @@ export function HomePageClient({
                 </AnimatePresence>
               </div>
             </motion.div>
-
-            {isToolRoute && relatedTools.length > 0 ? (
-              <motion.div
-                className="pt-16 lg:pt-20"
-                variants={shouldReduceMotion ? undefined : fadeUpVariants}
-              >
-                <div
-                  className="text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink/72"
-                  style={monoStyle}
-                >
-                  / {t("relatedTools")}
-                </div>
-
-                <div className="mt-5 grid grid-cols-1 border border-brand-ink bg-white sm:grid-cols-2">
-                  {relatedTools.map((tool, index) => (
-                    <button
-                      key={tool.id}
-                      type="button"
-                      className={clsx(
-                        "flex w-full items-start border-brand-ink/10 px-4 py-4 text-left transition-colors hover:bg-[#f5f5f5]",
-                        "border-b last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0",
-                        index % 2 === 0 ? "sm:border-r" : "",
-                      )}
-                      onClick={() => activateTool(tool.id)}
-                    >
-                      <div className="min-w-0">
-                        <div
-                          className="text-[18px] leading-6 text-brand-ink"
-                          style={sansStyle}
-                        >
-                          {toolName(tool.id, tool.name)}
-                        </div>
-                        <div
-                          className="mt-1 text-[13px] leading-5 text-brand-ink/68"
-                          style={sansStyle}
-                        >
-                          {toolDescription(tool.id, tool.description)}
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            ) : null}
 
             <motion.div
               className="pt-24"

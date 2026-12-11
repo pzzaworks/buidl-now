@@ -25,13 +25,7 @@
     "sectionSelectedTool": "Seçili Araç",
     "sectionCode": "Kod",
     "sectionFaq": "SSS",
-    "sectionDemo": "Demo",
     "sectionGuide": "Rehber",
-    "demoHeading": "Nasıl çalıştığını görün",
-    "demoIntro": "Buidl Now! ve araçlarında kısa bir tur.",
-    "demoPrivacy": "Video, yalnızca oynat düğmesine bastığınızda YouTube'dan (gelişmiş gizlilik modu) yüklenir.",
-    "demoVideoTitle": "Buidl Now! demo videosu",
-    "demoPlay": "Buidl Now! demo videosunu oynat",
     "toolFinder": "Araç Bulucu",
     "searchPlaceholder": "Tüm araçlarda ara...",
     "resultsCount": "{count, plural, one {# sonuç} other {# sonuç}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "Bu araç henüz mevcut değil.",
     "breadcrumbHome": "Ana Sayfa",
     "toolHeadingWithKind": "{name} - ücretsiz {kind} aracı",
-    "relatedTools": "İlgili Araçlar",
     "sourceCode": "Kaynak Kodu",
     "snippetBadge": "Snippet",
     "codeIntro": "Seçili araca ait kaynak kodu; sağdaki canlı sürümün yanında burada gösteriliyor.",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "Sayfa Bulunamadı",
-    "label": "404 - Bulunamadı",
-    "heading": "Bu sayfa yanlış bir dönüş yaptı.",
-    "body": "Aradığınız sayfa mevcut değil veya taşınmış. Ana sayfaya geri dönün ya da doğrudan araçlara geçin.",
-    "goHome": "Ana Sayfaya Git",
-    "browseTools": "Araçlara Göz At"
+    "body": "Aradığınız sayfa mevcut değil veya taşınmış.",
+    "goHome": "Ana Sayfaya Git"
   },
   "manifest": {
     "name": "Buidl Now! - Hızlı Ürün Çıkaran Geliştiriciler için Araçlar",

@@ -25,13 +25,7 @@
     "sectionSelectedTool": "Herramienta seleccionada",
     "sectionCode": "Código",
     "sectionFaq": "Preguntas frecuentes",
-    "sectionDemo": "Demo",
     "sectionGuide": "Guía",
-    "demoHeading": "Míralo en acción",
-    "demoIntro": "Un breve recorrido por Buidl Now! y sus herramientas.",
-    "demoPrivacy": "El vídeo se carga desde YouTube (modo de privacidad mejorada) solo cuando pulsas reproducir.",
-    "demoVideoTitle": "Vídeo de demostración de Buidl Now!",
-    "demoPlay": "Reproducir el vídeo de demostración de Buidl Now!",
     "toolFinder": "Buscador de herramientas",
     "searchPlaceholder": "Busca cualquier herramienta...",
     "resultsCount": "{count, plural, one {# resultado} other {# resultados}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "Esta herramienta aún no está disponible.",
     "breadcrumbHome": "Inicio",
     "toolHeadingWithKind": "{name} - herramienta {kind} gratuita",
-    "relatedTools": "Herramientas relacionadas",
     "sourceCode": "Código fuente",
     "snippetBadge": "Fragmento",
     "codeIntro": "Código fuente de la herramienta seleccionada, mostrado aquí junto a la versión en vivo a la derecha.",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "Página no encontrada",
-    "label": "404 - No encontrada",
-    "heading": "Esta página tomó un camino equivocado.",
-    "body": "La página que buscas no existe o se ha movido. Vuelve a la página de inicio o entra directamente en las herramientas.",
-    "goHome": "Ir al inicio",
-    "browseTools": "Explorar herramientas"
+    "body": "La página que buscas no existe o se ha movido.",
+    "goHome": "Ir al inicio"
   },
   "manifest": {
     "name": "Buidl Now! - Herramientas para desarrolladores que construyen rápido",

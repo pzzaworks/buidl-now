@@ -25,13 +25,7 @@
     "sectionSelectedTool": "Outil sélectionné",
     "sectionCode": "Code",
     "sectionFaq": "FAQ",
-    "sectionDemo": "Démo",
     "sectionGuide": "Guide",
-    "demoHeading": "Voyez-le en action",
-    "demoIntro": "Une courte visite de Buidl Now! et de ses outils.",
-    "demoPrivacy": "La vidéo se charge depuis YouTube (mode de confidentialité renforcée) uniquement lorsque vous lancez la lecture.",
-    "demoVideoTitle": "Vidéo de démonstration de Buidl Now!",
-    "demoPlay": "Lire la vidéo de démonstration de Buidl Now!",
     "toolFinder": "Chercheur d'outils",
     "searchPlaceholder": "Rechercher parmi tous les outils...",
     "resultsCount": "{count, plural, one {# résultat} other {# résultats}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "Cet outil n'est pas encore disponible.",
     "breadcrumbHome": "Accueil",
     "toolHeadingWithKind": "{name} - outil {kind} gratuit",
-    "relatedTools": "Outils associés",
     "sourceCode": "Code source",
     "snippetBadge": "Extrait",
     "codeIntro": "Code source de l'outil sélectionné, affiché ici à côté de la version en direct sur la droite.",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "Page introuvable",
-    "label": "404 - Introuvable",
-    "heading": "Cette page a pris un mauvais virage.",
-    "body": "La page que vous cherchez n'existe pas ou a été déplacée. Retournez à la page d'accueil ou accédez directement aux outils.",
-    "goHome": "Retour à l'accueil",
-    "browseTools": "Parcourir les outils"
+    "body": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "goHome": "Retour à l'accueil"
   },
   "manifest": {
     "name": "Buidl Now! - Outils pour les développeurs qui livrent vite",

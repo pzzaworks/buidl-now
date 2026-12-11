@@ -25,13 +25,7 @@
     "sectionSelectedTool": "Vybraný nástroj",
     "sectionCode": "Kód",
     "sectionFaq": "Časté otázky",
-    "sectionDemo": "Ukážka",
     "sectionGuide": "Návod",
-    "demoHeading": "Pozrite si ho v akcii",
-    "demoIntro": "Krátka prehliadka Buidl Now! a jeho nástrojov.",
-    "demoPrivacy": "Video sa načíta z YouTube (režim rozšíreného súkromia) až po stlačení prehrávania.",
-    "demoVideoTitle": "Ukážkové video Buidl Now!",
-    "demoPlay": "Prehrať ukážkové video Buidl Now!",
     "toolFinder": "Vyhľadávač nástrojov",
     "searchPlaceholder": "Prehľadať všetky nástroje...",
     "resultsCount": "{count, plural, one {# výsledok} few {# výsledky} other {# výsledkov}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "Tento nástroj zatiaľ nie je dostupný.",
     "breadcrumbHome": "Domov",
     "toolHeadingWithKind": "{name} - bezplatný {kind} nástroj",
-    "relatedTools": "Súvisiace nástroje",
     "sourceCode": "Zdrojový kód",
     "snippetBadge": "Úryvok",
     "codeIntro": "Zdrojový kód vybraného nástroja, zobrazený tu vedľa živej verzie napravo.",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "Stránka nenájdená",
-    "label": "404 - Nenájdené",
-    "heading": "Táto stránka odbočila zle.",
-    "body": "Stránka, ktorú hľadáte, neexistuje alebo bola presunutá. Vráťte sa na domovskú stránku alebo skočte rovno do nástrojov.",
-    "goHome": "Prejsť domov",
-    "browseTools": "Prehliadať nástroje"
+    "body": "Stránka, ktorú hľadáte, neexistuje alebo bola presunutá.",
+    "goHome": "Prejsť domov"
   },
   "manifest": {
     "name": "Buidl Now! - nástroje pre vývojárov, ktorí dodávajú rýchlo",

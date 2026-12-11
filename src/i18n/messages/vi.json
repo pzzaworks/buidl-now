@@ -25,13 +25,7 @@
     "sectionSelectedTool": "Công cụ đã chọn",
     "sectionCode": "Mã nguồn",
     "sectionFaq": "Câu hỏi thường gặp",
-    "sectionDemo": "Demo",
     "sectionGuide": "Hướng dẫn",
-    "demoHeading": "Xem cách hoạt động",
-    "demoIntro": "Chuyến tham quan ngắn về Buidl Now! và các công cụ của nó.",
-    "demoPrivacy": "Video chỉ được tải từ YouTube (chế độ bảo mật nâng cao) khi bạn bấm phát.",
-    "demoVideoTitle": "Video demo Buidl Now!",
-    "demoPlay": "Phát video demo Buidl Now!",
     "toolFinder": "Tìm công cụ",
     "searchPlaceholder": "Tìm mọi công cụ...",
     "resultsCount": "{count, plural, one {# kết quả} other {# kết quả}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "Công cụ này chưa khả dụng.",
     "breadcrumbHome": "Trang chủ",
     "toolHeadingWithKind": "{name} - công cụ {kind} miễn phí",
-    "relatedTools": "Công cụ liên quan",
     "sourceCode": "Mã nguồn",
     "snippetBadge": "Đoạn mã",
     "codeIntro": "Mã nguồn từ công cụ đã chọn, hiển thị ở đây bên cạnh phiên bản trực tiếp ở bên phải.",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "Không tìm thấy trang",
-    "label": "404 - Không tìm thấy",
-    "heading": "Trang này đã đi nhầm đường.",
-    "body": "Trang bạn đang tìm không tồn tại hoặc đã được chuyển đi. Quay lại trang chủ hoặc vào thẳng các công cụ.",
-    "goHome": "Về trang chủ",
-    "browseTools": "Xem công cụ"
+    "body": "Trang bạn đang tìm không tồn tại hoặc đã được chuyển đi.",
+    "goHome": "Về trang chủ"
   },
   "manifest": {
     "name": "Buidl Now! - Công cụ lập trình cho những builder ship nhanh",

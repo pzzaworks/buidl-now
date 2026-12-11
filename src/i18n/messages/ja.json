@@ -25,13 +25,7 @@
     "sectionSelectedTool": "選択中のツール",
     "sectionCode": "コード",
     "sectionFaq": "FAQ",
-    "sectionDemo": "デモ",
     "sectionGuide": "ガイド",
-    "demoHeading": "動作を見る",
-    "demoIntro": "Buidl Now! とそのツールを手短に紹介します。",
-    "demoPrivacy": "動画は再生ボタンを押したときにだけ YouTube（プライバシー強化モード）から読み込まれます。",
-    "demoVideoTitle": "Buidl Now! デモ動画",
-    "demoPlay": "Buidl Now! のデモ動画を再生",
     "toolFinder": "ツールファインダー",
     "searchPlaceholder": "すべてのツールを検索...",
     "resultsCount": "{count, plural, one {# 件の結果} other {# 件の結果}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "このツールはまだ利用できません。",
     "breadcrumbHome": "ホーム",
     "toolHeadingWithKind": "{name} - 無料の{kind}ツール",
-    "relatedTools": "関連ツール",
     "sourceCode": "ソースコード",
     "snippetBadge": "スニペット",
     "codeIntro": "選択したツールのソースコード。右側のライブ版と並べて表示されます。",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "ページが見つかりません",
-    "label": "404 - 見つかりません",
-    "heading": "このページは道を間違えたようです。",
-    "body": "お探しのページは存在しないか、移動されました。ホームページに戻るか、そのままツールへ進んでください。",
-    "goHome": "ホームへ戻る",
-    "browseTools": "ツールを見る"
+    "body": "お探しのページは存在しないか、移動されました。",
+    "goHome": "ホームへ戻る"
   },
   "manifest": {
     "name": "Buidl Now! - 速く出荷するビルダーのための開発者ツール",

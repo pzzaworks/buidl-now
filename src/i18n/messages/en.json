@@ -25,13 +25,7 @@
     "sectionSelectedTool": "Selected Tool",
     "sectionCode": "Code",
     "sectionFaq": "FAQ",
-    "sectionDemo": "Demo",
     "sectionGuide": "Guide",
-    "demoHeading": "See it run",
-    "demoIntro": "A short tour of Buidl Now! and its tools.",
-    "demoPrivacy": "The video loads from YouTube (privacy-enhanced mode) only when you press play.",
-    "demoVideoTitle": "Buidl Now! demo video",
-    "demoPlay": "Play the Buidl Now! demo video",
     "toolFinder": "Tool Finder",
     "searchPlaceholder": "Search every tool...",
     "resultsCount": "{count, plural, one {# result} other {# results}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "This tool is not available yet.",
     "breadcrumbHome": "Home",
     "toolHeadingWithKind": "{name} - free {kind} tool",
-    "relatedTools": "Related Tools",
     "sourceCode": "Source Code",
     "snippetBadge": "Snippet",
     "codeIntro": "Source code from the selected tool, shown here alongside the live version on the right.",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "Page Not Found",
-    "label": "404 - Not Found",
-    "heading": "This page took a wrong turn.",
-    "body": "The page you are looking for does not exist or has moved. Head back to the homepage or jump straight into the tools.",
-    "goHome": "Go Home",
-    "browseTools": "Browse Tools"
+    "body": "The page you are looking for does not exist or has moved.",
+    "goHome": "Go Home"
   },
   "manifest": {
     "name": "Buidl Now! - Developer Tools for Builders Who Ship Fast",

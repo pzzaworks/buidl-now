@@ -25,13 +25,7 @@
     "sectionSelectedTool": "선택한 도구",
     "sectionCode": "코드",
     "sectionFaq": "FAQ",
-    "sectionDemo": "데모",
     "sectionGuide": "가이드",
-    "demoHeading": "직접 확인하기",
-    "demoIntro": "Buidl Now!와 도구들을 짧게 둘러봅니다.",
-    "demoPrivacy": "동영상은 재생 버튼을 누를 때만 YouTube(개인정보 보호 강화 모드)에서 불러옵니다.",
-    "demoVideoTitle": "Buidl Now! 데모 동영상",
-    "demoPlay": "Buidl Now! 데모 동영상 재생",
     "toolFinder": "도구 찾기",
     "searchPlaceholder": "모든 도구 검색...",
     "resultsCount": "{count, plural, one {검색 결과 #개} other {검색 결과 #개}}",
@@ -42,7 +36,6 @@
     "toolNotAvailable": "이 도구는 아직 제공되지 않습니다.",
     "breadcrumbHome": "홈",
     "toolHeadingWithKind": "{name} - 무료 {kind} 도구",
-    "relatedTools": "관련 도구",
     "sourceCode": "소스 코드",
     "snippetBadge": "스니펫",
     "codeIntro": "선택한 도구의 소스 코드로, 오른쪽의 실시간 버전과 함께 여기에 표시됩니다.",
@@ -75,11 +68,8 @@
   },
   "notFound": {
     "metaTitle": "페이지를 찾을 수 없음",
-    "label": "404 - 찾을 수 없음",
-    "heading": "이 페이지는 길을 잘못 들었습니다.",
-    "body": "찾으시는 페이지가 존재하지 않거나 이동되었습니다. 홈페이지로 돌아가거나 바로 도구로 이동하세요.",
-    "goHome": "홈으로",
-    "browseTools": "도구 둘러보기"
+    "body": "찾으시는 페이지가 존재하지 않거나 이동되었습니다.",
+    "goHome": "홈으로"
   },
   "manifest": {
     "name": "Buidl Now! - 빠르게 출시하는 빌더를 위한 개발자 도구",
