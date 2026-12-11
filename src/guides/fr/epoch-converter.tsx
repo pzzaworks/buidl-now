@@ -40,7 +40,7 @@ export const guide: ToolGuide = {
           </Item>
           <Item>
             <strong>Secondes en jours, heures, minutes.</strong> Décompose une durée :{" "}
-            <C>90061</C> devient <C>1 jours, 1 heures, 1 minutes, 1 secondes</C>.
+            <C>90061</C> devient <C>1 jour, 1 heure, 1 minute, 1 seconde</C>.
           </Item>
         </List>
         <P>

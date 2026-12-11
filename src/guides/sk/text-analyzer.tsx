@@ -58,7 +58,7 @@ A second paragraph.`}</Pre>
             ["Pomer typov a tokenov", "80.0%"],
             ["Najdlhšie slovo", "paragraph (9 znakov)"],
             ["Najkratšie slovo", "a (1 znak)"],
-            ["Priemerná dĺžka vety", "5.0 slov"],
+            ["Priemerná dĺžka vety", "5 slov"],
             ["Čas čítania", "1 minúta"],
             ["Najčastejšie písmená", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -111,8 +111,8 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Celkový počet slov 1, Najdlhšie slovo café (4 znakov)", "Písmená s diakritikou sú písmená, či už sú zadané ako zložený znak alebo s kombinujúcou diakritikou"],
             [<C key="i">Привет мир</C>, "Celkový počet slov 2, Čas čítania 1 minúta", "Počíta sa každé písmo"],
             [<C key="i">你好世界，我是学生</C>, "Celkový počet slov 4", "Čínština, japončina a thajčina sa delia na slová aj bez medzier"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Celkový počet slov 5, Priemerná dĺžka vety 5.0 slov", "Desatinná bodka ani skratka vetu neukončia"],
-            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Celkový počet slov 7, Priemerná dĺžka vety 3.5 slov", "Tituly ako Mr. a Dr. vetu neukončia"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Celkový počet slov 5, Priemerná dĺžka vety 5 slov", "Desatinná bodka ani skratka vetu neukončia"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Celkový počet slov 7, Priemerná dĺžka vety 3,5 slova", "Tituly ako Mr. a Dr. vetu neukončia"],
             [<C key="i">😀 👍🏽</C>, "Znaky 3, Znaky (bez medzier) 2", "Emoji, aj s farbou pleti, je jeden znak"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Riadky 3", "Zalomenie riadku na konci začína tretí riadok"],
           ]}
@@ -132,7 +132,7 @@ A second paragraph.`}</Pre>
         <P>
           Čas čítania predpokladá 200 slov za minútu a vždy sa zaokrúhľuje nahor, takže pri 1 až
           200 slovách sa zobrazí <strong>1 minúta</strong> a pri 201 slovách{" "}
-          <strong>2 min</strong>. Text bez započítateľných slov zobrazí{" "}
+          <strong>2 minúty</strong>. Text bez započítateľných slov zobrazí{" "}
           <strong>0 minút</strong>. Dospelí čitatelia angličtiny zvyčajne čítajú odbornú
           literatúru o niečo rýchlejšie ako 200 slov za minútu, preto berte toto číslo ako
           konzervatívny odhad pre blogový príspevok alebo README, nie ako meranie.

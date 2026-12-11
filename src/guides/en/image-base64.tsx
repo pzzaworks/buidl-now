@@ -69,8 +69,8 @@ data:image/png;base64,iVBORw0KGgo...
           caption="Original and encoded sizes"
           head={["File", "Original Size", "Encoded Size", "Growth in the note"]}
           rows={[
-            ["1×1 PNG", "70 Bytes", "118 Bytes", "69%"],
-            ["Small SVG icon", "110 Bytes", "174 Bytes", "58%"],
+            ["1×1 PNG", "70 bytes", "118 bytes", "69%"],
+            ["Small SVG icon", "110 bytes", "174 bytes", "58%"],
             ["30,000-byte PNG", "29.3 KB", "39.08 KB", "33%"],
           ]}
         />

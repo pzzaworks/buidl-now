@@ -2342,7 +2342,6 @@
       "numericHelp": "Gib 3 oder 4 Ziffern (0-7) ein, z. B. 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolisch",
       "symbolicHelp": "Verwende r (Lesen), w (Schreiben), x (Ausführen), - (keine); s oder S für Setuid und Setgid, t oder T für Sticky",
-      "command": "Befehl",
       "commonPresets": "Gängige Presets",
       "resetDefault": "Auf Standard zurücksetzen",
       "permissionBreakdown": "Berechtigungsaufschlüsselung",
@@ -2357,7 +2356,8 @@
       "setgid": "Setgid",
       "sticky": "Sticky",
       "numericError": "Ungültiger Modus: Gib 3 oder 4 Oktalziffern (0-7) ein, z. B. 755 oder 4755.",
-      "symbolicError": "Ungültige Rechte: Gib 9 Zeichen wie rwxr-xr-x ein. Jede Position akzeptiert nur ihren eigenen Buchstaben (r, w, x) oder -, die Ausführen-Positionen von Eigentümer und Gruppe zusätzlich s oder S und die letzte Position t oder T."
+      "symbolicError": "Ungültige Rechte: Gib 9 Zeichen wie rwxr-xr-x ein. Jede Position akzeptiert nur ihren eigenen Buchstaben (r, w, x) oder -, die Ausführen-Positionen von Eigentümer und Gruppe zusätzlich s oder S und die letzte Position t oder T.",
+      "commandLabel": "{cmd}-Befehl"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Ungültige CIDR-Notation. Verwende das Format: x.x.x.x/prefix",
@@ -2380,7 +2380,6 @@
       "newPrefixLabel": "Neues Präfix",
       "splitSubnet": "Subnetz aufteilen",
       "resultingSubnets": "Resultierende Subnetze",
-      "usable": "nutzbar",
       "resetAll": "Alle zurücksetzen",
       "quickReference": "Kurzreferenz",
       "note31": "* /31 wird für Punkt-zu-Punkt-Verbindungen verwendet (RFC 3021)",
@@ -2391,7 +2390,8 @@
       "previousPage": "Zurück",
       "nextPage": "Weiter",
       "pageLabel": "Seite",
-      "pageOf": "von {pages, number}"
+      "pageOf": "von {pages, number}",
+      "usableCount": "{count, plural, one {# nutzbar} other {# nutzbar}}"
     },
     "color-converter": {
       "errorEmpty": "Bitte gib einen Farbwert ein",
@@ -3219,7 +3219,7 @@
       "base64DataUrl": "Base64-Data-URL",
       "sizeWarning": "Hinweis: Die Data-URL ist {percent} % größer als die Originaldatei. Base64 vergrößert jede Datei um etwa 33 %, verweise bei großen Bildern daher besser direkt auf die Datei.",
       "reset": "Zurücksetzen",
-      "bytesUnit": "Bytes"
+      "byteCount": "{count, plural, one {# Byte} other {# Bytes}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "Bitte wähle eine gültige Bilddatei",
@@ -4035,7 +4035,6 @@
       "inputPlaceholder": "Text zum Kürzen eingeben...",
       "inputLength": "Eingabelänge:",
       "outputLength": "Ausgabelänge:",
-      "charactersUnit": "Zeichen",
       "maxLength": "Maximale Länge",
       "ellipsisChars": "Auslassungszeichen",
       "ellipsisPosition": "Position der Auslassung",
@@ -4044,7 +4043,8 @@
       "start": "Anfang",
       "wordBoundary": "Wortgrenzen beachten (Wörter nicht abschneiden)",
       "reset": "Zurücksetzen",
-      "truncatedLabel": "Gekürzter Text"
+      "truncatedLabel": "Gekürzter Text",
+      "charCount": "{count, plural, one {<num>#</num> Zeichen} other {<num>#</num> Zeichen}}"
     },
     "svg-viewer": {
       "emptyError": "Bitte gib SVG-Code ein",
@@ -4057,9 +4057,9 @@
       "reset": "Zurücksetzen",
       "svgPreviewLabel": "SVG-Vorschau",
       "codeLengthLabel": "Code-Länge",
-      "charactersUnit": "Zeichen",
       "fileSizeLabel": "Dateigröße",
-      "svgTagCase": "Ungültiges SVG: Bei Tag-Namen wird Groß- und Kleinschreibung unterschieden, schreibe '<svg>' also klein"
+      "svgTagCase": "Ungültiges SVG: Bei Tag-Namen wird Groß- und Kleinschreibung unterschieden, schreibe '<svg>' also klein",
+      "charCount": "{count, plural, one {# Zeichen} other {# Zeichen}}"
     },
     "text-analyzer": {
       "inputLabel": "Text zum Analysieren eingeben",
@@ -4076,20 +4076,18 @@
       "lexicalDensity": "Type-Token-Verhältnis",
       "longestWord": "Längstes Wort",
       "shortestWord": "Kürzestes Wort",
-      "charUnitSingular": "Zeichen",
-      "charUnitPlural": "Zeichen",
       "avgSentenceLength": "Durchschnittliche Satzlänge",
-      "wordsUnit": "Wörter",
       "readingTime": "Lesezeit",
-      "minuteUnit": "Minute",
-      "minutesUnit": "Minuten",
       "readingTimeBasis": "Basierend auf 200 Wörtern/Min.",
       "charFreqDist": "Zeichenhäufigkeitsverteilung",
       "aboutMetrics": "Über diese Metriken",
       "lexicalDensityTermLabel": "Type-Token-Verhältnis:",
       "lexicalDensityTermDesc": "Eindeutige Wörter geteilt durch die Gesamtzahl der Wörter. Höhere Werte bedeuten einen abwechslungsreicheren Wortschatz. Der Wert sinkt mit zunehmender Textlänge, vergleiche daher Texte ähnlicher Länge.",
       "charFreqTermLabel": "Zeichenhäufigkeit:",
-      "charFreqTermDesc": "Zeigt die häufigsten Buchstaben/Zahlen in deinem Text."
+      "charFreqTermDesc": "Zeigt die häufigsten Buchstaben/Zahlen in deinem Text.",
+      "charCount": "{count, plural, one {# Zeichen} other {# Zeichen}}",
+      "wordCount": "{count, plural, one {# Wort} other {# Wörter}}",
+      "minuteCount": "{count, plural, one {# Minute} other {# Minuten}}"
     },
     "text-comparer": {
       "originalText": "Ursprünglicher Text",

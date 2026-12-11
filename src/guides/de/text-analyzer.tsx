@@ -60,7 +60,7 @@ A second paragraph.`}</Pre>
             ["Type-Token-Verhältnis", "80.0%"],
             ["Längstes Wort", "paragraph (9 Zeichen)"],
             ["Kürzestes Wort", "a (1 Zeichen)"],
-            ["Durchschnittliche Satzlänge", "5.0 Wörter"],
+            ["Durchschnittliche Satzlänge", "5 Wörter"],
             ["Lesezeit", "1 Minute"],
             ["Häufigste Buchstaben", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -115,8 +115,8 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Wörter gesamt 1, Längstes Wort café (4 Zeichen)", "Buchstaben mit Akzent sind Buchstaben, ob vorkomponiert oder mit kombinierendem Akzent eingegeben"],
             [<C key="i">Привет мир</C>, "Wörter gesamt 2, Lesezeit 1 Minute", "Jede Schrift zählt"],
             [<C key="i">你好世界，我是学生</C>, "Wörter gesamt 4", "Chinesisch, Japanisch und Thai werden ohne Leerzeichen in Wörter zerlegt"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Wörter gesamt 5, Durchschnittliche Satzlänge 5.0 Wörter", "Ein Dezimalpunkt oder eine Abkürzung beendet keinen Satz"],
-            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Wörter gesamt 7, Durchschnittliche Satzlänge 3.5 Wörter", "Titel wie Mr. und Dr. beenden keinen Satz"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Wörter gesamt 5, Durchschnittliche Satzlänge 5 Wörter", "Ein Dezimalpunkt oder eine Abkürzung beendet keinen Satz"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Wörter gesamt 7, Durchschnittliche Satzlänge 3,5 Wörter", "Titel wie Mr. und Dr. beenden keinen Satz"],
             [<C key="i">😀 👍🏽</C>, "Zeichen 3, Zeichen (ohne Leerzeichen) 2", "Ein Emoji ist ein Zeichen, auch mit Hautton"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Zeilen 3", "Der Zeilenumbruch am Ende beginnt eine dritte Zeile"],
           ]}

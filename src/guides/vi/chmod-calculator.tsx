@@ -38,7 +38,7 @@ export const guide: ToolGuide = {
           thay đổi cái nào thì hai cái còn lại sẽ theo.
         </P>
         <P>
-          Bên dưới các ô nhập, <strong>chmod Lệnh</strong> hiển thị lệnh cần chạy, ví dụ{" "}
+          Bên dưới các ô nhập, <strong>Lệnh chmod</strong> hiển thị lệnh cần chạy, ví dụ{" "}
           <C>chmod 640 filename</C>; hãy sao chép nó và thay <C>filename</C> bằng đường dẫn của
           bạn. Các nút <strong>Mẫu thường dùng</strong> nạp 755, 644, 777, 700, 600 và 444,{" "}
           <strong>Đặt lại về mặc định (755)</strong> đưa về <C>rwxr-xr-x</C>, còn bảng{" "}

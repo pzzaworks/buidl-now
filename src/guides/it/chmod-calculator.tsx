@@ -38,7 +38,7 @@ export const guide: ToolGuide = {
           <strong>Simbolico</strong>. Qualunque vista tu modifichi, le altre due si adeguano.
         </P>
         <P>
-          Sotto gli input, <strong>chmod Comando</strong> mostra il comando da eseguire, per
+          Sotto gli input, <strong>Comando chmod</strong> mostra il comando da eseguire, per
           esempio <C>chmod 640 filename</C>; copialo e sostituisci <C>filename</C> con il tuo
           percorso. I pulsanti di <strong>Preset comuni</strong> caricano 755, 644, 777, 700, 600
           e 444, <strong>Ripristina i valori predefiniti (755)</strong> torna a{" "}

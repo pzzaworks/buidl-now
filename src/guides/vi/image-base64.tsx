@@ -69,8 +69,8 @@ data:image/png;base64,iVBORw0KGgo...
           caption="Kích thước gốc và kích thước sau mã hóa"
           head={["Tệp", "Kích thước gốc", "Kích thước sau mã hóa", "Mức tăng trong ghi chú"]}
           rows={[
-            ["PNG 1×1", "70 Byte", "118 Byte", "69%"],
-            ["Biểu tượng SVG nhỏ", "110 Byte", "174 Byte", "58%"],
+            ["PNG 1×1", "70 byte", "118 byte", "69%"],
+            ["Biểu tượng SVG nhỏ", "110 byte", "174 byte", "58%"],
             ["PNG 30.000 byte", "29.3 KB", "39.08 KB", "33%"],
           ]}
         />

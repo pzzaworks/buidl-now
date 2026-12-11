@@ -38,7 +38,7 @@ export const guide: ToolGuide = {
           <strong>Symbolické</strong>. Nech zmeníte ktorýkoľvek z nich, ďalšie dva sa prispôsobia.
         </P>
         <P>
-          Pod vstupmi <strong>chmod Príkaz</strong> ukazuje príkaz na spustenie, napríklad{" "}
+          Pod vstupmi <strong>Príkaz chmod</strong> ukazuje príkaz na spustenie, napríklad{" "}
           <C>chmod 640 filename</C>; skopírujte ho a nahraďte <C>filename</C> svojou cestou.
           Tlačidlá <strong>Bežné predvoľby</strong> načítajú 755, 644, 777, 700, 600 a 444,{" "}
           <strong>Obnoviť na predvolené (755)</strong> sa vráti na <C>rwxr-xr-x</C> a tabuľka{" "}

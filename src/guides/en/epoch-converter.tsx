@@ -37,7 +37,7 @@ export const guide: ToolGuide = {
           </Item>
           <Item>
             <strong>Seconds to days, hours, minutes.</strong> Turns a duration into its parts:{" "}
-            <C>90061</C> becomes <C>1 days, 1 hours, 1 minutes, 1 seconds</C>.
+            <C>90061</C> becomes <C>1 day, 1 hour, 1 minute, 1 second</C>.
           </Item>
         </List>
         <P>

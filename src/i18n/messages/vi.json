@@ -2340,7 +2340,6 @@
       "numericHelp": "Nhập 3 hoặc 4 chữ số (0-7), ví dụ: 755, 644, 4755, 1777",
       "symbolicLabel": "Dạng ký hiệu",
       "symbolicHelp": "Dùng r (đọc), w (ghi), x (thực thi), - (không có); s hoặc S cho setuid và setgid, t hoặc T cho sticky",
-      "command": "Lệnh",
       "commonPresets": "Mẫu thường dùng",
       "resetDefault": "Đặt lại về mặc định",
       "permissionBreakdown": "Phân tích quyền",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "Sticky",
       "numericError": "Chế độ không hợp lệ: nhập 3 hoặc 4 chữ số bát phân (0-7), ví dụ 755 hoặc 4755.",
-      "symbolicError": "Quyền không hợp lệ: nhập 9 ký tự như rwxr-xr-x. Mỗi vị trí chỉ nhận đúng chữ cái của nó (r, w, x) hoặc -, vị trí thực thi của chủ sở hữu và nhóm còn nhận s hoặc S, vị trí cuối nhận t hoặc T."
+      "symbolicError": "Quyền không hợp lệ: nhập 9 ký tự như rwxr-xr-x. Mỗi vị trí chỉ nhận đúng chữ cái của nó (r, w, x) hoặc -, vị trí thực thi của chủ sở hữu và nhóm còn nhận s hoặc S, vị trí cuối nhận t hoặc T.",
+      "commandLabel": "Lệnh {cmd}"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Ký hiệu CIDR không hợp lệ. Dùng định dạng: x.x.x.x/prefix",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "Tiền tố mới",
       "splitSubnet": "Chia subnet",
       "resultingSubnets": "Các subnet kết quả",
-      "usable": "khả dụng",
       "resetAll": "Đặt lại tất cả",
       "quickReference": "Tham khảo nhanh",
       "note31": "* /31 được dùng cho liên kết điểm-điểm (RFC 3021)",
@@ -2389,7 +2388,8 @@
       "previousPage": "Trước",
       "nextPage": "Sau",
       "pageLabel": "Trang",
-      "pageOf": "/ {pages, number}"
+      "pageOf": "/ {pages, number}",
+      "usableCount": "{count, plural, other {# khả dụng}}"
     },
     "color-converter": {
       "errorEmpty": "Vui lòng nhập giá trị màu",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "Lưu ý: data URL lớn hơn tệp gốc {percent}%. Base64 làm mọi tệp lớn thêm khoảng 33%, vì vậy với ảnh lớn, hãy cân nhắc tham chiếu trực tiếp đến tệp.",
       "reset": "Đặt lại",
-      "bytesUnit": "Byte"
+      "byteCount": "{count, plural, other {# byte}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "Vui lòng chọn một tệp hình ảnh hợp lệ",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "Nhập văn bản để cắt ngắn...",
       "inputLength": "Độ dài đầu vào:",
       "outputLength": "Độ dài kết quả:",
-      "charactersUnit": "ký tự",
       "maxLength": "Độ dài tối đa",
       "ellipsisChars": "Ký tự dấu ba chấm",
       "ellipsisPosition": "Vị trí dấu ba chấm",
@@ -4042,7 +4041,8 @@
       "start": "Đầu",
       "wordBoundary": "Tôn trọng ranh giới từ (tránh cắt giữa từ)",
       "reset": "Đặt lại",
-      "truncatedLabel": "Văn bản đã cắt ngắn"
+      "truncatedLabel": "Văn bản đã cắt ngắn",
+      "charCount": "{count, plural, other {<num>#</num> ký tự}}"
     },
     "svg-viewer": {
       "emptyError": "Vui lòng nhập mã SVG",
@@ -4055,9 +4055,9 @@
       "reset": "Đặt lại",
       "svgPreviewLabel": "Xem trước SVG",
       "codeLengthLabel": "Độ dài mã",
-      "charactersUnit": "ký tự",
       "fileSizeLabel": "Kích thước tệp",
-      "svgTagCase": "SVG không hợp lệ: tên thẻ phân biệt chữ hoa chữ thường, vì vậy hãy viết '<svg>' bằng chữ thường"
+      "svgTagCase": "SVG không hợp lệ: tên thẻ phân biệt chữ hoa chữ thường, vì vậy hãy viết '<svg>' bằng chữ thường",
+      "charCount": "{count, plural, other {# ký tự}}"
     },
     "text-analyzer": {
       "inputLabel": "Nhập văn bản để phân tích",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "Tỷ lệ type-token",
       "longestWord": "Từ dài nhất",
       "shortestWord": "Từ ngắn nhất",
-      "charUnitSingular": "ký tự",
-      "charUnitPlural": "ký tự",
       "avgSentenceLength": "Độ dài câu trung bình",
-      "wordsUnit": "từ",
       "readingTime": "Thời gian đọc",
-      "minuteUnit": "phút",
-      "minutesUnit": "phút",
       "readingTimeBasis": "Dựa trên 200 từ/phút",
       "charFreqDist": "Phân bố tần suất ký tự",
       "aboutMetrics": "Về các chỉ số này",
       "lexicalDensityTermLabel": "Tỷ lệ type-token:",
       "lexicalDensityTermDesc": "Số từ riêng biệt chia cho tổng số từ. Giá trị càng cao thì vốn từ càng đa dạng. Tỷ lệ giảm dần khi văn bản dài hơn, vì vậy hãy so sánh các văn bản có độ dài tương tự.",
       "charFreqTermLabel": "Tần suất ký tự:",
-      "charFreqTermDesc": "Hiển thị các chữ cái/số phổ biến nhất trong văn bản của bạn."
+      "charFreqTermDesc": "Hiển thị các chữ cái/số phổ biến nhất trong văn bản của bạn.",
+      "charCount": "{count, plural, other {# ký tự}}",
+      "wordCount": "{count, plural, other {# từ}}",
+      "minuteCount": "{count, plural, other {# phút}}"
     },
     "text-comparer": {
       "originalText": "Văn bản gốc",

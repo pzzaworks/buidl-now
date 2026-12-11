@@ -59,7 +59,7 @@ A second paragraph.`}</Pre>
             ["Relación tipo-token", "80.0%"],
             ["Palabra más larga", "paragraph (9 caracteres)"],
             ["Palabra más corta", "a (1 carácter)"],
-            ["Longitud media de oración", "5.0 palabras"],
+            ["Longitud media de oración", "5 palabras"],
             ["Tiempo de lectura", "1 minuto"],
             ["Letras más frecuentes", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -115,8 +115,8 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Total de palabras 1, Palabra más larga café (4 caracteres)", "Las letras con tilde son letras, tanto precompuestas como escritas con un acento combinable"],
             [<C key="i">Привет мир</C>, "Total de palabras 2, Tiempo de lectura 1 minuto", "Cuenta cualquier escritura"],
             [<C key="i">你好世界，我是学生</C>, "Total de palabras 4", "El chino, el japonés y el tailandés se dividen en palabras sin espacios"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Total de palabras 5, Longitud media de oración 5.0 palabras", "Un punto decimal o una abreviatura no terminan una oración"],
-            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Total de palabras 7, Longitud media de oración 3.5 palabras", "Tratamientos como Mr. y Dr. no terminan una oración"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Total de palabras 5, Longitud media de oración 5 palabras", "Un punto decimal o una abreviatura no terminan una oración"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Total de palabras 7, Longitud media de oración 3,5 palabras", "Tratamientos como Mr. y Dr. no terminan una oración"],
             [<C key="i">😀 👍🏽</C>, "Caracteres 3, Caracteres (sin espacios) 2", "Un emoji, incluso con tono de piel, es un solo carácter"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Líneas 3", "El salto de línea final inicia una tercera línea"],
           ]}

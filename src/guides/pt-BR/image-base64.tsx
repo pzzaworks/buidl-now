@@ -69,8 +69,8 @@ data:image/png;base64,iVBORw0KGgo...
           caption="Tamanhos original e codificado"
           head={["Arquivo", "Tamanho original", "Tamanho codificado", "Aumento na observação"]}
           rows={[
-            ["PNG 1×1", "70 Bytes", "118 Bytes", "69%"],
-            ["Ícone SVG pequeno", "110 Bytes", "174 Bytes", "58%"],
+            ["PNG 1×1", "70 bytes", "118 bytes", "69%"],
+            ["Ícone SVG pequeno", "110 bytes", "174 bytes", "58%"],
             ["PNG de 30.000 bytes", "29.3 KB", "39.08 KB", "33%"],
           ]}
         />

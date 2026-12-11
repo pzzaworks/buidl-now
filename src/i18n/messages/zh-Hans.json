@@ -2340,7 +2340,6 @@
       "numericHelp": "输入 3 位或 4 位数字（0-7），例如 755、644、4755、1777",
       "symbolicLabel": "符号",
       "symbolicHelp": "使用 r（读取）、w（写入）、x（执行）、-（无）；setuid 和 setgid 用 s 或 S，粘滞位用 t 或 T",
-      "command": "命令",
       "commonPresets": "常用预设",
       "resetDefault": "恢复默认",
       "permissionBreakdown": "权限明细",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "粘滞位",
       "numericError": "模式无效：请输入 3 位或 4 位八进制数字（0-7），例如 755 或 4755。",
-      "symbolicError": "权限无效：请输入 9 个字符，例如 rwxr-xr-x。每个位置只能是对应的字母（r、w、x）或 -，所有者和组的执行位置还可以是 s 或 S，最后一个位置还可以是 t 或 T。"
+      "symbolicError": "权限无效：请输入 9 个字符，例如 rwxr-xr-x。每个位置只能是对应的字母（r、w、x）或 -，所有者和组的执行位置还可以是 s 或 S，最后一个位置还可以是 t 或 T。",
+      "commandLabel": "{cmd} 命令"
     },
     "cidr-calculator": {
       "errInvalidCidr": "无效的 CIDR 表示法。请使用格式：x.x.x.x/prefix",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "新前缀",
       "splitSubnet": "拆分子网",
       "resultingSubnets": "拆分后的子网",
-      "usable": "可用",
       "resetAll": "全部重置",
       "quickReference": "快速参考",
       "note31": "* /31 用于点对点链路（RFC 3021）",
@@ -2389,7 +2388,8 @@
       "previousPage": "上一页",
       "nextPage": "下一页",
       "pageLabel": "页码",
-      "pageOf": "/ {pages, number}"
+      "pageOf": "/ {pages, number}",
+      "usableCount": "{count, plural, other {# 可用}}"
     },
     "color-converter": {
       "errorEmpty": "请输入颜色值",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "注意：数据 URL 比原始文件大 {percent}%。Base64 会让任何文件增大约 33%，因此大图片建议直接引用文件。",
       "reset": "重置",
-      "bytesUnit": "字节"
+      "byteCount": "{count, plural, other {# 字节}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "请选择有效的图像文件",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "输入要截断的文本...",
       "inputLength": "输入长度：",
       "outputLength": "输出长度：",
-      "charactersUnit": "字符",
       "maxLength": "最大长度",
       "ellipsisChars": "省略字符",
       "ellipsisPosition": "省略位置",
@@ -4042,7 +4041,8 @@
       "start": "开头",
       "wordBoundary": "遵循单词边界（避免切断单词）",
       "reset": "重置",
-      "truncatedLabel": "截断后的文本"
+      "truncatedLabel": "截断后的文本",
+      "charCount": "{count, plural, other {<num>#</num> 字符}}"
     },
     "svg-viewer": {
       "emptyError": "请输入 SVG 代码",
@@ -4055,9 +4055,9 @@
       "reset": "重置",
       "svgPreviewLabel": "SVG 预览",
       "codeLengthLabel": "代码长度",
-      "charactersUnit": "字符",
       "fileSizeLabel": "文件大小",
-      "svgTagCase": "无效的 SVG：标签名区分大小写，请用小写书写 '<svg>'"
+      "svgTagCase": "无效的 SVG：标签名区分大小写，请用小写书写 '<svg>'",
+      "charCount": "{count, plural, other {# 字符}}"
     },
     "text-analyzer": {
       "inputLabel": "输入要分析的文本",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "类符/形符比",
       "longestWord": "最长单词",
       "shortestWord": "最短单词",
-      "charUnitSingular": "字符",
-      "charUnitPlural": "字符",
       "avgSentenceLength": "平均句子长度",
-      "wordsUnit": "单词",
       "readingTime": "阅读时间",
-      "minuteUnit": "分钟",
-      "minutesUnit": "分钟",
       "readingTimeBasis": "基于每分钟 200 个单词",
       "charFreqDist": "字符频率分布",
       "aboutMetrics": "关于这些指标",
       "lexicalDensityTermLabel": "类符/形符比：",
       "lexicalDensityTermDesc": "不重复词数除以总词数。数值越高表示词汇越丰富。文本越长该比值越低，因此请比较长度相近的文本。",
       "charFreqTermLabel": "字符频率：",
-      "charFreqTermDesc": "显示你文本中最常见的字母/数字。"
+      "charFreqTermDesc": "显示你文本中最常见的字母/数字。",
+      "charCount": "{count, plural, other {# 字符}}",
+      "wordCount": "{count, plural, other {# 单词}}",
+      "minuteCount": "{count, plural, other {# 分钟}}"
     },
     "text-comparer": {
       "originalText": "原始文本",

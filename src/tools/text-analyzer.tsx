@@ -211,7 +211,7 @@ export function TextAnalyzerTool() {
                 <div className="text-lg font-mono truncate">{stats.longestWord || "-"}</div>
                 {stats.longestWord && (
                   <div className="text-xs text-muted-foreground mt-1">
-                    {graphemeCount(stats.longestWord)} {graphemeCount(stats.longestWord) !== 1 ? t("charUnitPlural") : t("charUnitSingular")}
+                    {t("charCount", { count: graphemeCount(stats.longestWord) })}
                   </div>
                 )}
               </div>
@@ -221,7 +221,7 @@ export function TextAnalyzerTool() {
                 <div className="text-lg font-mono">{stats.shortestWord || "-"}</div>
                 {stats.shortestWord && (
                   <div className="text-xs text-muted-foreground mt-1">
-                    {graphemeCount(stats.shortestWord)} {graphemeCount(stats.shortestWord) !== 1 ? t("charUnitPlural") : t("charUnitSingular")}
+                    {t("charCount", { count: graphemeCount(stats.shortestWord) })}
                   </div>
                 )}
               </div>
@@ -229,14 +229,16 @@ export function TextAnalyzerTool() {
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("avgSentenceLength")}</div>
                 <div className="text-lg font-mono">
-                  {stats.avgSentenceLength.toFixed(1)} {t("wordsUnit")}
+                  {/* Rounded to one decimal; the message formats the number and picks the
+                      plural form for exactly what is shown (5 words, 3.5 words, 3,5 slova). */}
+                  {t("wordCount", { count: Math.round(stats.avgSentenceLength * 10) / 10 })}
                 </div>
               </div>
 
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("readingTime")}</div>
                 <div className="text-lg font-mono">
-                  {stats.readingTime} {stats.readingTime === 1 ? t("minuteUnit") : t("minutesUnit")}
+                  {t("minuteCount", { count: stats.readingTime })}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
                   {t("readingTimeBasis")}

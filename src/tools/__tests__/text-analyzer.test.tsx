@@ -1,5 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
+import type { ReactNode } from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import skMessages from '@/i18n/messages/sk.json'
 import { TextAnalyzerTool } from '../text-analyzer'
 
 describe('TextAnalyzerTool', () => {
@@ -131,5 +134,28 @@ describe('TextAnalyzerTool', () => {
     await waitFor(() => {
       expect(screen.getByText('Type-Token Ratio')).toBeInTheDocument()
     })
+  })
+
+  it('uses Slovak plural forms for counts', () => {
+    render(<TextAnalyzerTool />, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <NextIntlClientProvider locale="sk" messages={skMessages} timeZone="UTC">
+          {children}
+        </NextIntlClientProvider>
+      ),
+    })
+    const textarea = screen.getByRole('textbox')
+
+    // Longest "abcde", shortest "Ab", 3 words over 2 sentences.
+    fireEvent.change(textarea, { target: { value: 'Ab abcde. Abcd.' } })
+    expect(screen.getByText('5 znakov')).toBeInTheDocument()
+    expect(screen.getByText('2 znaky')).toBeInTheDocument()
+    expect(screen.getByText('1,5 slova')).toBeInTheDocument()
+    expect(screen.getByText('1 minúta')).toBeInTheDocument()
+
+    fireEvent.change(textarea, { target: { value: 'A abc.' } })
+    expect(screen.getByText('1 znak')).toBeInTheDocument()
+    expect(screen.getByText('3 znaky')).toBeInTheDocument()
+    expect(screen.getByText('2 slová')).toBeInTheDocument()
   })
 })

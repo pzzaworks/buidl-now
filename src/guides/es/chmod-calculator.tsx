@@ -38,7 +38,7 @@ export const guide: ToolGuide = {
           <strong>Simbólico</strong>. Cambies la que cambies, las otras dos se actualizan.
         </P>
         <P>
-          Debajo de las entradas, <strong>chmod Comando</strong> muestra el comando que debes
+          Debajo de las entradas, <strong>Comando chmod</strong> muestra el comando que debes
           ejecutar, por ejemplo <C>chmod 640 filename</C>; cópialo y sustituye <C>filename</C> por
           tu ruta. Los botones de <strong>Preajustes comunes</strong> cargan 755, 644, 777, 700,
           600 y 444, <strong>Restablecer valores predeterminados (755)</strong> vuelve a{" "}

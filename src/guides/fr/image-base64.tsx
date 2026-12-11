@@ -71,8 +71,8 @@ data:image/png;base64,iVBORw0KGgo...
           caption="Tailles originales et encodées"
           head={["Fichier", "Taille originale", "Taille encodée", "Hausse indiquée dans la remarque"]}
           rows={[
-            ["PNG 1×1", "70 Octets", "118 Octets", "69 %"],
-            ["Petite icône SVG", "110 Octets", "174 Octets", "58 %"],
+            ["PNG 1×1", "70 octets", "118 octets", "69 %"],
+            ["Petite icône SVG", "110 octets", "174 octets", "58 %"],
             ["PNG de 30 000 octets", "29.3 KB", "39.08 KB", "33 %"],
           ]}
         />

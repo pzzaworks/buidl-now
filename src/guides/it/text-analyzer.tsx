@@ -59,7 +59,7 @@ A second paragraph.`}</Pre>
             ["Rapporto type/token", "80.0%"],
             ["Parola più lunga", "paragraph (9 caratteri)"],
             ["Parola più corta", "a (1 carattere)"],
-            ["Lunghezza media delle frasi", "5.0 parole"],
+            ["Lunghezza media delle frasi", "5 parole"],
             ["Tempo di lettura", "1 minuto"],
             ["Lettere più frequenti", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -113,8 +113,8 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Parole totali 1, Parola più lunga café (4 caratteri)", "Le lettere accentate sono lettere, sia digitate precomposte sia con un accento combinante"],
             [<C key="i">Привет мир</C>, "Parole totali 2, Tempo di lettura 1 minuto", "Conta qualsiasi sistema di scrittura"],
             [<C key="i">你好世界，我是学生</C>, "Parole totali 4", "Cinese, giapponese e thailandese vengono divisi in parole anche senza spazi"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Parole totali 5, Lunghezza media delle frasi 5.0 parole", "Un punto decimale o un'abbreviazione non chiudono una frase"],
-            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Parole totali 7, Lunghezza media delle frasi 3.5 parole", "Titoli come Mr. e Dr. non chiudono una frase"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Parole totali 5, Lunghezza media delle frasi 5 parole", "Un punto decimale o un'abbreviazione non chiudono una frase"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Parole totali 7, Lunghezza media delle frasi 3,5 parole", "Titoli come Mr. e Dr. non chiudono una frase"],
             [<C key="i">😀 👍🏽</C>, "Caratteri 3, Caratteri (senza spazi) 2", "Un'emoji, anche con un tono della pelle, è un solo carattere"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Righe 3", "L'a capo finale apre una terza riga"],
           ]}

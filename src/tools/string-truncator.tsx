@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -80,6 +80,11 @@ export function truncateText(input: string, options: TruncateOptions): string {
   return startPart.join("").trimEnd() + ellipsis + endPart.join("").trimStart();
 }
 
+// Styles the number inside the translated "<num>#</num> characters" count.
+function highlightCount(chunks: ReactNode) {
+  return <span className="font-mono font-medium text-foreground">{chunks}</span>;
+}
+
 export function StringTruncatorTool() {
   const t = useTranslations("toolUI.string-truncator");
   const [input, setInput] = useState("");
@@ -125,11 +130,11 @@ export function StringTruncatorTool() {
       {input && (
         <div className="p-3 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
           <div className="text-sm text-muted-foreground">
-            {t("inputLength")} <span className="font-mono font-medium text-foreground">{graphemeCount(input)}</span> {t("charactersUnit")}
+            {t("inputLength")} {t.rich("charCount", { count: graphemeCount(input), num: highlightCount })}
             {output && (
               <>
                 {" | "}
-                {t("outputLength")} <span className="font-mono font-medium text-foreground">{graphemeCount(output)}</span> {t("charactersUnit")}
+                {t("outputLength")} {t.rich("charCount", { count: graphemeCount(output), num: highlightCount })}
               </>
             )}
           </div>

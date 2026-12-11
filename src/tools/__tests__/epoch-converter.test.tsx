@@ -95,7 +95,16 @@ describe('EpochConverterTool', () => {
     const convertButton = screen.getByRole('button', { name: 'Seconds to days, hours, minutes' })
     fireEvent.click(convertButton)
 
-    expect(screen.getByDisplayValue('1 days, 1 hours, 1 minutes, 1 seconds')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('1 day, 1 hour, 1 minute, 1 second')).toBeInTheDocument()
+  })
+
+  it('uses plural units in the time breakdown', () => {
+    render(<EpochConverterTool />)
+
+    fireEvent.change(screen.getByPlaceholderText('90061'), { target: { value: '180122' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Seconds to days, hours, minutes' }))
+
+    expect(screen.getByDisplayValue('2 days, 2 hours, 2 minutes, 2 seconds')).toBeInTheDocument()
   })
 
   it('resets fields when reset button is clicked', () => {

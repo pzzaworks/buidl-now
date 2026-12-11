@@ -2340,7 +2340,6 @@
       "numericHelp": "輸入 3 位或 4 位數字（0-7），例如 755、644、4755、1777",
       "symbolicLabel": "符號",
       "symbolicHelp": "使用 r（讀取）、w（寫入）、x（執行）、-（無）；setuid 與 setgid 用 s 或 S，黏滯位元用 t 或 T",
-      "command": "指令",
       "commonPresets": "常用預設值",
       "resetDefault": "重設為預設值",
       "permissionBreakdown": "權限明細",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "黏滯位元",
       "numericError": "模式無效：請輸入 3 位或 4 位八進位數字（0-7），例如 755 或 4755。",
-      "symbolicError": "權限無效：請輸入 9 個字元，例如 rwxr-xr-x。每個位置只能是對應的字母（r、w、x）或 -，擁有者與群組的執行位置也可以是 s 或 S，最後一個位置也可以是 t 或 T。"
+      "symbolicError": "權限無效：請輸入 9 個字元，例如 rwxr-xr-x。每個位置只能是對應的字母（r、w、x）或 -，擁有者與群組的執行位置也可以是 s 或 S，最後一個位置也可以是 t 或 T。",
+      "commandLabel": "{cmd} 指令"
     },
     "cidr-calculator": {
       "errInvalidCidr": "無效的 CIDR 記法。請使用格式：x.x.x.x/prefix",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "新的前綴",
       "splitSubnet": "切分子網路",
       "resultingSubnets": "切分後的子網路",
-      "usable": "可用",
       "resetAll": "全部重設",
       "quickReference": "快速參考",
       "note31": "* /31 用於點對點連線（RFC 3021）",
@@ -2389,7 +2388,8 @@
       "previousPage": "上一頁",
       "nextPage": "下一頁",
       "pageLabel": "頁碼",
-      "pageOf": "/ {pages, number}"
+      "pageOf": "/ {pages, number}",
+      "usableCount": "{count, plural, other {# 可用}}"
     },
     "color-converter": {
       "errorEmpty": "請輸入顏色值",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "注意：資料 URL 比原始檔案大 {percent}%。Base64 會讓任何檔案增大約 33%，因此大型圖片建議直接引用檔案。",
       "reset": "重設",
-      "bytesUnit": "位元組"
+      "byteCount": "{count, plural, other {# 位元組}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "請選擇有效的圖片檔",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "輸入要截斷的文字...",
       "inputLength": "輸入長度：",
       "outputLength": "輸出長度：",
-      "charactersUnit": "字元",
       "maxLength": "最大長度",
       "ellipsisChars": "省略符號字元",
       "ellipsisPosition": "省略符號位置",
@@ -4042,7 +4041,8 @@
       "start": "開頭",
       "wordBoundary": "遵守字詞邊界（避免切斷字詞）",
       "reset": "重設",
-      "truncatedLabel": "截斷後的文字"
+      "truncatedLabel": "截斷後的文字",
+      "charCount": "{count, plural, other {<num>#</num> 字元}}"
     },
     "svg-viewer": {
       "emptyError": "請輸入 SVG 程式碼",
@@ -4055,9 +4055,9 @@
       "reset": "重設",
       "svgPreviewLabel": "SVG 預覽",
       "codeLengthLabel": "程式碼長度",
-      "charactersUnit": "字元",
       "fileSizeLabel": "檔案大小",
-      "svgTagCase": "無效的 SVG：標籤名稱區分大小寫，請以小寫書寫 '<svg>'"
+      "svgTagCase": "無效的 SVG：標籤名稱區分大小寫，請以小寫書寫 '<svg>'",
+      "charCount": "{count, plural, other {# 字元}}"
     },
     "text-analyzer": {
       "inputLabel": "輸入要分析的文字",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "類符/形符比",
       "longestWord": "最長字詞",
       "shortestWord": "最短字詞",
-      "charUnitSingular": "字元",
-      "charUnitPlural": "字元",
       "avgSentenceLength": "平均句子長度",
-      "wordsUnit": "字詞",
       "readingTime": "閱讀時間",
-      "minuteUnit": "分鐘",
-      "minutesUnit": "分鐘",
       "readingTimeBasis": "以每分鐘 200 字計算",
       "charFreqDist": "字元頻率分布",
       "aboutMetrics": "關於這些指標",
       "lexicalDensityTermLabel": "類符/形符比：",
       "lexicalDensityTermDesc": "不重複字詞數除以總字詞數。數值越高代表詞彙越多元。文本越長此比值越低，因此請比較長度相近的文本。",
       "charFreqTermLabel": "字元頻率：",
-      "charFreqTermDesc": "顯示你文字中最常見的字母／數字。"
+      "charFreqTermDesc": "顯示你文字中最常見的字母／數字。",
+      "charCount": "{count, plural, other {# 字元}}",
+      "wordCount": "{count, plural, other {# 字詞}}",
+      "minuteCount": "{count, plural, other {# 分鐘}}"
     },
     "text-comparer": {
       "originalText": "原始文字",

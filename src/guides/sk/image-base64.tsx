@@ -69,8 +69,8 @@ data:image/png;base64,iVBORw0KGgo...
           caption="Pôvodné a zakódované veľkosti"
           head={["Súbor", "Pôvodná veľkosť", "Zakódovaná veľkosť", "Nárast v poznámke"]}
           rows={[
-            ["PNG 1×1", "70 Bajty", "118 Bajty", "69 %"],
-            ["Malá ikona SVG", "110 Bajty", "174 Bajty", "58 %"],
+            ["PNG 1×1", "70 bajtov", "118 bajtov", "69 %"],
+            ["Malá ikona SVG", "110 bajtov", "174 bajtov", "58 %"],
             ["PNG s 30 000 bajtmi", "29.3 KB", "39.08 KB", "33 %"],
           ]}
         />

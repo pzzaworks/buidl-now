@@ -2340,7 +2340,6 @@
       "numericHelp": "3자리 또는 4자리 숫자 (0-7)를 입력하세요, 예: 755, 644, 4755, 1777",
       "symbolicLabel": "심볼릭",
       "symbolicHelp": "r (읽기), w (쓰기), x (실행), - (없음)을 사용하세요. setuid와 setgid는 s 또는 S, 스티키는 t 또는 T",
-      "command": "명령어",
       "commonPresets": "일반 프리셋",
       "resetDefault": "기본값으로 초기화",
       "permissionBreakdown": "권한 분석",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "스티키",
       "numericError": "잘못된 모드입니다. 755나 4755처럼 3자리 또는 4자리 8진수 (0-7)를 입력하세요.",
-      "symbolicError": "잘못된 권한입니다. rwxr-xr-x처럼 9자를 입력하세요. 각 위치에는 해당 문자 (r, w, x) 또는 -만 쓸 수 있고, 소유자와 그룹의 실행 위치에는 s 또는 S, 마지막 위치에는 t 또는 T도 쓸 수 있습니다."
+      "symbolicError": "잘못된 권한입니다. rwxr-xr-x처럼 9자를 입력하세요. 각 위치에는 해당 문자 (r, w, x) 또는 -만 쓸 수 있고, 소유자와 그룹의 실행 위치에는 s 또는 S, 마지막 위치에는 t 또는 T도 쓸 수 있습니다.",
+      "commandLabel": "{cmd} 명령어"
     },
     "cidr-calculator": {
       "errInvalidCidr": "유효하지 않은 CIDR 표기법입니다. 형식: x.x.x.x/접두사",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "새 접두사",
       "splitSubnet": "서브넷 분할",
       "resultingSubnets": "결과 서브넷",
-      "usable": "사용 가능",
       "resetAll": "전체 초기화",
       "quickReference": "빠른 참조",
       "note31": "* /31은 지점 간 링크에 사용됩니다 (RFC 3021)",
@@ -2389,7 +2388,8 @@
       "previousPage": "이전",
       "nextPage": "다음",
       "pageLabel": "페이지",
-      "pageOf": "/ {pages, number}"
+      "pageOf": "/ {pages, number}",
+      "usableCount": "{count, plural, other {# 사용 가능}}"
     },
     "color-converter": {
       "errorEmpty": "색상 값을 입력하세요",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "참고: 데이터 URL이 원본 파일보다 {percent}% 큽니다. Base64는 모든 파일의 크기를 약 33% 늘리므로, 큰 이미지는 파일을 직접 참조하는 방식을 고려하세요.",
       "reset": "초기화",
-      "bytesUnit": "바이트"
+      "byteCount": "{count, plural, other {# 바이트}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "유효한 이미지 파일을 선택하세요",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "잘라낼 텍스트를 입력하세요...",
       "inputLength": "입력 길이:",
       "outputLength": "출력 길이:",
-      "charactersUnit": "문자",
       "maxLength": "최대 길이",
       "ellipsisChars": "생략 문자",
       "ellipsisPosition": "생략 위치",
@@ -4042,7 +4041,8 @@
       "start": "시작",
       "wordBoundary": "단어 경계 존중 (단어 자르기 방지)",
       "reset": "초기화",
-      "truncatedLabel": "잘린 텍스트"
+      "truncatedLabel": "잘린 텍스트",
+      "charCount": "{count, plural, other {<num>#</num> 문자}}"
     },
     "svg-viewer": {
       "emptyError": "SVG 코드를 입력하세요",
@@ -4055,9 +4055,9 @@
       "reset": "초기화",
       "svgPreviewLabel": "SVG 미리보기",
       "codeLengthLabel": "코드 길이",
-      "charactersUnit": "문자",
       "fileSizeLabel": "파일 크기",
-      "svgTagCase": "잘못된 SVG: 태그 이름은 대소문자를 구분하므로 '<svg>'를 소문자로 작성하세요"
+      "svgTagCase": "잘못된 SVG: 태그 이름은 대소문자를 구분하므로 '<svg>'를 소문자로 작성하세요",
+      "charCount": "{count, plural, other {# 문자}}"
     },
     "text-analyzer": {
       "inputLabel": "분석할 텍스트 입력",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "타입-토큰 비율",
       "longestWord": "가장 긴 단어",
       "shortestWord": "가장 짧은 단어",
-      "charUnitSingular": "문자",
-      "charUnitPlural": "문자",
       "avgSentenceLength": "평균 문장 길이",
-      "wordsUnit": "단어",
       "readingTime": "읽는 시간",
-      "minuteUnit": "분",
-      "minutesUnit": "분",
       "readingTimeBasis": "분당 200단어 기준",
       "charFreqDist": "문자 빈도 분포",
       "aboutMetrics": "이 지표에 대하여",
       "lexicalDensityTermLabel": "타입-토큰 비율:",
       "lexicalDensityTermDesc": "고유 단어 수를 전체 단어 수로 나눈 값입니다. 값이 높을수록 어휘가 다양합니다. 글이 길어질수록 값이 낮아지므로 길이가 비슷한 글끼리 비교하세요.",
       "charFreqTermLabel": "문자 빈도:",
-      "charFreqTermDesc": "텍스트에서 가장 흔한 글자/숫자를 보여줍니다."
+      "charFreqTermDesc": "텍스트에서 가장 흔한 글자/숫자를 보여줍니다.",
+      "charCount": "{count, plural, other {# 문자}}",
+      "wordCount": "{count, plural, other {# 단어}}",
+      "minuteCount": "{count, plural, other {# 분}}"
     },
     "text-comparer": {
       "originalText": "원본 텍스트",

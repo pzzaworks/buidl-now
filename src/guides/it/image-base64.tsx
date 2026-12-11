@@ -72,8 +72,8 @@ data:image/png;base64,iVBORw0KGgo...
           caption="Dimensioni originali e codificate"
           head={["File", "Dimensione originale", "Dimensione codificata", "Crescita indicata nella nota"]}
           rows={[
-            ["PNG 1×1", "70 Byte", "118 Byte", "69%"],
-            ["Piccola icona SVG", "110 Byte", "174 Byte", "58%"],
+            ["PNG 1×1", "70 byte", "118 byte", "69%"],
+            ["Piccola icona SVG", "110 byte", "174 byte", "58%"],
             ["PNG da 30,000 byte", "29.3 KB", "39.08 KB", "33%"],
           ]}
         />

@@ -60,7 +60,7 @@ A second paragraph.`}</Pre>
             ["Ratio type/token", "80.0%"],
             ["Mot le plus long", "paragraph (9 caractères)"],
             ["Mot le plus court", "a (1 caractère)"],
-            ["Longueur moyenne des phrases", "5.0 mots"],
+            ["Longueur moyenne des phrases", "5 mots"],
             ["Temps de lecture", "1 minute"],
             ["Lettres les plus fréquentes", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -117,8 +117,8 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Total des mots 1, Mot le plus long café (4 caractères)", "Les lettres accentuées sont des lettres, qu'elles soient saisies précomposées ou avec un accent combinant"],
             [<C key="i">Привет мир</C>, "Total des mots 2, Temps de lecture 1 minute", "Toutes les écritures comptent"],
             [<C key="i">你好世界，我是学生</C>, "Total des mots 4", "Le chinois, le japonais et le thaï sont découpés en mots sans espaces"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Total des mots 5, Longueur moyenne des phrases 5.0 mots", "Un point décimal ou une abréviation ne termine pas une phrase"],
-            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Total des mots 7, Longueur moyenne des phrases 3.5 mots", "Les titres comme Mr. et Dr. ne terminent pas une phrase"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Total des mots 5, Longueur moyenne des phrases 5 mots", "Un point décimal ou une abréviation ne termine pas une phrase"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Total des mots 7, Longueur moyenne des phrases 3,5 mots", "Les titres comme Mr. et Dr. ne terminent pas une phrase"],
             [<C key="i">😀 👍🏽</C>, "Caractères 3, Caractères (sans espaces) 2", "Un emoji, même avec une couleur de peau, est un seul caractère"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Lignes 3", "Le saut de ligne final commence une troisième ligne"],
           ]}
@@ -141,7 +141,7 @@ A second paragraph.`}</Pre>
           Le temps de lecture suppose 200 mots par minute et arrondit toujours à la minute
           supérieure, donc de 1 à 200 mots affichent <strong>1 minute</strong> et 201 mots
           affichent <strong>2 minutes</strong>. Un texte sans mot comptable affiche{" "}
-          <strong>0 minutes</strong>. Les lecteurs adultes en anglais lisent généralement les
+          <strong>0 minute</strong>. Les lecteurs adultes en anglais lisent généralement les
           textes documentaires un peu plus vite que 200 mots par minute, donc considérez ce
           chiffre comme une estimation prudente pour un article de blog ou un README, pas comme
           une mesure.

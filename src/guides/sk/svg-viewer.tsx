@@ -38,7 +38,7 @@ export const guide: ToolGuide = {
         </List>
         <P>
           <strong>Načítať ukážkové SVG</strong> vyplní malý smajlík, na ktorom si nástroj
-          vyskúšate: 351 zn., zobrazené ako 0.34 KB. <strong>Obnoviť</strong> vymaže kód a
+          vyskúšate: 351 znakov, zobrazených ako 0.34 KB. <strong>Obnoviť</strong> vymaže kód a
           nastaví veľkosť náhľadu späť na 300 na 300.
         </P>
         <P>

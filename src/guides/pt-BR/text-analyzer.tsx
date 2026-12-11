@@ -59,7 +59,7 @@ A second paragraph.`}</Pre>
             ["Razão type-token", "80.0%"],
             ["Palavra mais longa", "paragraph (9 caracteres)"],
             ["Palavra mais curta", "a (1 caractere)"],
-            ["Comprimento médio das frases", "5.0 palavras"],
+            ["Comprimento médio das frases", "5 palavras"],
             ["Tempo de leitura", "1 minuto"],
             ["Letras mais frequentes", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -114,8 +114,8 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Total de palavras 1, Palavra mais longa café (4 caracteres)", "Letras acentuadas são letras, digitadas pré-compostas ou com acento combinante"],
             [<C key="i">Привет мир</C>, "Total de palavras 2, Tempo de leitura 1 minuto", "Qualquer sistema de escrita conta"],
             [<C key="i">你好世界，我是学生</C>, "Total de palavras 4", "Chinês, japonês e tailandês são divididos em palavras sem espaços"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Total de palavras 5, Comprimento médio das frases 5.0 palavras", "Um ponto decimal ou uma abreviação não encerra uma frase"],
-            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Total de palavras 7, Comprimento médio das frases 3.5 palavras", "Títulos como Mr. e Dr. não encerram uma frase"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Total de palavras 5, Comprimento médio das frases 5 palavras", "Um ponto decimal ou uma abreviação não encerra uma frase"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Total de palavras 7, Comprimento médio das frases 3,5 palavras", "Títulos como Mr. e Dr. não encerram uma frase"],
             [<C key="i">😀 👍🏽</C>, "Caracteres 3, Caracteres (sem espaços) 2", "Um emoji, mesmo com tom de pele, é um caractere"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Linhas 3", "A quebra de linha no final inicia uma terceira linha"],
           ]}

@@ -27,14 +27,14 @@ describe('image to base64 guide examples', () => {
     expect(bytes.length).toBe(70)
     const result = await load(new File([bytes], 'dot.png', { type: 'image/png' }))
     expect(result.dataUrl).toBe(`data:image/png;base64,${PNG_1X1}`)
-    expect(result.sizes).toEqual(['70 Bytes', '118 Bytes'])
+    expect(result.sizes).toEqual(['70 bytes', '118 bytes'])
     expect(result.note).toBe('Note: the data URL is 69% larger than the original file. Base64 adds about 33% to any file, so consider direct file references for large images.')
   })
 
   it('base64-encodes SVG too', async () => {
     const result = await load(new File([SVG], 'mark.svg', { type: 'image/svg+xml' }))
     expect(result.dataUrl.startsWith('data:image/svg+xml;base64,PHN2ZyB4bWxucz0i')).toBe(true)
-    expect(result.sizes).toEqual(['110 Bytes', '174 Bytes'])
+    expect(result.sizes).toEqual(['110 bytes', '174 bytes'])
     expect(result.note).toBe('Note: the data URL is 58% larger than the original file. Base64 adds about 33% to any file, so consider direct file references for large images.')
   })
 

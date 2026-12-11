@@ -2340,7 +2340,6 @@
       "numericHelp": "3 veya 4 basamak girin (0-7), örn. 755, 644, 4755, 1777",
       "symbolicLabel": "Sembolik",
       "symbolicHelp": "r (okuma), w (yazma), x (çalıştırma), - (yok) kullanın; setuid ve setgid için s veya S, sticky için t veya T",
-      "command": "Komut",
       "commonPresets": "Yaygın hazır ayarlar",
       "resetDefault": "Varsayılana sıfırla",
       "permissionBreakdown": "İzin dağılımı",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "Sticky",
       "numericError": "Geçersiz mod: 755 veya 4755 gibi 3 ya da 4 sekizlik basamak (0-7) girin.",
-      "symbolicError": "Geçersiz izinler: rwxr-xr-x gibi 9 karakter girin. Her konum yalnızca kendi harfini (r, w, x) veya - kabul eder; sahip ve grup çalıştırma konumları ayrıca s veya S, son konum ise t veya T kabul eder."
+      "symbolicError": "Geçersiz izinler: rwxr-xr-x gibi 9 karakter girin. Her konum yalnızca kendi harfini (r, w, x) veya - kabul eder; sahip ve grup çalıştırma konumları ayrıca s veya S, son konum ise t veya T kabul eder.",
+      "commandLabel": "{cmd} komutu"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Geçersiz CIDR gösterimi. Şu formatı kullanın: x.x.x.x/önek",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "Yeni önek",
       "splitSubnet": "Alt ağı böl",
       "resultingSubnets": "Ortaya çıkan alt ağlar",
-      "usable": "kullanılabilir",
       "resetAll": "Tümünü sıfırla",
       "quickReference": "Hızlı referans",
       "note31": "* /31 noktadan noktaya bağlantılar için kullanılır (RFC 3021)",
@@ -2389,7 +2388,8 @@
       "previousPage": "Önceki",
       "nextPage": "Sonraki",
       "pageLabel": "Sayfa",
-      "pageOf": "/ {pages, number}"
+      "pageOf": "/ {pages, number}",
+      "usableCount": "{count, plural, one {# kullanılabilir} other {# kullanılabilir}}"
     },
     "color-converter": {
       "errorEmpty": "Lütfen bir renk değeri girin",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "Base64 data URL",
       "sizeWarning": "Not: data URL, orijinal dosyadan %{percent} daha büyük. Base64 her dosyaya yaklaşık %33 ekler, bu yüzden büyük görsellerde dosyaya doğrudan bağlantı vermeyi düşünün.",
       "reset": "Sıfırla",
-      "bytesUnit": "Bayt"
+      "byteCount": "{count, plural, one {# bayt} other {# bayt}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "Lütfen geçerli bir görsel dosyası seçin",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "Kısaltılacak metni girin...",
       "inputLength": "Girdi uzunluğu:",
       "outputLength": "Çıktı uzunluğu:",
-      "charactersUnit": "karakter",
       "maxLength": "Maksimum uzunluk",
       "ellipsisChars": "Üç Nokta Karakter(ler)i",
       "ellipsisPosition": "Üç nokta konumu",
@@ -4042,7 +4041,8 @@
       "start": "Başlangıç",
       "wordBoundary": "Kelime sınırlarına uy (kelimeleri kesmekten kaçın)",
       "reset": "Sıfırla",
-      "truncatedLabel": "Kısaltılmış metin"
+      "truncatedLabel": "Kısaltılmış metin",
+      "charCount": "{count, plural, one {<num>#</num> karakter} other {<num>#</num> karakter}}"
     },
     "svg-viewer": {
       "emptyError": "Lütfen SVG kodu girin",
@@ -4055,9 +4055,9 @@
       "reset": "Sıfırla",
       "svgPreviewLabel": "SVG önizlemesi",
       "codeLengthLabel": "Kod uzunluğu",
-      "charactersUnit": "karakter",
       "fileSizeLabel": "Dosya boyutu",
-      "svgTagCase": "Geçersiz SVG: etiket adları büyük/küçük harfe duyarlıdır, bu yüzden '<svg>' etiketini küçük harfle yazın"
+      "svgTagCase": "Geçersiz SVG: etiket adları büyük/küçük harfe duyarlıdır, bu yüzden '<svg>' etiketini küçük harfle yazın",
+      "charCount": "{count, plural, one {# karakter} other {# karakter}}"
     },
     "text-analyzer": {
       "inputLabel": "Analiz edilecek metni girin",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "Tür-belirteç oranı",
       "longestWord": "En uzun kelime",
       "shortestWord": "En kısa kelime",
-      "charUnitSingular": "karakter",
-      "charUnitPlural": "karakter",
       "avgSentenceLength": "Ortalama cümle uzunluğu",
-      "wordsUnit": "kelime",
       "readingTime": "Okuma süresi",
-      "minuteUnit": "dakika",
-      "minutesUnit": "dakika",
       "readingTimeBasis": "200 kelime/dk temel alınarak",
       "charFreqDist": "Karakter frekans dağılımı",
       "aboutMetrics": "Bu metrikler hakkında",
       "lexicalDensityTermLabel": "Tür-belirteç oranı:",
       "lexicalDensityTermDesc": "Benzersiz kelime sayısının toplam kelime sayısına bölümü. Daha yüksek değerler daha çeşitli bir kelime dağarcığı demektir. Metin uzadıkça oran düşer, bu yüzden benzer uzunluktaki metinleri karşılaştırın.",
       "charFreqTermLabel": "Karakter frekansı:",
-      "charFreqTermDesc": "Metninizdeki en yaygın harfleri/sayıları gösterir."
+      "charFreqTermDesc": "Metninizdeki en yaygın harfleri/sayıları gösterir.",
+      "charCount": "{count, plural, one {# karakter} other {# karakter}}",
+      "wordCount": "{count, plural, one {# kelime} other {# kelime}}",
+      "minuteCount": "{count, plural, one {# dakika} other {# dakika}}"
     },
     "text-comparer": {
       "originalText": "Orijinal metin",

@@ -22,11 +22,12 @@ export function ImageBase64Tool() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const formatBytes = (bytes: number): string => {
-    if (bytes === 0) return `0 ${t("bytesUnit")}`;
     const k = 1024;
-    const sizes = [t("bytesUnit"), "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
+    // Sizes under 1 KB are a plain byte count, which needs the locale's plural form.
+    if (bytes < k) return t("byteCount", { count: bytes });
+    const sizes = ["KB", "MB", "GB"];
+    const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length);
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i - 1];
   };
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {

@@ -2340,7 +2340,6 @@
       "numericHelp": "Enter 3 or 4 digits (0-7), e.g., 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolic",
       "symbolicHelp": "Use r (read), w (write), x (execute), - (none); s or S for setuid and setgid, t or T for sticky",
-      "command": "Command",
       "commonPresets": "Common Presets",
       "resetDefault": "Reset to Default",
       "permissionBreakdown": "Permission Breakdown",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "Sticky",
       "numericError": "Invalid mode: enter 3 or 4 octal digits (0-7), such as 755 or 4755.",
-      "symbolicError": "Invalid permissions: enter 9 characters such as rwxr-xr-x. Each position takes only its own letter (r, w, x) or -, the owner and group execute positions also take s or S, and the last position t or T."
+      "symbolicError": "Invalid permissions: enter 9 characters such as rwxr-xr-x. Each position takes only its own letter (r, w, x) or -, the owner and group execute positions also take s or S, and the last position t or T.",
+      "commandLabel": "{cmd} Command"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Invalid CIDR notation. Use format: x.x.x.x/prefix",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "New Prefix",
       "splitSubnet": "Split Subnet",
       "resultingSubnets": "Resulting Subnets",
-      "usable": "usable",
       "resetAll": "Reset All",
       "quickReference": "Quick Reference",
       "note31": "* /31 is used for point-to-point links (RFC 3021)",
@@ -2389,7 +2388,8 @@
       "previousPage": "Previous",
       "nextPage": "Next",
       "pageLabel": "Page",
-      "pageOf": "of {pages, number}"
+      "pageOf": "of {pages, number}",
+      "usableCount": "{count, plural, one {# usable} other {# usable}}"
     },
     "color-converter": {
       "errorEmpty": "Please enter a color value",
@@ -2825,7 +2825,7 @@
     },
     "epoch-converter": {
       "invalid": "Invalid",
-      "timeBreakdownFormat": "{days} days, {hours} hours, {minutes} minutes, {seconds} seconds",
+      "timeBreakdownFormat": "{days, plural, one {# day} other {# days}}, {hours, plural, one {# hour} other {# hours}}, {minutes, plural, one {# minute} other {# minutes}}, {seconds, plural, one {# second} other {# seconds}}",
       "currentEpochLabel": "The current Unix epoch time is",
       "basicConversionTitle": "Convert epoch to human-readable date and vice versa",
       "unixTimestampLabel": "Unix Timestamp",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "Base64 Data URL",
       "sizeWarning": "Note: the data URL is {percent}% larger than the original file. Base64 adds about 33% to any file, so consider direct file references for large images.",
       "reset": "Reset",
-      "bytesUnit": "Bytes"
+      "byteCount": "{count, plural, one {# byte} other {# bytes}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "Please select a valid image file",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "Enter text to truncate...",
       "inputLength": "Input length:",
       "outputLength": "Output length:",
-      "charactersUnit": "characters",
       "maxLength": "Max Length",
       "ellipsisChars": "Ellipsis Character(s)",
       "ellipsisPosition": "Ellipsis Position",
@@ -4042,7 +4041,8 @@
       "start": "Start",
       "wordBoundary": "Respect word boundaries (avoid cutting words)",
       "reset": "Reset",
-      "truncatedLabel": "Truncated Text"
+      "truncatedLabel": "Truncated Text",
+      "charCount": "{count, plural, one {<num>#</num> character} other {<num>#</num> characters}}"
     },
     "svg-viewer": {
       "emptyError": "Please enter SVG code",
@@ -4055,9 +4055,9 @@
       "reset": "Reset",
       "svgPreviewLabel": "SVG Preview",
       "codeLengthLabel": "Code Length",
-      "charactersUnit": "characters",
       "fileSizeLabel": "File Size",
-      "svgTagCase": "Invalid SVG: tag names are case-sensitive, so write '<svg>' in lowercase"
+      "svgTagCase": "Invalid SVG: tag names are case-sensitive, so write '<svg>' in lowercase",
+      "charCount": "{count, plural, one {# character} other {# characters}}"
     },
     "text-analyzer": {
       "inputLabel": "Enter Text to Analyze",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "Type-Token Ratio",
       "longestWord": "Longest Word",
       "shortestWord": "Shortest Word",
-      "charUnitSingular": "character",
-      "charUnitPlural": "characters",
       "avgSentenceLength": "Average Sentence Length",
-      "wordsUnit": "words",
       "readingTime": "Reading Time",
-      "minuteUnit": "minute",
-      "minutesUnit": "minutes",
       "readingTimeBasis": "Based on 200 words/min",
       "charFreqDist": "Character Frequency Distribution",
       "aboutMetrics": "About These Metrics",
       "lexicalDensityTermLabel": "Type-Token Ratio:",
       "lexicalDensityTermDesc": "Unique words divided by total words. Higher values mean more varied vocabulary. The ratio drops as a text gets longer, so compare texts of similar length.",
       "charFreqTermLabel": "Character Frequency:",
-      "charFreqTermDesc": "Shows the most common letters/numbers in your text."
+      "charFreqTermDesc": "Shows the most common letters/numbers in your text.",
+      "charCount": "{count, plural, one {# character} other {# characters}}",
+      "wordCount": "{count, plural, one {# word} other {# words}}",
+      "minuteCount": "{count, plural, one {# minute} other {# minutes}}"
     },
     "text-comparer": {
       "originalText": "Original Text",

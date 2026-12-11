@@ -39,7 +39,7 @@ export const guide: ToolGuide = {
           acompanham.
         </P>
         <P>
-          Abaixo dos campos, <strong>chmod Comando</strong> mostra o comando a executar, por
+          Abaixo dos campos, <strong>Comando chmod</strong> mostra o comando a executar, por
           exemplo <C>chmod 640 filename</C>; copie-o e troque <C>filename</C> pelo seu caminho. Os
           botões de <strong>Predefinições comuns</strong> carregam 755, 644, 777, 700, 600 e 444,{" "}
           <strong>Restaurar padrão (755)</strong> volta para <C>rwxr-xr-x</C>, e a tabela{" "}

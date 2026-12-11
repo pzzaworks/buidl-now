@@ -2340,7 +2340,6 @@
       "numericHelp": "Zadajte 3 alebo 4 číslice (0-7), napr. 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolické",
       "symbolicHelp": "Použite r (čítanie), w (zápis), x (spustenie), - (žiadne); s alebo S pre setuid a setgid, t alebo T pre sticky",
-      "command": "Príkaz",
       "commonPresets": "Bežné predvoľby",
       "resetDefault": "Obnoviť na predvolené",
       "permissionBreakdown": "Rozpis oprávnení",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "Sticky",
       "numericError": "Neplatný režim: zadajte 3 alebo 4 osmičkové číslice (0-7), napríklad 755 alebo 4755.",
-      "symbolicError": "Neplatné oprávnenia: zadajte 9 znakov, napríklad rwxr-xr-x. Každá pozícia prijíma len svoje písmeno (r, w, x) alebo -, pozície spustenia pre vlastníka a skupinu aj s alebo S a posledná pozícia t alebo T."
+      "symbolicError": "Neplatné oprávnenia: zadajte 9 znakov, napríklad rwxr-xr-x. Každá pozícia prijíma len svoje písmeno (r, w, x) alebo -, pozície spustenia pre vlastníka a skupinu aj s alebo S a posledná pozícia t alebo T.",
+      "commandLabel": "Príkaz {cmd}"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Neplatná CIDR notácia. Použite formát: x.x.x.x/prefix",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "Nový prefix",
       "splitSubnet": "Rozdeliť podsieť",
       "resultingSubnets": "Výsledné podsiete",
-      "usable": "použiteľných",
       "resetAll": "Obnoviť všetko",
       "quickReference": "Rýchla referencia",
       "note31": "* /31 sa používa pre spojenia bod-bod (RFC 3021)",
@@ -2389,7 +2388,8 @@
       "previousPage": "Predchádzajúca",
       "nextPage": "Ďalšia",
       "pageLabel": "Strana",
-      "pageOf": "z {pages, number}"
+      "pageOf": "z {pages, number}",
+      "usableCount": "{count, plural, one {# použiteľný} few {# použiteľní} many {# použiteľného} other {# použiteľných}}"
     },
     "color-converter": {
       "errorEmpty": "Zadajte hodnotu farby",
@@ -2825,7 +2825,7 @@
     },
     "epoch-converter": {
       "invalid": "Neplatné",
-      "timeBreakdownFormat": "{days, plural, one {# deň} few {# dni} other {# dní}}, {hours, plural, one {# hodina} few {# hodiny} other {# hodín}}, {minutes, plural, one {# minúta} few {# minúty} other {# minút}}, {seconds, plural, one {# sekunda} few {# sekundy} other {# sekúnd}}",
+      "timeBreakdownFormat": "{days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}, {hours, plural, one {# hodina} few {# hodiny} many {# hodiny} other {# hodín}}, {minutes, plural, one {# minúta} few {# minúty} many {# minúty} other {# minút}}, {seconds, plural, one {# sekunda} few {# sekundy} many {# sekundy} other {# sekúnd}}",
       "currentEpochLabel": "Aktuálny Unix epoch čas je",
       "basicConversionTitle": "Konvertovať epoch na ľudsky čitateľný dátum a naopak",
       "unixTimestampLabel": "Unix časová značka",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "Base64 data URL",
       "sizeWarning": "Poznámka: dátová URL je o {percent} % väčšia ako pôvodný súbor. Base64 zväčší každý súbor približne o 33 %, preto pri veľkých obrázkoch zvážte priamy odkaz na súbor.",
       "reset": "Obnoviť",
-      "bytesUnit": "B"
+      "byteCount": "{count, plural, one {# bajt} few {# bajty} many {# bajtu} other {# bajtov}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "Vyberte platný obrázkový súbor",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "Zadajte text na skrátenie...",
       "inputLength": "Dĺžka vstupu:",
       "outputLength": "Dĺžka výstupu:",
-      "charactersUnit": "zn.",
       "maxLength": "Maximálna dĺžka",
       "ellipsisChars": "Znak(y) výpustky",
       "ellipsisPosition": "Pozícia výpustky",
@@ -4042,7 +4041,8 @@
       "start": "Začiatok",
       "wordBoundary": "Rešpektovať hranice slov (vyhnúť sa rezaniu slov)",
       "reset": "Obnoviť",
-      "truncatedLabel": "Skrátený text"
+      "truncatedLabel": "Skrátený text",
+      "charCount": "{count, plural, one {<num>#</num> znak} few {<num>#</num> znaky} many {<num>#</num> znaku} other {<num>#</num> znakov}}"
     },
     "svg-viewer": {
       "emptyError": "Zadajte SVG kód",
@@ -4055,9 +4055,9 @@
       "reset": "Obnoviť",
       "svgPreviewLabel": "Náhľad SVG",
       "codeLengthLabel": "Dĺžka kódu",
-      "charactersUnit": "zn.",
       "fileSizeLabel": "Veľkosť súboru",
-      "svgTagCase": "Neplatné SVG: v názvoch značiek sa rozlišujú veľké a malé písmená, preto napíšte '<svg>' malými písmenami"
+      "svgTagCase": "Neplatné SVG: v názvoch značiek sa rozlišujú veľké a malé písmená, preto napíšte '<svg>' malými písmenami",
+      "charCount": "{count, plural, one {# znak} few {# znaky} many {# znaku} other {# znakov}}"
     },
     "text-analyzer": {
       "inputLabel": "Zadajte text na analýzu",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "Pomer typov a tokenov",
       "longestWord": "Najdlhšie slovo",
       "shortestWord": "Najkratšie slovo",
-      "charUnitSingular": "znak",
-      "charUnitPlural": "zn.",
       "avgSentenceLength": "Priemerná dĺžka vety",
-      "wordsUnit": "slova",
       "readingTime": "Čas čítania",
-      "minuteUnit": "minúta",
-      "minutesUnit": "min",
       "readingTimeBasis": "Na základe 200 slov/min",
       "charFreqDist": "Distribúcia frekvencie znakov",
       "aboutMetrics": "O týchto metrikách",
       "lexicalDensityTermLabel": "Pomer typov a tokenov:",
       "lexicalDensityTermDesc": "Počet jedinečných slov vydelený celkovým počtom slov. Vyššie hodnoty znamenajú pestrejšiu slovnú zásobu. S dĺžkou textu pomer klesá, preto porovnávajte texty podobnej dĺžky.",
       "charFreqTermLabel": "Frekvencia znakov:",
-      "charFreqTermDesc": "Zobrazuje najčastejšie písmená/čísla vo vašom texte."
+      "charFreqTermDesc": "Zobrazuje najčastejšie písmená/čísla vo vašom texte.",
+      "charCount": "{count, plural, one {# znak} few {# znaky} many {# znaku} other {# znakov}}",
+      "wordCount": "{count, plural, one {# slovo} few {# slová} many {# slova} other {# slov}}",
+      "minuteCount": "{count, plural, one {# minúta} few {# minúty} many {# minúty} other {# minút}}"
     },
     "text-comparer": {
       "originalText": "Pôvodný text",

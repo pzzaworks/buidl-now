@@ -2340,7 +2340,6 @@
       "numericHelp": "Saisissez 3 ou 4 chiffres (0-7), par ex. 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolique",
       "symbolicHelp": "Utilisez r (lecture), w (écriture), x (exécution), - (aucun) ; s ou S pour setuid et setgid, t ou T pour sticky",
-      "command": "Commande",
       "commonPresets": "Préréglages courants",
       "resetDefault": "Réinitialiser par défaut",
       "permissionBreakdown": "Détail des permissions",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "Sticky",
       "numericError": "Mode invalide : saisissez 3 ou 4 chiffres octaux (0-7), comme 755 ou 4755.",
-      "symbolicError": "Permissions invalides : saisissez 9 caractères comme rwxr-xr-x. Chaque position n’accepte que sa propre lettre (r, w, x) ou -, les positions d’exécution du propriétaire et du groupe acceptent aussi s ou S, et la dernière t ou T."
+      "symbolicError": "Permissions invalides : saisissez 9 caractères comme rwxr-xr-x. Chaque position n’accepte que sa propre lettre (r, w, x) ou -, les positions d’exécution du propriétaire et du groupe acceptent aussi s ou S, et la dernière t ou T.",
+      "commandLabel": "Commande {cmd}"
     },
     "cidr-calculator": {
       "errInvalidCidr": "Notation CIDR invalide. Utilisez le format : x.x.x.x/prefix",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "Nouveau préfixe",
       "splitSubnet": "Diviser le sous-réseau",
       "resultingSubnets": "Sous-réseaux résultants",
-      "usable": "utilisable",
       "resetAll": "Tout réinitialiser",
       "quickReference": "Référence rapide",
       "note31": "* /31 est utilisé pour les liaisons point à point (RFC 3021)",
@@ -2389,7 +2388,8 @@
       "previousPage": "Précédent",
       "nextPage": "Suivant",
       "pageLabel": "Page",
-      "pageOf": "sur {pages, number}"
+      "pageOf": "sur {pages, number}",
+      "usableCount": "{count, plural, one {# utilisable} many {# utilisables} other {# utilisables}}"
     },
     "color-converter": {
       "errorEmpty": "Veuillez saisir une valeur de couleur",
@@ -2825,7 +2825,7 @@
     },
     "epoch-converter": {
       "invalid": "Invalide",
-      "timeBreakdownFormat": "{days} jours, {hours} heures, {minutes} minutes, {seconds} secondes",
+      "timeBreakdownFormat": "{days, plural, one {# jour} many {# de jours} other {# jours}}, {hours, plural, one {# heure} many {# d’heures} other {# heures}}, {minutes, plural, one {# minute} many {# de minutes} other {# minutes}}, {seconds, plural, one {# seconde} many {# de secondes} other {# secondes}}",
       "currentEpochLabel": "L'heure epoch Unix actuelle est",
       "basicConversionTitle": "Convertir un epoch en date lisible et vice versa",
       "unixTimestampLabel": "Timestamp Unix",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "URL de données Base64",
       "sizeWarning": "Remarque : l’URL de données est {percent} % plus lourde que le fichier d’origine. Base64 ajoute environ 33 % à tout fichier ; pour les grandes images, préférez un lien direct vers le fichier.",
       "reset": "Réinitialiser",
-      "bytesUnit": "Octets"
+      "byteCount": "{count, plural, one {# octet} many {# d’octets} other {# octets}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "Veuillez sélectionner un fichier image valide",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "Saisissez le texte à tronquer...",
       "inputLength": "Longueur d'entrée :",
       "outputLength": "Longueur de sortie :",
-      "charactersUnit": "caractères",
       "maxLength": "Longueur maximale",
       "ellipsisChars": "Caractère(s) de troncature",
       "ellipsisPosition": "Position de la troncature",
@@ -4042,7 +4041,8 @@
       "start": "Début",
       "wordBoundary": "Respecter les limites de mots (éviter de couper les mots)",
       "reset": "Réinitialiser",
-      "truncatedLabel": "Texte tronqué"
+      "truncatedLabel": "Texte tronqué",
+      "charCount": "{count, plural, one {<num>#</num> caractère} many {<num>#</num> de caractères} other {<num>#</num> caractères}}"
     },
     "svg-viewer": {
       "emptyError": "Veuillez saisir du code SVG",
@@ -4055,9 +4055,9 @@
       "reset": "Réinitialiser",
       "svgPreviewLabel": "Aperçu SVG",
       "codeLengthLabel": "Longueur du code",
-      "charactersUnit": "caractères",
       "fileSizeLabel": "Taille du fichier",
-      "svgTagCase": "SVG invalide : les noms de balise sont sensibles à la casse, écrivez donc '<svg>' en minuscules"
+      "svgTagCase": "SVG invalide : les noms de balise sont sensibles à la casse, écrivez donc '<svg>' en minuscules",
+      "charCount": "{count, plural, one {# caractère} many {# de caractères} other {# caractères}}"
     },
     "text-analyzer": {
       "inputLabel": "Saisissez le texte à analyser",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "Ratio type/token",
       "longestWord": "Mot le plus long",
       "shortestWord": "Mot le plus court",
-      "charUnitSingular": "caractère",
-      "charUnitPlural": "caractères",
       "avgSentenceLength": "Longueur moyenne des phrases",
-      "wordsUnit": "mots",
       "readingTime": "Temps de lecture",
-      "minuteUnit": "minute",
-      "minutesUnit": "minutes",
       "readingTimeBasis": "Basé sur 200 mots/min",
       "charFreqDist": "Distribution de fréquence des caractères",
       "aboutMetrics": "À propos de ces métriques",
       "lexicalDensityTermLabel": "Ratio type/token :",
       "lexicalDensityTermDesc": "Nombre de mots uniques divisé par le nombre total de mots. Une valeur plus élevée indique un vocabulaire plus varié. Le ratio baisse quand le texte s'allonge : comparez des textes de longueur similaire.",
       "charFreqTermLabel": "Fréquence des caractères :",
-      "charFreqTermDesc": "Affiche les lettres/chiffres les plus courants dans votre texte."
+      "charFreqTermDesc": "Affiche les lettres/chiffres les plus courants dans votre texte.",
+      "charCount": "{count, plural, one {# caractère} many {# de caractères} other {# caractères}}",
+      "wordCount": "{count, plural, one {# mot} many {# de mots} other {# mots}}",
+      "minuteCount": "{count, plural, one {# minute} many {# de minutes} other {# minutes}}"
     },
     "text-comparer": {
       "originalText": "Texte original",

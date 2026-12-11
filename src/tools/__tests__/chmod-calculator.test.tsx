@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
+import type { ReactNode } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import deMessages from '@/i18n/messages/de.json'
+import jaMessages from '@/i18n/messages/ja.json'
+import viMessages from '@/i18n/messages/vi.json'
 import { ChmodCalculatorTool } from '../chmod-calculator'
 
 describe('ChmodCalculatorTool', () => {
@@ -142,5 +147,20 @@ describe('ChmodCalculatorTool', () => {
 
     const commandInput = screen.getByDisplayValue('chmod 644 filename')
     expect(commandInput).toBeInTheDocument()
+  })
+
+  it.each([
+    ['vi', viMessages, 'Lệnh chmod'],
+    ['de', deMessages, 'chmod-Befehl'],
+    ['ja', jaMessages, 'chmod コマンド'],
+  ])('places the command name in %s word order', (locale, messages, label) => {
+    render(<ChmodCalculatorTool />, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+          {children}
+        </NextIntlClientProvider>
+      ),
+    })
+    expect(screen.getByText(label)).toBeInTheDocument()
   })
 })

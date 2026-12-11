@@ -38,7 +38,7 @@ export const guide: ToolGuide = {
           <strong>Symbolisch</strong>. Welche du auch änderst, die anderen beiden ziehen nach.
         </P>
         <P>
-          Unter den Eingaben zeigt <strong>chmod Befehl</strong> den auszuführenden Befehl, zum
+          Unter den Eingaben zeigt <strong>chmod-Befehl</strong> den auszuführenden Befehl, zum
           Beispiel <C>chmod 640 filename</C>; kopiere ihn und ersetze <C>filename</C> durch
           deinen Pfad. Die Buttons unter <strong>Gängige Presets</strong> laden 755, 644, 777,
           700, 600 und 444, <strong>Auf Standard zurücksetzen (755)</strong> kehrt zu{" "}

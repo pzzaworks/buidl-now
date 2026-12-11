@@ -378,7 +378,7 @@ export function CidrCalculatorTool() {
                   <div key={cidr.cidr} className="font-mono text-xs p-2 bg-[var(--color-gray-50)] rounded">
                     <div className="font-semibold">{cidr.cidr}</div>
                     <div className="text-muted-foreground">
-                      {cidr.startIp} - {cidr.endIp} ({cidr.usableHosts.toLocaleString(locale)} {t("usable")})
+                      {cidr.startIp} - {cidr.endIp} ({t("usableCount", { count: cidr.usableHosts })})
                     </div>
                   </div>
                 ))}

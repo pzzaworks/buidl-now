@@ -72,8 +72,8 @@ data:image/png;base64,iVBORw0KGgo...
           caption="Orijinal ve kodlanmış boyutlar"
           head={["Dosya", "Orijinal boyut", "Kodlanmış boyut", "Nottaki büyüme"]}
           rows={[
-            ["1×1 PNG", "70 Bayt", "118 Bayt", "%69"],
-            ["Küçük SVG simgesi", "110 Bayt", "174 Bayt", "%58"],
+            ["1×1 PNG", "70 bayt", "118 bayt", "%69"],
+            ["Küçük SVG simgesi", "110 bayt", "174 bayt", "%58"],
             ["30.000 baytlık PNG", "29.3 KB", "39.08 KB", "%33"],
           ]}
         />

@@ -2340,7 +2340,6 @@
       "numericHelp": "3 桁または 4 桁 (0-7) を入力してください。例: 755, 644, 4755, 1777",
       "symbolicLabel": "シンボリック",
       "symbolicHelp": "r (読み取り)、w (書き込み)、x (実行)、- (なし) を使用します。setuid と setgid は s または S、スティッキーは t または T",
-      "command": "コマンド",
       "commonPresets": "よく使うプリセット",
       "resetDefault": "デフォルトに戻す",
       "permissionBreakdown": "パーミッションの内訳",
@@ -2355,7 +2354,8 @@
       "setgid": "Setgid",
       "sticky": "スティッキー",
       "numericError": "無効なモードです。755 や 4755 のように 3 桁または 4 桁の 8 進数 (0-7) を入力してください。",
-      "symbolicError": "無効なパーミッションです。rwxr-xr-x のように 9 文字で入力してください。各位置には決まった文字 (r, w, x) か - だけを使えます。所有者とグループの実行位置には s または S、最後の位置には t または T も使えます。"
+      "symbolicError": "無効なパーミッションです。rwxr-xr-x のように 9 文字で入力してください。各位置には決まった文字 (r, w, x) か - だけを使えます。所有者とグループの実行位置には s または S、最後の位置には t または T も使えます。",
+      "commandLabel": "{cmd} コマンド"
     },
     "cidr-calculator": {
       "errInvalidCidr": "無効な CIDR 表記です。形式: x.x.x.x/prefix",
@@ -2378,7 +2378,6 @@
       "newPrefixLabel": "新しいプレフィックス",
       "splitSubnet": "サブネットを分割",
       "resultingSubnets": "分割後のサブネット",
-      "usable": "使用可能",
       "resetAll": "すべてリセット",
       "quickReference": "クイックリファレンス",
       "note31": "* /31 はポイントツーポイントリンクに使用されます (RFC 3021)",
@@ -2389,7 +2388,8 @@
       "previousPage": "前へ",
       "nextPage": "次へ",
       "pageLabel": "ページ",
-      "pageOf": "/ {pages, number}"
+      "pageOf": "/ {pages, number}",
+      "usableCount": "{count, plural, other {# 使用可能}}"
     },
     "color-converter": {
       "errorEmpty": "色の値を入力してください",
@@ -3217,7 +3217,7 @@
       "base64DataUrl": "Base64 データ URL",
       "sizeWarning": "注: データ URL は元のファイルより {percent}% 大きくなっています。Base64 はどのファイルでも約 33% サイズが増えるため、大きな画像はファイルを直接参照することを検討してください。",
       "reset": "リセット",
-      "bytesUnit": "バイト"
+      "byteCount": "{count, plural, other {# バイト}}"
     },
     "image-color-picker": {
       "errorInvalidFile": "有効な画像ファイルを選択してください",
@@ -4033,7 +4033,6 @@
       "inputPlaceholder": "切り詰めるテキストを入力してください...",
       "inputLength": "入力の長さ:",
       "outputLength": "出力の長さ:",
-      "charactersUnit": "文字",
       "maxLength": "最大長",
       "ellipsisChars": "省略記号",
       "ellipsisPosition": "省略記号の位置",
@@ -4042,7 +4041,8 @@
       "start": "先頭",
       "wordBoundary": "単語の境界を尊重する（単語の途中で切らない）",
       "reset": "リセット",
-      "truncatedLabel": "切り詰められたテキスト"
+      "truncatedLabel": "切り詰められたテキスト",
+      "charCount": "{count, plural, other {<num>#</num> 文字}}"
     },
     "svg-viewer": {
       "emptyError": "SVG コードを入力してください",
@@ -4055,9 +4055,9 @@
       "reset": "リセット",
       "svgPreviewLabel": "SVG プレビュー",
       "codeLengthLabel": "コードの長さ",
-      "charactersUnit": "文字",
       "fileSizeLabel": "ファイルサイズ",
-      "svgTagCase": "無効な SVG: タグ名は大文字と小文字が区別されるため、'<svg>' は小文字で書いてください"
+      "svgTagCase": "無効な SVG: タグ名は大文字と小文字が区別されるため、'<svg>' は小文字で書いてください",
+      "charCount": "{count, plural, other {# 文字}}"
     },
     "text-analyzer": {
       "inputLabel": "分析するテキストを入力",
@@ -4074,20 +4074,18 @@
       "lexicalDensity": "タイプ・トークン比",
       "longestWord": "最長の単語",
       "shortestWord": "最短の単語",
-      "charUnitSingular": "文字",
-      "charUnitPlural": "文字",
       "avgSentenceLength": "平均文長",
-      "wordsUnit": "単語",
       "readingTime": "読了時間",
-      "minuteUnit": "分",
-      "minutesUnit": "分",
       "readingTimeBasis": "200 単語／分を基準",
       "charFreqDist": "文字頻度分布",
       "aboutMetrics": "これらの指標について",
       "lexicalDensityTermLabel": "タイプ・トークン比:",
       "lexicalDensityTermDesc": "異なり語数を総語数で割った値です。値が高いほど語彙が多様です。文章が長くなるほど値は下がるため、同じくらいの長さの文章同士で比較してください。",
       "charFreqTermLabel": "文字頻度:",
-      "charFreqTermDesc": "テキスト内で最も一般的な文字／数字を表示します。"
+      "charFreqTermDesc": "テキスト内で最も一般的な文字／数字を表示します。",
+      "charCount": "{count, plural, other {# 文字}}",
+      "wordCount": "{count, plural, other {# 単語}}",
+      "minuteCount": "{count, plural, other {# 分}}"
     },
     "text-comparer": {
       "originalText": "元のテキスト",

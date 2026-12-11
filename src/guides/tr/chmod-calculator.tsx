@@ -39,7 +39,7 @@ export const guide: ToolGuide = {
           değiştirin, diğer ikisi onu takip eder.
         </P>
         <P>
-          Girdilerin altında <strong>chmod Komut</strong>, çalıştırılacak komutu gösterir; örneğin{" "}
+          Girdilerin altında <strong>chmod komutu</strong>, çalıştırılacak komutu gösterir; örneğin{" "}
           <C>chmod 640 filename</C>. Komutu kopyalayın ve <C>filename</C> yerine kendi yolunuzu
           yazın. <strong>Yaygın hazır ayarlar</strong> düğmeleri 755, 644, 777, 700, 600 ve
           444&apos;ü yükler, <strong>Varsayılana sıfırla (755)</strong>{" "}

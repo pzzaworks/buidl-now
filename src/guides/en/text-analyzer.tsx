@@ -58,7 +58,7 @@ A second paragraph.`}</Pre>
             ["Type-Token Ratio", "80.0%"],
             ["Longest Word", "paragraph (9 characters)"],
             ["Shortest Word", "a (1 character)"],
-            ["Average Sentence Length", "5.0 words"],
+            ["Average Sentence Length", "5 words"],
             ["Reading Time", "1 minute"],
             ["Top letters", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -110,7 +110,7 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Total Words 1, Longest Word café (4 characters)", "Accented letters are letters, typed precomposed or with a combining accent"],
             [<C key="i">Привет мир</C>, "Total Words 2, Reading Time 1 minute", "Any script counts"],
             [<C key="i">你好世界，我是学生</C>, "Total Words 4", "Chinese, Japanese and Thai are split into words without spaces"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Total Words 5, Average Sentence Length 5.0 words", "A decimal point or an abbreviation does not end a sentence"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Total Words 5, Average Sentence Length 5 words", "A decimal point or an abbreviation does not end a sentence"],
             [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Total Words 7, Average Sentence Length 3.5 words", "Titles such as Mr. and Dr. do not end a sentence"],
             [<C key="i">😀 👍🏽</C>, "Characters 3, Characters (no spaces) 2", "An emoji, even with a skin tone, is one character"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Lines 3", "The trailing line break starts a third line"],

@@ -57,7 +57,7 @@ A second paragraph.`}</Pre>
             ["Tỷ lệ type-token", "80.0%"],
             ["Từ dài nhất", "paragraph (9 ký tự)"],
             ["Từ ngắn nhất", "a (1 ký tự)"],
-            ["Độ dài câu trung bình", "5.0 từ"],
+            ["Độ dài câu trung bình", "5 từ"],
             ["Thời gian đọc", "1 phút"],
             ["Chữ cái xuất hiện nhiều nhất", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -111,8 +111,8 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Tổng số từ 1, Từ dài nhất café (4 ký tự)", "Chữ có dấu là chữ cái, dù được gõ dưới dạng dựng sẵn hay kèm dấu kết hợp"],
             [<C key="i">Привет мир</C>, "Tổng số từ 2, Thời gian đọc 1 phút", "Mọi hệ chữ viết đều được tính"],
             [<C key="i">你好世界，我是学生</C>, "Tổng số từ 4", "Tiếng Trung, tiếng Nhật và tiếng Thái được tách thành từ dù không có dấu cách"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Tổng số từ 5, Độ dài câu trung bình 5.0 từ", "Dấu thập phân hay chữ viết tắt không kết thúc câu"],
-            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Tổng số từ 7, Độ dài câu trung bình 3.5 từ", "Các danh xưng như Mr. và Dr. không kết thúc câu"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Tổng số từ 5, Độ dài câu trung bình 5 từ", "Dấu thập phân hay chữ viết tắt không kết thúc câu"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Tổng số từ 7, Độ dài câu trung bình 3,5 từ", "Các danh xưng như Mr. và Dr. không kết thúc câu"],
             [<C key="i">😀 👍🏽</C>, "Ký tự 3, Ký tự (không tính khoảng trắng) 2", "Một emoji, kể cả có màu da, là một ký tự"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Dòng 3", "Ngắt dòng ở cuối bắt đầu một dòng thứ ba"],
           ]}

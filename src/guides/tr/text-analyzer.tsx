@@ -58,7 +58,7 @@ A second paragraph.`}</Pre>
             ["Tür-belirteç oranı", "80.0%"],
             ["En uzun kelime", "paragraph (9 karakter)"],
             ["En kısa kelime", "a (1 karakter)"],
-            ["Ortalama cümle uzunluğu", "5.0 kelime"],
+            ["Ortalama cümle uzunluğu", "5 kelime"],
             ["Okuma süresi", "1 dakika"],
             ["En sık harfler", "e 7 (11.1%), o 6 (9.5%), a 5 (7.9%)"],
           ]}
@@ -113,8 +113,8 @@ A second paragraph.`}</Pre>
             [<C key="i">café</C>, "Toplam kelime 1, En uzun kelime café (4 karakter)", "Aksanlı harfler, hazır birleşik ya da birleştirici aksanla yazılmış olsun, harftir"],
             [<C key="i">Привет мир</C>, "Toplam kelime 2, Okuma süresi 1 dakika", "Her yazı sistemi sayılır"],
             [<C key="i">你好世界，我是学生</C>, "Toplam kelime 4", "Çince, Japonca ve Tayca boşluk olmadan kelimelere ayrılır"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Toplam kelime 5, Ortalama cümle uzunluğu 5.0 kelime", "Ondalık nokta veya kısaltma cümleyi bitirmez"],
-            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Toplam kelime 7, Ortalama cümle uzunluğu 3.5 kelime", "Mr. ve Dr. gibi unvanlar cümleyi bitirmez"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Toplam kelime 5, Ortalama cümle uzunluğu 5 kelime", "Ondalık nokta veya kısaltma cümleyi bitirmez"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Toplam kelime 7, Ortalama cümle uzunluğu 3,5 kelime", "Mr. ve Dr. gibi unvanlar cümleyi bitirmez"],
             [<C key="i">😀 👍🏽</C>, "Karakterler 3, Karakterler (boşluksuz) 2", "Ten rengiyle birlikte olsa bile bir emoji tek karakterdir"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Satırlar 3", "Sondaki satır sonu üçüncü bir satır başlatır"],
           ]}

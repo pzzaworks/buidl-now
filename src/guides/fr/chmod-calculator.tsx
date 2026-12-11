@@ -38,7 +38,7 @@ export const guide: ToolGuide = {
           <strong>Symbolique</strong>. Quelle que soit la vue modifiée, les deux autres suivent.
         </P>
         <P>
-          Sous les champs, <strong>chmod Commande</strong> affiche la commande à exécuter, par
+          Sous les champs, <strong>Commande chmod</strong> affiche la commande à exécuter, par
           exemple <C>chmod 640 filename</C> ; copiez-la et remplacez <C>filename</C> par votre
           chemin. Les boutons <strong>Préréglages courants</strong> chargent 755, 644, 777, 700,
           600 et 444, <strong>Réinitialiser par défaut (755)</strong> revient à{" "}

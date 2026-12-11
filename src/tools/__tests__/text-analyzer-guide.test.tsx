@@ -43,7 +43,7 @@ describe('text analyzer guide examples', () => {
     expect(stat('Type-Token Ratio')).toBe('80.0%')
     expect(stat('Longest Word')).toBe('paragraph')
     expect(stat('Shortest Word')).toBe('a')
-    expect(stat('Average Sentence Length')).toBe('5.0 words')
+    expect(stat('Average Sentence Length')).toBe('5 words')
     expect(stat('Reading Time')).toBe('1 minute')
     expect(frequencies().slice(0, 3)).toEqual(['e 7 11.1%', 'o 6 9.5%', 'a 5 7.9%'])
   })
@@ -79,7 +79,7 @@ describe('text analyzer guide examples', () => {
   it('does not end a sentence at decimals or abbreviations', () => {
     analyze('Pi is 3.14 e.g. here')
     expect(stat('Total Words')).toBe('5')
-    expect(stat('Average Sentence Length')).toBe('5.0 words')
+    expect(stat('Average Sentence Length')).toBe('5 words')
     cleanup()
     analyze('Mr. Smith met Dr. Jones. They talked.')
     expect(stat('Total Words')).toBe('7')

@@ -305,7 +305,7 @@ export function ChmodCalculatorTool() {
       {/* chmod Command */}
       <div>
         <Input
-          label={`chmod ${t("command")}`}
+          label={t("commandLabel", { cmd: "chmod" })}
           value={`chmod ${toNumeric(permissions)} filename`}
           readOnly
           showCopy
