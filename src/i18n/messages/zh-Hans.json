@@ -4141,5 +4141,11 @@
       "utilities": "开发者工具, 在线实用工具"
     },
     "closingNetwork": "免费在线工具，无需注册，仅发送获取实时数据所需的只读请求。"
+  },
+  "code": {
+    "viewMore": "展开更多（还有 {count} 行）",
+    "viewLess": "收起",
+    "copy": "复制到剪贴板",
+    "copied": "已复制！"
   }
 }

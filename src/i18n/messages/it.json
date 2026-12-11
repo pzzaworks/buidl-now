@@ -4141,5 +4141,11 @@
       "utilities": "strumento per sviluppatori, utility online"
     },
     "closingNetwork": "Strumento gratuito e senza registrazione che invia solo le richieste di lettura necessarie per i dati in tempo reale."
+  },
+  "code": {
+    "viewMore": "Mostra altro ({count} righe in più)",
+    "viewLess": "Mostra meno",
+    "copy": "Copia negli appunti",
+    "copied": "Copiato!"
   }
 }

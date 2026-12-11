@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
 import javascript from "react-syntax-highlighter/dist/esm/languages/prism/javascript";
@@ -60,6 +61,7 @@ export function Code({
   showCopy = false,
   framed = true,
 }: CodeProps) {
+  const t = useTranslations("code");
   const [copied, setCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isDark, setIsDark] = useState(false);
@@ -114,7 +116,8 @@ export function Code({
           type="button"
           onClick={handleCopy}
           className="absolute top-2 right-2 z-10 flex h-8 w-8 items-center justify-center border border-[var(--color-gray-300)] bg-[var(--color-gray-0)] text-[var(--color-gray-700)] transition-colors cursor-pointer hover:bg-[var(--color-yellow-50)] hover:text-[var(--color-gray-950)]"
-          title={copied ? "Copied!" : "Copy to clipboard"}
+          title={copied ? t("copied") : t("copy")}
+          aria-label={copied ? t("copied") : t("copy")}
         >
           {copied ? (
             <MdCheck style={{ width: 16, height: 16, color: 'var(--color-green-500)' }} />
@@ -174,12 +177,12 @@ export function Code({
           {isExpanded ? (
             <>
               <MdExpandLess className="w-4 h-4" />
-              <span>View Less</span>
+              <span>{t("viewLess")}</span>
             </>
           ) : (
             <>
               <MdExpandMore className="w-4 h-4" />
-              <span>View More ({lines.length - 10} more lines)</span>
+              <span>{t("viewMore", { count: lines.length - 10 })}</span>
             </>
           )}
         </button>

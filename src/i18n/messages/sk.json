@@ -4141,5 +4141,11 @@
       "utilities": "developer tool, online utilita"
     },
     "closingNetwork": "Bezplatný online nástroj bez registrácie, ktorý odosiela iba požiadavky na čítanie potrebné na získanie aktuálnych dát."
+  },
+  "code": {
+    "viewMore": "Zobraziť viac (ešte {count} riadkov)",
+    "viewLess": "Zobraziť menej",
+    "copy": "Kopírovať do schránky",
+    "copied": "Skopírované!"
   }
 }

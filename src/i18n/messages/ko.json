@@ -4141,5 +4141,11 @@
       "utilities": "개발자 도구, 온라인 유틸리티, developer tool"
     },
     "closingNetwork": "가입 없이 쓸 수 있고, 실시간 데이터 조회용 읽기 전용 요청만 보내는 무료 온라인 도구입니다."
+  },
+  "code": {
+    "viewMore": "더 보기 ({count}줄 더)",
+    "viewLess": "접기",
+    "copy": "클립보드에 복사",
+    "copied": "복사됨!"
   }
 }

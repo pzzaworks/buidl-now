@@ -4141,5 +4141,11 @@
       "utilities": "ferramenta para desenvolvedor, utilitário online"
     },
     "closingNetwork": "Ferramenta online gratuita e sem cadastro que só faz as requisições de leitura necessárias para buscar dados em tempo real."
+  },
+  "code": {
+    "viewMore": "Ver mais ({count} linhas a mais)",
+    "viewLess": "Ver menos",
+    "copy": "Copiar para a área de transferência",
+    "copied": "Copiado!"
   }
 }

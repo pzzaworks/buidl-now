@@ -4143,5 +4143,11 @@
       "utilities": "Entwickler-Tool, Online-Utility, developer tool"
     },
     "closingNetwork": "Kostenloses Online-Tool ohne Anmeldung, das nur die nötigen Leseanfragen sendet, um Live-Daten abzurufen."
+  },
+  "code": {
+    "viewMore": "Mehr anzeigen ({count} weitere Zeilen)",
+    "viewLess": "Weniger anzeigen",
+    "copy": "In die Zwischenablage kopieren",
+    "copied": "Kopiert!"
   }
 }

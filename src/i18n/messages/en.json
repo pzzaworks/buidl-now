@@ -4141,5 +4141,11 @@
       "utilities": "developer tool, online utility"
     },
     "closingNetwork": "Free online tool with no signup that only sends the read-only requests needed to fetch live data."
+  },
+  "code": {
+    "viewMore": "View more ({count} more lines)",
+    "viewLess": "View less",
+    "copy": "Copy to clipboard",
+    "copied": "Copied!"
   }
 }

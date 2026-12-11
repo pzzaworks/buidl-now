@@ -4141,5 +4141,11 @@
       "utilities": "geliştirici aracı, online yardımcı"
     },
     "closingNetwork": "Kayıt gerektirmeyen, canlı veri için yalnızca gerekli salt okunur istekleri gönderen ücretsiz online araç."
+  },
+  "code": {
+    "viewMore": "Daha fazla göster ({count} satır daha)",
+    "viewLess": "Daha az göster",
+    "copy": "Panoya kopyala",
+    "copied": "Kopyalandı!"
   }
 }

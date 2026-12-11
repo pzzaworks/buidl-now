@@ -34,6 +34,7 @@ const clientNamespaces = [
   "categories",
   "categoryKinds",
   "faq",
+  "code",
 ] as const;
 
 export function isMessageTree(value: unknown): value is MessageTree {

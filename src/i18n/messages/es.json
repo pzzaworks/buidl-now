@@ -4143,5 +4143,11 @@
       "utilities": "herramienta para desarrolladores, utilidad en línea"
     },
     "closingNetwork": "Herramienta gratuita y sin registro que solo envía las solicitudes de lectura necesarias para obtener datos en vivo."
+  },
+  "code": {
+    "viewMore": "Ver más ({count} líneas más)",
+    "viewLess": "Ver menos",
+    "copy": "Copiar al portapapeles",
+    "copied": "¡Copiado!"
   }
 }

@@ -4141,5 +4141,11 @@
       "utilities": "開發者工具, 線上工具, developer tool"
     },
     "closingNetwork": "免費線上工具，無需註冊，只會送出取得即時資料所需的唯讀請求。"
+  },
+  "code": {
+    "viewMore": "展開更多（還有 {count} 行）",
+    "viewLess": "收合",
+    "copy": "複製到剪貼簿",
+    "copied": "已複製！"
   }
 }

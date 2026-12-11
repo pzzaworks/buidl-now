@@ -4141,5 +4141,11 @@
       "utilities": "công cụ lập trình, tiện ích trực tuyến, developer tool"
     },
     "closingNetwork": "Công cụ trực tuyến miễn phí, không cần đăng ký, chỉ gửi những yêu cầu đọc cần thiết để lấy dữ liệu thời gian thực."
+  },
+  "code": {
+    "viewMore": "Xem thêm ({count} dòng nữa)",
+    "viewLess": "Thu gọn",
+    "copy": "Sao chép vào bộ nhớ tạm",
+    "copied": "Đã sao chép!"
   }
 }

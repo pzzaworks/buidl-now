@@ -4141,5 +4141,11 @@
       "utilities": "outil de développement, utilitaire en ligne"
     },
     "closingNetwork": "Outil en ligne gratuit, sans inscription, qui n'envoie que les requêtes de lecture nécessaires aux données en direct."
+  },
+  "code": {
+    "viewMore": "Voir plus ({count} lignes de plus)",
+    "viewLess": "Voir moins",
+    "copy": "Copier dans le presse-papiers",
+    "copied": "Copié !"
   }
 }
