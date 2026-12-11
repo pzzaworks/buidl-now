@@ -37,6 +37,7 @@ import { type FaqItem } from "@/lib/homepage-faq";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { tools } from "@/lib/tools-list";
 import { externalLinkRel } from "@/lib/seo";
+import { web3NetworkUse } from "@/lib/web3-hub";
 import {
   hasToolLoader,
   isToolConfigLoaded,
@@ -707,6 +708,22 @@ export function HomePageClient({
     id && tToolMeta.has(`${id}.description`)
       ? tToolMeta(`${id}.description`)
       : fallback;
+
+  // Footer privacy line: the tools that send anything over the network, taken
+  // from the audited list behind the /web3 hub so the footer cannot drift from it.
+  const listFormat = new Intl.ListFormat(locale, { style: "long", type: "conjunction" });
+  const formatNetworkTools = (server: boolean) =>
+    listFormat.format(
+      web3NetworkUse
+        .filter((entry) => (entry.where === "server") === server)
+        .map((entry) =>
+          toolName(entry.id, tools.find((tool) => tool.id === entry.id)?.name ?? entry.id),
+        ),
+    );
+  const footerPrivacy = t("footerPrivacy", {
+    serverTools: formatNetworkTools(true),
+    networkTools: formatNetworkTools(false),
+  });
 
   const headerActions: SiteAction[] = [
     { href: "#tools", label: tNav("tools") },
@@ -1869,6 +1886,12 @@ export function HomePageClient({
                   style={sansStyle}
                 >
                   {t("footerTagline")}
+                </p>
+                <p
+                  className="mt-2 max-w-[560px] text-[13px] leading-5 text-brand-ink/55"
+                  style={sansStyle}
+                >
+                  {footerPrivacy}
                 </p>
                 <p className="mt-2 text-[13px] text-brand-ink/55" style={monoStyle}>
                   &copy; {copyrightYear}{" "}

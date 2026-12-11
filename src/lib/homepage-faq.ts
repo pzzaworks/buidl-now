@@ -11,9 +11,9 @@ export interface FaqItem {
 // Every answer is derived strictly from how the site actually works.
 export const homepageFaq: FaqItem[] = [
   {
-    question: "Are the tools on Buidl Now free to use?",
+    question: "Are the tools on Buidl Now! free to use?",
     answer:
-      "Yes. Every tool on Buidl Now is completely free. There is no signup, no account, and nothing to install. You can open any tool and start using it right away.",
+      "Yes. Every tool on Buidl Now! is completely free. There is no signup, no account, and nothing to install. You can open any tool and start using it right away.",
   },
   {
     question: "Do the tools run in my browser?",
@@ -23,22 +23,22 @@ export const homepageFaq: FaqItem[] = [
   {
     question: "Is my data sent anywhere or stored?",
     answer:
-      "For the in-browser tools, your input is processed locally and is not uploaded or stored on a server. The only exception is the Web3 tools that need live blockchain data, which send a read-only request to fetch what they display. Buidl Now does not require an account, so there is nothing to save to a profile.",
+      "For the in-browser tools, your input is processed locally and is not uploaded or stored on a server. The only exception is the Web3 tools that need live blockchain data, which send a read-only request to fetch what they display. Buidl Now! does not require an account, so there is nothing to save to a profile.",
   },
   {
     question: "What categories of tools are available?",
     answer:
-      `Buidl Now offers ${tools.length} tools grouped into Web3, Converters, Text, Encoders / Decoders, Formatters, Generators, and Utilities. You can browse by category or use the search box on the homepage to find a specific tool by name.`,
+      `Buidl Now! offers ${tools.length} tools grouped into Web3, Converters, Text, Encoders / Decoders, Formatters, Generators, and Utilities. You can browse by category or use the search box on the homepage to find a specific tool by name.`,
   },
   {
-    question: "What Web3 and Ethereum tools does Buidl Now include?",
+    question: "What Web3 and Ethereum tools does Buidl Now! include?",
     answer:
       "The Web3 category covers Ethereum and blockchain workflows such as address checksums, unit conversion, ABI encoding, transaction decoding, ENS resolution, gas estimation, signature verification, and key and mnemonic utilities. They are built for developers working with smart contracts and on-chain data.",
   },
   {
     question: "Do I need to create an account or sign up?",
     answer:
-      "No. Buidl Now has no login or account system. Every tool is available immediately with no registration, email, or payment required.",
+      "No. Buidl Now! has no login or account system. Every tool is available immediately with no registration, email, or payment required.",
   },
   {
     question: "How do I find a specific tool?",

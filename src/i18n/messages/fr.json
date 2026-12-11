@@ -7,8 +7,8 @@
     "keywords": "outils développeur gratuits, outils développeur en ligne, outils web3, outils en ligne, outils développeur ethereum, outils de conversion, encodeur décodeur, générateur de hash, formateur json, embellisseur de code, outils navigateur sans inscription, utilitaires développeur"
   },
   "nav": {
-    "homeAriaLabel": "Accueil Buidl Now",
-    "logoAlt": "Icône Buidl Now",
+    "homeAriaLabel": "Accueil Buidl Now!",
+    "logoAlt": "Icône Buidl Now!",
     "tools": "Outils",
     "github": "GitHub",
     "openTools": "Ouvrir les outils",
@@ -43,8 +43,9 @@
     "sampleCase": "Cas d'exemple",
     "sampleCases": "Cas d'exemple",
     "faqHeading": "Questions fréquentes",
-    "faqIntro": "Ce qu'est Buidl Now, comment les outils fonctionnent et où vont vos données.",
-    "footerTagline": "Des outils pour les développeurs qui livrent vite."
+    "faqIntro": "Ce qu'est Buidl Now!, comment les outils fonctionnent et où vont vos données.",
+    "footerTagline": "Des outils pour les développeurs qui livrent vite.",
+    "footerPrivacy": "Confidentialité : tous les outils s'exécutent dans votre navigateur. Seul {serverTools} passe par une route serveur de Buidl Now! (sauf si vous indiquez votre propre RPC), et {networkTools} envoient des requêtes en lecture seule depuis votre navigateur vers le RPC ou l'URL configurés dans l'outil."
   },
   "categories": {
     "all": "Tous les outils",
@@ -81,8 +82,8 @@
   "faq": {
     "items": [
       {
-        "question": "Les outils de Buidl Now sont-ils gratuits ?",
-        "answer": "Oui. Chaque outil de Buidl Now est entièrement gratuit. Aucune inscription, aucun compte et rien à installer. Vous pouvez ouvrir n'importe quel outil et commencer à l'utiliser immédiatement."
+        "question": "Les outils de Buidl Now! sont-ils gratuits ?",
+        "answer": "Oui. Chaque outil de Buidl Now! est entièrement gratuit. Aucune inscription, aucun compte et rien à installer. Vous pouvez ouvrir n'importe quel outil et commencer à l'utiliser immédiatement."
       },
       {
         "question": "Les outils s'exécutent-ils dans mon navigateur ?",
@@ -90,19 +91,19 @@
       },
       {
         "question": "Mes données sont-elles envoyées quelque part ou stockées ?",
-        "answer": "Pour les outils qui s'exécutent dans le navigateur, vos données sont traitées localement et ne sont ni téléversées ni stockées sur un serveur. La seule exception concerne les outils Web3 qui ont besoin de données blockchain en direct, lesquels envoient une requête en lecture seule pour récupérer ce qu'ils affichent. Buidl Now ne nécessite pas de compte, il n'y a donc rien à enregistrer dans un profil."
+        "answer": "Pour les outils qui s'exécutent dans le navigateur, vos données sont traitées localement et ne sont ni téléversées ni stockées sur un serveur. La seule exception concerne les outils Web3 qui ont besoin de données blockchain en direct, lesquels envoient une requête en lecture seule pour récupérer ce qu'ils affichent. Buidl Now! ne nécessite pas de compte, il n'y a donc rien à enregistrer dans un profil."
       },
       {
         "question": "Quelles catégories d'outils sont disponibles ?",
-        "answer": "Buidl Now propose {count} outils regroupés en Web3, Convertisseurs, Texte, Encodeurs / Décodeurs, Formateurs, Générateurs et Utilitaires. Vous pouvez parcourir par catégorie ou utiliser la barre de recherche sur la page d'accueil pour trouver un outil précis par son nom."
+        "answer": "Buidl Now! propose {count} outils regroupés en Web3, Convertisseurs, Texte, Encodeurs / Décodeurs, Formateurs, Générateurs et Utilitaires. Vous pouvez parcourir par catégorie ou utiliser la barre de recherche sur la page d'accueil pour trouver un outil précis par son nom."
       },
       {
-        "question": "Quels outils Web3 et Ethereum Buidl Now propose-t-il ?",
+        "question": "Quels outils Web3 et Ethereum Buidl Now! propose-t-il ?",
         "answer": "La catégorie Web3 couvre les workflows Ethereum et blockchain tels que les checksums d'adresse, la conversion d'unités, l'encodage ABI, le décodage de transactions, la résolution ENS, l'estimation du gas, la vérification de signature ainsi que les utilitaires de clés et de mnemonic. Ils sont conçus pour les développeurs qui travaillent avec des smart contracts et des données on-chain."
       },
       {
         "question": "Dois-je créer un compte ou m'inscrire ?",
-        "answer": "Non. Buidl Now n'a aucun système de connexion ou de compte. Chaque outil est disponible immédiatement, sans inscription, e-mail ni paiement."
+        "answer": "Non. Buidl Now! n'a aucun système de connexion ou de compte. Chaque outil est disponible immédiatement, sans inscription, e-mail ni paiement."
       },
       {
         "question": "Comment trouver un outil précis ?",

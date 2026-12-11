@@ -7,8 +7,8 @@
     "keywords": "bezplatné nástroje pre vývojárov, online nástroje pre vývojárov, web3 nástroje, online nástroje, ethereum nástroje pre vývojárov, konverzné nástroje, encoder decoder, generátor hashov, json formatter, code beautifier, nástroje v prehliadači bez registrácie, utility pre vývojárov"
   },
   "nav": {
-    "homeAriaLabel": "Buidl Now domov",
-    "logoAlt": "Ikona Buidl Now",
+    "homeAriaLabel": "Buidl Now! domov",
+    "logoAlt": "Ikona Buidl Now!",
     "tools": "Nástroje",
     "github": "GitHub",
     "openTools": "Otvoriť nástroje",
@@ -43,8 +43,9 @@
     "sampleCase": "Vzorový prípad",
     "sampleCases": "Vzorové prípady",
     "faqHeading": "Často kladené otázky",
-    "faqIntro": "Čo je Buidl Now, ako nástroje fungujú a kam sa dostávajú vaše dáta.",
-    "footerTagline": "Nástroje pre vývojárov, ktorí dodávajú rýchlo."
+    "faqIntro": "Čo je Buidl Now!, ako nástroje fungujú a kam sa dostávajú vaše dáta.",
+    "footerTagline": "Nástroje pre vývojárov, ktorí dodávajú rýchlo.",
+    "footerPrivacy": "Súkromie: všetky nástroje bežia vo vašom prehliadači. Iba {serverTools} používa serverovú trasu Buidl Now! (ak nezadáte vlastné RPC) a {networkTools} odosielajú z vášho prehliadača požiadavky len na čítanie na RPC alebo URL nastavenú v nástroji."
   },
   "categories": {
     "all": "Všetky nástroje",
@@ -81,8 +82,8 @@
   "faq": {
     "items": [
       {
-        "question": "Sú nástroje na Buidl Now zadarmo?",
-        "answer": "Áno. Každý nástroj na Buidl Now je úplne zadarmo. Nie je potrebná žiadna registrácia, žiadny účet a nič sa neinštaluje. Ktorýkoľvek nástroj môžete otvoriť a hneď ho začať používať."
+        "question": "Sú nástroje na Buidl Now! zadarmo?",
+        "answer": "Áno. Každý nástroj na Buidl Now! je úplne zadarmo. Nie je potrebná žiadna registrácia, žiadny účet a nič sa neinštaluje. Ktorýkoľvek nástroj môžete otvoriť a hneď ho začať používať."
       },
       {
         "question": "Bežia nástroje v mojom prehliadači?",
@@ -90,19 +91,19 @@
       },
       {
         "question": "Sú moje dáta niekam odosielané alebo ukladané?",
-        "answer": "Pri nástrojoch bežiacich v prehliadači sa váš vstup spracúva lokálne a nenahráva sa ani neukladá na server. Jedinou výnimkou sú Web3 nástroje, ktoré potrebujú živé blockchainové dáta a odosielajú požiadavku len na čítanie, aby získali to, čo zobrazujú. Buidl Now nevyžaduje účet, takže nie je čo ukladať do profilu."
+        "answer": "Pri nástrojoch bežiacich v prehliadači sa váš vstup spracúva lokálne a nenahráva sa ani neukladá na server. Jedinou výnimkou sú Web3 nástroje, ktoré potrebujú živé blockchainové dáta a odosielajú požiadavku len na čítanie, aby získali to, čo zobrazujú. Buidl Now! nevyžaduje účet, takže nie je čo ukladať do profilu."
       },
       {
         "question": "Aké kategórie nástrojov sú dostupné?",
-        "answer": "Buidl Now ponúka {count} nástrojov rozdelených do kategórií Web3, Konvertory, Text, Kódovače / Dekódovače, Formátovače, Generátory a Utility. Môžete prehliadať podľa kategórie alebo použiť vyhľadávacie pole na domovskej stránke a nájsť konkrétny nástroj podľa názvu."
+        "answer": "Buidl Now! ponúka {count} nástrojov rozdelených do kategórií Web3, Konvertory, Text, Kódovače / Dekódovače, Formátovače, Generátory a Utility. Môžete prehliadať podľa kategórie alebo použiť vyhľadávacie pole na domovskej stránke a nájsť konkrétny nástroj podľa názvu."
       },
       {
-        "question": "Aké Web3 a Ethereum nástroje Buidl Now obsahuje?",
+        "question": "Aké Web3 a Ethereum nástroje Buidl Now! obsahuje?",
         "answer": "Kategória Web3 pokrýva Ethereum a blockchainové workflow, ako sú checksumy adries, konverzia jednotiek, ABI kódovanie, dekódovanie transakcií, ENS resolúcia, odhad gas, overovanie podpisov a utility pre kľúče a mnemonic. Sú vytvorené pre vývojárov pracujúcich so smart kontraktmi a on-chain dátami."
       },
       {
         "question": "Musím si vytvoriť účet alebo sa zaregistrovať?",
-        "answer": "Nie. Buidl Now nemá žiadne prihlásenie ani systém účtov. Každý nástroj je dostupný okamžite, bez registrácie, e-mailu alebo platby."
+        "answer": "Nie. Buidl Now! nemá žiadne prihlásenie ani systém účtov. Každý nástroj je dostupný okamžite, bez registrácie, e-mailu alebo platby."
       },
       {
         "question": "Ako nájdem konkrétny nástroj?",

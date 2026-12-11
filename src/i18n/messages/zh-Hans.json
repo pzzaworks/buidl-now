@@ -7,8 +7,8 @@
     "keywords": "免费开发者工具, 在线开发者工具, Web3 工具, 在线工具, Ethereum 开发者工具, 转换工具, 编码解码, 哈希生成器, JSON 格式化, 代码美化, 免注册浏览器工具, 开发者实用工具"
   },
   "nav": {
-    "homeAriaLabel": "Buidl Now 首页",
-    "logoAlt": "Buidl Now 图标",
+    "homeAriaLabel": "Buidl Now! 首页",
+    "logoAlt": "Buidl Now! 图标",
     "tools": "工具",
     "github": "GitHub",
     "openTools": "打开工具",
@@ -43,8 +43,9 @@
     "sampleCase": "示例用例",
     "sampleCases": "示例用例",
     "faqHeading": "常见问题",
-    "faqIntro": "了解 Buidl Now 是什么、工具如何运行，以及你的数据去向。",
-    "footerTagline": "为追求快速交付的构建者打造的开发者工具。"
+    "faqIntro": "了解 Buidl Now! 是什么、工具如何运行，以及你的数据去向。",
+    "footerTagline": "为追求快速交付的构建者打造的开发者工具。",
+    "footerPrivacy": "隐私：所有工具都在你的浏览器中运行。只有 {serverTools} 会使用 Buidl Now! 的服务器路由（除非你填写自己的 RPC），{networkTools} 会从你的浏览器向工具中设置的 RPC 或 URL 发送只读请求。"
   },
   "categories": {
     "all": "全部工具",
@@ -81,8 +82,8 @@
   "faq": {
     "items": [
       {
-        "question": "Buidl Now 上的工具都是免费使用的吗？",
-        "answer": "是的。Buidl Now 上的每个工具都完全免费。无需注册、无需账户，也无需安装任何东西。你可以打开任意工具，立即开始使用。"
+        "question": "Buidl Now! 上的工具都是免费使用的吗？",
+        "answer": "是的。Buidl Now! 上的每个工具都完全免费。无需注册、无需账户，也无需安装任何东西。你可以打开任意工具，立即开始使用。"
       },
       {
         "question": "这些工具是在我的浏览器中运行的吗？",
@@ -90,19 +91,19 @@
       },
       {
         "question": "我的数据会被发送到任何地方或被存储吗？",
-        "answer": "对于浏览器内运行的工具，你的输入在本地处理，不会上传或存储到服务器。唯一的例外是需要实时区块链数据的 Web3 工具，它们会发送只读请求来获取所显示的内容。Buidl Now 不需要账户，因此没有任何内容会保存到个人资料中。"
+        "answer": "对于浏览器内运行的工具，你的输入在本地处理，不会上传或存储到服务器。唯一的例外是需要实时区块链数据的 Web3 工具，它们会发送只读请求来获取所显示的内容。Buidl Now! 不需要账户，因此没有任何内容会保存到个人资料中。"
       },
       {
         "question": "有哪些类别的工具？",
-        "answer": "Buidl Now 提供 {count} 款工具，分为 Web3、转换器、文本、编码器 / 解码器、格式化工具、生成器和实用工具等类别。你可以按类别浏览，或使用首页的搜索框按名称查找特定工具。"
+        "answer": "Buidl Now! 提供 {count} 款工具，分为 Web3、转换器、文本、编码器 / 解码器、格式化工具、生成器和实用工具等类别。你可以按类别浏览，或使用首页的搜索框按名称查找特定工具。"
       },
       {
-        "question": "Buidl Now 包含哪些 Web3 和 Ethereum 工具？",
+        "question": "Buidl Now! 包含哪些 Web3 和 Ethereum 工具？",
         "answer": "Web3 类别涵盖 Ethereum 和区块链工作流，例如地址 checksum、单位转换、ABI 编码、交易解码、ENS 解析、gas 估算、签名验证，以及密钥和 mnemonic 实用工具。它们专为处理 smart contract 和链上（on-chain）数据的开发者打造。"
       },
       {
         "question": "我需要创建账户或注册吗？",
-        "answer": "不需要。Buidl Now 没有登录或账户系统。每个工具都可以立即使用，无需注册、邮箱或付款。"
+        "answer": "不需要。Buidl Now! 没有登录或账户系统。每个工具都可以立即使用，无需注册、邮箱或付款。"
       },
       {
         "question": "我该如何查找特定工具？",

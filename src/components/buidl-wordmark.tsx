@@ -309,7 +309,7 @@ export function BuidlWordmark({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="Buidl Now"
+      aria-label="Buidl Now!"
       role="img"
     >
       {wordmarkLetters.map((letter, index) => (

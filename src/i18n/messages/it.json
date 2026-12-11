@@ -7,8 +7,8 @@
     "keywords": "strumenti gratuiti per sviluppatori, strumenti online per sviluppatori, strumenti web3, strumenti online, strumenti sviluppatori ethereum, strumenti di conversione, encoder decoder, generatore di hash, formattatore json, abbellitore di codice, strumenti browser senza registrazione, utility per sviluppatori"
   },
   "nav": {
-    "homeAriaLabel": "Home di Buidl Now",
-    "logoAlt": "Icona di Buidl Now",
+    "homeAriaLabel": "Home di Buidl Now!",
+    "logoAlt": "Icona di Buidl Now!",
     "tools": "Strumenti",
     "github": "GitHub",
     "openTools": "Apri gli strumenti",
@@ -43,8 +43,9 @@
     "sampleCase": "Caso di esempio",
     "sampleCases": "Casi di esempio",
     "faqHeading": "Domande frequenti",
-    "faqIntro": "Cos'è Buidl Now, come funzionano gli strumenti e dove finiscono i tuoi dati.",
-    "footerTagline": "Strumenti per sviluppatori pensati per chi crea e rilascia in fretta."
+    "faqIntro": "Cos'è Buidl Now!, come funzionano gli strumenti e dove finiscono i tuoi dati.",
+    "footerTagline": "Strumenti per sviluppatori pensati per chi crea e rilascia in fretta.",
+    "footerPrivacy": "Privacy: tutti gli strumenti funzionano nel tuo browser. Solo {serverTools} usa una route server di Buidl Now! (a meno che tu non indichi un tuo RPC), e {networkTools} inviano richieste di sola lettura dal tuo browser all'RPC o all'URL impostati nello strumento."
   },
   "categories": {
     "all": "Tutti gli strumenti",
@@ -81,8 +82,8 @@
   "faq": {
     "items": [
       {
-        "question": "Gli strumenti di Buidl Now sono gratuiti?",
-        "answer": "Sì. Ogni strumento su Buidl Now è completamente gratuito. Non serve registrazione, nessun account e niente da installare. Puoi aprire qualsiasi strumento e iniziare a usarlo subito."
+        "question": "Gli strumenti di Buidl Now! sono gratuiti?",
+        "answer": "Sì. Ogni strumento su Buidl Now! è completamente gratuito. Non serve registrazione, nessun account e niente da installare. Puoi aprire qualsiasi strumento e iniziare a usarlo subito."
       },
       {
         "question": "Gli strumenti funzionano nel mio browser?",
@@ -90,19 +91,19 @@
       },
       {
         "question": "I miei dati vengono inviati da qualche parte o memorizzati?",
-        "answer": "Per gli strumenti che funzionano nel browser, i tuoi dati vengono elaborati localmente e non vengono caricati né memorizzati su un server. L'unica eccezione sono gli strumenti Web3 che necessitano di dati blockchain in tempo reale, i quali inviano una richiesta di sola lettura per recuperare ciò che mostrano. Buidl Now non richiede un account, quindi non c'è nulla da salvare in un profilo."
+        "answer": "Per gli strumenti che funzionano nel browser, i tuoi dati vengono elaborati localmente e non vengono caricati né memorizzati su un server. L'unica eccezione sono gli strumenti Web3 che necessitano di dati blockchain in tempo reale, i quali inviano una richiesta di sola lettura per recuperare ciò che mostrano. Buidl Now! non richiede un account, quindi non c'è nulla da salvare in un profilo."
       },
       {
         "question": "Quali categorie di strumenti sono disponibili?",
-        "answer": "Buidl Now offre {count} strumenti raggruppati in Web3, Convertitori, Testo, Encoder / Decoder, Formattatori, Generatori e Utility. Puoi navigare per categoria o usare la casella di ricerca nella homepage per trovare uno strumento specifico per nome."
+        "answer": "Buidl Now! offre {count} strumenti raggruppati in Web3, Convertitori, Testo, Encoder / Decoder, Formattatori, Generatori e Utility. Puoi navigare per categoria o usare la casella di ricerca nella homepage per trovare uno strumento specifico per nome."
       },
       {
-        "question": "Quali strumenti Web3 ed Ethereum include Buidl Now?",
+        "question": "Quali strumenti Web3 ed Ethereum include Buidl Now!?",
         "answer": "La categoria Web3 copre i flussi di lavoro Ethereum e blockchain come checksum degli indirizzi, conversione di unità, ABI encoding, decodifica delle transazioni, risoluzione ENS, stima del gas, verifica delle firme e utility per chiavi e mnemonic. Sono pensati per gli sviluppatori che lavorano con smart contract e dati on-chain."
       },
       {
         "question": "Devo creare un account o registrarmi?",
-        "answer": "No. Buidl Now non ha alcun sistema di login o account. Ogni strumento è disponibile immediatamente, senza registrazione, email o pagamento richiesti."
+        "answer": "No. Buidl Now! non ha alcun sistema di login o account. Ogni strumento è disponibile immediatamente, senza registrazione, email o pagamento richiesti."
       },
       {
         "question": "Come trovo uno strumento specifico?",

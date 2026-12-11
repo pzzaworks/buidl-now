@@ -16,7 +16,7 @@ export function Header() {
       <Link href="/" className="flex items-center gap-2 text-foreground hover:opacity-50 transition-opacity">
         <Image
           src="/buidlnow-inv.svg?v=20260517"
-          alt="Buidl Now"
+          alt="Buidl Now!"
           width={27}
           height={48}
           className="h-12 w-auto"

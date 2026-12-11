@@ -7,8 +7,8 @@
     "keywords": "ücretsiz geliştirici araçları, online geliştirici araçları, web3 araçları, online araçlar, ethereum geliştirici araçları, dönüştürücü araçları, encoder decoder, hash oluşturucu, json formatlayıcı, kod güzelleştirici, kayıtsız tarayıcı araçları, geliştirici yardımcıları"
   },
   "nav": {
-    "homeAriaLabel": "Buidl Now ana sayfa",
-    "logoAlt": "Buidl Now simgesi",
+    "homeAriaLabel": "Buidl Now! ana sayfa",
+    "logoAlt": "Buidl Now! simgesi",
     "tools": "Araçlar",
     "github": "GitHub",
     "openTools": "Araçları Aç",
@@ -43,8 +43,9 @@
     "sampleCase": "Örnek Durum",
     "sampleCases": "Örnek Durumlar",
     "faqHeading": "Sıkça sorulan sorular",
-    "faqIntro": "Buidl Now nedir, araçlar nasıl çalışır ve verileriniz nereye gider.",
-    "footerTagline": "Hızlı ürün çıkaran geliştiriciler için araçlar."
+    "faqIntro": "Buidl Now! nedir, araçlar nasıl çalışır ve verileriniz nereye gider.",
+    "footerTagline": "Hızlı ürün çıkaran geliştiriciler için araçlar.",
+    "footerPrivacy": "Gizlilik: tüm araçlar tarayıcınızda çalışır. Yalnızca {serverTools}, kendi RPC'nizi girmediğiniz sürece bir Buidl Now! sunucu rotası kullanır; {networkTools} ise tarayıcınızdan araçta ayarlı RPC'ye veya URL'ye salt okunur istekler gönderir."
   },
   "categories": {
     "all": "Tüm Araçlar",
@@ -81,8 +82,8 @@
   "faq": {
     "items": [
       {
-        "question": "Buidl Now'daki araçlar ücretsiz mi?",
-        "answer": "Evet. Buidl Now'daki her araç tamamen ücretsizdir. Kayıt yok, hesap yok ve kurulacak hiçbir şey yok. Herhangi bir aracı açıp hemen kullanmaya başlayabilirsiniz."
+        "question": "Buidl Now!'daki araçlar ücretsiz mi?",
+        "answer": "Evet. Buidl Now!'daki her araç tamamen ücretsizdir. Kayıt yok, hesap yok ve kurulacak hiçbir şey yok. Herhangi bir aracı açıp hemen kullanmaya başlayabilirsiniz."
       },
       {
         "question": "Araçlar tarayıcımda mı çalışıyor?",
@@ -90,19 +91,19 @@
       },
       {
         "question": "Verilerim herhangi bir yere gönderiliyor veya saklanıyor mu?",
-        "answer": "Tarayıcı içi araçlarda girdiniz yerel olarak işlenir ve bir sunucuya yüklenmez veya orada saklanmaz. Tek istisna, canlı blockchain verisine ihtiyaç duyan ve gösterdiklerini çekmek için salt okunur bir istek gönderen Web3 araçlarıdır. Buidl Now hesap gerektirmediği için bir profile kaydedilecek hiçbir şey yoktur."
+        "answer": "Tarayıcı içi araçlarda girdiniz yerel olarak işlenir ve bir sunucuya yüklenmez veya orada saklanmaz. Tek istisna, canlı blockchain verisine ihtiyaç duyan ve gösterdiklerini çekmek için salt okunur bir istek gönderen Web3 araçlarıdır. Buidl Now! hesap gerektirmediği için bir profile kaydedilecek hiçbir şey yoktur."
       },
       {
         "question": "Hangi araç kategorileri mevcut?",
-        "answer": "Buidl Now, Web3, Dönüştürücüler, Metin, Encoder / Decoder, Formatlayıcılar, Oluşturucular ve Yardımcılar olarak gruplanmış {count} araç sunar. Kategoriye göre göz atabilir veya ana sayfadaki arama kutusunu kullanarak belirli bir aracı adıyla bulabilirsiniz."
+        "answer": "Buidl Now!, Web3, Dönüştürücüler, Metin, Encoder / Decoder, Formatlayıcılar, Oluşturucular ve Yardımcılar olarak gruplanmış {count} araç sunar. Kategoriye göre göz atabilir veya ana sayfadaki arama kutusunu kullanarak belirli bir aracı adıyla bulabilirsiniz."
       },
       {
-        "question": "Buidl Now hangi Web3 ve Ethereum araçlarını içeriyor?",
+        "question": "Buidl Now! hangi Web3 ve Ethereum araçlarını içeriyor?",
         "answer": "Web3 kategorisi; adres checksum'ları, birim dönüşümü, ABI encoding, işlem decode etme, ENS çözümleme, gas tahmini, imza doğrulama, key ve mnemonic yardımcıları gibi Ethereum ve blockchain iş akışlarını kapsar. Bunlar, smart contract'lar ve on-chain veriyle çalışan geliştiriciler için tasarlanmıştır."
       },
       {
         "question": "Hesap oluşturmam veya kayıt olmam gerekiyor mu?",
-        "answer": "Hayır. Buidl Now'da giriş veya hesap sistemi yoktur. Her araç, kayıt, e-posta veya ödeme gerekmeden anında kullanılabilir."
+        "answer": "Hayır. Buidl Now!'da giriş veya hesap sistemi yoktur. Her araç, kayıt, e-posta veya ödeme gerekmeden anında kullanılabilir."
       },
       {
         "question": "Belirli bir aracı nasıl bulurum?",

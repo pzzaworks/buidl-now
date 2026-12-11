@@ -48,7 +48,7 @@ export function createOgImage({ title }: OgImageOptions): ImageResponse {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
           <img src={brandIcon} width={38} height={68} alt="" />
-          <img src={brandWordmark} height={27} width={206} alt="Buidl Now" />
+          <img src={brandWordmark} height={27} width={206} alt="Buidl Now!" />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>

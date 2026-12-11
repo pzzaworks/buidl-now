@@ -7,8 +7,8 @@
     "keywords": "free developer tools, online developer tools, web3 tools, online tools, ethereum developer tools, converter tools, encoder decoder, hash generator, json formatter, code beautifier, browser tools no signup, developer utilities"
   },
   "nav": {
-    "homeAriaLabel": "Buidl Now home",
-    "logoAlt": "Buidl Now icon",
+    "homeAriaLabel": "Buidl Now! home",
+    "logoAlt": "Buidl Now! icon",
     "tools": "Tools",
     "github": "GitHub",
     "openTools": "Open Tools",
@@ -43,8 +43,9 @@
     "sampleCase": "Sample Case",
     "sampleCases": "Sample Cases",
     "faqHeading": "Frequently asked questions",
-    "faqIntro": "What Buidl Now is, how the tools run, and where your data goes.",
-    "footerTagline": "Developer tools for builders who ship fast."
+    "faqIntro": "What Buidl Now! is, how the tools run, and where your data goes.",
+    "footerTagline": "Developer tools for builders who ship fast.",
+    "footerPrivacy": "Privacy: all tools run in your browser. Only the {serverTools} uses a Buidl Now! server route (unless you set your own RPC), and the {networkTools} send read-only requests from your browser to the RPC or URL set in the tool."
   },
   "categories": {
     "all": "All Tools",
@@ -81,8 +82,8 @@
   "faq": {
     "items": [
       {
-        "question": "Are the tools on Buidl Now free to use?",
-        "answer": "Yes. Every tool on Buidl Now is completely free. There is no signup, no account, and nothing to install. You can open any tool and start using it right away."
+        "question": "Are the tools on Buidl Now! free to use?",
+        "answer": "Yes. Every tool on Buidl Now! is completely free. There is no signup, no account, and nothing to install. You can open any tool and start using it right away."
       },
       {
         "question": "Do the tools run in my browser?",
@@ -90,19 +91,19 @@
       },
       {
         "question": "Is my data sent anywhere or stored?",
-        "answer": "For the in-browser tools, your input is processed locally and is not uploaded or stored on a server. The only exception is the Web3 tools that need live blockchain data, which send a read-only request to fetch what they display. Buidl Now does not require an account, so there is nothing to save to a profile."
+        "answer": "For the in-browser tools, your input is processed locally and is not uploaded or stored on a server. The only exception is the Web3 tools that need live blockchain data, which send a read-only request to fetch what they display. Buidl Now! does not require an account, so there is nothing to save to a profile."
       },
       {
         "question": "What categories of tools are available?",
-        "answer": "Buidl Now offers {count} tools grouped into Web3, Converters, Text, Encoders / Decoders, Formatters, Generators, and Utilities. You can browse by category or use the search box on the homepage to find a specific tool by name."
+        "answer": "Buidl Now! offers {count} tools grouped into Web3, Converters, Text, Encoders / Decoders, Formatters, Generators, and Utilities. You can browse by category or use the search box on the homepage to find a specific tool by name."
       },
       {
-        "question": "What Web3 and Ethereum tools does Buidl Now include?",
+        "question": "What Web3 and Ethereum tools does Buidl Now! include?",
         "answer": "The Web3 category covers Ethereum and blockchain workflows such as address checksums, unit conversion, ABI encoding, transaction decoding, ENS resolution, gas estimation, signature verification, and key and mnemonic utilities. They are built for developers working with smart contracts and on-chain data."
       },
       {
         "question": "Do I need to create an account or sign up?",
-        "answer": "No. Buidl Now has no login or account system. Every tool is available immediately with no registration, email, or payment required."
+        "answer": "No. Buidl Now! has no login or account system. Every tool is available immediately with no registration, email, or payment required."
       },
       {
         "question": "How do I find a specific tool?",

@@ -7,8 +7,8 @@
     "keywords": "kostenlose Entwickler-Tools, Online-Entwickler-Tools, Web3-Tools, Online-Tools, Ethereum-Entwickler-Tools, Konverter-Tools, Encoder Decoder, Hash-Generator, JSON-Formatter, Code-Beautifier, Browser-Tools ohne Anmeldung, Entwickler-Utilities"
   },
   "nav": {
-    "homeAriaLabel": "Buidl Now Startseite",
-    "logoAlt": "Buidl Now Symbol",
+    "homeAriaLabel": "Buidl Now! Startseite",
+    "logoAlt": "Buidl Now! Symbol",
     "tools": "Tools",
     "github": "GitHub",
     "openTools": "Tools öffnen",
@@ -43,8 +43,9 @@
     "sampleCase": "Beispielfall",
     "sampleCases": "Beispielfälle",
     "faqHeading": "Häufig gestellte Fragen",
-    "faqIntro": "Was Buidl Now ist, wie die Tools laufen und wohin deine Daten gehen.",
-    "footerTagline": "Entwickler-Tools für Builder, die schnell shippen."
+    "faqIntro": "Was Buidl Now! ist, wie die Tools laufen und wohin deine Daten gehen.",
+    "footerTagline": "Entwickler-Tools für Builder, die schnell shippen.",
+    "footerPrivacy": "Datenschutz: Alle Tools laufen in deinem Browser. Nur {serverTools} nutzt eine Serverroute von Buidl Now! (außer du gibst einen eigenen RPC an), und {networkTools} senden reine Leseanfragen aus deinem Browser an den RPC oder die URL im Tool."
   },
   "categories": {
     "all": "Alle Tools",
@@ -81,8 +82,8 @@
   "faq": {
     "items": [
       {
-        "question": "Sind die Tools auf Buidl Now kostenlos nutzbar?",
-        "answer": "Ja. Jedes Tool auf Buidl Now ist komplett kostenlos. Es gibt keine Anmeldung, kein Konto und nichts zu installieren. Du kannst jedes Tool öffnen und sofort loslegen."
+        "question": "Sind die Tools auf Buidl Now! kostenlos nutzbar?",
+        "answer": "Ja. Jedes Tool auf Buidl Now! ist komplett kostenlos. Es gibt keine Anmeldung, kein Konto und nichts zu installieren. Du kannst jedes Tool öffnen und sofort loslegen."
       },
       {
         "question": "Laufen die Tools in meinem Browser?",
@@ -90,19 +91,19 @@
       },
       {
         "question": "Werden meine Daten irgendwohin gesendet oder gespeichert?",
-        "answer": "Bei den Tools im Browser wird deine Eingabe lokal verarbeitet und nicht hochgeladen oder auf einem Server gespeichert. Die einzige Ausnahme sind die Web3-Tools, die live Blockchain-Daten benötigen und eine schreibgeschützte Anfrage senden, um das abzurufen, was sie anzeigen. Buidl Now erfordert kein Konto, es gibt also nichts, was in einem Profil gespeichert würde."
+        "answer": "Bei den Tools im Browser wird deine Eingabe lokal verarbeitet und nicht hochgeladen oder auf einem Server gespeichert. Die einzige Ausnahme sind die Web3-Tools, die live Blockchain-Daten benötigen und eine schreibgeschützte Anfrage senden, um das abzurufen, was sie anzeigen. Buidl Now! erfordert kein Konto, es gibt also nichts, was in einem Profil gespeichert würde."
       },
       {
         "question": "Welche Kategorien von Tools sind verfügbar?",
-        "answer": "Buidl Now bietet {count} Tools, gruppiert in Web3, Konverter, Text, Encoder / Decoder, Formatter, Generatoren und Utilities. Du kannst nach Kategorie stöbern oder das Suchfeld auf der Startseite nutzen, um ein bestimmtes Tool nach Namen zu finden."
+        "answer": "Buidl Now! bietet {count} Tools, gruppiert in Web3, Konverter, Text, Encoder / Decoder, Formatter, Generatoren und Utilities. Du kannst nach Kategorie stöbern oder das Suchfeld auf der Startseite nutzen, um ein bestimmtes Tool nach Namen zu finden."
       },
       {
-        "question": "Welche Web3- und Ethereum-Tools enthält Buidl Now?",
+        "question": "Welche Web3- und Ethereum-Tools enthält Buidl Now!?",
         "answer": "Die Kategorie Web3 deckt Ethereum- und Blockchain-Workflows ab, etwa Address-Checksums, Einheitenumrechnung, ABI-Encoding, Transaktions-Decoding, ENS-Auflösung, Gas-Schätzung, Signaturprüfung sowie Key- und Mnemonic-Utilities. Sie sind für Entwickler gebaut, die mit Smart Contracts und On-Chain-Daten arbeiten."
       },
       {
         "question": "Muss ich ein Konto erstellen oder mich anmelden?",
-        "answer": "Nein. Buidl Now hat kein Login und kein Konto-System. Jedes Tool ist sofort verfügbar, ohne Registrierung, E-Mail oder Zahlung."
+        "answer": "Nein. Buidl Now! hat kein Login und kein Konto-System. Jedes Tool ist sofort verfügbar, ohne Registrierung, E-Mail oder Zahlung."
       },
       {
         "question": "Wie finde ich ein bestimmtes Tool?",

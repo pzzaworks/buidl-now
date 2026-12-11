@@ -7,8 +7,8 @@
     "keywords": "công cụ lập trình miễn phí, công cụ lập trình trực tuyến, web3 tools, công cụ trực tuyến, công cụ lập trình ethereum, công cụ chuyển đổi, encoder decoder, tạo hash, json formatter, làm đẹp code, công cụ trình duyệt không cần đăng ký, tiện ích lập trình"
   },
   "nav": {
-    "homeAriaLabel": "Trang chủ Buidl Now",
-    "logoAlt": "Biểu tượng Buidl Now",
+    "homeAriaLabel": "Trang chủ Buidl Now!",
+    "logoAlt": "Biểu tượng Buidl Now!",
     "tools": "Công cụ",
     "github": "GitHub",
     "openTools": "Mở công cụ",
@@ -43,8 +43,9 @@
     "sampleCase": "Trường hợp mẫu",
     "sampleCases": "Các trường hợp mẫu",
     "faqHeading": "Câu hỏi thường gặp",
-    "faqIntro": "Buidl Now là gì, các công cụ chạy ra sao và dữ liệu của bạn đi đâu.",
-    "footerTagline": "Công cụ lập trình cho những builder ship nhanh."
+    "faqIntro": "Buidl Now! là gì, các công cụ chạy ra sao và dữ liệu của bạn đi đâu.",
+    "footerTagline": "Công cụ lập trình cho những builder ship nhanh.",
+    "footerPrivacy": "Quyền riêng tư: mọi công cụ đều chạy trong trình duyệt của bạn. Chỉ {serverTools} dùng một route máy chủ của Buidl Now! (trừ khi bạn nhập RPC riêng), còn {networkTools} gửi yêu cầu chỉ đọc từ trình duyệt của bạn tới RPC hoặc URL được đặt trong công cụ."
   },
   "categories": {
     "all": "Tất cả công cụ",
@@ -81,8 +82,8 @@
   "faq": {
     "items": [
       {
-        "question": "Các công cụ trên Buidl Now có miễn phí không?",
-        "answer": "Có. Mọi công cụ trên Buidl Now đều hoàn toàn miễn phí. Không cần đăng ký, không cần tài khoản và không phải cài đặt gì. Bạn có thể mở bất kỳ công cụ nào và dùng ngay lập tức."
+        "question": "Các công cụ trên Buidl Now! có miễn phí không?",
+        "answer": "Có. Mọi công cụ trên Buidl Now! đều hoàn toàn miễn phí. Không cần đăng ký, không cần tài khoản và không phải cài đặt gì. Bạn có thể mở bất kỳ công cụ nào và dùng ngay lập tức."
       },
       {
         "question": "Các công cụ có chạy trong trình duyệt của tôi không?",
@@ -90,19 +91,19 @@
       },
       {
         "question": "Dữ liệu của tôi có bị gửi đi đâu hay lưu lại không?",
-        "answer": "Với các công cụ chạy trong trình duyệt, dữ liệu nhập vào được xử lý cục bộ và không được tải lên hay lưu trên máy chủ. Ngoại lệ duy nhất là các công cụ Web3 cần dữ liệu blockchain trực tiếp, chúng gửi một yêu cầu chỉ để đọc nhằm lấy thứ chúng hiển thị. Buidl Now không yêu cầu tài khoản, nên chẳng có gì để lưu vào hồ sơ cả."
+        "answer": "Với các công cụ chạy trong trình duyệt, dữ liệu nhập vào được xử lý cục bộ và không được tải lên hay lưu trên máy chủ. Ngoại lệ duy nhất là các công cụ Web3 cần dữ liệu blockchain trực tiếp, chúng gửi một yêu cầu chỉ để đọc nhằm lấy thứ chúng hiển thị. Buidl Now! không yêu cầu tài khoản, nên chẳng có gì để lưu vào hồ sơ cả."
       },
       {
         "question": "Có những nhóm công cụ nào?",
-        "answer": "Buidl Now cung cấp {count} công cụ được chia thành Web3, Bộ chuyển đổi, Văn bản, Encoder / Decoder, Bộ định dạng, Bộ tạo và Tiện ích. Bạn có thể duyệt theo nhóm hoặc dùng ô tìm kiếm trên trang chủ để tìm một công cụ cụ thể theo tên."
+        "answer": "Buidl Now! cung cấp {count} công cụ được chia thành Web3, Bộ chuyển đổi, Văn bản, Encoder / Decoder, Bộ định dạng, Bộ tạo và Tiện ích. Bạn có thể duyệt theo nhóm hoặc dùng ô tìm kiếm trên trang chủ để tìm một công cụ cụ thể theo tên."
       },
       {
-        "question": "Buidl Now có những công cụ Web3 và Ethereum nào?",
+        "question": "Buidl Now! có những công cụ Web3 và Ethereum nào?",
         "answer": "Nhóm Web3 bao gồm các quy trình Ethereum và blockchain như checksum địa chỉ, chuyển đổi đơn vị, mã hóa ABI, giải mã giao dịch, phân giải ENS, ước tính gas, xác minh chữ ký cùng các tiện ích về key và mnemonic. Chúng được xây dựng cho các lập trình viên làm việc với smart contract và dữ liệu on-chain."
       },
       {
         "question": "Tôi có cần tạo tài khoản hay đăng ký không?",
-        "answer": "Không. Buidl Now không có hệ thống đăng nhập hay tài khoản. Mọi công cụ đều dùng được ngay mà không cần đăng ký, email hay thanh toán."
+        "answer": "Không. Buidl Now! không có hệ thống đăng nhập hay tài khoản. Mọi công cụ đều dùng được ngay mà không cần đăng ký, email hay thanh toán."
       },
       {
         "question": "Làm sao để tìm một công cụ cụ thể?",
