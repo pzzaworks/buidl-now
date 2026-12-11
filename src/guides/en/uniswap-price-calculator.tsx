@@ -1,0 +1,216 @@
+import type { ToolGuide } from "@/guides/types";
+import { C, Ext, Item, List, P, PageLink, Pre, Section, SubSection, Table, ToolLink } from "@/guides/blocks";
+
+// Every result below is asserted in src/tools/__tests__/uniswap-price-calculator-guide.test.tsx:
+// the swap results against the rendered tool and the Uniswap V2 getAmountOut integer formula,
+// the sqrtPriceX96 and tick values against the Uniswap V3 price formulas.
+const feeRows = [
+  ["0.05%", "998.501997", "0.1498"],
+  ["0.3%", "996.006981", "0.3993"],
+  ["1.0%", "989.020869", "1.0979"],
+].map(([fee, out, impact]) => [fee, <C key="o">{out}</C>, <C key="i">{impact}</C>]);
+
+export const guide: ToolGuide = {
+  heading: "Uniswap Swap Price and Price Impact Calculator",
+  features: [
+    "Swap output from pool reserves with the constant product formula (x * y = k)",
+    "Spot price of token1 in token0",
+    "Price impact of the trade",
+    "Impermanent loss for the price move the trade causes",
+    "Pool fee of 0.05%, 0.3% or 1%",
+  ],
+  body: (
+    <>
+      <Section title="Calculate a swap from pool reserves">
+        <P>
+          Enter the pool&apos;s <strong>Reserve Token0</strong> and <strong>Reserve Token1</strong>,
+          the <strong>Amount In (Token0)</strong> you want to sell, pick a <strong>Pool Fee</strong>{" "}
+          (0.05%, 0.3% or 1.0%, with 0.3% selected at the start) and press{" "}
+          <strong>Calculate Price &amp; Output</strong>. The tool shows:
+        </P>
+        <List>
+          <Item>
+            <strong>Price (Token1 per Token0)</strong>: the spot price before the trade, reserve1 ÷
+            reserve0.
+          </Item>
+          <Item>
+            <strong>Amount Out (Token1)</strong>: what the swap returns after the fee.
+          </Item>
+          <Item>
+            <strong>Price Impact (%)</strong>: how far the average price you get is below the spot
+            price.
+          </Item>
+          <Item>
+            <strong>Impermanent Loss (%)</strong>: the loss a liquidity provider would see if the
+            price stayed where this trade leaves it.
+          </Item>
+        </List>
+        <P>
+          The swap always goes from token0 to token1; to model the other direction, swap the two
+          reserves. Reserves and amounts are plain numbers in the units you choose, usually whole
+          tokens, and nothing is read from a chain. Results do not update when you edit the inputs,
+          so press the button again. If a reserve or the amount is empty, zero or negative, the
+          results disappear without a message. <strong>Reset Calculator</strong> clears everything.
+          The math runs in your browser with no network request.
+        </P>
+      </Section>
+
+      <Section title="The constant product formula">
+        <P>
+          A <Ext href="https://uniswap.org/whitepaper.pdf">Uniswap V2</Ext> pool keeps the product
+          of its two reserves, <C>x * y = k</C>, constant across a swap, after taking the fee from
+          the input. The tool applies the same rule:
+        </P>
+        <Pre label="Formulas">{`
+amountInWithFee = amountIn × (1 - fee)
+amountOut       = amountInWithFee × reserve1 / (reserve0 + amountInWithFee)
+priceImpact     = |spotPrice - amountOut / amountIn| / spotPrice × 100
+`}</Pre>
+        <P>
+          The V2 contracts compute the same thing in integers, with the 0.3% fee written as
+          997/1000: <C>amountIn * 997 * reserveOut / (reserveIn * 1000 + amountIn * 997)</C>. For
+          the pool below, both give 197.4316 tokens out.
+        </P>
+        <SubSection title="Worked example">
+          <P>
+            With reserves of 10,000 token0 and 20,000 token1, a swap of 100 token0 at 0.3% gives a
+            price of <C>2.000000</C>, an output of <C>197.431607</C> token1, a price impact of{" "}
+            <C>1.2842</C>% and an impermanent loss of <C>0.0049</C>%. Without slippage, 100 token0
+            would buy 200 token1; the 2.57 missing are the fee plus the move along the curve.
+          </P>
+          <P>
+            The fee tier matters most on deep pools. Swapping 1,000 into a pool of 1,000,000 and
+            1,000,000:
+          </P>
+          <Table head={["Pool Fee", "Amount Out", "Price Impact (%)"]} rows={feeRows} />
+        </SubSection>
+      </Section>
+
+      <Section title="How to read the results">
+        <SubSection title="Price impact here includes the fee">
+          <P>
+            The tool compares the spot price with your average execution price, amountOut ÷
+            amountIn, and the execution price is already net of the fee. In the table above, about
+            0.3 points of the 0.3993% are the fee and only about 0.1 points come from the trade
+            moving the price. Interfaces that list the fee on a separate line show a lower price
+            impact for the same trade.
+          </P>
+        </SubSection>
+        <SubSection title="Impermanent loss of the trade's price move">
+          <P>
+            After the swap the pool holds reserve0 + amountIn and reserve1 - amountOut. The tool
+            takes the ratio r of that new price to the old one and applies the standard formula{" "}
+            <C>2 × √r / (1 + r) - 1</C>, shown as a positive percentage. It is the loss against
+            simply holding both tokens, before any fees earned, if the price stayed there. A small
+            trade barely moves it (<C>0.0000</C>% in the deep pool above), while swapping 1,000 into
+            a pool of 1,000 and 1,000 returns <C>499.248873</C>, has a price impact of{" "}
+            <C>50.0751</C>% and moves the price enough for an impermanent loss of <C>19.9640</C>%.
+          </P>
+        </SubSection>
+      </Section>
+
+      <Section title="V2 formula, V3 fee tiers">
+        <P>
+          All three fee buttons use the V2 formula. A V2 pool always charges 0.3%; 0.05% and 1% are{" "}
+          <Ext href="https://docs.uniswap.org/contracts/v3/overview">Uniswap V3</Ext> fee tiers, and
+          the V3 tier of 0.01% is not offered. V3 pools concentrate liquidity in price ranges. While
+          a swap stays inside the current range, the pool behaves like a V2 pool with larger
+          &quot;virtual&quot; reserves, but the tool cannot see where that liquidity sits, so for a
+          V3 or V4 pool treat the result as a rough estimate. For an exact quote, call the
+          pool&apos;s Quoter contract or simulate the swap.
+        </P>
+      </Section>
+
+      <Section title="Reading a V3 price from sqrtPriceX96 and ticks">
+        <P>
+          The calculator does not read V3 pool state, but you often need to turn it into a price
+          before you can use it. A V3 pool stores <C>sqrtPriceX96</C>, the square root of the price
+          as a Q64.96 fixed point number, and the current <C>tick</C>. Both describe token1 per
+          token0 in raw units, so the token decimals still have to be applied:
+        </P>
+        <Pre label="Formulas">{`
+rawPrice   = (sqrtPriceX96 / 2^96)^2     = 1.0001^tick
+humanPrice = rawPrice × 10^(decimals0 - decimals1)     (token1 per token0)
+`}</Pre>
+        <P>
+          Example: in a USDC/WETH pool, token0 is USDC (6 decimals) because its address sorts lower,
+          and token1 is WETH (18 decimals). At an example price of 2,000 USDC per WETH:
+        </P>
+        <Pre label="USDC/WETH at an example price">{`
+sqrtPriceX96 = 1771595571142957102961017161607260
+rawPrice     = (sqrtPriceX96 / 2^96)^2 = 500000000
+humanPrice   = 500000000 × 10^(6 - 18) = 0.0005 WETH per USDC
+inverted     = 1 / 0.0005              = 2000 USDC per WETH
+
+tick 200311  → 1.0001^200311 × 10^-12  → about 2000.04 USDC per WETH
+tick 200312  →                            about 1999.84 USDC per WETH
+`}</Pre>
+        <P>
+          Each tick is a 0.01% step in price, and because USDC is token0 a higher tick means a
+          lower dollar price of WETH. To use the calculator with such a pool, convert the amounts
+          to whole tokens first, for example with the{" "}
+          <ToolLink id="token-decimals-converter">token decimals converter</ToolLink>.
+        </P>
+      </Section>
+
+      <Section title="Common mistakes">
+        <List>
+          <Item>
+            <strong>Token order.</strong> On chain, token0 is the token with the lower address, not
+            the one listed first in an interface. Put each reserve in the right field, or the price
+            comes out inverted.
+          </Item>
+          <Item>
+            <strong>Mixed units.</strong> <C>getReserves()</C> returns raw integers. You can enter
+            raw values, but then Amount In must be raw token0 units too, and Price and Amount Out
+            are in raw units. Price impact and impermanent loss are ratios and come out the same
+            either way.
+          </Item>
+          <Item>
+            <strong>Using the result as a minimum output.</strong> The tool uses JavaScript floating
+            point numbers. That is fine for an estimate, but compute <C>amountOutMin</C> for a real
+            swap in integers from fresh on-chain state, with a slippage margin.
+          </Item>
+        </List>
+      </Section>
+
+      <Section title="Related tools">
+        <List>
+          <Item>
+            Plan a pool&apos;s starting price, market cap and FDV with the{" "}
+            <ToolLink id="token-launch-calculator">token launch calculator</ToolLink>.
+          </Item>
+          <Item>
+            Estimate what the swap transaction itself costs with the{" "}
+            <ToolLink id="gas-estimator">gas price estimator</ToolLink>.
+          </Item>
+        </List>
+        <P>
+          For more, see <PageLink href="/?category=web3">all Web3 developer tools</PageLink>.
+        </P>
+      </Section>
+    </>
+  ),
+  faqs: [
+    {
+      question: "How is the output of a Uniswap V2 swap calculated?",
+      answer:
+        "Take the fee off the input, then amountOut = amountInWithFee × reserveOut / (reserveIn + amountInWithFee). With reserves of 10,000 and 20,000, a 100 token swap at 0.3% returns about 197.43 tokens.",
+    },
+    {
+      question: "Does the price impact include the pool fee?",
+      answer:
+        "In this calculator, yes. It compares the spot price with amountOut divided by amountIn, and amountOut is already net of the fee. In a deep pool at 0.3%, most of the shown price impact is the fee itself.",
+    },
+    {
+      question: "Does the calculator support Uniswap V3 pools?",
+      answer:
+        "It offers the V3 fee tiers of 0.05% and 1%, but always uses the V2 constant product formula on the reserves you enter. It does not read concentrated liquidity, ticks or sqrtPriceX96, so V3 results are estimates.",
+    },
+    {
+      question: "How do I convert sqrtPriceX96 to a price?",
+      answer:
+        "Divide sqrtPriceX96 by 2^96 and square it to get token1 per token0 in raw units, then multiply by 10^(decimals0 - decimals1). For a USDC/WETH pool, a raw price of 500000000 becomes 0.0005 WETH per USDC, which is 2,000 USDC per WETH.",
+    },
+  ],
+};

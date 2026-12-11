@@ -1,0 +1,203 @@
+import type { ToolGuide } from "@/guides/types";
+import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
+
+// Every parse result below is asserted in src/tools/__tests__/user-agent-parser-guide.test.tsx.
+
+const exampleRows = [
+  ["Chrome 120 on Windows", "Chrome 120.0.0.0", "Windows 10/11", "Desktop", "WebKit 537.36"],
+  ["Edge 120 on Windows", "Microsoft Edge 120.0.2210.91", "Windows 10/11", "Desktop", "WebKit 537.36"],
+  ["Safari 17 on a Mac", "Safari 17.2", "macOS 10.15.7", "Desktop", "WebKit 605.1"],
+  ["Firefox 121 on Ubuntu", "Firefox 121.0", "Ubuntu", "Desktop", "Gecko 121.0"],
+  ["Chrome on a Samsung Galaxy S9", "Chrome 74.0.3729.157", "Android 9", "Mobile, Samsung, SM-G960F", "WebKit 537.36"],
+  ["Internet Explorer 11", "Internet Explorer 11.0", "Windows 7", "Desktop", "Trident 7.0"],
+  [<C key="c">curl/8.4.0</C>, "Unknown", "Unknown", "Desktop", "Unknown"],
+];
+
+export const guide: ToolGuide = {
+  heading: "User-Agent string parser",
+  features: [
+    "Browser name and version: Chrome, Edge, Firefox, Safari, Opera and Internet Explorer",
+    "Operating system and version: Windows, macOS, Android, iOS, Linux distributions and Chrome OS",
+    "Device type (desktop, mobile, tablet, smart TV), with vendor and model where the string has them",
+    "Rendering engine and version: WebKit, Gecko, Trident and Presto",
+    "One-click parse of your own browser's User-Agent",
+    "Example strings to try",
+  ],
+  body: (
+    <>
+      <Section title="Parse a User-Agent string">
+        <P>
+          Paste a string into <strong>User-Agent String</strong> and press{" "}
+          <strong>Parse User-Agent</strong>, or press <strong>Parse My User-Agent</strong> to fill
+          in and parse the string your own browser reports, which is shown at the top of the tool.
+          The three buttons under <strong>Example User-Agents</strong> (Chrome on Windows, Safari
+          on iPhone, Chrome on macOS) load and parse a sample string. The result has four boxes:
+        </P>
+        <List>
+          <Item>
+            <strong>Browser</strong>: name and version.
+          </Item>
+          <Item>
+            <strong>Operating System</strong>: name and version.
+          </Item>
+          <Item>
+            <strong>Device</strong>: type, vendor and model.
+          </Item>
+          <Item>
+            <strong>Rendering Engine</strong>: name and version.
+          </Item>
+        </List>
+        <P>
+          Fields the parser cannot find show <strong>Unknown</strong> for names and{" "}
+          <strong>N/A</strong> for versions, vendors and models. Parsing happens in your browser
+          with a set of string checks; the text you paste is not sent anywhere.
+        </P>
+      </Section>
+
+      <Section title="What a User-Agent string contains">
+        <P>
+          Browsers send the string in the <C>User-Agent</C> request header, defined in{" "}
+          <Ext href="https://www.rfc-editor.org/rfc/rfc9110#field.user-agent">RFC 9110</Ext> as a
+          list of product tokens with optional comments in parentheses. In practice almost every
+          browser starts with <C>Mozilla/5.0</C> for historical compatibility and then lists the
+          platform and the engines it wants to be treated like:
+        </P>
+        <Pre label="Chrome 120 on Windows">{`
+Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+`}</Pre>
+        <P>
+          Chrome mentions WebKit, KHTML, Gecko and Safari here, but only <C>Chrome/120.0.0.0</C>{" "}
+          names the actual browser. That is why parsers check tokens in a fixed order: Edge strings
+          also contain a Chrome token and Chrome strings a Safari token, so Edge is checked before
+          Chrome and Chrome before Safari.
+        </P>
+        <Table
+          caption="Parse results for common User-Agent strings"
+          head={["String", "Browser", "OS", "Device", "Engine"]}
+          rows={exampleRows}
+        />
+      </Section>
+
+      <Section title="How the parser decides">
+        <List>
+          <Item>
+            <strong>Browser</strong>: checked in the order <C>Firefox/</C>, <C>Edg/</C>,{" "}
+            <C>Chrome/</C>, <C>Safari/</C> (where the version comes from <C>Version/</C>),{" "}
+            <C>OPR/</C> or <C>Opera/</C>, then <C>MSIE</C> or <C>Trident/</C>. The first match
+            wins.
+          </Item>
+          <Item>
+            <strong>Windows</strong>: the NT version maps to a release. <C>Windows NT 10.0</C> is
+            shown as <C>10/11</C> because Windows 11 still sends 10.0; 6.3 is 8.1, 6.2 is 8 and 6.1
+            is 7.
+          </Item>
+          <Item>
+            <strong>Other systems</strong>: <C>Mac OS X 10_15_7</C> becomes macOS 10.15.7, the
+            Android version is read after <C>Android</C>, and Linux strings that mention Ubuntu,
+            Fedora or Debian show that distribution. <C>CrOS</C> is Chrome OS.
+          </Item>
+          <Item>
+            <strong>Device</strong>: a string with <C>Mobile</C>, or with <C>Android</C> but not{" "}
+            <C>Tablet</C>, is Mobile. <C>iPad</C> or <C>Tablet</C> without those is Tablet, and{" "}
+            <C>TV</C> is Smart TV. Everything else is Desktop. For Android the model is the text
+            before <C>Build/</C>, and models starting with <C>SM-</C> or containing Pixel, Xiaomi
+            or Redmi get Samsung, Google or Xiaomi as the vendor.
+          </Item>
+          <Item>
+            <strong>Engine</strong>: <C>Gecko/</C> is Gecko with the <C>rv:</C> version,{" "}
+            <C>AppleWebKit/</C> is WebKit, plus Trident and Presto for old Internet Explorer and
+            Opera.
+          </Item>
+        </List>
+      </Section>
+
+      <Section title="Limits of User-Agent parsing">
+        <P>
+          A User-Agent string is self-reported, easy to change and full of compatibility tokens,
+          so any parser that works from the string alone gets some cases wrong. Knowing these
+          helps you read the results of this one:
+        </P>
+        <List>
+          <Item>
+            Chrome, Edge and Opera use the Blink engine, but their strings still say{" "}
+            <C>AppleWebKit/537.36</C>, so the engine shows as WebKit.
+          </Item>
+          <Item>
+            Current Opera adds <C>OPR/</C> after the Chrome token and is reported as Chrome, since
+            the Chrome check comes first.
+          </Item>
+          <Item>
+            iPhone and iPad strings contain <C>like Mac OS X</C>, which the macOS check matches
+            first, so the operating system shows as macOS. The device box still says Mobile,
+            Apple, iPhone for an iPhone. Safari on iPadOS also sends a desktop Mac string by
+            default, which no parser can tell apart from a Mac.
+          </Item>
+          <Item>
+            Android tablets usually omit <C>Mobile</C> but rarely say <C>Tablet</C>, so they come
+            out as Mobile.
+          </Item>
+          <Item>
+            Bots and command-line clients such as <C>curl/8.4.0</C> or Googlebot are not
+            recognized: every field is Unknown and the device type falls back to Desktop.
+          </Item>
+        </List>
+        <P>
+          Chromium browsers also{" "}
+          <Ext href="https://www.chromium.org/updates/ua-reduction/">reduce the string</Ext>: the
+          minor version is always <C>0.0.0</C>, macOS is frozen at <C>10_15_7</C>, Windows at{" "}
+          <C>NT 10.0</C> and Android at version 10 with the model <C>K</C>. A reduced Android
+          string such as <C>Linux; Android 10; K</C> therefore parses as Android 10 with no vendor
+          or model, whatever the phone is. For accurate platform and model data, Chromium offers{" "}
+          <Ext href="https://wicg.github.io/ua-client-hints/">User-Agent Client Hints</Ext>{" "}
+          (<C>Sec-CH-UA-*</C> headers and <C>navigator.userAgentData</C>); Firefox and Safari do
+          not support them.
+        </P>
+        <P>
+          For feature support, test the feature itself instead of the browser name, as{" "}
+          <Ext href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Browser_detection_using_the_user_agent">
+            MDN recommends
+          </Ext>
+          . Keep User-Agent parsing for analytics, logs and debugging.
+        </P>
+      </Section>
+
+      <Section title="Related tools">
+        <P>
+          To look up the status code a server sent back with a response, use the{" "}
+          <ToolLink id="http-status">HTTP status code reference</ToolLink>. To decode
+          percent-encoded strings from access logs, use the{" "}
+          <ToolLink id="url-encoder">URL encoder and decoder</ToolLink>, and to try a regular
+          expression against a list of User-Agent strings, use the{" "}
+          <ToolLink id="regex-tester">regex tester</ToolLink>.
+        </P>
+      </Section>
+    </>
+  ),
+  faqs: [
+    {
+      question: "What is a User-Agent string?",
+      answer:
+        "It is the value of the User-Agent HTTP header, which browsers and other clients send with every request to identify the software, its version and the platform it runs on. Servers use it for analytics, logging and sometimes for serving different content.",
+    },
+    {
+      question: "How do I find my browser's User-Agent?",
+      answer:
+        "Open the parser: your browser's string is shown at the top of the tool, and Parse My User-Agent breaks it into browser, operating system, device and engine. In code, navigator.userAgent returns the same string.",
+    },
+    {
+      question: "Why does my Windows 11 PC show Windows 10/11?",
+      answer:
+        "Windows 11 browsers still send Windows NT 10.0 in the User-Agent string, the same as Windows 10, so the string cannot tell them apart. Chromium browsers expose the real version through the Sec-CH-UA-Platform-Version client hint.",
+    },
+    {
+      question: "Why does Chrome show WebKit as the rendering engine?",
+      answer:
+        "Chrome's engine is Blink, a fork of WebKit, but its User-Agent string still contains AppleWebKit/537.36 for compatibility. The parser reads that token, so Chrome, Edge and Opera all show WebKit.",
+    },
+    {
+      question: "Is the User-Agent I paste sent to a server?",
+      answer:
+        "No. The string is parsed in your browser and never leaves the page.",
+    },
+  ],
+};
