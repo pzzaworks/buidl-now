@@ -21,16 +21,20 @@ export function sitePath(locale: string, pathname: string): string {
   return locale === defaultLocale ? pathname : `/${locale}${pathname}`;
 }
 
+/**
+ * One guide section, in the home page's section grid: the heading in the 360px
+ * column on the left, the copy in the column beside it (stacked on mobile).
+ */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-brand-ink/16 pt-10 first:border-t-0 first:pt-0">
+    <section className="grid grid-cols-1 gap-y-6 border-t border-brand-ink/16 pt-10 first:border-t-0 first:pt-0 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-8">
       <h2
-        className="text-[28px] font-medium leading-[32px] tracking-[-1.5px] text-brand-ink lg:text-[32px] lg:leading-[36px]"
+        className="max-w-[320px] text-[32px] font-medium leading-[36px] tracking-[-2px] text-brand-ink"
         style={sansStyle}
       >
         {title}
       </h2>
-      <div className="mt-6 space-y-5">{children}</div>
+      <div className="min-w-0 space-y-5">{children}</div>
     </section>
   );
 }
@@ -91,16 +95,16 @@ export function C({ children }: { children: ReactNode }) {
 /** A code block. `label` names the language or what the block shows. */
 export function Pre({ children, label }: { children: string; label?: string }) {
   return (
-    <figure className="max-w-[860px] border border-brand-ink bg-white">
+    <figure className="max-w-[860px] border border-brand-ink bg-[#fbfaf6]">
       {label ? (
         <figcaption
-          className="border-b border-brand-ink px-4 py-2 text-[12px] font-medium uppercase tracking-[0.18em] text-brand-ink"
+          className="border-b border-brand-ink px-4 py-3 text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
           style={monoStyle}
         >
-          {label}
+          / {label}
         </figcaption>
       ) : null}
-      <pre className="overflow-x-auto p-4 text-[14px] leading-6 text-brand-ink" style={monoStyle}>
+      <pre className="overflow-x-auto bg-white p-4 text-[14px] leading-6 text-brand-ink sm:p-6" style={monoStyle}>
         <code>{children.trim()}</code>
       </pre>
     </figure>
@@ -122,9 +126,14 @@ export function Table({
       <table className="w-full border-collapse text-left text-[15px] leading-6 text-brand-ink" style={sansStyle}>
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
-          <tr className="border-b border-brand-ink bg-brand-yellow">
+          <tr className="border-b border-brand-ink bg-[#fbfaf6]">
             {head.map((cell, index) => (
-              <th key={index} scope="col" className="px-4 py-3 font-medium">
+              <th
+                key={index}
+                scope="col"
+                className="px-4 py-3 text-[12px] font-medium uppercase tracking-[0.22em]"
+                style={monoStyle}
+              >
                 {cell}
               </th>
             ))}

@@ -37,7 +37,7 @@ import { type FaqItem } from "@/lib/homepage-faq";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { tools } from "@/lib/tools-list";
 import { externalLinkRel } from "@/lib/seo";
-import { web3NetworkUse } from "@/lib/web3-hub";
+import { web3NetworkUse } from "@/lib/network-tools";
 import {
   hasToolLoader,
   isToolConfigLoaded,
@@ -97,8 +97,6 @@ interface HomePageClientProps {
   routeMode?: "home" | "tool";
   /** Hand-written H1 of `initialSelectedToolId` in this locale (from its guide). */
   toolHeading?: string;
-  /** Path of the category hub of `initialSelectedToolId` in this locale, for the breadcrumb. */
-  categoryHref?: string;
   /** Server-rendered guide of `initialSelectedToolId`, shown below the tool on its own page. */
   toolGuide?: ReactNode;
 }
@@ -681,7 +679,6 @@ export function HomePageClient({
   initialToolMessages,
   routeMode = "home",
   toolHeading,
-  categoryHref,
   toolGuide,
 }: HomePageClientProps) {
   const t = useTranslations("home");
@@ -710,7 +707,7 @@ export function HomePageClient({
       : fallback;
 
   // Footer privacy line: the tools that send anything over the network, taken
-  // from the audited list behind the /web3 hub so the footer cannot drift from it.
+  // from the audited list in src/lib/network-tools.ts so the footer cannot drift from it.
   const listFormat = new Intl.ListFormat(locale, { style: "long", type: "conjunction" });
   const formatNetworkTools = (server: boolean) =>
     listFormat.format(
@@ -808,9 +805,9 @@ export function HomePageClient({
   const activeToolCategoryKind = activeToolMeta
     ? tKind(activeToolMeta.category)
     : "";
-  // The page's own tool may carry a hand-written H1, guide and hub link from the
-  // server; they describe that tool only, so they drop once the visitor opens
-  // another tool in place (until the route update brings that tool's own).
+  // The page's own tool may carry a hand-written H1 and guide from the server;
+  // they describe that tool only, so they drop once the visitor opens another
+  // tool in place (until the route update brings that tool's own).
   const isPageToolActive = isToolRoute && activeToolId === pageToolId;
   const activeToolHeading =
     isPageToolActive && toolHeading
@@ -821,10 +818,7 @@ export function HomePageClient({
             kind: activeToolCategoryKind,
           })
         : activeToolName;
-  const activeCategoryHref =
-    isPageToolActive && categoryHref
-      ? categoryHref
-      : `/?category=${activeToolMeta?.category ?? "all"}`;
+  const activeCategoryHref = `/?category=${activeToolMeta?.category ?? "all"}`;
   const activeHomepageOverride =
     homepageToolOverrides[selectedToolId] ??
     homepageToolOverrides[activeToolId];
@@ -1397,7 +1391,7 @@ export function HomePageClient({
             >
               <SectionLabel title={`/ ${t("sectionDemo")}`} />
 
-              <div className="grid grid-cols-1 gap-y-10 pt-10 lg:grid-cols-[360px_minmax(0,760px)] lg:gap-x-8 lg:pt-12">
+              <div className="grid grid-cols-1 gap-y-10 pt-10 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-8 lg:pt-12">
                 <div>
                   <h2
                     className="max-w-[320px] text-[32px] font-medium leading-[36px] tracking-[-2px] text-brand-ink"
@@ -1414,7 +1408,7 @@ export function HomePageClient({
                   </p>
 
                   <p
-                    className="mt-4 max-w-[320px] text-[13px] leading-5 text-brand-ink/55"
+                    className="mt-4 max-w-[320px] text-[13px] leading-5 text-brand-ink/68"
                     style={sansStyle}
                   >
                     {t("demoPrivacy")}
@@ -1965,9 +1959,10 @@ export function HomePageClient({
               </div>
             </motion.div>
 
-            {/* The privacy note runs the full width under the footer grid. */}
+            {/* The privacy note runs the full width under the footer grid, on the
+                same ink rule and secondary text tone as the row above it. */}
             <motion.p
-              className="mt-10 border-t border-brand-ink/15 pt-6 text-[13px] leading-5 text-brand-ink/55"
+              className="mt-10 border-t border-brand-ink pt-6 text-[13px] leading-5 text-brand-ink/68"
               style={sansStyle}
               variants={shouldReduceMotion ? undefined : fadeUpVariants}
             >

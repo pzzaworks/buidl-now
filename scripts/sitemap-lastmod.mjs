@@ -25,12 +25,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Keep in sync with the files `src/lib/sitemaps.ts` dates its URLs by: the
-// home page component, one component per tool, the per-locale tool guides and
-// the category hub pages (src/lib/hubs.ts).
+// home page component, one component per tool and the per-locale tool guides.
 const SOURCES = [
   "src/app/[locale]/page.tsx",
-  "src/app/[locale]/web3/page.tsx",
-  "src/lib/web3-hub.ts",
   "src/guides",
   "src/tools",
 ];

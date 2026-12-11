@@ -62,6 +62,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      // The English-only Web3 hub page was retired; its tools are the home
+      // page's Web3 category.
+      {
+        source: "/web3",
+        destination: "/?category=web3",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

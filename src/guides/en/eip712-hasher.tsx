@@ -259,7 +259,7 @@ address signer = ECDSA.recover(digest, signature);
 `}</Pre>
         <P>
           More tools for signing and contract work are in the{" "}
-          <PageLink href="/web3">Web3 developer tools</PageLink>.
+          <PageLink href="/?category=web3">Web3 developer tools</PageLink>.
         </P>
       </Section>
     </>

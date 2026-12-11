@@ -45,7 +45,7 @@ export const guide: ToolGuide = {
         <P>
           For other contract tools, such as the{" "}
           <ToolLink id="contract-storage-slot">storage slot calculator</ToolLink>, see the{" "}
-          <PageLink href="/web3">Web3 tools</PageLink> page.
+          <PageLink href="/?category=web3">Web3 tools</PageLink> category.
         </P>
       </Section>
 

@@ -167,7 +167,7 @@ export function truncateAtBoundary(value: string, maxLength: number): string {
 // Tools that send network requests (to an RPC URL, a URL the visitor gives, or a
 // Buidl Now! server route), so the "runs in your browser, no data leaves your
 // device" closing would be false for them. Kept in step with web3NetworkUse in
-// src/lib/web3-hub.ts (checked by a test).
+// src/lib/network-tools.ts (checked by a test).
 const networkToolIds: ReadonlySet<string> = new Set([
   "proxy-implementation-checker",
   "revert-reason-decoder",

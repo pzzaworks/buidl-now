@@ -1,7 +1,5 @@
 import { tools } from "@/lib/tools-list";
 import { toolCategories, type ToolCategory } from "@/types/tools";
-import { categoryHubs } from "@/lib/hubs";
-import { defaultLocale } from "@/i18n/locales";
 
 const baseUrl = "https://buidlnow.com";
 
@@ -29,12 +27,6 @@ function buildLlmsTxt(): string {
   lines.push("## Key Pages");
   lines.push("");
   lines.push(`- [Homepage](${baseUrl}/): Tool finder, categories, and FAQ`);
-  for (const hub of categoryHubs.filter((entry) => entry.locales.includes(defaultLocale))) {
-    const hubCategory = toolCategories.find((entry) => entry.id === hub.category);
-    lines.push(
-      `- [${hubCategory?.name ?? hub.category} hub](${baseUrl}${hub.path}): All ${hubCategory?.name ?? hub.category} tools grouped by task, with what runs where`,
-    );
-  }
   lines.push(`- [Sitemap](${baseUrl}/sitemap.xml): Sitemap index, one child sitemap per tool category and language`);
   lines.push("");
 

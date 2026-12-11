@@ -284,7 +284,7 @@ cast compute-address 0x00000000000000000000000000000000deadbeef \\
 cast create2 --starts-with cafe --init-code-hash <hash>
 `}</Pre>
         <P>
-          For more calculators like this one, see <PageLink href="/web3">all Web3 developer tools</PageLink>.
+          For more calculators like this one, see <PageLink href="/?category=web3">all Web3 developer tools</PageLink>.
         </P>
       </Section>
     </>

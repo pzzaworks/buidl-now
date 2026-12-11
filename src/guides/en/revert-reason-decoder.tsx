@@ -61,7 +61,7 @@ export const guide: ToolGuide = {
           (<C>error InsufficientBalance(uint256 available, uint256 required)</C>), or a JSON ABI or a
           Foundry/Hardhat build artifact, and decodes custom errors with their arguments. Empty
           revert data is reported as a revert without a reason. More contract tools are on the{" "}
-          <PageLink href="/web3">Web3 tools</PageLink> page.
+          <PageLink href="/?category=web3">Web3 tools</PageLink> category.
         </P>
       </Section>
 

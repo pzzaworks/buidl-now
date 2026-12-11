@@ -234,7 +234,7 @@ cast storage 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 <slot> --rpc-url <url>
           <C>contract C is A, B layout at 42</C>, which shifts the slots of a contract&apos;s
           state variables. This tool does not compute ERC-7201 slots; once you have a base slot,
           you can enter it here in hex and calculate mapping and array slots from it. For more
-          tools, see the <PageLink href="/web3">Web3 developer tools</PageLink>.
+          tools, see the <PageLink href="/?category=web3">Web3 developer tools</PageLink>.
         </P>
       </Section>
     </>

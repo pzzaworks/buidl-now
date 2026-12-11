@@ -3,7 +3,7 @@ import { locales, defaultLocale } from "@/i18n/locales";
 import { tools } from "@/lib/tools-list";
 import { toolSeo } from "@/lib/tool-seo";
 import { buildLocalizedToolSeo, buildToolSeoDescription, isNetworkTool, truncateAtBoundary } from "@/lib/seo";
-import { web3NetworkUse } from "@/lib/web3-hub";
+import { web3NetworkUse } from "@/lib/network-tools";
 
 interface SeoCatalog {
   qualifiers: Record<string, { primary: string; fallback: string }>;
@@ -105,7 +105,7 @@ describe("tool meta descriptions", () => {
 describe("network tools", () => {
   const networkIds = tools.map((tool) => tool.id).filter(isNetworkTool);
 
-  it("are the tools the /web3 hub lists as making network requests", () => {
+  it("are the tools web3NetworkUse lists as making network requests", () => {
     expect([...networkIds].sort()).toEqual(web3NetworkUse.map((entry) => entry.id).sort());
   });
 

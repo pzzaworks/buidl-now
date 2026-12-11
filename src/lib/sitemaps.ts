@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
 import { tools } from "@/lib/tools-list";
-import { defaultLocale, locales, type Locale } from "@/i18n/locales";
+import { locales, type Locale } from "@/i18n/locales";
 import { toolCategories, type ToolCategory } from "@/types/tools";
 import { baseUrl, languageAlternates, localeUrl } from "@/lib/site";
 import { lastModifiedOf } from "@/lib/lastmod";
-import { categoryHub } from "@/lib/hubs";
 import { guideSourceFile } from "@/guides";
 
 // The sitemap is split into an index (`/sitemap.xml`, src/app/sitemap.xml/route.ts)
@@ -15,7 +14,7 @@ import { guideSourceFile } from "@/guides";
 
 // Each URL's lastmod is the real modification date of the files that render
 // its content: the home page component for "/", the tool's own component and
-// the locale's guide for "/tools/<id>", the hub page for a category hub. Dates come from the lastmod manifest (see
+// the locale's guide for "/tools/<id>". Dates come from the lastmod manifest (see
 // `src/lib/lastmod.ts`) because the Docker build has no git history; a URL
 // without a known date carries no lastmod instead of a build-time stamp.
 const homeSource = "src/app/[locale]/page.tsx";
@@ -37,20 +36,6 @@ function toolLastModified(locale: Locale, id: string): Date | undefined {
     lastModifiedOf(toolSource(id)),
     guide ? lastModifiedOf(guide) : undefined,
   ]);
-}
-
-// hreflang alternates for a page that exists only in some locales; x-default
-// goes to the default locale when it has the page, else to the first one.
-function alternatesFor(pathname: string, pageLocales: readonly string[]): Record<string, string> {
-  const map: Record<string, string> = {};
-  for (const locale of pageLocales) {
-    map[locale] = localeUrl(locale, pathname);
-  }
-  const fallback = pageLocales.includes(defaultLocale) ? defaultLocale : pageLocales[0];
-  if (fallback) {
-    map["x-default"] = localeUrl(fallback, pathname);
-  }
-  return map;
 }
 
 export type SitemapChild =
@@ -117,29 +102,11 @@ export function sitemapEntries(child: SitemapChild): MetadataRoute.Sitemap {
     return locales.map((locale) => entryFor(locale, "", lastModified, "weekly", 1));
   }
 
-  // The category hub, where this locale has one, leads its category's child.
-  const hub = categoryHub(child.locale, child.category);
-  const hubLastModified = hub ? latestDate(hub.sources.map(lastModifiedOf)) : undefined;
-  const hubEntries: MetadataRoute.Sitemap = hub
-    ? [
-        {
-          url: localeUrl(child.locale, hub.path),
-          ...(hubLastModified ? { lastModified: hubLastModified } : {}),
-          changeFrequency: "weekly",
-          priority: 0.9,
-          alternates: { languages: alternatesFor(hub.path, hub.locales) },
-        },
-      ]
-    : [];
-
-  return [
-    ...hubEntries,
-    ...tools
-      .filter((tool) => tool.category === child.category)
-      .map((tool) =>
-        entryFor(child.locale, tool.path, toolLastModified(child.locale, tool.id), "monthly", 0.8),
-      ),
-  ];
+  return tools
+    .filter((tool) => tool.category === child.category)
+    .map((tool) =>
+      entryFor(child.locale, tool.path, toolLastModified(child.locale, tool.id), "monthly", 0.8),
+    );
 }
 
 /** Latest lastmod among a child's URLs, used as that child's <lastmod> in the index. */

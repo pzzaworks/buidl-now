@@ -54,7 +54,7 @@ export function DemoVideo({ videoId, title, playLabel, duration }: DemoVideoProp
             src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
             alt=""
             fill
-            sizes="(min-width: 1024px) 760px, 100vw"
+            sizes="(min-width: 1024px) min(1400px, calc(100vw - 520px)), 100vw"
             className="object-cover"
           />
           {/* Focus ring as an overlay: the button's own outline would paint

@@ -59,22 +59,3 @@ export function guideEntries(): { locale: string; toolId: string }[] {
     Object.keys(byTool ?? {}).map((toolId) => ({ locale, toolId })),
   );
 }
-
-export interface GuideLabels {
-  /** Label of the guide block, shown like the other section labels ("/ Guide"). */
-  section: string;
-  /** Heading of the FAQ inside a guide. */
-  faq: string;
-  /** Heading of the "see also" links on a tool page without a guide. */
-  seeAlso: string;
-}
-
-// Labels only for the locales that have guides or related links.
-const labels: Partial<Record<string, GuideLabels>> = {
-  en: { section: "Guide", faq: "FAQ", seeAlso: "See also" },
-  es: { section: "Guía", faq: "Preguntas frecuentes", seeAlso: "Ver también" },
-};
-
-export function guideLabels(locale: string): GuideLabels | undefined {
-  return labels[locale];
-}

@@ -25,8 +25,6 @@ interface ToolStructuredDataProps {
   categoryLabel?: string;
   /** Localized "Home" breadcrumb label. */
   homeLabel?: string;
-  /** Locale-agnostic path of the category hub page (e.g. "/web3"); defaults to the filtered home page. */
-  categoryPath?: string;
   /** WebApplication featureList: only features the tool really has. */
   features?: string[];
 }
@@ -38,7 +36,6 @@ export function ToolStructuredData({
   description,
   categoryLabel,
   homeLabel = "Home",
-  categoryPath,
   features,
 }: ToolStructuredDataProps) {
   const toolName = name ?? tool.name;
@@ -60,7 +57,7 @@ export function ToolStructuredData({
         "@type": "ListItem",
         position: 2,
         name: category,
-        item: localeUrl(locale, categoryPath ?? `/?category=${tool.category}`),
+        item: localeUrl(locale, `/?category=${tool.category}`),
       },
       {
         "@type": "ListItem",

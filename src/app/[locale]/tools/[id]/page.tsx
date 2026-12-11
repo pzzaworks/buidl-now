@@ -4,10 +4,8 @@ import { FaqStructuredData, ToolStructuredData } from "@/components/structured-d
 import { ToolGuideBlock } from "@/components/tool-guide";
 import { HomePageClient } from "@/app/[locale]/page";
 import { tools } from "@/lib/tools-list";
-import { categoryHub } from "@/lib/hubs";
 import { pickToolMessages } from "@/i18n/client-messages";
-import { getToolGuide, guideLabels } from "@/guides";
-import { getRelatedLinks } from "@/guides/related-links";
+import { getToolGuide } from "@/guides";
 
 export default async function ToolPage({
   params,
@@ -37,11 +35,8 @@ export default async function ToolPage({
   const toolMessages = pickToolMessages(await getMessages(), id);
 
   // Long-form copy exists per locale only (src/guides): a locale without a guide
-  // or related links renders neither, instead of falling back to English.
+  // renders none, instead of falling back to English.
   const guide = getToolGuide(locale, id);
-  const relatedLinks = getRelatedLinks(locale, id);
-  const labels = guideLabels(locale);
-  const hub = categoryHub(locale, tool.category);
 
   return (
     <>
@@ -52,7 +47,6 @@ export default async function ToolPage({
         description={description}
         categoryLabel={tCat(tool.category)}
         homeLabel={tHome("breadcrumbHome")}
-        categoryPath={hub?.path}
         features={guide?.features}
       />
       {guide && guide.faqs.length > 0 ? <FaqStructuredData items={guide.faqs} /> : null}
@@ -62,14 +56,15 @@ export default async function ToolPage({
         initialToolMessages={toolMessages}
         routeMode="tool"
         toolHeading={guide?.heading}
-        categoryHref={hub?.path}
         toolGuide={
-          labels ? (
+          guide ? (
             <ToolGuideBlock
               guide={guide}
-              labels={labels}
-              locale={locale}
-              relatedLinks={relatedLinks}
+              labels={{
+                guide: tHome("sectionGuide"),
+                faq: tHome("sectionFaq"),
+                faqHeading: tHome("faqHeading"),
+              }}
             />
           ) : null
         }
