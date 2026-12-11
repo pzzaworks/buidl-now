@@ -50,7 +50,7 @@ import {
   withToolMessages,
   type ToolMessages,
 } from "@/i18n/client-messages";
-import { demoVideoDuration, demoVideoId, homeToolId } from "@/lib/site";
+import { demoVideoId, homeToolId } from "@/lib/site";
 import { DemoVideo } from "@/components/demo-video";
 import { copyrightYear, PzzaworksLogo, studioUrl } from "@/components/copyright";
 import { type Tool } from "@/types/tools";
@@ -1417,7 +1417,6 @@ export function HomePageClient({
                     videoId={demoVideoId}
                     title={t("demoVideoTitle")}
                     playLabel={t("demoPlay")}
-                    duration={demoVideoDuration}
                   />
                 </motion.div>
               </div>

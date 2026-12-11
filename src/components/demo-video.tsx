@@ -15,11 +15,9 @@ interface DemoVideoProps {
   title: string;
   /** Accessible name of the play button. */
   playLabel: string;
-  /** Visible duration shown on the poster, e.g. "0:44". */
-  duration: string;
 }
 
-export function DemoVideo({ videoId, title, playLabel, duration }: DemoVideoProps) {
+export function DemoVideo({ videoId, title, playLabel }: DemoVideoProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
@@ -70,13 +68,6 @@ export function DemoVideo({ videoId, title, playLabel, duration }: DemoVideoProp
             <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 sm:h-8 sm:w-8" fill="currentColor">
               <path d="M7 4.5v15L19.5 12z" />
             </svg>
-          </span>
-          <span
-            aria-hidden="true"
-            className="absolute bottom-3 right-3 border border-brand-ink bg-brand-yellow px-2 py-1 text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink"
-            style={{ fontFamily: 'var(--font-ibm-plex-mono), "IBM Plex Mono", monospace' }}
-          >
-            {duration}
           </span>
         </button>
       )}
