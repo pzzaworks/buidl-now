@@ -19,7 +19,9 @@ export const guide: ToolGuide = {
   heading: "Chmod calculator: octal and symbolic file permissions",
   features: [
     "Set read, write and execute for owner, group and other with checkboxes",
-    "Convert a 3-digit octal mode to rwx notation and back",
+    "Convert a 3- or 4-digit octal mode to rwx notation and back",
+    "Setuid, setgid and sticky bits, with s, S, t and T in symbolic form",
+    "Clear errors for input that cannot be read",
     "Ready-to-copy chmod command",
     "Presets for 755, 644, 777, 700, 600 and 444",
     "Per-role permission breakdown table",
@@ -31,7 +33,7 @@ export const guide: ToolGuide = {
           The calculator keeps three views of the same permissions in sync. Tick the{" "}
           <strong>Read (r)</strong>, <strong>Write (w)</strong> and <strong>Execute (x)</strong>{" "}
           boxes for <strong>Owner (User)</strong>, <strong>Group</strong> and{" "}
-          <strong>Other (World)</strong>, type three digits into <strong>Numeric (Octal)</strong>,
+          <strong>Other (World)</strong>, type three or four digits into <strong>Numeric (Octal)</strong>,
           or type nine characters into <strong>Symbolic</strong>. Whichever one you change, the
           other two follow.
         </P>
@@ -116,32 +118,54 @@ stat -f '%Lp %Sp' notes.txt    # macOS: 640 -rw-r-----
 `}</Pre>
       </Section>
 
+      <Section title="Setuid, setgid and the sticky bit">
+        <P>
+          A fourth octal digit in front of the other three holds the special bits: setuid (4),
+          setgid (2) and sticky (1). Type a 4-digit mode into <strong>Numeric (Octal)</strong> or
+          tick the <strong>Setuid (4)</strong>, <strong>Setgid (2)</strong> and{" "}
+          <strong>Sticky (1)</strong> boxes under <strong>Special bits</strong>. When no special
+          bit is set the mode is shown with three digits, so <C>0755</C> gives{" "}
+          <C>chmod 755 filename</C>.
+        </P>
+        <Table
+          caption="Special permission bits"
+          head={["Octal", "Symbolic", "Meaning"]}
+          rows={[
+            [<C key="o">4755</C>, <C key="s">rwsr-xr-x</C>, "Setuid: the program runs as the file's owner (passwd, sudo)"],
+            [<C key="o">2755</C>, <C key="s">rwxr-sr-x</C>, "Setgid: runs as the file's group; on a directory, new files inherit its group"],
+            [<C key="o">1777</C>, <C key="s">rwxrwxrwt</C>, "Sticky on a shared directory such as /tmp: only a file's owner can delete it"],
+            [<C key="o">4644</C>, <C key="s">rwSr--r--</C>, "Setuid without execute, shown as a capital S (usually a mistake)"],
+          ]}
+        />
+        <P>
+          In symbolic form the special bits replace the execute letter of one role: <C>s</C> in
+          the owner position for setuid, <C>s</C> in the group position for setgid and <C>t</C> in
+          the last position for sticky. A lowercase letter means execute is set as well, an
+          uppercase <C>S</C> or <C>T</C> means it is not, so <C>rwxrwxrwT</C> is <C>1776</C>.
+          GNU chmod keeps the setuid and setgid bits of a directory when you give a 3-digit mode;
+          clear them with an explicit leading zero such as <C>chmod 00755 dir</C>.
+        </P>
+      </Section>
+
       <Section title="What the calculator does not cover">
         <List>
           <Item>
-            <strong>Special bits.</strong> Setuid (4), setgid (2) and the sticky bit (1) form an
-            optional fourth digit in front, as in <C>4755</C> or <C>1777</C> for <C>/tmp</C>. The
-            Numeric field takes exactly three digits, so a 4-digit mode is not applied.
-          </Item>
-          <Item>
             <strong>Relative symbolic modes.</strong> <C>u+x</C>, <C>g-w</C> or <C>a=r</C> are
             chmod syntax, but the Symbolic field only accepts the nine-character <C>rwxr-xr-x</C>{" "}
-            form, in lowercase.
+            form, in lowercase apart from <C>S</C> and <C>T</C>.
           </Item>
           <Item>
             <strong>The file type character.</strong> <C>ls -l</C> prints ten characters, such as{" "}
             <C>-rw-r--r--</C> or <C>drwxr-xr-x</C>. Paste only the last nine.
           </Item>
-          <Item>
-            <strong>Letters in the wrong place.</strong> Each position only accepts its own letter
-            (r, then w, then x). Anything else counts as no permission: <C>wr-r--r--</C> becomes{" "}
-            <C>044</C>, not 644.
-          </Item>
         </List>
         <P>
-          Input that does not fit (a digit above 7, fewer than three digits, uppercase letters)
-          shows no error: the other views simply keep the last valid value. If the command line
-          does not match what you typed, check the input.
+          Each symbolic position accepts only its own letter or <C>-</C>, so <C>wr-r--r--</C> is
+          rejected instead of being read as something else. Input that does not fit (a digit above
+          7, fewer than three digits, letters in the wrong place, uppercase <C>RWX</C>) shows an
+          error under the field, such as{" "}
+          <C>Invalid mode: enter 3 or 4 octal digits (0-7), such as 755 or 4755.</C>, and the
+          other views keep the last valid value until the input is fixed.
         </P>
         <P>
           New files get their mode from the process&apos;s <C>umask</C>: with the common umask{" "}
@@ -180,7 +204,7 @@ stat -f '%Lp %Sp' notes.txt    # macOS: 640 -rw-r-----
     {
       question: "Does the calculator support setuid, setgid and the sticky bit?",
       answer:
-        "No. It handles the three standard digits for owner, group and other. Special bits go in an optional fourth leading digit (4 for setuid, 2 for setgid, 1 for sticky), as in chmod 4755 or chmod 1777, which you add by hand.",
+        "Yes. Type a 4-digit mode such as 4755, 2755 or 1777, tick the Setuid (4), Setgid (2) or Sticky (1) box, or type s, S, t or T in the execute positions of the Symbolic field. 4755 is shown as rwsr-xr-x and 1777 as rwxrwxrwt.",
     },
     {
       question: "Why is chmod 777 a bad idea?",

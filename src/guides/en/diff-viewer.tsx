@@ -21,11 +21,13 @@ export const guide: ToolGuide = {
           <strong>Modified Text</strong>. Under <strong>Diff Mode</strong>, keep{" "}
           <strong>Line by Line</strong> (the default) or pick <strong>Word by Word</strong>, then
           press <strong>Compare</strong>. <strong>Swap</strong> exchanges the two inputs and{" "}
-          <strong>Reset</strong> clears everything.
+          <strong>Reset</strong> clears everything. Once a result is on screen, <strong>Swap</strong>{" "}
+          and the mode buttons recompute it straight away, so it always matches the inputs and the
+          selected mode.
         </P>
         <P>
           The result has two parts. <strong>Statistics</strong> counts additions, deletions and
-          unchanged items (lines in line mode, tokens in word mode). <strong>Differences</strong>{" "}
+          unchanged items (lines in line mode, words in word mode). <strong>Differences</strong>{" "}
           shows the merged view: added content in green, removed content in red, the rest as is.
         </P>
         <P>
@@ -94,10 +96,13 @@ export const guide: ToolGuide = {
           <C>brown</C> as removed and <C>red</C> as added.
         </P>
         <P>
-          The whitespace runs between words are tokens too, and they are counted in the
-          statistics. That example reports <strong>Additions: 1</strong>,{" "}
-          <strong>Deletions: 1</strong> and <strong>Unchanged: 6</strong>: three words plus three
-          spaces. Word mode does not show line numbers. For character-level differences, such as
+          The statistics count words only. That example reports <strong>Additions: 1</strong>,{" "}
+          <strong>Deletions: 1</strong> and <strong>Unchanged: 3</strong>: <C>the</C>,{" "}
+          <C>quick</C> and <C>fox</C>. The whitespace between words is still compared and kept in
+          the output, so a change in spacing alone is highlighted but adds nothing to the counters:{" "}
+          <C>a</C> and <C>b</C> separated by one space against the same words separated by two
+          spaces reports 0 additions, 0 deletions and 2 unchanged. Word mode does not show line
+          numbers. For character-level differences, such as
           one wrong letter in a hash or an ID, use the{" "}
           <ToolLink id="text-comparer">Text Comparer</ToolLink> in its character mode.
         </P>
@@ -112,9 +117,8 @@ export const guide: ToolGuide = {
             line 3.
           </Item>
           <Item>
-            <strong>One empty side.</strong> An empty box still counts as one empty line. With an
-            empty original and <C>hello</C> as the modified text you get one deletion (empty line
-            1) and one addition.
+            <strong>One empty side.</strong> An empty box has no lines. With an empty original and{" "}
+            <C>hello</C> as the modified text you get a single addition and nothing else.
           </Item>
           <Item>
             <strong>Line endings.</strong> Browsers normalize the line breaks in a text box to LF,
@@ -123,9 +127,10 @@ export const guide: ToolGuide = {
             line.
           </Item>
           <Item>
-            <strong>Stale results.</strong> <strong>Swap</strong> and the mode buttons change the
-            inputs and the mode, not the result shown. Press <strong>Compare</strong> again after
-            either one.
+            <strong>Editing after a compare.</strong> Typing in either box does not update the
+            result; press <strong>Compare</strong> again. <strong>Swap</strong> and the mode
+            buttons do update it: swapping <C>a</C> against <C>a</C>, <C>b</C> turns one addition
+            into one deletion.
           </Item>
           <Item>
             <strong>Noise from formatting.</strong> Reformatted JSON or reordered lines show up as
@@ -199,7 +204,7 @@ debug=true
     {
       question: "Why does the diff show an empty line as removed?",
       answer:
-        "The text is split on newlines, so a text that ends with a newline has an empty last line that the other version may not have. An empty input box also counts as one empty line. Remove the trailing newline from one side, or ignore that row.",
+        "The text is split on newlines, so a text that ends with a newline has an empty last line that the other version may not have. Remove the trailing newline from one side, or ignore that row.",
     },
     {
       question: "Is my text sent to a server?",

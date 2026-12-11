@@ -68,8 +68,12 @@ const REVERSE_MORSE: Record<string, string> = Object.fromEntries(
   Object.entries(MORSE_CODE).map(([k, v]) => [v, k])
 );
 
-function textToMorse(text: string): string {
-  return text
+// Line breaks are kept: each line is translated on its own and the lines are
+// joined with "\n" again, so multi-line text survives a round trip.
+const LINE_BREAK = /\r\n?|\n/;
+
+function lineToMorse(line: string): string {
+  return line
     .toUpperCase()
     .split("")
     .map((char) => {
@@ -80,8 +84,12 @@ function textToMorse(text: string): string {
     .join(" ");
 }
 
-function morseToText(morse: string): string {
-  return morse
+export function textToMorse(text: string): string {
+  return text.split(LINE_BREAK).map(lineToMorse).join("\n");
+}
+
+function morseLineToText(line: string): string {
+  return line
     .split(" ")
     .map((code) => {
       if (code === "/" || code === "") return " ";
@@ -90,6 +98,42 @@ function morseToText(morse: string): string {
     .join("")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+export function morseToText(morse: string): string {
+  return morse.split(LINE_BREAK).map(morseLineToText).join("\n");
+}
+
+/** One step of audio playback: a tone or a silence, measured in dot units. */
+export interface MorseStep {
+  tone: boolean;
+  units: number;
+}
+
+/**
+ * Turns written Morse into the standard timing: a dot is 1 unit, a dash 3, the
+ * gap inside a letter 1, between letters 3 and between words 7. Gaps are emitted
+ * as totals, not added on top of the gap after the last element. A "/" and a
+ * line break both count as a word gap.
+ */
+export function morseTimeline(morse: string): MorseStep[] {
+  const words = morse
+    .split(/\/|\r\n?|\n/)
+    .map((word) => word.trim().split(/\s+/).filter((letter) => /^[.-]+$/.test(letter)))
+    .filter((letters) => letters.length > 0);
+
+  const steps: MorseStep[] = [];
+  words.forEach((letters, wordIndex) => {
+    if (wordIndex > 0) steps.push({ tone: false, units: 7 });
+    letters.forEach((letter, letterIndex) => {
+      if (letterIndex > 0) steps.push({ tone: false, units: 3 });
+      letter.split("").forEach((element, elementIndex) => {
+        if (elementIndex > 0) steps.push({ tone: false, units: 1 });
+        steps.push({ tone: true, units: element === "-" ? 3 : 1 });
+      });
+    });
+  });
+  return steps;
 }
 
 export function MorseCodeTool() {
@@ -133,11 +177,7 @@ export function MorseCodeTool() {
     }
     const audioContext = audioContextRef.current;
 
-    const dotDuration = 0.08; // 80ms
-    const dashDuration = dotDuration * 3;
-    const symbolGap = dotDuration;
-    const letterGap = dotDuration * 3;
-    const wordGap = dotDuration * 7;
+    const dotDuration = 0.08; // 80ms, one timing unit
 
     const playTone = (duration: number): Promise<void> => {
       return new Promise((resolve) => {
@@ -177,25 +217,10 @@ export function MorseCodeTool() {
       });
     };
 
-    for (const char of morseCode) {
+    for (const step of morseTimeline(morseCode)) {
       if (stopPlayingRef.current) break;
-
-      switch (char) {
-        case ".":
-          await playTone(dotDuration);
-          await wait(symbolGap);
-          break;
-        case "-":
-          await playTone(dashDuration);
-          await wait(symbolGap);
-          break;
-        case " ":
-          await wait(letterGap);
-          break;
-        case "/":
-          await wait(wordGap);
-          break;
-      }
+      const duration = step.units * dotDuration;
+      await (step.tone ? playTone(duration) : wait(duration));
     }
 
     setIsPlaying(false);

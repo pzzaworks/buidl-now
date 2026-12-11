@@ -53,13 +53,41 @@ describe('gitignore generator guide examples', () => {
 .nfs*`)
   })
 
-  it('does not deduplicate overlapping patterns', () => {
+  it('removes rules an earlier template already added', () => {
     render(<GitignoreGeneratorTool />)
     fireEvent.click(screen.getByRole('button', { name: 'Select All' }))
     generate()
     const lines = output().split('\n')
-    expect(lines.filter((l) => l === '.idea/')).toHaveLength(3)
-    expect(lines.filter((l) => l === '/build')).toHaveLength(3)
+    for (const rule of ['.idea/', '/build', '*.iml', '.DS_Store', '*.so', '*~']) {
+      expect(lines.filter((l) => l === rule)).toHaveLength(1)
+    }
+  })
+
+  it('Node.js then Next.js drops the repeated debug-log block', () => {
+    render(<GitignoreGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Clear All' }))
+    toggle('Node.js')
+    toggle('Next.js')
+    generate()
+    expect(output().split('# Next.js\n')[1]).toBe(`/.next/
+/out/
+
+# Production
+/build
+
+# Vercel
+.vercel`)
+  })
+
+  it('keeps a repeated rule when a negation in between could change its result', () => {
+    render(<GitignoreGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Clear All' }))
+    toggle('Vue')
+    toggle('VS Code')
+    generate()
+    const lines = output().split('\n')
+    expect(lines.filter((l) => l === '.vscode/*')).toHaveLength(2)
+    expect(lines.filter((l) => l === '!.vscode/extensions.json')).toHaveLength(2)
   })
 
   it('empty selection shows no output', () => {
@@ -88,10 +116,22 @@ describe('gitignore generator guide examples', () => {
     toggle('Python')
     generate()
     const lines = output().split('\n')
-    expect(lines).toContain('Cargo.lock')
-    expect(lines).toContain('docker-compose*.yml')
+    expect(lines).not.toContain('Cargo.lock')
+    expect(lines).toContain('/target/')
+    expect(lines).toContain('/debug/')
+    expect(lines.some((l) => l.includes('docker-compose') && !l.includes('override'))).toBe(false)
+    expect(lines).toEqual(expect.arrayContaining(['compose.override.yaml', 'docker-compose.override.yml']))
     expect(lines).toContain('.env')
     expect(lines).toContain('lib/')
+  })
+
+  it('Go keeps vendor/ tracked', () => {
+    render(<GitignoreGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Clear All' }))
+    toggle('Go')
+    generate()
+    expect(output().split('\n')).not.toContain('vendor/')
+    expect(output().split('\n')).toContain('go.work.sum')
   })
 
   it('Node.js template ignores env files', () => {

@@ -47,19 +47,25 @@ describe('reverse string guide examples', () => {
     expect(output.value).toBe('stressed')
   })
 
-  it('emoji are split into lone surrogates and count as 2 characters', () => {
+  it('keeps emoji intact and counts each as one character', () => {
     const { output } = setup('a😀b')
-    expect(output.value).toBe('b\uDE00\uD83Da')
-    expect(output.value).not.toBe('b😀a')
+    expect(output.value).toBe('b😀a')
+    expect(stat('Characters')).toBe('3')
+  })
+
+  it('keeps flags, family emoji and skin tones intact', () => {
+    expect(setup('🇹🇷 👨‍👩‍👧 👍🏽').output.value).toBe('👍🏽 👨‍👩‍👧 🇹🇷')
+    expect(stat('Characters')).toBe('5')
+  })
+
+  it('keeps a decomposed accent on its letter', () => {
+    // "café" written as e + U+0301 COMBINING ACUTE ACCENT
+    const { output } = setup('café')
+    expect(output.value).toBe('éfac')
     expect(stat('Characters')).toBe('4')
   })
 
-  it('a decomposed accent moves to the wrong letter', () => {
-    // "café" written as e + U+0301 COMBINING ACUTE ACCENT
-    expect(setup('café').output.value).toBe('́efac')
-  })
-
-  it('a precomposed accent is one code unit and reverses cleanly', () => {
+  it('a precomposed accent reverses the same way', () => {
     expect(setup('café').output.value).toBe('éfac')
   })
 

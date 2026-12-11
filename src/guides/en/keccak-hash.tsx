@@ -9,8 +9,8 @@ export const guide: ToolGuide = {
   heading: "Keccak-256 Hash Calculator",
   features: [
     "Keccak-256 hash as used by Ethereum and Solidity's keccak256",
-    "Text mode hashes the UTF-8 bytes of the input",
-    "Hex mode hashes raw bytes, with or without the 0x prefix",
+    "Text mode hashes the UTF-8 bytes of the input, even when it looks like hex",
+    "Hex mode hashes raw bytes, with or without the 0x prefix, and rejects invalid hex",
     "Hash updates as you type; switching mode re-hashes the same input",
     "Copy the 32-byte hash with one click",
   ],
@@ -60,24 +60,36 @@ export const guide: ToolGuide = {
               hash, and upper-case digits are accepted.
             </Item>
             <Item>
-              An odd number of digits is padded with a leading zero: <C>0xabc</C> is hashed as{" "}
-              <C>0x0abc</C>.
+              Spaces and line breaks before and after the hex are ignored, but not inside it.
             </Item>
             <Item>
-              Hex mode does not reject invalid input. Something like <C>zz</C> or{" "}
-              <C>0xde ad</C> (with a space) is hashed as the text <C>0xzz</C> or{" "}
-              <C>0xde ad</C> instead of showing an error, so make sure the input is only hex
-              digits.
+              Invalid hex is refused with an error and no hash. Something like <C>zz</C> or{" "}
+              <C>0xde ad</C> (with a space) shows{" "}
+              <em>
+                Invalid hex. Use only the digits 0-9 and a-f, with an optional 0x prefix and no
+                spaces. To hash this as a string, switch to Text.
+              </em>
             </Item>
             <Item>
-              Text mode treats input that is a valid <C>0x</C> hex string as bytes too: the text{" "}
-              <C>0xdeadbeef</C> gives <C>0xd4fd4e18...</C>, the hash of the 4 bytes, not of the
-              10 characters. This comes from viem&apos;s <C>toBytes</C>, which the tool uses for both
-              modes. The UTF-8 hash of the string <C>0xdeadbeef</C> is{" "}
-              <C>0x4f440a001006a49f24a7de53c04eca3f79aef851ac58e460c9630d044277c8b0</C>; you get it
-              in code with <C>keccak256(stringToBytes(&quot;0xdeadbeef&quot;))</C>.
+              An odd number of digits is refused too, because it is not a whole number of bytes:{" "}
+              <C>0xabc</C> shows{" "}
+              <em>
+                Invalid hex: the input has an odd number of digits, so it is not a whole number of
+                bytes. Add a leading 0 if you meant one.
+              </em>{" "}
+              Enter <C>0x0abc</C> to hash the bytes <C>0a bc</C>.
             </Item>
           </List>
+        </SubSection>
+        <SubSection title="Text that looks like hex">
+          <P>
+            Text mode always hashes the characters you typed. The text <C>0xdeadbeef</C> is 10
+            characters, so it gives{" "}
+            <C>0x4f440a001006a49f24a7de53c04eca3f79aef851ac58e460c9630d044277c8b0</C>, not the hash
+            of the 4 bytes <C>0xd4fd4e18...</C> that Hex mode gives. Watch for this in code: viem&apos;s{" "}
+            <C>toBytes</C> reads a string that starts with <C>0x</C> as hex, so use{" "}
+            <C>stringToBytes</C> for text.
+          </P>
         </SubSection>
         <SubSection title="Hashing empty input">
           <P>
@@ -164,7 +176,7 @@ export const guide: ToolGuide = {
           <Item>
             In the <ToolLink id="abi-encoder">ABI encoder</ToolLink>, encode types{" "}
             <C>address,uint256</C> with values{" "}
-            <C>&quot;0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045&quot;, 0</C>.
+            <C>[&quot;0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045&quot;, 0]</C>.
           </Item>
           <Item>Paste the encoded data here in Hex mode.</Item>
         </List>
@@ -185,8 +197,9 @@ keccak256 = 0xfca351f4d96129454cfc8ef7930b638ac71fea35eb69ee3b8d959496beb04a33
       <Section title="Common mistakes">
         <List>
           <Item>
-            <strong>Hashing hex as text.</strong> <C>deadbeef</C> in Text mode is 8 characters,
-            not 4 bytes. Use Hex mode for data that is already bytes.
+            <strong>Hashing hex as text.</strong> <C>deadbeef</C> and <C>0xdeadbeef</C> in Text
+            mode are 8 and 10 characters, not 4 bytes. Use Hex mode for data that is already
+            bytes.
           </Item>
           <Item>
             <strong>Invisible characters.</strong> Case, spaces and a trailing line break all

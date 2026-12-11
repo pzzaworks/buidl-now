@@ -9,7 +9,8 @@ export const guide: ToolGuide = {
   features: [
     "TOML to JSON as you type, indented with 2 spaces",
     "JSON to TOML as you type, with tables and arrays of tables",
-    "Parser errors with row, column and the offending line",
+    "TOML 1.0 parsing, including mixed-type arrays, local times and 64-bit integers",
+    "Parser errors that quote the offending line with a caret under the problem",
     "Swap button to exchange the contents of the two fields",
     "Runs in your browser",
   ],
@@ -66,7 +67,7 @@ serde = { version = "1.0", features = ["derive"] }
 `}</Pre>
         <Pre label="TOML">{`
 name = "app"
-port = 8_080
+port = 8080
 debug = false
 tags = [ "web", "api" ]
 
@@ -75,77 +76,74 @@ host = "localhost"
 pool = 5
 `}</Pre>
         <P>
-          Integers of four digits or more are written with <C>_</C> digit separators, as in{" "}
-          <C>8_080</C>. That is valid TOML and reads back as the number 8080, but it may surprise you
-          when you diff the file.
+          Numbers are written as plain digits, so <C>8080</C> stays <C>8080</C>. TOML has no null,
+          so a <C>null</C> anywhere in the JSON stops the conversion with a message that names it,
+          for example <C>TOML has no null value. Remove servers[0].ip or give it a value.</C>{" "}
+          Remove the key or give it a value, such as an empty string.
         </P>
       </Section>
 
       <Section title="How TOML types map to JSON">
         <P>
           TOML has more types than JSON, so some values change form on the way out. The parser is{" "}
-          <Ext href="https://github.com/iarna/iarna-toml">@iarna/toml</Ext>, which implements{" "}
-          <Ext href="https://toml.io/en/v0.5.0">TOML 0.5</Ext>; the current spec is{" "}
-          <Ext href="https://toml.io/en/v1.0.0">TOML 1.0</Ext>.
+          <Ext href="https://github.com/squirrelchat/smol-toml">smol-toml</Ext>, which implements{" "}
+          <Ext href="https://toml.io/en/v1.0.0">TOML 1.0</Ext>, including arrays that mix types
+          such as <C>{`a = [1, "x"]`}</C>.
         </P>
         <Table
           caption="TOML values and the JSON this tool produces"
           head={["TOML", "JSON"]}
           rows={[
             [<C key="t">released = 1979-05-27T07:32:00Z</C>, <C key="j">{`"released": "1979-05-27T07:32:00.000Z"`}</C>],
-            [<C key="t">off = 1979-05-27T00:32:00-07:00</C>, <C key="j">{`"off": "1979-05-27T07:32:00.000Z"`}</C>],
+            [<C key="t">off = 1979-05-27T00:32:00-07:00</C>, <C key="j">{`"off": "1979-05-27T00:32:00.000-07:00"`}</C>],
+            [<C key="t">local = 1979-05-27T07:32:00</C>, <C key="j">{`"local": "1979-05-27T07:32:00.000"`}</C>],
             [<C key="t">day = 1979-05-27</C>, <C key="j">{`"day": "1979-05-27"`}</C>],
+            [<C key="t">start = 07:32:00</C>, <C key="j">{`"start": "07:32:00.000"`}</C>],
             [<C key="t">hex = 0xff</C>, <C key="j">{`"hex": 255`}</C>],
             [<C key="t">under = 1_000_000</C>, <C key="j">{`"under": 1000000`}</C>],
+            [<C key="t">big = 9007199254740993</C>, <C key="j">{`"big": 9007199254740993`}</C>],
             [<C key="t">inf = inf</C>, <C key="j">{`"inf": null`}</C>],
           ]}
         />
         <P>
-          Dates become strings, and an offset date-time is normalised to UTC, so the original
-          offset is lost. <C>inf</C> and <C>nan</C> have no JSON form and come out as{" "}
-          <C>null</C>.
+          Dates and times become strings that keep their original form: an offset date-time keeps
+          its offset, and local date-times, dates and times stay local, with milliseconds added.{" "}
+          <C>inf</C> and <C>nan</C> have no JSON form and come out as <C>null</C>.
+        </P>
+        <P>
+          TOML integers are 64-bit, so values such as <C>-9223372036854775808</C> are written to
+          the JSON with every digit. Many JSON readers, including JavaScript&apos;s{" "}
+          <C>JSON.parse</C>, round integers above 2^53, so read such values with a parser that
+          keeps big integers or treat them as text.
         </P>
       </Section>
 
       <Section title="Errors and edge cases">
         <P>
-          TOML errors name the row and column and quote the line, with a caret under the problem.
-          The first line of the message tells you what went wrong:
+          TOML errors give the problem first, then quote the lines around it with their line
+          numbers and a caret under the column:
         </P>
-        <Table
-          caption="TOML input that fails and the message it gives"
-          head={["Input", "Message"]}
-          rows={[
-            [<C key="i">{`name = "unterminated`}</C>, <C key="m">Unterminated string at row 1, col 23, pos 22</C>],
-            [<C key="i">a = 1 then a = 2</C>, <C key="m">{"Can't redefine existing key at row 2, col 6, pos 12"}</C>],
-            [
-              <C key="i">{`a = [1, "x"]`}</C>,
-              <C key="m">Inline lists must be a single type, not a mix of integer and string</C>,
-            ],
-            [<C key="i">big = 9007199254740993</C>, <C key="m">Do not know how to serialize a BigInt</C>],
-          ]}
-        />
+        <Pre label="TOML error">{`Invalid TOML document: unfinished string
+
+1:  name = "unterminated
+           ^`}</Pre>
+        <P>
+          Defining the same key twice, as in <C>a = 1</C> followed by <C>a = 2</C>, gives{" "}
+          <C>Invalid TOML document: trying to redefine an already defined table or value</C>.
+        </P>
         <List>
           <Item>
-            <strong>Mixed-type arrays.</strong> TOML 1.0 allows them, but this parser follows the
-            0.5 rule and rejects them, in both directions: <C>{`{"mixed":[1,"a"]}`}</C> fails with{" "}
-            <C>{"Array values can't have mixed types"}</C>.
-          </Item>
-          <Item>
-            <strong>Large integers.</strong> TOML integers are 64-bit. Values above 2^53 are read as
-            BigInt, which JSON cannot hold, so the conversion stops. Quote such values as strings.
-          </Item>
-          <Item>
-            <strong>null.</strong> TOML has no null. Keys whose JSON value is <C>null</C> are left
-            out: <C>{`{"a":null,"b":1}`}</C> becomes just <C>b = 1</C>.
-          </Item>
-          <Item>
             <strong>Top level.</strong> A TOML document is always a table, so JSON must be an
-            object. <C>[1,2]</C> fails with <C>Can only stringify objects, not array</C>.
+            object. <C>[1,2]</C> gives{" "}
+            <C>A TOML document is a table, so the JSON must be an object.</C>
           </Item>
           <Item>
             <strong>Floats that look whole.</strong> <C>{`{"n":1.0}`}</C> becomes <C>n = 1</C>, an
             integer, because JSON does not keep the difference between 1.0 and 1.
+          </Item>
+          <Item>
+            <strong>Dotted keys.</strong> <C>a.b.c = 1</C> expands to nested objects:{" "}
+            <C>{`{"a": {"b": {"c": 1}}}`}</C>.
           </Item>
         </List>
         <P>
@@ -182,19 +180,19 @@ pool = 5
         "Paste the TOML into the TOML field. The JSON appears below as you type, with tables as nested objects and arrays of tables as arrays of objects.",
     },
     {
-      question: "Why does my TOML array fail with a mixed types error?",
+      question: "Which TOML version does the converter support?",
       answer:
-        "The parser follows TOML 0.5, where every value in an array must have the same type. TOML 1.0 lifted that rule, but this tool still rejects arrays such as [1, \"x\"].",
+        "TOML 1.0. Arrays that mix types such as [1, \"x\"], local times such as 07:32:00 and 64-bit integers are all read, and integers above 2^53 keep every digit in the JSON.",
     },
     {
       question: "What happens to null values when converting JSON to TOML?",
       answer:
-        "TOML has no null, so keys with a null value are left out of the TOML output. The rest of the object is converted as usual.",
+        "TOML has no null, so the conversion stops with a message that names the first null, such as servers[0].ip. Remove that key or give it a value, then the TOML appears.",
     },
     {
       question: "How are TOML dates converted to JSON?",
       answer:
-        "They become strings. An offset date-time such as 1979-05-27T00:32:00-07:00 is converted to UTC, giving 1979-05-27T07:32:00.000Z, and a plain date stays as 1979-05-27.",
+        "They become strings that keep their original form. An offset date-time such as 1979-05-27T00:32:00-07:00 gives 1979-05-27T00:32:00.000-07:00, and a plain date stays as 1979-05-27.",
     },
     {
       question: "Is my config file sent to a server?",

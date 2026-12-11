@@ -116,7 +116,7 @@ export const hashGeneratorConfig: ToolConfig = {
       content: (
         <>
           <p className="text-sm mb-4">
-            Hash algorithms process input data through a series of mathematical operations that scramble and compress it into a fixed-length output. The same input always produces the same hash, but even tiny changes to the input create completely different hashes. This deterministic yet chaotic behavior makes hashes perfect for verifying data integrity, password storage, and digital signatures. Modern algorithms like SHA-256 use complex bitwise operations to ensure the hash cannot be reversed to reveal the original input.
+            Hash algorithms process input data through a series of mathematical operations that scramble and compress it into a fixed-length output. The same input always produces the same hash, but even tiny changes to the input create completely different hashes. This deterministic yet chaotic behavior makes hashes well suited to checksums, data integrity checks and digital signatures. Fast hashes such as SHA-256 are not suitable for storing passwords: use a slow, salted password hashing function such as Argon2id, scrypt or bcrypt instead. Modern algorithms like SHA-256 use complex bitwise operations to ensure the hash cannot be reversed to reveal the original input.
           </p>
 
           <h4 className="text-base font-semibold mb-2">Hash algorithms</h4>
@@ -137,7 +137,7 @@ export const hashGeneratorConfig: ToolConfig = {
     },
     {
       title: "Password hashing",
-      content: "Use SHA-256 or SHA-512 for stronger password hashing",
+      content: "Do not store passwords as SHA-256 or SHA-512 hashes. Use a slow, salted password hashing function such as Argon2id, scrypt or bcrypt.",
       type: "text",
     },
     {

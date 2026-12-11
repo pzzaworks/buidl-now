@@ -1753,7 +1753,7 @@
       "story": [
         {
           "title": "Čo je čas bloku?",
-          "body": "Čas bloku je priemerný čas, ktorý trvá pridanie nového bloku do blockchainu. Rôzne chainy majú rôzne časy blokov: Ethereum (~12s), Polygon (~2s), BSC (~3s), Arbitrum (~0.25s), Optimism (~2s)."
+          "body": "Čas bloku je priemerný čas, ktorý trvá pridanie nového bloku do blockchainu. Rôzne chainy majú rôzne časy blokov: Ethereum (~12s), Polygon (~1.5s), BSC (~0.45s), Arbitrum (~0.25s), Optimism (~2s)."
         },
         {
           "title": "Ako to funguje?",
@@ -2077,7 +2077,12 @@
       "functionLabel": "Funkcia",
       "convert": "Konvertovať",
       "reset": "Obnoviť",
-      "outputLabel": "Selektor funkcie (4-bajtové kódovanie)"
+      "outputLabel": "Selektor funkcie (4-bajtové kódovanie)",
+      "canonicalLabel": "Kanonický podpis",
+      "errorInvalid": "Neplatný podpis funkcie. Použite tvar ako transfer(address,uint256) alebo function transfer(address to, uint256 amount).",
+      "errorUnknownType": "Neznámy typ „{type}“. Štruktúru zapíšte ako n-ticu typov jej členov, napríklad (address,uint256), a enum ako uint8.",
+      "errorEvent": "Udalosti nemajú 4-bajtový selektor: ich topic0 je celý 32-bajtový hash. Použite kalkulačku topicov udalostí.",
+      "errorNoSelector": "Selektor majú len funkcie a vlastné chyby."
     },
     "abi-encoder": {
       "encodeHeading": "Zakódovať parametre ABI",
@@ -2091,7 +2096,10 @@
       "encodedDataInputLabel": "Zakódované dáta (hex)",
       "decode": "Dekódovať",
       "decodingFailed": "Dekódovanie zlyhalo",
-      "decodedValuesLabel": "Dekódované hodnoty"
+      "decodedValuesLabel": "Dekódované hodnoty",
+      "valuesNotArray": "Hodnoty musia byť pole JSON s jednou položkou pre každý typ, napríklad [\"0x...\", 1].",
+      "invalidJson": "Hodnoty nie sú platný JSON (problém na znaku {position}). Reťazce a adresy potrebujú dvojité úvodzovky.",
+      "invalidNumber": "{value} nie je celé číslo, ktoré sa zmestí do celočíselného typu ABI."
     },
     "access-control-visualizer": {
       "errorAddressRpc": "Zadajte adresu kontraktu a RPC URL",
@@ -2146,7 +2154,9 @@
       "alreadyChecksum": "Už je v správnom formáte kontrolného súčtu (EIP-55)",
       "converted": "Konvertované na formát kontrolného súčtu (EIP-55)",
       "invalidAddress": "Neplatná Ethereum adresa",
-      "resultLabel": "Adresa s kontrolným súčtom (EIP-55)"
+      "resultLabel": "Adresa s kontrolným súčtom (EIP-55)",
+      "checksumMismatch": "Neplatný kontrolný súčet: veľké a malé písmená nezodpovedajú EIP-55",
+      "checksumMismatchHint": "Táto adresa so zmiešanými veľkými a malými písmenami má nesprávny kontrolný súčet, takže môže obsahovať preklep. Nižšie je forma EIP-55 zadaných znakov; pred použitím si adresu overte u jej zdroja."
     },
     "ascii-art": {
       "textInputLabel": "Textový vstup",
@@ -2184,7 +2194,9 @@
       "reset": "Obnoviť",
       "text": "Text",
       "encodePlaceholder": "Zadajte text na zakódovanie...",
-      "decodePlaceholder": "Zadajte Base64 na dekódovanie..."
+      "decodePlaceholder": "Zadajte Base64 na dekódovanie...",
+      "invalidBase64": "Neplatné Base64. Používajte iba A-Z, a-z, 0-9, + a /, s voliteľným doplnením = na konci.",
+      "invalidUtf8": "Base64 sa dekóduje na bajty, ktoré nie sú platným textom UTF-8, napríklad obrázok alebo iné binárne dáta."
     },
     "binary-text": {
       "encode": "Zakódovať",
@@ -2212,7 +2224,7 @@
       "timestampToBlock": "Časová značka → Blok",
       "timestampToBlockDesc": "Konvertovať dátum/čas na číslo bloku",
       "referencePointTitle": "Referenčný bod (voliteľné - pre lepšiu presnosť)",
-      "referencePointDesc": "Zadajte známe číslo bloku a časovú značku pre presnejšie výpočty. Bez toho môžu byť odhady hrubé.",
+      "referencePointDesc": "Pre najpresnejší výsledok zadajte známe číslo bloku a jeho časovú značku blízko vášho cieľa. Ak necháte obe polia prázdne, použije sa nedávny vstavaný blok zvoleného chainu.",
       "referenceBlock": "Referenčný blok",
       "referenceTimestamp": "Referenčná časová značka",
       "useNow": "Použiť teraz",
@@ -2231,12 +2243,14 @@
       "isoPrefix": "ISO:",
       "blocksPerDay": "Blokov za deň",
       "blockTime": "Čas bloku",
-      "estimateNote": "Poznámka: Toto je odhad. Pre presné výsledky zadajte referenčný blok a časovú značku.",
+      "estimateNote": "Poznámka: Odhad zo vstavanej referencie pre {chain}, blok {block} s časovou značkou {timestamp}. Pre vyššiu presnosť zadajte vlastnú referenciu blízko cieľa.",
       "howItWorksTitle": "Ako to funguje:",
       "howItWorksBody": "Časy blokov sa líšia podľa reťazca. Tento nástroj počíta časové značky na základe priemerných časov blokov. Pre najlepšiu presnosť zadajte referenčný bod (známe číslo bloku a jeho časovú značku).",
       "blockTimesTitle": "Časy blokov:",
       "examplePlaceholder": "napr. {value}",
-      "blockTimeValue": "~{seconds} s/blok"
+      "blockTimeValue": "~{seconds} s/blok",
+      "errIncompleteReference": "Zadajte referenčný blok aj referenčnú časovú značku, alebo nechajte obe polia prázdne a použije sa vstavaná referencia.",
+      "errBeforeFirstBlock": "Tento čas je pred prvým blokom chainu."
     },
     "border-radius-generator": {
       "unit": "Jednotka",
@@ -2275,7 +2289,8 @@
       "previewBackground": "Pozadie náhľadu",
       "preview": "Náhľad",
       "cssCode": "CSS kód",
-      "tailwindArbitraryValue": "Ľubovoľná hodnota Tailwind"
+      "tailwindArbitraryValue": "Ľubovoľná hodnota Tailwind",
+      "invalidColor": "Zadajte farbu HEX: #rgb, #rgba, #rrggbb alebo #rrggbbaa."
     },
     "bytecode-differ": {
       "inputMode": "Režim vstupu",
@@ -2322,9 +2337,9 @@
       "groupLabel": "Skupina",
       "otherLabel": "Ostatní (World)",
       "numericLabel": "Číselné (Octal)",
-      "numericHelp": "Zadajte 3 číslice (0-7), napr. 755, 644, 777",
+      "numericHelp": "Zadajte 3 alebo 4 číslice (0-7), napr. 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolické",
-      "symbolicHelp": "Použite r (čítanie), w (zápis), x (spustenie), - (žiadne)",
+      "symbolicHelp": "Použite r (čítanie), w (zápis), x (spustenie), - (žiadne); s alebo S pre setuid a setgid, t alebo T pre sticky",
       "command": "Príkaz",
       "commonPresets": "Bežné predvoľby",
       "resetDefault": "Obnoviť na predvolené",
@@ -2334,7 +2349,13 @@
       "colSymbolic": "Symbolické",
       "roleOwner": "Vlastník",
       "roleGroup": "Skupina",
-      "roleOther": "Ostatní"
+      "roleOther": "Ostatní",
+      "specialLabel": "Špeciálne bity",
+      "setuid": "Setuid",
+      "setgid": "Setgid",
+      "sticky": "Sticky",
+      "numericError": "Neplatný režim: zadajte 3 alebo 4 osmičkové číslice (0-7), napríklad 755 alebo 4755.",
+      "symbolicError": "Neplatné oprávnenia: zadajte 9 znakov, napríklad rwxr-xr-x. Každá pozícia prijíma len svoje písmeno (r, w, x) alebo -, pozície spustenia pre vlastníka a skupinu aj s alebo S a posledná pozícia t alebo T."
     },
     "cidr-calculator": {
       "errInvalidCidr": "Neplatná CIDR notácia. Použite formát: x.x.x.x/prefix",
@@ -2352,7 +2373,6 @@
       "rangeToCidrTitle": "Rozsah IP na CIDR",
       "convertToCidr": "Konvertovať na CIDR",
       "cidrBlocks": "CIDR bloky",
-      "addresses": "adries",
       "splitTitle": "Rozdeliť CIDR na menšie podsiete",
       "cidrToSplitLabel": "CIDR na rozdelenie",
       "newPrefixLabel": "Nový prefix",
@@ -2363,11 +2383,17 @@
       "quickReference": "Rýchla referencia",
       "note31": "* /31 sa používa pre point-to-point spojenia (RFC 3021)",
       "hostCount": "{count, plural, one {# hostiteľ} few {# hostitelia} many {# hostiteľa} other {# hostiteľov}}",
-      "hostCountMillions": "{value} mil. hostiteľov"
+      "hostCountMillions": "{value} mil. hostiteľov",
+      "addressCount": "{count, plural, one {# adresa} few {# adresy} many {# adresy} other {# adries}}",
+      "showingSubnets": "Zobrazené {from, number} až {to, number} z {total, number}",
+      "previousPage": "Predchádzajúca",
+      "nextPage": "Ďalšia",
+      "pageLabel": "Strana",
+      "pageOf": "z {pages, number}"
     },
     "color-converter": {
       "errorEmpty": "Zadajte hodnotu farby",
-      "errorInvalid": "Neplatný formát farby. Použite formát HEX, RGB alebo HSL.",
+      "errorInvalid": "Neplatná farba. Použite HEX (#RGB, #RRGGBB, voliteľne s alfa kanálom), rgb(), rgba(), hsl(), hsla() alebo názov farby CSS.",
       "inputLabel": "Vstup farby",
       "convert": "Konvertovať",
       "reset": "Obnoviť",
@@ -2384,22 +2410,16 @@
       "generatedPalette": "Vygenerovaná paleta",
       "copyAllHexCodes": "Kopírovať všetky hex kódy",
       "copied": "Skopírované!",
-      "copyToClipboard": "Kopírovať do schránky"
+      "copyToClipboard": "Kopírovať do schránky",
+      "countError": "Zadajte celé číslo od {min} do {max}."
     },
     "contract-size-calculator": {
       "errorNoBytecode": "Zadajte bytecode kontraktu",
-      "errorNoSolidity": "Zadajte Solidity kód",
-      "estimationWarning": "⚠️ Toto je hrubý odhad. Skompilujte kontrakt pre presnú veľkosť bytecodu.",
       "errorInvalidHex": "Bytecode musí byť platné hexadecimálne číslo",
-      "errorCalculationFailed": "Výpočet zlyhal",
       "statusSafe": "Veľkosť kontraktu je v bezpečných limitoch",
       "statusWarning": "Kontrakt sa blíži k limitu veľkosti - zvážte optimalizáciu",
-      "statusDanger": "Kontrakt prekračuje alebo je veľmi blízko limitu 24KB!",
-      "tabBytecode": "Bytecode",
-      "tabSolidity": "Solidity kód",
+      "statusDanger": "Kontrakt prekračuje limit 24 KB a jeho nasadenie zlyhá!",
       "bytecodeLabel": "Bytecode kontraktu (Hex)",
-      "solidityLabel": "Zdrojový kód Solidity (odhad)",
-      "solidityNote": "Poznámka: Toto poskytuje hrubý odhad. Pre presnú veľkosť skompilujte a použite bytecode.",
       "calculateButton": "Vypočítať veľkosť",
       "reset": "Obnoviť",
       "sizeLimitProgress": "Postup limitu veľkosti",
@@ -2428,7 +2448,8 @@
       "hardhatConfigLabel": "Hardhat konfigurácia pre optimalizáciu",
       "customErrorsLabel": "Príklad: Použitie vlastných chýb (šetrí miesto)",
       "sizeSummary": "{bytes} bajtov ({kilobytes} KB)",
-      "byteValue": "{bytes} bajtov"
+      "byteValue": "{bytes} bajtov",
+      "errorOddLength": "Bytecode má nepárny počet hexadecimálnych číslic. Každý bajt tvoria dve hexadecimálne číslice, takže časť bytecodu pravdepodobne chýba."
     },
     "contract-storage-slot": {
       "calcFailed": "Výpočet zlyhal",
@@ -2558,7 +2579,9 @@
       "onWeekends": "cez víkendy",
       "onDayOfWeek": "v {day}",
       "onDayOfWeekNumber": "v {day}. deň týždňa",
-      "dayOfWeekRange": "0-6, Ne-So"
+      "dayOfWeekRange": "0-6, Ne-So",
+      "fromTimeToTime": "od {start} do {end}",
+      "dayOfMonthOrWeek": "{dayOfMonth} alebo {dayOfWeek}"
     },
     "cron-parser": {
       "errorEmpty": "Zadajte cron výraz",
@@ -2638,7 +2661,9 @@
       "errorFieldCount": "Plán crontab má presne 5 polí (minúta hodina deň-v-mesiaci mesiac deň-v-týždni) alebo je to makro, napríklad @daily.",
       "errorInvalid": "Neplatný cron výraz",
       "fullerToolText": "Potrebujete viac časov spustenia, pole pre sekundy alebo úplnú referenciu polí?",
-      "fullerToolLink": "Otvoriť Parser cron výrazov"
+      "fullerToolLink": "Otvoriť Parser cron výrazov",
+      "dayRuleEither": "Obe denné polia sú nastavené, takže cron sa spustí v každý deň, ktorý zodpovedá dňu v mesiaci alebo dňu v týždni.",
+      "dayRuleBoth": "Jedno denné pole začína znakom *, takže cron sa spustí len v dni, ktoré zodpovedajú dňu v mesiaci aj dňu v týždni."
     },
     "css-formatter": {
       "format": "Formátovať",
@@ -2648,7 +2673,8 @@
       "minifyPlaceholder": "Zadajte CSS na minifikáciu...",
       "reset": "Obnoviť",
       "formattedLabel": "Formátované CSS",
-      "minifiedLabel": "Minifikované CSS"
+      "minifiedLabel": "Minifikované CSS",
+      "failedToProcess": "Nepodarilo sa spracovať CSS"
     },
     "csv-json": {
       "errorInvalidCsv": "Neplatné CSV",
@@ -2663,7 +2689,8 @@
       "swap": "Prehodiť",
       "errorCsvEmpty": "Vstup CSV je prázdny",
       "errorJsonNotArray": "JSON musí byť pole objektov",
-      "errorJsonArrayEmpty": "Pole JSON je prázdne"
+      "errorJsonArrayEmpty": "Pole JSON je prázdne",
+      "errorUnclosedQuote": "Neuzavreté úvodzovky: pole v úvodzovkách, ktoré začína na riadku {line}, nikdy nekončí"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "Kolízia úložiska v slote {slot}: {proxyName} (proxy) je v konflikte s {implName} (implementácia)",
@@ -2698,7 +2725,8 @@
       "implementationContract": "Implementačný kontrakt",
       "noStorage": "Žiadne premenné úložiska",
       "slotDetails": "Typ: {type} | Offset: {offset} | Veľkosť: {size}",
-      "recommendations": "Odporúčania"
+      "recommendations": "Odporúčania",
+      "unsupportedDeclarations": "Neumiestnené: {names}. Ich veľkosť tu nie je známa, takže sloty za nimi môžu byť nesprávne."
     },
     "diff-viewer": {
       "originalLabel": "Pôvodný text",
@@ -2723,8 +2751,6 @@
       "parityEven": "0 (párne)",
       "parityOdd": "1 (nepárne)",
       "parityChainId": "{parity} (Chain ID: {chainId})",
-      "vNotPresent": "Nie je prítomné (64-bajtový podpis)",
-      "parityNotPresent": "Nie je prítomné (vyžaduje 65-bajtový podpis)",
       "parseFailed": "Analýza zlyhala",
       "signatureLabel": "Podpis (hex reťazec)",
       "parse": "Analyzovať",
@@ -2743,9 +2769,19 @@
       "aboutV": "Recovery ID, ktoré pomáha obnoviť verejný kľúč (1 bajt, voliteľné)",
       "commonVValues": "Bežné hodnoty v:",
       "vLegacy": "27 alebo 28: Staršie Ethereum podpisy",
-      "vCompact": "0 alebo 1: Moderné kompaktné podpisy EIP-2098",
       "vChainId": "35+: EIP-155 podpisy s chain ID",
-      "signaturePlaceholder": "0xabcdef...1b (130 hex znakov pre 65 bajtov alebo 128 pre 64 bajtov)"
+      "signaturePlaceholder": "0xabcdef...1b (130 hex znakov pre 65 bajtov alebo 128 pre 64 bajtov)",
+      "parityUnknown": "Neznáma (neplatné v)",
+      "invalidVWarning": "v = {v} nie je platná hodnota obnovy. Očakáva sa 27 alebo 28, 0 alebo 1, alebo hodnota EIP-155 od 35 vyššie (chainId × 2 + 35 + parita Y).",
+      "rangeWarning": "r aj s musia byť medzi 1 a n - 1 (rád grupy secp256k1). Toto nie je platný podpis.",
+      "highSWarning": "Vysoké s: s je väčšie ako n/2. EIP-2 túto formu v transakciách odmieta a odmietajú ju aj knižnice ako ECDSA od OpenZeppelin. Dvojča s nízkym s (n - s s opačnou paritou Y) obnoví toho istého podpisovateľa.",
+      "lowSLabel": "Normalizovaný podpis s nízkym s",
+      "descLowS": "Ten istý podpis s s nahradeným hodnotou n - s a obrátenou paritou Y, vo formáte vstupu",
+      "compactNote": "Dekódované ako 64-bajtový kompaktný podpis EIP-2098. Druhých 32 bajtov je yParityAndS = {yParityAndS}: najvyšší bit je parita Y a zvyšné bity tvoria s.",
+      "descSCompact": "yParityAndS s vynulovaným najvyšším bitom",
+      "descVCompact": "V kompaktnom podpise sa neukladá: 27 + parita Y z najvyššieho bitu yParityAndS",
+      "vRawParity": "0 alebo 1: Surová parita Y (recovery id), ako v typovaných transakciách",
+      "aboutCompact": "64-bajtový podpis je kompaktná forma EIP-2098: r nasledované yParityAndS, kde najvyšší bit druhého slova je parita Y."
     },
     "eip712-hasher": {
       "allFieldsRequired": "Všetky polia sú povinné",
@@ -2783,7 +2819,9 @@
       "liveDataLabel": "Živé dáta:",
       "liveDataDesc": "Tento nástroj sa dopytuje kontraktov ENS Registry a Resolver priamo na Ethereum mainnete. Pre spoľahlivosť používa automatické záložné riešenie cez 3 verejné RPC.",
       "tipLabel": "Tip:",
-      "tipDesc": "Pre garantovanú dostupnosť a žiadne limity požiadaviek pridajte vlastnú RPC URL v Rozšírených nastaveniach (Infura, Alchemy, Ankr s vaším API kľúčom)."
+      "tipDesc": "Pre garantovanú dostupnosť a žiadne limity požiadaviek pridajte vlastnú RPC URL v Rozšírených nastaveniach (Infura, Alchemy, Ankr s vaším API kľúčom).",
+      "errInvalidName": "Neplatný názov ENS, normalizácia ENSIP-15 zlyhala: {reason}",
+      "errTooLong": "Názov ENS je príliš dlhý (najviac 253 znakov)"
     },
     "epoch-converter": {
       "invalid": "Neplatné",
@@ -2851,16 +2889,28 @@
       "escape": "Escapovať",
       "unescape": "Odescapovať",
       "reset": "Obnoviť",
-      "output": "Výstup"
+      "output": "Výstup",
+      "modeJson": "Reťazec JSON",
+      "modeJs": "Reťazec JavaScript",
+      "modeJsonHint": "Pre hodnotu reťazca JSON: escapuje spätné lomky, dvojité úvodzovky a riadiace znaky. Jednoduché úvodzovky a všetky ostatné znaky zostanú nezmenené.",
+      "modeJsHint": "Pre reťazcový literál JavaScriptu v jednoduchých alebo dvojitých úvodzovkách: escapuje spätné lomky, oba druhy úvodzoviek a riadiace znaky.",
+      "invalidEscape": "Neplatná escape sekvencia {sequence} na pozícii {position}."
     },
     "eth-unit-converter": {
-      "reset": "Obnoviť"
+      "reset": "Obnoviť",
+      "invalidNumber": "Zadajte nezáporné desatinné číslo len z číslic a najviac jednej bodky.",
+      "invalidWei": "Wei musí byť nezáporné celé číslo len z číslic.",
+      "tooManyDecimals": "Príliš veľa desatinných miest: {unit} má najviac {max}. Menšie sumy sa nedajú vyjadriť vo wei."
     },
     "event-topic": {
       "eventSignatureLabel": "Podpis udalosti",
       "calculate": "Vypočítať",
       "reset": "Obnoviť",
-      "outputLabel": "Téma udalosti (Topic0 - 32 bajtov)"
+      "outputLabel": "Téma udalosti (Topic0 - 32 bajtov)",
+      "canonicalLabel": "Kanonický podpis",
+      "errorInvalid": "Neplatný podpis udalosti. Použite tvar ako Transfer(address,address,uint256) alebo event Transfer(address indexed from, address indexed to, uint256 value).",
+      "errorUnknownType": "Neznámy typ „{type}“. Štruktúru zapíšte ako n-ticu typov jej členov, napríklad (address,uint256), a enum ako uint8.",
+      "errorNotEvent": "Topic majú len udalosti. Pre funkciu alebo vlastnú chybu použite nástroj na selektor funkcie."
     },
     "favicon-generator": {
       "textOrEmoji": "Text alebo emoji",
@@ -2924,7 +2974,7 @@
       "exampleUsage": "Príklad použitia",
       "resetAll": "Obnoviť všetko",
       "infoBoxTitle": "Foundry cheatcody:",
-      "infoBoxText": "Špeciálne testovacie funkcie, ktoré manipulujú so stavom EVM. Použite ich vo svojich Foundry testoch na ovládanie času, vydávanie sa za účty, mockovanie volaní a ďalšie. Všetky cheatcody majú prefix",
+      "infoBoxText": "Špeciálne testovacie funkcie, ktoré manipulujú so stavom EVM. Použite ich vo svojich Foundry testoch na ovládanie času, vydávanie sa za účty, mockovanie volaní a ďalšie. Pomocné funkcie forge-std skip, rewind a hoax sa dedia z Test a volajú sa bez prefixu; cheatcody majú prefix",
       "cheatcodeDescriptions": {
         "prank": "Nastaví msg.sender iba pre nasledujúce volanie",
         "startPrank": "Nastaví msg.sender pre všetky nasledujúce volania až do stopPrank",
@@ -2964,7 +3014,11 @@
         "ethValue": "Hodnota v ETH",
         "expectedCallTarget": "Očakávaný cieľ volania",
         "expectedCallData": "Očakávané calldata"
-      }
+      },
+      "errMissingParams": "Vyplňte všetky parametre: {params}",
+      "errInvalidAddress": "{param} musí byť 20-bajtová adresa (0x a za ním 40 hexadecimálnych číslic) alebo výraz Solidity, napríklad alice alebo address(token).",
+      "errBadChecksum": "{param} obsahuje veľké a malé písmená, ktoré nezodpovedajú kontrolnému súčtu EIP-55. Skontrolujte adresu, či neobsahuje preklep, alebo ju zadajte malými písmenami.",
+      "errInvalidHex": "{param} musí mať za 0x párny počet hexadecimálnych číslic."
     },
     "gas-estimator": {
       "presetLow": "Nízka",
@@ -3017,7 +3071,8 @@
       "gradientPreview": "Náhľad gradientu",
       "cssCode": "CSS kód",
       "cssPropertyValue": "Hodnota CSS vlastnosti",
-      "backgroundImage": "Obrázok pozadia"
+      "backgroundImage": "Obrázok pozadia",
+      "invalidColor": "Zadajte farbu HEX: #rgb, #rgba, #rrggbb alebo #rrggbbaa."
     },
     "graphql-formatter": {
       "inputLabel": "GraphQL dotaz / schéma",
@@ -3044,7 +3099,10 @@
       "decodeButton": "Dekódovať na Text",
       "reset": "Obnoviť",
       "hexOutputLabel": "Hex výstup",
-      "textOutputLabel": "Textový výstup"
+      "textOutputLabel": "Textový výstup",
+      "invalidHex": "Neplatný hex. Používajte iba číslice 0-9 a a-f, voliteľne s medzerami a úvodným 0x.",
+      "oddLength": "Hex musí mať párny počet číslic: každý bajt sa zapisuje dvoma číslicami.",
+      "invalidUtf8": "Hex sa dekóduje na bajty, ktoré nie sú platným textom UTF-8."
     },
     "html-encoder": {
       "plainTextLabel": "Obyčajný text",
@@ -3143,7 +3201,8 @@
       "category2xx": "2xx Úspech",
       "category3xx": "3xx Presmerovanie",
       "category4xx": "4xx Chyba klienta",
-      "category5xx": "5xx Chyba servera"
+      "category5xx": "5xx Chyba servera",
+      "formerly": "predtým {name}"
     },
     "image-base64": {
       "errorInvalidImage": "Vyberte platný obrázkový súbor",
@@ -3156,7 +3215,7 @@
       "originalSize": "Pôvodná veľkosť",
       "encodedSize": "Zakódovaná veľkosť",
       "base64DataUrl": "Base64 Data URL",
-      "sizeWarning": "Poznámka: Base64 kódovanie zväčšuje veľkosť súboru približne o 33%. Pre veľké obrázky zvážte použitie priamych odkazov na súbory.",
+      "sizeWarning": "Poznámka: dátová URL je o {percent} % väčšia ako pôvodný súbor. Base64 zväčší každý súbor približne o 33 %, preto pri veľkých obrázkoch zvážte priamy odkaz na súbor.",
       "reset": "Obnoviť",
       "bytesUnit": "Bajty"
     },
@@ -3173,7 +3232,9 @@
       "dominantColors": "Dominantné farby",
       "copied": "Skopírované!",
       "copyToClipboard": "Kopírovať do schránky",
-      "reset": "Obnoviť"
+      "reset": "Obnoviť",
+      "errorCanvas": "Prehliadač nedokázal prečítať pixely obrázka. Skúste to znova alebo použite iný prehliadač.",
+      "errorNoVisiblePixels": "Obrázok nemá žiadne viditeľné pixely: je úplne alebo takmer úplne priehľadný."
     },
     "ip-calculator": {
       "errEnterIp": "Zadajte IP adresu",
@@ -3205,7 +3266,13 @@
       "ipTypeMulticast": "Multicast",
       "ipTypeReserved": "Rezervovaná",
       "ipTypePublic": "Verejná",
-      "ipPlaceholder": "192.168.1.100 alebo 192.168.1.100/24"
+      "ipPlaceholder": "192.168.1.100 alebo 192.168.1.100/24",
+      "ipTypeThisNetwork": "Táto sieť",
+      "ipTypeSharedAddressSpace": "Zdieľaný adresný priestor (CGNAT)",
+      "ipTypeIetfProtocol": "Priradenia protokolov IETF",
+      "ipTypeDocumentation": "Dokumentácia ({range})",
+      "ipTypeBenchmarking": "Testovanie výkonu",
+      "ipTypeBroadcast": "Obmedzený broadcast"
     },
     "js-formatter": {
       "format": "Formátovať",
@@ -3242,7 +3309,8 @@
       "reset": "Obnoviť",
       "matchesFound": "Nájdených {count, plural, one {# zhoda} few {# zhody} other {# zhôd}}",
       "extractedValues": "Extrahované hodnoty",
-      "pathPlaceholder": "$.store.books[0].title alebo store.books[*].price"
+      "pathPlaceholder": "$.store.books[0].title alebo store.books[*].price",
+      "pathError": "Neplatný výraz cesty: {detail}"
     },
     "json-to-table": {
       "errorNotArray": "Vstup musí byť JSON pole",
@@ -3262,13 +3330,13 @@
       "aboutTabular": "Tabuľkové polia: Deklarujte kľúče raz, streamujte dáta ako riadky",
       "aboutIndentation": "Založené na odsadení: Ako YAML, používa medzery namiesto zložených zátvoriek",
       "aboutMinimal": "Minimálna syntax: Odstraňuje nadbytočnú interpunkciu",
-      "errorToonFormat": "Neplatný formát TOON",
       "errorParseToon": "Nepodarilo sa spracovať TOON: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "Neplatné JSON",
       "errorInvalidYaml": "Neplatné YAML",
-      "swap": "Prehodiť"
+      "swap": "Prehodiť",
+      "errorAt": "Riadok {line}, stĺpec {column}: {reason}"
     },
     "jwt-decoder": {
       "invalidBase64": "Neplatné kódovanie base64",
@@ -3300,7 +3368,9 @@
       "textPlaceholder": "Zadajte text na hašovanie...",
       "hash": "Haš",
       "reset": "Obnoviť",
-      "outputLabel": "Keccak-256 haš"
+      "outputLabel": "Keccak-256 haš",
+      "errorInvalidHex": "Neplatný hex. Používajte len číslice 0-9 a a-f, s voliteľnou predponou 0x a bez medzier. Ak to chcete hashovať ako reťazec, prepnite na Text.",
+      "errorOddLength": "Neplatný hex: vstup má nepárny počet číslic, takže netvorí celé bajty. Ak ste to tak mysleli, pridajte na začiatok 0."
     },
     "license-generator": {
       "selectLicense": "Vyberte licenciu",
@@ -3336,7 +3406,8 @@
       "descBsd2": "Permisívna licencia, ktorá existuje v dvoch variantoch, BSD 2-Clause a BSD 3-Clause. Obe majú veľmi minimálne požiadavky na to, ako možno softvér ďalej šíriť.",
       "descIsc": "Permisívna licencia, ktorá umožňuje robiť s vaším kódom čokoľvek pri riadnom uvedení autorstva a bez záruky. Licencia ISC je funkčne ekvivalentná licenciám BSD 2-Clause a MIT.",
       "descUnlicense": "Licencia bez akýchkoľvek podmienok, ktorá dáva diela do verejnej domény. Nelicencované diela, úpravy a väčšie diela možno šíriť za iných podmienok a bez zdrojového kódu.",
-      "descMpl2": "Oprávnenia tejto slabej copyleft licencie sú podmienené sprístupnením zdrojového kódu licencovaných súborov a úprav týchto súborov pod rovnakou licenciou."
+      "descMpl2": "Oprávnenia tejto slabej copyleft licencie sú podmienené sprístupnením zdrojového kódu licencovaných súborov a úprav týchto súborov pod rovnakou licenciou.",
+      "noticeLabel": "Upozornenie na začiatok každého zdrojového súboru"
     },
     "line-sorter": {
       "inputLabel": "Vstupný text (jedna položka na riadok)",
@@ -3371,12 +3442,14 @@
       "words": "Slová",
       "startWithLorem": "Začať s „Lorem ipsum dolor sit amet“",
       "generate": "Vygenerovať Lorem Ipsum",
-      "generatedText": "Vygenerovaný text"
+      "generatedText": "Vygenerovaný text",
+      "countRange": "Zadajte celé číslo od {min} do {max}."
     },
     "markdown-html": {
       "invalidMarkdown": "Neplatný Markdown",
       "invalidHtml": "Neplatný HTML",
-      "swap": "Prehodiť"
+      "swap": "Prehodiť",
+      "sanitizedNote": "HTML vygenerované z Markdownu sa čistí: skripty, atribúty obsluhy udalostí a odkazy javascript: sa odstránia."
     },
     "markdown-preview": {
       "inputLabel": "Vstup Markdown",
@@ -3444,7 +3517,7 @@
       "errPrivateKeyRequired": "Súkromný kľúč je povinný",
       "errInvalidPrivateKeyLength": "Neplatná dĺžka súkromného kľúča (má mať 64 hex znakov)",
       "errMnemonicRequired": "Mnemotechnická fráza je povinná",
-      "errMnemonicWordCount": "Mnemotechnická fráza musí mať 12 alebo 24 slov",
+      "errMnemonicWordCount": "Mnemonická fráza musí mať 12, 15, 18, 21 alebo 24 slov (zadaných: {count})",
       "errDeriveFailed": "Nepodarilo sa odvodiť adresy",
       "securityWarningTitle": "Bezpečnostné upozornenie",
       "securityWarning1": "Tento nástroj beží úplne vo vašom prehliadači. Vaše kľúče nikdy neopustia vaše zariadenie.",
@@ -3453,7 +3526,7 @@
       "inputTypeLabel": "Typ vstupu",
       "mnemonicButton": "Mnemotechnická fráza",
       "privateKeyButton": "Súkromný kľúč",
-      "mnemonicFieldLabel": "Mnemotechnická fráza (12 alebo 24 slov)",
+      "mnemonicFieldLabel": "Mnemonická fráza (12, 15, 18, 21 alebo 24 slov)",
       "mnemonicFieldHelp": "Vaša obnovovacia fráza (seed fráza)",
       "derivationPathLabel": "Odvodzovacia cesta",
       "derivationPathHelp": "Odvodzovacia cesta BIP44 (predvolené: m/44'/60'/0'/0/0)",
@@ -3476,7 +3549,9 @@
       "bip44FirstAccount": "prvý účet",
       "bip44ExternalChain": "externý reťazec",
       "bip44AddressNumber": "číslo adresy",
-      "mnemonicPlaceholder": "slovo1 slovo2 slovo3 ... slovo12"
+      "mnemonicPlaceholder": "slovo1 slovo2 slovo3 ... slovo12",
+      "errMnemonicUnknownWords": "Nie sú v anglickom zozname slov BIP-39: {words}",
+      "errMnemonicChecksum": "Neplatný kontrolný súčet BIP-39: všetky slová sú v zozname, ale fráza nesedí. Hľadajte preklep, prehodené alebo chýbajúce slovo."
     },
     "nanoid-generator": {
       "length": "Dĺžka (1-128)",
@@ -3484,7 +3559,11 @@
       "generateNanoid": "Vygenerovať Nanoid",
       "generateNanoids": "Vygenerovať Nanoidy",
       "generatedNanoid": "Vygenerovaný Nanoid",
-      "generatedNanoids": "Vygenerované Nanoidy ({count})"
+      "generatedNanoids": "Vygenerované Nanoidy ({count})",
+      "lengthError": "Dĺžka musí byť celé číslo od {min} do {max}.",
+      "countError": "Počet ID musí byť celé číslo od {min} do {max}.",
+      "collisionEstimate": "Pri približne {ids} ID je pravdepodobnosť kolízie 1 %. Pri 1 milióne ID za sekundu to trvá {time}.",
+      "lessThanOneSecond": "menej ako sekundu"
     },
     "nft-metadata-validator": {
       "errorEmptyMetadata": "Metadáta sú prázdne alebo neplatný JSON",
@@ -3497,7 +3576,7 @@
       "errorImageString": "'image' musí byť reťazec (URI)",
       "errorImageProtocol": "'image' by malo používať ipfs://, https://, ar:// alebo data: URI",
       "warnImageHttp": "Používa sa http:// pre obrázok (z bezpečnostných dôvodov sa odporúča https://)",
-      "errorImageMissing": "Chýba povinné pole: 'image'",
+      "errorImageMissing": "Chýba povinné pole: 'image' (alebo 'image_data')",
       "warnAttrTraitType": "Atribútu {idx} chýba 'trait_type'",
       "warnAttrValue": "Atribútu {idx} chýba 'value'",
       "warnAttrDisplayType": "Atribút {idx} má neplatný 'display_type': {displayType}",
@@ -3510,7 +3589,7 @@
       "errorBackgroundColorString": "'background_color' musí byť reťazec",
       "warnBackgroundColorHex": "'background_color' by mala byť 6-znaková hex farba (bez #)",
       "warnPropertiesField": "Nájdené pole 'properties' (niektoré platformy preferujú 'attributes')",
-      "warnUnknownField": "Neznáme pole: '{key}' (nemusí sa zobraziť na všetkých platformách)",
+      "warnUnknownField": "Neznáme pole: ''{key}'' (nemusí sa zobraziť na všetkých platformách)",
       "errorInvalidJson": "Neplatný formát JSON",
       "errorEnterUri": "Zadajte URI",
       "errorFetchFailed": "Nepodarilo sa načítať metadáta",
@@ -3531,18 +3610,20 @@
       "unnamedNft": "Nepomenované NFT",
       "noDescription": "Žiadny popis",
       "propertiesLabel": "VLASTNOSTI",
-      "unnamedTrait": "Nepomenované"
+      "unnamedTrait": "Nepomenované",
+      "errorImageDataString": "'image_data' musí byť reťazec (surové SVG)"
     },
     "number-base": {
       "decimalLabel": "Desiatková (základ 10)",
       "decimalDigits": "Číslice: 0-9",
       "binaryLabel": "Dvojková (základ 2)",
-      "binaryDigits": "Číslice: 0-1",
+      "binaryDigits": "Číslice: 0-1, voliteľná predpona 0b",
       "octalLabel": "Osmičková (základ 8)",
-      "octalDigits": "Číslice: 0-7",
+      "octalDigits": "Číslice: 0-7, voliteľná predpona 0o",
       "hexLabel": "Hexadecimálna (základ 16)",
-      "hexDigits": "Číslice: 0-9, A-F",
-      "reset": "Obnoviť"
+      "hexDigits": "Číslice: 0-9, A-F, voliteľná predpona 0x",
+      "reset": "Obnoviť",
+      "invalidDigit": "„{char}“ nie je platná číslica v sústave so základom {base}"
     },
     "password-generator": {
       "passwordLength": "Dĺžka hesla (4-128)",
@@ -3582,7 +3663,11 @@
       "convert": "Previesť na JSON Schema",
       "reset": "Obnoviť",
       "jsonSchemaOutput": "Výstup JSON Schema",
-      "typeMappingTitle": "Mapovanie typov Protobuf na JSON"
+      "typeMappingTitle": "Mapovanie typov Protobuf na JSON",
+      "syntaxError": "Syntaktická chyba na riadku {line} pri \"{token}\"",
+      "unexpectedEnd": "Schéma končí skôr, než sa uzavrie blok alebo príkaz",
+      "noDefinitions": "Nenašli sa žiadne definície message ani enum",
+      "unresolvedTypes": "Nie sú definované vo vstupe, preto zostali v schéme bez obmedzení: {types}"
     },
     "proxy-implementation-checker": {
       "errorMissingInput": "Zadajte adresu proxy aj RPC URL",
@@ -3619,14 +3704,20 @@
       "decodeTab": "Dekódovať (Punycode na Unicode)",
       "unicodeDomainLabel": "Unicode doména",
       "punycodeDomainLabel": "Punycode doména",
-      "unicodePlaceholder": "Zadajte Unicode doménu (napr. munchen.de alebo example.com)",
+      "unicodePlaceholder": "Zadajte Unicode doménu alebo URL (napr. münchen.de alebo https://bücher.example/path)",
       "punycodePlaceholder": "Zadajte Punycode doménu (napr. xn--mnchen-3ya.de)",
       "encodeButton": "Zakódovať na Punycode",
       "decodeButton": "Dekódovať na Unicode",
       "reset": "Obnoviť",
       "errorNonAsciiBasic": "Neplatný Punycode: znak mimo ASCII v základnej časti",
       "errorUnexpectedEnd": "Neplatný Punycode: neočakávaný koniec vstupu",
-      "errorInvalidDigit": "Neplatný Punycode: neplatná číslica"
+      "errorInvalidDigit": "Neplatný Punycode: neplatná číslica",
+      "labelError": "Návestie {label}: {reason}",
+      "errorOverflow": "Neplatný Punycode: zakódovaná hodnota je mimo rozsahu Unicode",
+      "errorAsciiOnly": "Neplatný Punycode: návestie sa dekóduje na čisté ASCII, ktoré nesmie mať predponu xn--",
+      "errorNotCanonical": "Neplatný Punycode: nejde o štandardné kódovanie dekódovaného textu",
+      "errorDisallowedChar": "U+{codePoint} nie je v názve domény povolený (riadiaci znak, medzera, znak na súkromné použitie alebo nepriradený znak)",
+      "errorNoHost": "Nenašiel sa žiadny názov hostiteľa. Zadajte doménu, napríklad münchen.de, alebo URL, napríklad https://münchen.de/path."
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Zadajte text alebo URL",
@@ -3636,7 +3727,9 @@
       "qrCodeSize": "Veľkosť QR kódu (128-1024)",
       "generateQrCode": "Vygenerovať QR kód",
       "qrCodeAlt": "QR kód",
-      "downloadQrCode": "Stiahnuť QR kód"
+      "downloadQrCode": "Stiahnuť QR kód",
+      "sizeError": "Veľkosť musí byť celý počet pixelov od {min} do {max}.",
+      "sizeTooSmall": "Tento text potrebuje veľkosť aspoň {min} pixelov, aby každý modul dostal celý pixel. Zväčšite veľkosť alebo skráťte text."
     },
     "random-string-generator": {
       "characterType": "Typ znakov",
@@ -3654,7 +3747,10 @@
       "generateString": "Vygenerovať reťazec",
       "generateStrings": "Vygenerovať reťazce",
       "generatedString": "Vygenerovaný reťazec",
-      "generatedStrings": "Vygenerované reťazce ({count})"
+      "generatedStrings": "Vygenerované reťazce ({count})",
+      "lengthError": "Dĺžka musí byť celé číslo od {min} do {max}.",
+      "countError": "Počet reťazcov musí byť celé číslo od {min} do {max}.",
+      "noCharacterSetError": "Na vygenerovanie reťazca vyberte aspoň jednu sadu znakov."
     },
     "readme-generator": {
       "templateStyle": "Štýl šablóny",
@@ -3688,7 +3784,7 @@
       "generatedLabel": "Vygenerovaný regex vzor",
       "explanationLabel": "Vysvetlenie vzoru",
       "testStringLabel": "Testovací reťazec",
-      "testPlaceholder": "Zadajte text na otestovanie vzoru...",
+      "testPlaceholder": "Zadajte hodnoty na otestovanie, jednu na riadok...",
       "test": "Otestovať vzor",
       "matches": "Zhody ({count})",
       "noMatches": "Nenašli sa žiadne zhody",
@@ -3749,7 +3845,11 @@
       "explainPositiveLookahead": "(?=...) - Pozitívny lookahead",
       "explainNegativeLookahead": "(?!...) - Negatívny lookahead",
       "explainAlternation": "| - Alternácia (ALEBO)",
-      "explainLiteral": "Tento vzor sa zhoduje s doslovnými znakmi"
+      "explainLazy": "? - Lenivý: čo najmenej opakovaní",
+      "explainPositiveLookbehind": "(?<=...) - Pozitívny lookbehind",
+      "explainNegativeLookbehind": "(?<!...) - Negatívny lookbehind",
+      "explainBackreference": "{token} - Spätný odkaz: rovnaký text, aký zachytila skupina {group}",
+      "explainLiteralChars": "{token} - Doslovne zodpovedá \"{text}\""
     },
     "regex-tester": {
       "invalidRegex": "Neplatný regulárny výraz",
@@ -3764,7 +3864,9 @@
       "match": "Zhoda",
       "position": "Pozícia:",
       "groups": "Skupiny:",
-      "noMatches": "Nenašli sa žiadne zhody"
+      "noMatches": "Nenašli sa žiadne zhody",
+      "groupNotMatched": "(nezachytené)",
+      "showingFirst": "Zobrazuje sa prvých {count, number} zhôd."
     },
     "remove-duplicates": {
       "caseSensitive": "Rozlišovať veľkosť písmen",
@@ -3859,16 +3961,13 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Všetky transakcie musia mať adresu 'to'",
       "errorInvalidAddress": "Neplatná adresa: {address}",
-      "errorDataPrefix": "Data musia začínať s 0x: {data}",
+      "errorDataPrefix": "Data musia byť 0x a za tým párny počet hex číslic: {data}",
       "errorInvalidValue": "Neplatná hodnota: {value}",
       "errorGenerateFailed": "Nepodarilo sa vygenerovať dávku (batch)",
       "transactionHeading": "Transakcia č. {number}",
       "remove": "Odstrániť",
       "toAddressLabel": "Adresa príjemcu (To)",
       "valueLabel": "Hodnota (vo Wei)",
-      "operationLabel": "Operácia",
-      "callOption": "Call (0)",
-      "delegateCallOption": "DelegateCall (1)",
       "dataLabel": "Data (Hex)",
       "addTransaction": "+ Pridať transakciu",
       "generateBatch": "Vygenerovať dávku",
@@ -3876,25 +3975,37 @@
       "outputLabel": "Výstup dávky JSON",
       "copied": "Skopírované!",
       "copyToClipboard": "Kopírovať do schránky",
-      "noteLabel": "Poznámka:",
-      "chainIdNoteBefore": "Aktualizujte pole",
-      "chainIdNoteAfter": "tak, aby zodpovedalo vašej cieľovej sieti, pred importom do Safe UI.",
       "howToUseLabel": "Ako použiť so Safe UI",
-      "step1": "Skopírujte výstup JSON vyššie",
-      "step2": "Prejdite do Safe Transaction Builder vo vašom Safe UI",
-      "step3": "Kliknite na „Import transactions“ alebo „Load from JSON“",
-      "step4": "Vložte JSON a skontrolujte transakcie",
-      "step5": "Podpíšte a vykonajte dávku"
+      "step1": "Stiahnite súbor JSON",
+      "step2": "Otvorte aplikáciu Transaction Builder vo svojom Safe v sieti daného chain ID",
+      "step3": "Presuňte súbor myšou na Transaction Builder alebo kliknite na oblasť nahrávania a vyberte ho",
+      "step4": "Skontrolujte načítané transakcie",
+      "step5": "Vytvorte dávku, potom ju podpíšte a vykonajte",
+      "networkLabel": "Sieť",
+      "customNetworkOption": "Iná (zadať chain ID)",
+      "chainIdLabel": "Chain ID",
+      "networkHelp": "Zapíše sa ako chainId. Transaction Builder upozorní, ak sa líši od siete vášho Safe.",
+      "errorInvalidChainId": "Neplatné chain ID: {chainId}. Zadajte kladné celé číslo, napr. 11155111",
+      "valueHelp": "Množstvo natívneho tokenu vo wei ako celé číslo (1 ETH = 1000000000000000000)",
+      "downloadJson": "Stiahnuť súbor JSON"
     },
     "signature-verifier": {
       "messageLabel": "Pôvodná správa",
-      "signatureLabel": "Podpis (65 bajtov hex)",
+      "signatureLabel": "Podpis (65 alebo 64 bajtov hex)",
       "expectedAddressLabel": "Očakávaná adresa podpisujúceho (voliteľné)",
       "verify": "Overiť podpis",
       "reset": "Obnoviť",
       "recoveredLabel": "Obnovená adresa podpisujúceho",
       "matchSuccess": "Podpis zodpovedá očakávanej adrese",
-      "matchFail": "Podpis nezodpovedá očakávanej adrese"
+      "matchFail": "Podpis nezodpovedá očakávanej adrese",
+      "messageRequired": "Zadajte správu, ktorá bola podpísaná.",
+      "signatureRequired": "Zadajte podpis.",
+      "signatureNotHex": "Podpis nie je hexadecimálny reťazec.",
+      "signatureLength": "Podpis musí mať 65 bajtov (130 hex znakov) alebo byť 64-bajtový kompaktný podpis EIP-2098 (128 hex znakov), no má {count} hex znakov.",
+      "signatureInvalidV": "Nepodporovaná hodnota v {v}: podpis správy používa 27 alebo 28 (prípadne 0 alebo 1).",
+      "expectedAddressInvalid": "Očakávaná adresa podpisovateľa nie je platná adresa. Použite 0x a 40 hex znakov; pri zmiešaných veľkých a malých písmenách musí sedieť kontrolný súčet EIP-55.",
+      "recoverFailed": "Podpisovateľa sa nepodarilo obnoviť: {message}",
+      "compactNote": "Prečítané ako 64-bajtový kompaktný podpis EIP-2098: parita Y pochádza z najvyššieho bitu druhých 32 bajtov."
     },
     "slug-generator": {
       "inputLabel": "Vstupný text",
@@ -3913,7 +4024,9 @@
       "placeholder": "Zadajte SQL dotaz na formátovanie...",
       "formatSql": "Formátovať SQL",
       "reset": "Obnoviť",
-      "formattedLabel": "Formátovaný SQL"
+      "formattedLabel": "Formátovaný SQL",
+      "dialectLabel": "Dialekt SQL",
+      "standardSql": "Štandardné SQL"
     },
     "string-truncator": {
       "inputLabel": "Vstupný text",
@@ -3933,7 +4046,7 @@
     },
     "svg-viewer": {
       "emptyError": "Zadajte SVG kód",
-      "mustContainSvg": "Neplatné SVG: Musí obsahovať značku <svg>",
+      "mustContainSvg": "Neplatné SVG: musí obsahovať značku '<svg>'",
       "svgCodeLabel": "SVG kód",
       "placeholder": "Sem vložte svoj SVG markup...",
       "previewWidthLabel": "Šírka náhľadu (px)",
@@ -3943,7 +4056,8 @@
       "svgPreviewLabel": "Náhľad SVG",
       "codeLengthLabel": "Dĺžka kódu",
       "charactersUnit": "znakov",
-      "fileSizeLabel": "Veľkosť súboru"
+      "fileSizeLabel": "Veľkosť súboru",
+      "svgTagCase": "Neplatné SVG: v názvoch značiek sa rozlišujú veľké a malé písmená, preto napíšte '<svg>' malými písmenami"
     },
     "text-analyzer": {
       "inputLabel": "Zadajte text na analýzu",
@@ -3957,7 +4071,7 @@
       "totalWords": "Celkový počet slov",
       "uniqueWords": "Jedinečné slová",
       "avgWordLength": "Priemerná dĺžka slova",
-      "lexicalDensity": "Lexikálna hustota",
+      "lexicalDensity": "Pomer typov a tokenov",
       "longestWord": "Najdlhšie slovo",
       "shortestWord": "Najkratšie slovo",
       "charUnitSingular": "znak",
@@ -3970,8 +4084,8 @@
       "readingTimeBasis": "Na základe 200 slov/min",
       "charFreqDist": "Distribúcia frekvencie znakov",
       "aboutMetrics": "O týchto metrikách",
-      "lexicalDensityTermLabel": "Lexikálna hustota:",
-      "lexicalDensityTermDesc": "Pomer jedinečných slov k celkovému počtu slov. Vyššie hodnoty indikujú pestrejšiu slovnú zásobu.",
+      "lexicalDensityTermLabel": "Pomer typov a tokenov:",
+      "lexicalDensityTermDesc": "Počet jedinečných slov vydelený celkovým počtom slov. Vyššie hodnoty znamenajú pestrejšiu slovnú zásobu. S dĺžkou textu pomer klesá, preto porovnávajte texty podobnej dĺžky.",
       "charFreqTermLabel": "Frekvencia znakov:",
       "charFreqTermDesc": "Zobrazuje najčastejšie písmená/čísla vo vašom texte."
     },
@@ -3995,38 +4109,76 @@
       "errInvalidTargetAddress": "Neplatná cieľová adresa",
       "errDelayPositive": "Oneskorenie musí byť väčšie ako 0",
       "targetAddressLabel": "Adresa cieľového kontraktu",
-      "targetAddressHelp": "Adresa kontraktu, ktorý sa má zavolať",
+      "targetAddressHelp": "Adresa kontraktu, ktorý timelock zavolá",
       "functionSignatureLabel": "Signatúra funkcie",
-      "functionSignatureHelp": "Signatúra funkcie bez kľúčového slova 'function'",
+      "functionSignatureHelp": "Názov funkcie a typy parametrov, napr. transfer(address,uint256). Názvy parametrov a kľúčové slovo 'function' sú povolené; použije sa kanonický tvar.",
       "parametersLabel": "Parametre (oddelené čiarkou)",
-      "parametersHelp": "Parametre funkcie oddelené čiarkami",
+      "parametersHelp": "Hodnoty v poradí podľa signatúry, oddelené čiarkami. Polia uzavrite do [ ] a n-tice do ( ), reťazce s čiarkami dajte do dvojitých úvodzoviek.",
       "valueLabel": "Hodnota (ETH)",
-      "valueHelp": "Množstvo ETH na odoslanie s transakciou (zvyčajne 0)",
+      "valueHelp": "ETH odoslané s volaním (zvyčajne 0) ako jednoduché desatinné číslo, napr. 0.5. Prevedie sa na wei.",
       "delayDaysLabel": "Oneskorenie (dni)",
       "delayHoursLabel": "Oneskorenie (hodiny)",
-      "delayHelp": "Minimálne oneskorenie pred vykonaním transakcie (zvyčajne 2-7 dní)",
+      "delayHelp": "Oneskorenie timelocku v celých dňoch a hodinách. Musí byť aspoň minimálne oneskorenie kontraktu.",
       "generateButton": "Vygenerovať Timelock údaje",
       "calldataLabel": "Calldata funkcie",
-      "calldataHelp": "Zakódované údaje volania funkcie",
+      "calldataHelp": "Selektor a parametre zakódované podľa ABI: volanie, ktoré timelock vykoná na cieľový kontrakt",
       "etaTimestampLabel": "ETA časová pečiatka (Unix)",
-      "etaTimestampHelp": "Najskorší čas vykonania v Unix časovej pečiatke",
+      "etaTimestampHelp": "Teraz + oneskorenie + bezpečnostná rezerva v sekundách Unix: argument eta",
       "executionTimeLabel": "Čas vykonania (čitateľný)",
-      "executionTimeHelp": "Kedy môže byť transakcia vykonaná",
+      "executionTimeHelp": "Najskorší čas vykonania v časovom pásme vášho prehliadača",
       "queueDataLabel": "Údaje transakcie do fronty",
-      "queueDataHelp": "Údaje na volanie queueTransaction() na Timelock kontrakte",
+      "queueDataHelp": "Argumenty queueTransaction() na Timelocku",
       "executeDataLabel": "Údaje na vykonanie transakcie",
-      "executeDataHelp": "Údaje na volanie executeTransaction() po ETA",
+      "executeDataHelp": "Argumenty executeTransaction(): rovnaké hodnoty, aké boli zaradené do fronty",
       "workflowTitle": "Timelock pracovný postup",
-      "workflowStep1": "Zavolajte queueTransaction() s údajmi fronty",
-      "workflowStep2": "Počkajte na uplynutie obdobia oneskorenia (do ETA)",
-      "workflowStep3": "Zavolajte executeTransaction() s údajmi na vykonanie",
-      "workflowStep4": "Transakcia musí byť vykonaná v rámci obdobia odkladu (zvyčajne 14 dní)",
+      "workflowStep1": "Zavolajte queueTransaction() na Timelocku s calldata na zaradenie (len admin)",
+      "workflowStep2": "Počkajte, kým uplynie oneskorenie (do ETA)",
+      "workflowStep3": "Zavolajte executeTransaction() s calldata na vykonanie a pošlite hodnotu vo wei",
+      "workflowStep4": "Transakciu treba vykonať v ochrannej lehote (14 dní v Timelocku od Compoundu)",
       "parametersTitle": "Timelock parametre",
-      "resetButton": "Obnoviť builder"
+      "resetButton": "Obnoviť builder",
+      "errInvalidSignature": "Neplatná signatúra funkcie. Použite tvar nazov(typ1,typ2), napr. transfer(address,uint256)",
+      "errUnbalancedParameters": "Parametre obsahujú neuzavreté hranaté či okrúhle zátvorky alebo úvodzovky",
+      "errArgumentCount": "Signatúra má {expected} parametrov, zadaných je {actual}",
+      "errInvalidArgument": "Parameter {index} ({type}) je neplatný: {value}",
+      "errUnsupportedType": "Parameter {index} má nepodporovaný typ: {type}",
+      "errInvalidValue": "Value (ETH) musí byť nezáporné desatinné číslo s najviac 18 desatinnými miestami, napr. 0.5",
+      "errInvalidDelay": "Dni a hodiny oneskorenia musia byť nezáporné celé čísla",
+      "errInvalidMargin": "Bezpečnostná rezerva musí byť nezáporný celý počet minút",
+      "errInvalidPredecessor": "Predecessor musí mať 32 bajtov v hex (0x a 64 hex znakov)",
+      "errInvalidSalt": "Salt musí mať 32 bajtov v hex (0x a 64 hex znakov)",
+      "errBuildFailed": "Transakciu timelocku sa nepodarilo zostaviť",
+      "timelockTypeLabel": "Typ timelocku",
+      "timelockTypeCompound": "Compound Timelock",
+      "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta): data obsahuje len zakódované parametre a eta je absolútny čas",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay): data sú úplné calldata a oneskorenie je relatívne",
+      "marginLabel": "Bezpečnostná rezerva ETA (minúty)",
+      "marginHelp": "Pripočíta sa k ETA. Timelock od Compoundu vyžaduje eta >= block.timestamp + delay, takže ETA presne teraz + oneskorenie zlyhá, keď sa transakcia na zaradenie vyťaží neskôr. Zvýšte ju, ak transakcia na zaradenie najprv potrebuje podpisy multisigu.",
+      "predecessorLabel": "Predecessor (bytes32)",
+      "predecessorHelp": "ID operácie, ktorá sa musí vykonať skôr. Prázdne znamená žiadna (bytes32 nula).",
+      "saltLabel": "Salt (bytes32)",
+      "saltHelp": "Odlišuje inak rovnaké operácie. Prázdne znamená bytes32 nula.",
+      "argsDataLabel": "Argument data (zakódované parametre)",
+      "argsDataHelp": "To, čo dostane argument data funkcie queueTransaction. Selektor signatúry pridá timelock na začiatok sám, preto tu nie je.",
+      "readyTimestampLabel": "Časová pečiatka pripravenosti (Unix)",
+      "readyTimestampHelp": "Teraz + oneskorenie: kedy bude operácia vykonateľná, ak sa schedule() vyťaží teraz. Kontrakt počíta od bloku transakcie schedule.",
+      "scheduleDataLabel": "Údaje transakcie schedule",
+      "scheduleDataHelp": "Argumenty schedule() na TimelockControlleri",
+      "executeOzDataHelp": "Argumenty execute(): rovnaké target, value, data, predecessor a salt ako pri naplánovaní",
+      "queueCalldataLabel": "Calldata pre queueTransaction",
+      "scheduleCalldataLabel": "Calldata pre schedule",
+      "queueCalldataHelp": "Pošlite na adresu timelocku bez hodnoty, čím volanie zaradíte do fronty",
+      "executeCalldataLabel": "Calldata pre executeTransaction",
+      "executeOzCalldataLabel": "Calldata pre execute",
+      "executeCalldataHelp": "Keď bude pripravené, pošlite na adresu timelocku s hodnotou {value} wei",
+      "workflowOzStep1": "Zavolajte schedule() na TimelockControlleri s calldata pre schedule (rola proposer)",
+      "workflowOzStep2": "Počkajte, kým uplynie oneskorenie",
+      "workflowOzStep3": "Zavolajte execute() s calldata na vykonanie a pošlite hodnotu vo wei (rola executor)",
+      "workflowOzStep4": "Ochranná lehota neexistuje: pripravená operácia zostáva vykonateľná, kým ju niekto nevykoná alebo nezruší"
     },
     "token-decimals-converter": {
       "invalidDecimals": "Neplatné desatinné miesta (0-77)",
-      "invalidInput": "Neplatný vstup",
       "decimalsLabel": "Desatinné miesta",
       "decimalsHelp": "Počet desatinných miest (0-77). Bežné: 18 pre ETH, 6 pre USDC",
       "humanToRaw": "Čitateľné → Surové",
@@ -4036,7 +4188,10 @@
       "rawToHuman": "Surové → Čitateľné",
       "convertToHuman": "Previesť na čitateľné",
       "humanAmountLabel": "Čitateľná suma",
-      "reset": "Obnoviť"
+      "reset": "Obnoviť",
+      "invalidAmount": "Zadajte nezáporné desatinné číslo len z číslic a najviac jednej bodky, napríklad 1.5.",
+      "tooManyDecimals": "Príliš veľa desatinných miest: tento token má {decimals} desatinných miest. Odstráňte nadbytočné číslice; prevodník nezaokrúhľuje.",
+      "invalidRawAmount": "Zadajte surovú sumu ako nezáporné celé číslo len z číslic."
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "Distribúcia tokenov",
@@ -4049,7 +4204,7 @@
       "ethAmountLabel": "Množstvo ETH pre likviditu",
       "ethAmountHelp": "Množstvo ETH na spárovanie s tokenmi",
       "desiredPriceLabel": "Požadovaná počiatočná cena (ETH za token)",
-      "desiredPriceHelp": "Cieľová cena za token pri spustení (voliteľná referencia)",
+      "desiredPriceHelp": "Voliteľné. Cieľová cena za token pri spustení; ak ju zadáte, výsledky ukážu ETH potrebné na štart pri tejto cene",
       "calculateButton": "Vypočítať metriky spustenia",
       "tokensForPoolLabel": "Tokeny pre fond likvidity",
       "tokensForPoolHelp": "Množstvo tokenov na pridanie do fondu",
@@ -4068,7 +4223,11 @@
       "checklistLock": "Zvážte uzamknutie likvidity pre dôveru",
       "checklistMarketing": "Pripravte marketing a oznámenie pre komunitu",
       "checklistDoubleCheck": "Dôkladne skontrolujte všetky výpočty a alokácie tokenov",
-      "resetButton": "Obnoviť kalkulačku"
+      "resetButton": "Obnoviť kalkulačku",
+      "allocationOutOfRange": "Alokácia do poolu likvidity musí byť viac ako 0% a najviac 100%. Pruh je obmedzený na 0-100%.",
+      "ethForDesiredPriceLabel": "ETH potrebné pre požadovanú cenu",
+      "ethForDesiredPriceHelp": "ETH, ktoré treba spárovať s tokenmi v poole, aby pool začal pri požadovanej cene",
+      "desiredPriceInvalid": "Požadovaná počiatočná cena musí byť kladné číslo. Ostatné výsledky od nej nezávisia."
     },
     "token-uri-generator": {
       "errorInvalidJson": "Neplatný formát JSON",
@@ -4078,16 +4237,14 @@
       "metadataJsonLabel": "NFT metadáta JSON",
       "generateButton": "Vygenerovať URI",
       "resetButton": "Obnoviť",
-      "infoNote": "Poznámka: CID a Arweave ID sú simulované na demonštráciu. V produkcii nahrajte svoje metadáta na IPFS/Arweave, aby ste získali skutočné identifikátory.",
+      "infoNote": "Vypočítané lokálne vo vašom prehliadači: nič sa nenahráva ani nepripína. Metadáta nahrajte sami a použite identifikátory, ktoré vráti vaša úložná služba.",
       "ipfsSectionTitle": "IPFS URI (štandardný formát)",
       "ipfsUriLabel": "ipfs:// URI",
       "cidLabel": "Content Identifier (CID)",
       "ipfsHelp": "Použite tento formát v tokenURI vášho smart kontraktu",
       "gatewaySectionTitle": "IPFS gateway URL",
       "ipfsIoGateway": "IPFS.io gateway",
-      "cloudflareGateway": "Cloudflare IPFS gateway",
       "pinataGateway": "Pinata gateway",
-      "infuraGateway": "Infura IPFS gateway",
       "dwebGateway": "Dweb.link gateway",
       "gatewayHelp": "Gateway URL umožňujú prehliadačom načítať IPFS obsah cez HTTP",
       "arweaveSectionTitle": "Arweave URI (trvalé úložisko)",
@@ -4105,12 +4262,17 @@
       "arweavePros": "Výhody: Trvalé úložisko, platba jednorazovo",
       "arweaveCons": "Nevýhody: Vyššie počiatočné náklady, menej vyzretý ekosystém",
       "dataUriPros": "Výhody: Úplne on-chain, nemenné, žiadne externé závislosti",
-      "dataUriCons": "Nevýhody: Veľmi vysoké náklady na gas, obmedzenia veľkosti"
+      "dataUriCons": "Nevýhody: Veľmi vysoké náklady na gas, obmedzenia veľkosti",
+      "cidNote": "CIDv1 (raw, SHA-256) textu z náhľadu metadát nižšie. ipfs add --cid-version=1 dá pre súbor do 256 KiB rovnaké CID; služby, ktoré používajú CIDv0 alebo iné nastavenia delenia na bloky, vrátia pre ten istý súbor iné CID. Brány ho poskytujú až po pripnutí súboru.",
+      "arweaveIdNote": "Zástupná hodnota vo formáte Arweave ID (43 znakov base64url), odvodená zo SHA-256 metadát. Skutočné ID transakcie Arweave sa pridelí pri nahraní, preto ju nahraďte ID, ktoré dostanete.",
+      "fourEverlandGateway": "4EVERLAND gateway"
     },
     "toml-json": {
       "invalidToml": "Neplatný TOML",
       "invalidJson": "Neplatný JSON",
-      "swap": "Prehodiť"
+      "swap": "Prehodiť",
+      "notTable": "Dokument TOML je tabuľka, preto musí byť JSON objekt.",
+      "nullValue": "TOML nemá hodnotu null. Odstráňte {path} alebo mu priraďte hodnotu."
     },
     "trace-visualizer": {
       "failed": "ZLYHALO",
@@ -4177,7 +4339,9 @@
       "maxFeePerGas": "Max Fee Per Gas",
       "maxPriorityFee": "Max Priority Fee",
       "infoTitle": "Skutočné RLP dekódovanie:",
-      "infoBody": "Tento nástroj používa parseTransaction z viem na správne dekódovanie podpísaných transakcií. Podporuje všetky typy transakcií (legacy, EIP-2930, EIP-1559) a extrahuje všetky polia transakcie."
+      "infoBody": "Tento nástroj používa parseTransaction z knižnice viem na dekódovanie serializovaných transakcií všetkých typov (legacy, EIP-2930, EIP-1559, EIP-4844 a EIP-7702). Pri podpísaných transakciách navyše obnoví odosielateľa z podpisu a vypočíta hash transakcie.",
+      "unsignedNote": "Nepodpísaná transakcia: bez podpisu nie je možné obnoviť odosielateľa a neexistuje ani hash transakcie.",
+      "recoverFailed": "Odosielateľa sa nepodarilo obnoviť: {message}"
     },
     "unicode-escape": {
       "invalidInput": "Chyba: Neplatný vstup",
@@ -4191,7 +4355,11 @@
       "escapedPlaceholder": "Zadajte escapovaný text (napr. \\u0048\\u0065\\u006c\\u006c\\u006f)",
       "reset": "Obnoviť",
       "escapedOutputLabel": "Escapovaný výstup",
-      "decodedTextLabel": "Dekódovaný text"
+      "decodedTextLabel": "Dekódovaný text",
+      "formatJavascript": "JavaScript",
+      "formatPython": "Python",
+      "formatCss": "CSS",
+      "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
       "reserve0Label": "Rezerva Token0",
@@ -4201,20 +4369,24 @@
       "amountInLabel": "Množstvo na vstupe (Token0)",
       "amountInHelp": "Množstvo Token0 na výmenu",
       "poolFeeLabel": "Poplatok fondu",
-      "poolFeeHelp": "V3: 0.05% (stabilné), 0.3% (štandardné), 1% (volatilné)",
+      "poolFeeHelp": "Strháva sa zo vstupu pred swapom. Uniswap V2 účtuje 0.3%; 0.01%, 0.05% a 1% sú poplatkové úrovne V3, tu použité na vzorec V2.",
       "calculateButton": "Vypočítať cenu a výstup",
       "priceLabel": "Cena (Token1 za Token0)",
       "priceHelp": "Aktuálny výmenný kurz",
       "amountOutLabel": "Množstvo na výstupe (Token1)",
       "amountOutHelp": "Očakávaný výstup po výmene",
       "priceImpactLabel": "Vplyv na cenu (%)",
-      "priceImpactHelp": "O koľko sa cena posunie v dôsledku vášho obchodu",
+      "priceImpactHelp": "O koľko je realizačná cena pod strednou cenou, bez poplatku",
       "impermanentLossLabel": "Dočasná strata (%)",
       "impermanentLossHelp": "Odhadovaná IL zo zmeny ceny",
       "priceImpactFormulaTitle": "Vplyv na cenu",
       "impermanentLossFormulaTitle": "Dočasná strata",
       "resetButton": "Obnoviť kalkulačku",
-      "v2FormulaTitle": "Vzorec Uniswap V2 (x * y = k)"
+      "v2FormulaTitle": "Vzorec Uniswap V2 (x * y = k)",
+      "modelNote": "Používa vzorec konštantného súčinu Uniswap V2 (x * y = k) na zadané rezervy. Koncentrovaná likvidita Uniswap V3 a V4 sa nemodeluje, preto sú výsledky pre tieto pooly len odhady.",
+      "feeAmountLabel": "Poplatok (Token0)",
+      "feeAmountHelp": "Časť vstupnej sumy, ktorú si pool ponechá ako {fee}% poplatok pre poskytovateľov likvidity",
+      "feeFormulaTitle": "Poplatok"
     },
     "url-encoder": {
       "decodedLabel": "Dekódovaný text",
@@ -4307,10 +4479,9 @@
       "valid": "Platný YAML",
       "invalid": "Neplatný YAML",
       "parsedAsJsonLabel": "Spracované ako JSON",
-      "infoText": "Tento validátor spracuje YAML a zobrazí výsledok ako JSON. Podporuje základné funkcie YAML vrátane vnorených objektov, polí, reťazcov, čísel, boolovských hodnôt a hodnôt null.",
-      "errorArrayWithoutParent": "Riadok {line}: položka poľa bez nadradeného kľúča",
-      "errorMissingKey": "Riadok {line}: chýba kľúč pred dvojbodkou",
-      "errorExpectedPair": "Riadok {line}: neplatná syntax YAML - očakáva sa pár kľúč:hodnota alebo položka poľa"
+      "infoText": "Tento validátor analyzuje YAML 1.2 (core schéma, s kľúčmi na zlúčenie) a zobrazí výsledok ako JSON. Syntaktické chyby a duplicitné kľúče hlási s riadkom a stĺpcom.",
+      "errorAt": "Riadok {line}, stĺpec {column}: {reason}",
+      "multipleDocuments": "Počet dokumentov: {count}, zobrazené ako pole JSON"
     }
   },
   "seo": {

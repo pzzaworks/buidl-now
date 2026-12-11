@@ -76,40 +76,87 @@ describe('NFT metadata validator guide examples', () => {
       }),
     )
     expect(result).toEqual({
-      score: '60%',
+      score: '20%',
       errors: ["Missing required field: 'description'", "'image' should use ipfs://, https://, ar://, or data: URI"],
       warnings: [
         "Attribute 0 missing 'trait_type'",
         "Attribute 1 has invalid 'display_type': integer",
         "'background_color' should be a 6-character hex color (without #)",
-        'Unknown field: {key} (may not be displayed on all platforms)',
+        "Unknown field: 'edition' (may not be displayed on all platforms)",
       ],
       valid: false,
     })
   })
 
-  it('does not know image_data and requires image', async () => {
+  it('accepts image_data (raw SVG) when image is absent', async () => {
     render(<NftMetadataValidatorTool />)
     const result = await validate(
       JSON.stringify({ name: 'Onchain #1', description: 'SVG stored on chain.', image_data: '<svg xmlns="http://www.w3.org/2000/svg"/>', attributes: [] }),
     )
-    expect(result.errors).toEqual(["Missing required field: 'image'"])
-    expect(result.warnings).toEqual(['Unknown field: {key} (may not be displayed on all platforms)'])
-    expect(result.score).toBe('55%')
+    expect(result).toEqual({ score: '75%', errors: [], warnings: [], valid: true })
+    expect(screen.getByText(/^Image: <svg xmlns=/)).toBeInTheDocument()
   })
 
-  it('warns about an animation_url without a file extension', async () => {
+  it('requires image or image_data, and image_data to be a string', async () => {
+    render(<NftMetadataValidatorTool />)
+    const missing = await validate(JSON.stringify({ name: 'Example #1', description: 'A sample token.', attributes: [] }))
+    expect(missing.errors).toEqual(["Missing required field: 'image' (or 'image_data')"])
+    expect(missing.score).toBe('55%')
+    const notString = await validate(JSON.stringify({ name: 'Example #1', description: 'A sample token.', image_data: 1, attributes: [] }))
+    expect(notString.errors).toEqual(["'image_data' must be a string (raw SVG)"])
+    expect(notString.score).toBe('55%')
+  })
+
+  it('accepts an animation_url without a file extension', async () => {
+    render(<NftMetadataValidatorTool />)
+    for (const animationUrl of [
+      'https://example.com/animation/1',
+      'ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi',
+      'https://example.com',
+      'data:text/html;base64,PGgxPmhpPC9oMT4=',
+    ]) {
+      const result = await validate(
+        JSON.stringify({
+          name: 'Example #1',
+          description: 'A sample token.',
+          image: 'https://example.com/1.png',
+          animation_url: animationUrl,
+          attributes: [],
+        }),
+      )
+      expect(result).toEqual({ score: '85%', errors: [], warnings: [], valid: true })
+    }
+  })
+
+  it('warns about an uncommon animation_url extension and does not score it', async () => {
     render(<NftMetadataValidatorTool />)
     const result = await validate(
       JSON.stringify({
         name: 'Example #1',
         description: 'A sample token.',
         image: 'https://example.com/1.png',
-        animation_url: 'https://example.com/animation/1',
+        animation_url: 'https://example.com/animation/1.gif?v=2',
         attributes: [],
       }),
     )
-    expect(result.warnings).toEqual(["'animation_url' has uncommon extension: .com/animation/1"])
+    expect(result.warnings).toEqual(["'animation_url' has uncommon extension: .gif"])
+    expect(result.score).toBe('75%')
+  })
+
+  it('scores only the fields that pass their checks', async () => {
+    render(<NftMetadataValidatorTool />)
+    const result = await validate(
+      JSON.stringify({
+        name: 'Example #1',
+        description: 'A sample token.',
+        image: 'Qm1234',
+        external_url: 'example.com',
+        background_color: 'blue',
+        attributes: [{ value: 'Gold' }],
+      }),
+    )
+    expect(result.score).toBe('40%')
+    expect(result.errors).toEqual(["'image' should use ipfs://, https://, ar://, or data: URI"])
   })
 
   it('flags http:// images and non-http external_url values', async () => {

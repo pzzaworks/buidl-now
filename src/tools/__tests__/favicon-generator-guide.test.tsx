@@ -84,17 +84,30 @@ describe('favicon generator guide examples', () => {
     }
   })
 
-  it('cuts the data URL in the HTML Link Tag field to 50 characters', () => {
+  it('puts the complete data URL in the HTML Link Tag field', () => {
     render(<FaviconGeneratorTool />)
     expect(
-      screen.getByDisplayValue(`<link rel="icon" href="${dataUrl.substring(0, 50)}..." type="image/png">`),
+      screen.getByDisplayValue(`<link rel="icon" href="${dataUrl}" type="image/png">`),
     ).toBeInTheDocument()
   })
 
-  it('limits the text field to 2 characters (UTF-16 code units)', () => {
+  it('limits the text field to 2 characters as you see them (grapheme clusters)', () => {
     render(<FaviconGeneratorTool />)
-    expect(screen.getByPlaceholderText('B or 🚀')).toHaveAttribute('maxLength', '2')
-    expect('🚀'.length).toBe(2)
-    expect('🛠️'.length).toBe(3)
+    const field = screen.getByPlaceholderText('B or 🚀')
+    expect(field).not.toHaveAttribute('maxLength')
+
+    for (const value of ['AB', '🇯🇵', '👍🏽', '👩‍💻', '👨‍👩‍👧‍👦', '🛠️', 'A🚀']) {
+      fireEvent.change(field, { target: { value } })
+      expect(field).toHaveValue(value)
+    }
+    // Code units the old two-unit limit would have cut: flag 4, family emoji 11.
+    expect('🇯🇵'.length).toBe(4)
+    expect('👨‍👩‍👧‍👦'.length).toBe(11)
+
+    fireEvent.change(field, { target: { value: 'ABC' } })
+    expect(field).toHaveValue('AB')
+    fireEvent.change(field, { target: { value: '🇯🇵🇹🇷🇩🇪' } })
+    expect(field).toHaveValue('🇯🇵🇹🇷')
+    expect(recorded[recorded.length - 1].fillText[0]).toBe('🇯🇵🇹🇷')
   })
 })

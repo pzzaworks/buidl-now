@@ -7,9 +7,10 @@ import { C, Ext, Item, List, P, Pre, Section, ToolLink } from "@/guides/blocks";
 export const guide: ToolGuide = {
   heading: "HTML formatter: beautify or minify HTML online",
   features: [
-    "Indent HTML with 2 spaces per nesting level",
-    "Minify HTML by removing comments and whitespace between tags",
-    "Void elements such as img, br, meta and input do not add a level",
+    "Format HTML with Prettier, 2 spaces per nesting level",
+    "Inline elements, pre blocks and inline scripts and styles handled correctly",
+    "Minify HTML by removing comments and whitespace the browser does not render",
+    "Malformed markup reported with line and column when formatting",
     "Copy the result with one click",
     "Runs in your browser",
   ],
@@ -25,37 +26,30 @@ export const guide: ToolGuide = {
           fields.
         </P>
         <P>
-          Format puts every tag and every run of text on its own line and indents children by two
-          spaces. Void elements, the ones the{" "}
+          Format parses the markup with <Ext href="https://prettier.io/">Prettier</Ext> and
+          indents children by two spaces. Short elements such as a heading or a list item stay on
+          one line. Void elements, the ones the{" "}
           <Ext href="https://html.spec.whatwg.org/multipage/syntax.html#void-elements">
             HTML standard
           </Ext>{" "}
           defines without a closing tag (<C>meta</C>, <C>img</C>, <C>br</C>, <C>input</C>,{" "}
-          <C>link</C> and the rest), stay at the current level, as do the doctype and comments:
+          <C>link</C> and the rest), get a <C>{" />"}</C> ending, and comments are kept:
         </P>
         <Pre label="Input">{`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Docs</title></head><body><!-- main --><main><h1>Hello</h1><ul><li>One</li><li>Two</li></ul></main></body></html>`}</Pre>
         <Pre label="Format HTML">{`
 <!DOCTYPE html>
 <html>
   <head>
-    <meta charset="utf-8">
-    <title>
-      Docs
-    </title>
+    <meta charset="utf-8" />
+    <title>Docs</title>
   </head>
   <body>
     <!-- main -->
     <main>
-      <h1>
-        Hello
-      </h1>
+      <h1>Hello</h1>
       <ul>
-        <li>
-          One
-        </li>
-        <li>
-          Two
-        </li>
+        <li>One</li>
+        <li>Two</li>
       </ul>
     </main>
   </body>
@@ -68,71 +62,90 @@ export const guide: ToolGuide = {
         <Pre label="Minify HTML">{`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Docs</title></head><body><main><h1>Hello</h1><ul><li>One</li><li>Two</li></ul></main></body></html>`}</Pre>
       </Section>
 
-      <Section title="How the formatter reads your markup">
+      <Section title="How Format reads your markup">
         <P>
-          The tool does not build a DOM tree. It collapses every run of whitespace to one space,
-          splits the text at anything that looks like <C>{"<...>"}</C>, and indents line by line:
-          an opening tag adds a level, a closing tag removes one. That keeps it fast and means it
-          never rewrites attributes, tag case or quotes. It also means it does not check that your
-          HTML is valid; unclosed or misnested tags are formatted as they are, and nothing is
-          reported. Use the{" "}
-          <Ext href="https://validator.w3.org/nu/">W3C Nu HTML Checker</Ext> when you need
-          validation.
+          Because the markup is parsed, the formatter knows which elements are inline. Text with
+          links and emphasis stays together as a paragraph and is wrapped at 80 characters,
+          without changing where the browser shows spaces:
         </P>
+        <Pre label="Format HTML">{`
+<div>
+  <p>
+    Read the <a href="/docs">documentation</a> and the
+    <strong>changelog</strong> before you upgrade to the next major version of
+    the library.
+  </p>
+</div>
+`}</Pre>
         <P>
-          Minify works with a few text replacements: it deletes <C>{"<!-- ... -->"}</C> comments,
-          removes whitespace between <C>{">"}</C> and <C>{"<"}</C>, trims each line and collapses
-          the remaining whitespace to single spaces.
+          When two inline elements touch with no space between them, adding a line break would
+          add a visible space. Prettier breaks inside the tag instead, so the <C>{">"}</C> moves
+          to the next line. It looks unusual, but the page renders exactly as before:
+        </P>
+        <Pre label="Format HTML">{`
+<p>
+  <span class="label label-primary">First label</span
+  ><span class="label label-secondary">Second label</span>
+</p>
+`}</Pre>
+        <P>
+          The contents of <C>{"<script>"}</C> and <C>{"<style>"}</C> are formatted as JavaScript
+          and CSS, so a <C>{"<"}</C> in a script is a comparison, not a tag.{" "}
+          <C>{"<pre>"}</C> content keeps its exact whitespace; the formatter only adds a line
+          break right after <C>{"<pre>"}</C>, which browsers ignore:
+        </P>
+        <Pre label="Format HTML">{`
+<script>
+  if (a < b) {
+    go();
+  }
+</script>
+<p>x</p>
+`}</Pre>
+        <Pre label="Format HTML">{`
+<pre>
+a
+   b</pre>
+`}</Pre>
+        <P>
+          Markup the parser cannot read is reported instead of formatted. For{" "}
+          <C>{"<div><span>x</div>"}</C>, the error starts with{" "}
+          <C>{'Unexpected closing tag "div".'}</C> and ends with the position <C>(1:13)</C>. The
+          formatter is not a validator, though: use the{" "}
+          <Ext href="https://validator.w3.org/nu/">W3C Nu HTML Checker</Ext> for a full check.
         </P>
       </Section>
 
-      <Section title="Limits and common surprises">
-        <List>
-          <Item>
-            <strong>Inline elements shift the indentation.</strong> Tags such as <C>a</C>,{" "}
-            <C>span</C>, <C>strong</C> and <C>code</C> do not add a level, but their closing tags
-            still remove one, so lines after them move left. The markup is unchanged; only the
-            indentation is off:
-          </Item>
-        </List>
-        <Pre label="Format HTML">{`
-<p><a href="#">Docs</a></p><p>Next</p>
-
+      <Section title="What Minify removes">
+        <P>
+          Minify reads the markup as tags, text and raw text. It removes comments, collapses each
+          run of whitespace in text to one space, and drops whitespace that touches a block-level
+          tag such as <C>p</C>, <C>div</C>, <C>li</C> or <C>body</C>, or that sits between the
+          elements of <C>head</C>, because browsers do not render it there. Between inline
+          elements the single space stays, so the words do not run together:
+        </P>
+        <Pre label="Input">{`
+<!-- nav -->
 <p>
-  <a href="#">
-  Docs
-</a>
-</p>
-<p>
-  Next
+  <b>Bold</b> <i>italic</i>
 </p>
 `}</Pre>
-        <List>
-          <Item>
-            <strong>Minify can remove meaningful spaces.</strong> The space between two inline
-            elements is whitespace between tags, so it goes too. <C>{"<b>Bold</b> <i>italic</i>"}</C>{" "}
-            becomes <C>{"<b>Bold</b><i>italic</i>"}</C>, which a browser renders as
-            &quot;Bolditalic&quot;. Check text that relies on such spaces after minifying.
-          </Item>
-          <Item>
-            <strong>Whitespace in <C>pre</C> and <C>textarea</C> is not preserved.</strong> Both
-            modes collapse it, so a <C>pre</C> block holding <C>a</C>, a line break and an indented{" "}
-            <C>b</C> minifies to <C>{"<pre>a b</pre>"}</C>. Leave preformatted blocks out, or paste
-            them back afterwards.
-          </Item>
-          <Item>
-            <strong>Inline scripts and styles are treated as text.</strong> A <C>{"<"}</C> inside
-            JavaScript looks like the start of a tag, so <C>{"if (a < b)"}</C> is split across
-            lines when formatting. Format scripts with the{" "}
-            <ToolLink id="js-formatter">JavaScript formatter</ToolLink> and styles with the{" "}
-            <ToolLink id="css-formatter">CSS formatter</ToolLink> instead.
-          </Item>
-          <Item>
-            <strong>Comments are only removed in Minify.</strong> Format keeps them on their own
-            line. Minify drops all of them, including conditional comments for old Internet
-            Explorer.
-          </Item>
-        </List>
+        <Pre label="Minify HTML">{`<p><b>Bold</b> <i>italic</i></p>`}</Pre>
+        <P>
+          Inside tags, whitespace between attributes becomes one space, while attribute values
+          are kept as written. The contents of <C>pre</C>, <C>textarea</C>, <C>script</C>,{" "}
+          <C>style</C> and <C>title</C> are copied unchanged, so a <C>pre</C> block holding{" "}
+          <C>a</C>, a line break and an indented <C>b</C> stays exactly as it was. Inline
+          scripts and styles are not minified; run them through the{" "}
+          <ToolLink id="js-formatter">JavaScript</ToolLink> or{" "}
+          <ToolLink id="css-formatter">CSS</ToolLink> minifier first if you need that.
+        </P>
+        <P>
+          Minify does not check the markup, and it decides what is inline from the tag name.
+          If your CSS turns an inline element into a block or the other way round, or sets{" "}
+          <C>white-space: pre</C> on an element other than <C>pre</C>, check that part of the
+          output.
+        </P>
       </Section>
 
       <Section title="When to format and when to minify">
@@ -143,17 +156,17 @@ export const guide: ToolGuide = {
         </P>
         <P>
           Minify when size matters more than readability, such as an HTML snippet stored in a
-          JSON string or an environment variable. For production pages, a build tool or the
-          server&apos;s gzip or Brotli compression usually saves more than whitespace removal,
-          and does it without the surprises listed above.
+          JSON string or an environment variable. For production pages, the server&apos;s gzip
+          or Brotli compression usually saves more than whitespace removal, and build tools can
+          minify inline scripts and styles at the same time.
         </P>
       </Section>
 
       <Section title="Private by default">
         <P>
-          Formatting and minifying run in your browser with plain string operations. The tool does
-          not send your markup anywhere, does not store it and has no share links, so pasting a
-          template that contains internal URLs or customer data does not publish it.
+          Formatting and minifying run in your browser. The tool does not send your markup
+          anywhere, does not store it and has no share links, so pasting a template that
+          contains internal URLs or customer data does not publish it.
         </P>
       </Section>
 
@@ -173,22 +186,22 @@ export const guide: ToolGuide = {
     {
       question: "How do I beautify HTML online?",
       answer:
-        "Choose Format, paste the HTML into the input and press Format HTML. Each tag and text run goes on its own line, indented by two spaces per nesting level, and you can copy the result.",
+        "Choose Format, paste the HTML into the input and press Format HTML. Prettier indents it by two spaces per nesting level, keeps inline elements with their text and formats inline scripts and styles, and you can copy the result.",
     },
     {
       question: "Does the HTML formatter validate my HTML?",
       answer:
-        "No. It indents tags as it finds them and does not check that tags are closed or correctly nested. Use an HTML validator such as the W3C Nu HTML Checker to find errors.",
+        "Format reports markup it cannot parse, such as a closing tag that does not match, with the line and column. It is not a full validator; use the W3C Nu HTML Checker for that. Minify does not check the markup.",
     },
     {
       question: "What does HTML minify remove?",
       answer:
-        "Comments, whitespace between tags, leading and trailing whitespace on each line, and repeated whitespace, which becomes a single space. Attributes, tag names and text are kept.",
+        "Comments, whitespace next to block-level tags and between the elements of head, extra spaces inside tags, and repeated whitespace in text, which becomes a single space. Attribute values, pre, textarea, script and style contents are kept.",
     },
     {
       question: "Can minifying HTML break my page?",
       answer:
-        "It can change how text looks. A space between two inline elements, such as </b> <i>, is removed, and whitespace inside pre and textarea is collapsed. Check those parts after minifying.",
+        "It keeps the whitespace browsers render by default: one space between inline elements and everything inside pre and textarea. Only CSS that changes an element's display or white-space can make a removed space matter.",
     },
     {
       question: "Is my HTML sent to a server?",

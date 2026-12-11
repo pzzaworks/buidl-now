@@ -38,7 +38,8 @@ export const guide: ToolGuide = {
           <Item>a one-line description of the schedule;</Item>
           <Item>
             the <strong>Field Breakdown</strong>, which shows each of the five fields under its
-            name (minute, hour, day of month, month, day of week) after normalization;
+            name (minute, hour, day of month, month, day of week) after normalization, as they
+            take effect;
           </Item>
           <Item>
             the <strong>Next 5 Execution Times (UTC)</strong> as ISO 8601 timestamps.
@@ -120,7 +121,16 @@ export const guide: ToolGuide = {
           <Item>
             <strong>Day of month and day of week together</strong>: cron runs when either field
             matches. <C>0 0 1-7 * 1</C> fires on every Monday and on each of days 1 to 7, not only
-            on the first Monday.
+            on the first Monday, and the tool notes this under the description. A field that
+            covers every day, such as <C>1-31</C>, therefore makes the schedule daily:{" "}
+            <C>0 0 1-31 * 1</C> is shown as <C>0 0 * * *</C>, <C>At midnight every day</C>.
+          </Item>
+          <Item>
+            <strong>A day field that starts with <C>*</C></strong> flips the rule. Vixie cron and
+            cronie then run only on days that match both fields, so <C>0 0 */2 * 1</C> fires on
+            Mondays that fall on an odd day of the month (in January 2026, the 5th and the 19th),
+            not on every Monday and every odd day. The run list follows this rule, which
+            cron-parser on its own does not.
           </Item>
           <Item>
             <strong>Six fields</strong>: crontab has no seconds field, so <C>0 30 9 * * *</C> is

@@ -2,141 +2,100 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { format, type SqlLanguage } from "sql-formatter";
+import { MdClose } from "react-icons/md";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 
+const selectClassName =
+  "flex h-11 w-full rounded-[var(--radius-12)] bg-[var(--color-gray-0)] px-4 text-sm text-[var(--color-gray-950)] border border-[var(--color-gray-200)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue-500)]/20 focus-visible:border-[var(--color-blue-500)]";
+
+// Dialects offered in the picker. Product names are not translated; "sql" is the
+// generic standard dialect and gets a translated label.
+const dialects: { value: SqlLanguage; label?: string }[] = [
+  { value: "sql" },
+  { value: "postgresql", label: "PostgreSQL" },
+  { value: "mysql", label: "MySQL" },
+  { value: "mariadb", label: "MariaDB" },
+  { value: "sqlite", label: "SQLite" },
+  { value: "transactsql", label: "SQL Server (T-SQL)" },
+  { value: "plsql", label: "Oracle PL/SQL" },
+  { value: "bigquery", label: "BigQuery" },
+  { value: "snowflake", label: "Snowflake" },
+  { value: "redshift", label: "Amazon Redshift" },
+  { value: "duckdb", label: "DuckDB" },
+  { value: "spark", label: "Spark SQL" },
+  { value: "trino", label: "Trino / Presto" },
+  { value: "hive", label: "Hive" },
+  { value: "db2", label: "Db2" },
+];
+
+/**
+ * Formats SQL with the sql-formatter library, which tokenizes the query for the
+ * chosen dialect. String literals, quoted identifiers and comments are kept as
+ * tokens, so their contents are never rewritten. Throws on input the dialect's
+ * parser cannot read.
+ */
+export function formatSql(sql: string, language: SqlLanguage): string {
+  if (!sql.trim()) return "";
+  return format(sql, { language, keywordCase: "upper", tabWidth: 2 });
+}
+
+/** The library's parse errors carry a long grammar trace; the first line names the problem and its position. */
+function firstLine(message: string): string {
+  return message.split("\n", 1)[0];
+}
+
 export function SqlFormatterTool() {
   const t = useTranslations("toolUI.sql-formatter");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
-
-  const formatSql = (sql: string): string => {
-    if (!sql.trim()) return "";
-
-    const keywords = [
-      "SELECT",
-      "FROM",
-      "WHERE",
-      "AND",
-      "OR",
-      "ORDER BY",
-      "GROUP BY",
-      "HAVING",
-      "JOIN",
-      "LEFT JOIN",
-      "RIGHT JOIN",
-      "INNER JOIN",
-      "OUTER JOIN",
-      "ON",
-      "AS",
-      "INSERT INTO",
-      "VALUES",
-      "UPDATE",
-      "SET",
-      "DELETE FROM",
-      "CREATE TABLE",
-      "DROP TABLE",
-      "ALTER TABLE",
-      "LIMIT",
-      "OFFSET",
-      "UNION",
-      "CASE",
-      "WHEN",
-      "THEN",
-      "ELSE",
-      "END",
-      "IN",
-      "NOT",
-      "NULL",
-      "IS",
-      "LIKE",
-      "BETWEEN",
-    ];
-
-    // Remove extra whitespace
-    let formatted = sql.replace(/\s+/g, " ").trim();
-
-    // Convert keywords to uppercase
-    keywords.forEach((keyword) => {
-      const regex = new RegExp(`\\b${keyword}\\b`, "gi");
-      formatted = formatted.replace(regex, keyword);
-    });
-
-    // Add newlines before major keywords
-    const majorKeywords = [
-      "SELECT",
-      "FROM",
-      "WHERE",
-      "ORDER BY",
-      "GROUP BY",
-      "HAVING",
-      "LEFT JOIN",
-      "RIGHT JOIN",
-      "INNER JOIN",
-      "OUTER JOIN",
-      "JOIN",
-      "INSERT INTO",
-      "UPDATE",
-      "DELETE FROM",
-      "CREATE TABLE",
-      "UNION",
-    ];
-
-    majorKeywords.forEach((keyword) => {
-      const regex = new RegExp(`\\b${keyword}\\b`, "g");
-      formatted = formatted.replace(regex, `\n${keyword}`);
-    });
-
-    // Add newlines after commas in SELECT clause
-    formatted = formatted.replace(/,\s*/g, ",\n  ");
-
-    // Add indentation
-    const lines = formatted.split("\n");
-    let indentLevel = 0;
-    const indentedLines = lines.map((line, index) => {
-      const trimmedLine = line.trim();
-      if (!trimmedLine) return "";
-
-      // Decrease indent for closing items
-      if (trimmedLine.match(/^\)/)) {
-        indentLevel = Math.max(0, indentLevel - 1);
-      }
-
-      const indented = "  ".repeat(indentLevel) + trimmedLine;
-
-      // Increase indent for opening items
-      if (trimmedLine.match(/\($/)) {
-        indentLevel++;
-      }
-
-      // Add indent for items after SELECT
-      if (index > 0 && lines[index - 1].trim().startsWith("SELECT")) {
-        return "  " + indented;
-      }
-
-      return indented;
-    });
-
-    return indentedLines.join("\n").trim();
-  };
+  const [error, setError] = useState("");
+  const [language, setLanguage] = useState<SqlLanguage>("sql");
 
   const handleFormat = () => {
-    if (!input) {
+    try {
+      setOutput(formatSql(input, language));
+      setError("");
+    } catch (e) {
       setOutput("");
-      return;
+      setError(e instanceof Error ? firstLine(e.message) : String(e));
     }
-    setOutput(formatSql(input));
   };
 
   const handleReset = () => {
     setInput("");
     setOutput("");
+    setError("");
   };
 
   return (
     <div className="space-y-6">
+      {/* Dialect */}
+      <div>
+        <Label htmlFor="sql-formatter-dialect" className="mb-2 block text-sm">
+          {t("dialectLabel")}
+        </Label>
+        <select
+          id="sql-formatter-dialect"
+          value={language}
+          onChange={(e) => {
+            setLanguage(e.target.value as SqlLanguage);
+            setOutput("");
+            setError("");
+          }}
+          className={selectClassName}
+        >
+          {dialects.map((dialect) => (
+            <option key={dialect.value} value={dialect.value}>
+              {dialect.label ?? t("standardSql")}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {/* Input Section */}
       <div>
         <Label className="mb-2 block text-sm">{t("sqlInputLabel")}</Label>
@@ -157,8 +116,20 @@ export function SqlFormatterTool() {
         </div>
       </div>
 
+      {/* Error Display */}
+      {error && (
+        <div
+          role="alert"
+          className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]"
+        >
+          <div className="text-sm font-medium flex items-center gap-1">
+            <MdClose className="w-4 h-4 shrink-0" /> {error}
+          </div>
+        </div>
+      )}
+
       {/* Output Section */}
-      {output && (
+      {output && !error && (
         <Textarea
           label={t("formattedLabel")}
           value={output}
@@ -188,10 +159,10 @@ export const sqlFormatterConfig: ToolConfig = {
       title: "How does it work?",
       content: (
         <>
-          <p className="text-sm mb-4">Paste your SQL query in the input field and click Format SQL. The tool will uppercase keywords, add proper indentation, and organize the query for better readability.</p>
+          <p className="text-sm mb-4">Pick your SQL dialect, paste the query and click Format SQL. The query is tokenized for that dialect, so string literals, quoted identifiers and comments are kept exactly as written.</p>
 
           <h4 className="text-base font-semibold mb-2">Formatting Features</h4>
-          <p className="text-sm">This tool converts keywords to uppercase, adds line breaks before major clauses, indents nested queries, and formats SELECT column lists with proper spacing.</p>
+          <p className="text-sm">Each clause starts on its own line with its contents indented by two spaces, keywords are uppercased, and multi-word keywords such as LEFT JOIN stay together. A query the dialect cannot read is reported as an error instead of being formatted.</p>
         </>
       ),
     },
@@ -219,61 +190,30 @@ order by name`,
       type: "code",
     },
   ],
-  codeSnippet: `// No external dependencies needed - uses built-in string manipulation
+  codeSnippet: `// npm install sql-formatter
+import { format } from 'sql-formatter';
 
-function formatSql(sql: string): string {
-  if (!sql.trim()) return '';
+// The library tokenizes the query for the chosen dialect, so string literals,
+// quoted identifiers and comments are never rewritten.
+const sql =
+  "select id, name from users where note = 'where, and' -- active only\\nand active = true";
 
-  const keywords = [
-    'SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'ORDER BY', 'GROUP BY',
-    'HAVING', 'JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'INNER JOIN',
-    'ON', 'AS', 'INSERT INTO', 'VALUES', 'UPDATE', 'SET',
-    'DELETE FROM', 'CREATE TABLE', 'LIMIT', 'UNION', 'CASE',
-    'WHEN', 'THEN', 'ELSE', 'END', 'IN', 'NOT', 'NULL', 'IS',
-    'LIKE', 'BETWEEN'
-  ];
-
-  // Remove extra whitespace
-  let formatted = sql.replace(/\\s+/g, ' ').trim();
-
-  // Convert keywords to uppercase
-  keywords.forEach((keyword) => {
-    const regex = new RegExp(\`\\\\b\${keyword}\\\\b\`, 'gi');
-    formatted = formatted.replace(regex, keyword);
-  });
-
-  // Add newlines before major keywords
-  const majorKeywords = [
-    'SELECT', 'FROM', 'WHERE', 'ORDER BY', 'GROUP BY', 'HAVING',
-    'LEFT JOIN', 'RIGHT JOIN', 'INNER JOIN', 'JOIN',
-    'INSERT INTO', 'UPDATE', 'DELETE FROM', 'UNION'
-  ];
-
-  majorKeywords.forEach((keyword) => {
-    const regex = new RegExp(\`\\\\b\${keyword}\\\\b\`, 'g');
-    formatted = formatted.replace(regex, \`\\n\${keyword}\`);
-  });
-
-  // Add newlines after commas
-  formatted = formatted.replace(/,\\s*/g, ',\\n  ');
-
-  return formatted.trim();
+try {
+  console.log(format(sql, { language: 'postgresql', keywordCase: 'upper', tabWidth: 2 }));
+} catch (error) {
+  // Thrown when the dialect's parser cannot read the query
+  console.error((error as Error).message.split('\\n')[0]);
 }
 
-// Example usage
-const unformattedSql = 'select id, name, email from users where active = true and created_at > \\'2024-01-01\\' order by name';
-
-console.log('Formatted SQL:');
-console.log(formatSql(unformattedSql));
-
 // Output:
-// Formatted SQL:
-// SELECT id,
-//   name,
-//   email
-// FROM users
-// WHERE active = true AND created_at > '2024-01-01'
-// ORDER BY name`,
+// SELECT
+//   id,
+//   name
+// FROM
+//   users
+// WHERE
+//   note = 'where, and' -- active only
+//   AND active = TRUE`,
   references: [
     {
       title: "SQL Tutorial - W3Schools",

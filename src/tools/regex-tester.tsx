@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,71 +8,70 @@ import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdContentCopy, MdCheck, MdClose } from "react-icons/md";
 
+/** At most this many matches are listed; the count still covers all of them. */
+export const MAX_LISTED_MATCHES = 1000;
+
+export type RegexRun =
+  | { kind: "idle" }
+  | { kind: "error"; message: string }
+  | { kind: "ok"; matches: RegExpExecArray[]; total: number };
+
+/**
+ * Runs the pattern over the text. With the g flag every match is collected with
+ * String.prototype.matchAll, which steps past empty matches (code-point aware
+ * under u and v), so patterns like a* or ^ cannot loop forever. Without g only
+ * the first match is returned, as RegExp.prototype.exec does.
+ */
+export function runRegex(pattern: string, flags: string, text: string): RegexRun {
+  if (!pattern || !text) return { kind: "idle" };
+  let regex: RegExp;
+  try {
+    regex = new RegExp(pattern, flags);
+  } catch (e) {
+    return { kind: "error", message: e instanceof Error ? e.message : String(e) };
+  }
+  if (!regex.global) {
+    const match = regex.exec(text);
+    return { kind: "ok", matches: match ? [match] : [], total: match ? 1 : 0 };
+  }
+  const matches: RegExpExecArray[] = [];
+  let total = 0;
+  for (const match of text.matchAll(regex)) {
+    if (total < MAX_LISTED_MATCHES) matches.push(match);
+    total++;
+  }
+  return { kind: "ok", matches, total };
+}
+
 export function RegexTesterTool() {
   const t = useTranslations("toolUI.regex-tester");
   const [pattern, setPattern] = useState("");
   const [flags, setFlags] = useState("g");
   const [testString, setTestString] = useState("");
-  const [matches, setMatches] = useState<RegExpMatchArray[]>([]);
-  const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const handleTest = () => {
-    if (!pattern || !testString) {
-      setMatches([]);
-      setError("");
-      return;
-    }
+  // Derived from the three fields, so typing, pasting and programmatic changes
+  // all refresh the result.
+  const run = useMemo(() => runRegex(pattern, flags, testString), [pattern, flags, testString]);
+  const matches = run.kind === "ok" ? run.matches : [];
+  const total = run.kind === "ok" ? run.total : 0;
+  const error = run.kind === "error" ? run.message : "";
 
-    try {
-      const regex = new RegExp(pattern, flags);
-      const globalRegex = new RegExp(pattern, flags.includes("g") ? flags : flags + "g");
-
-      const allMatches: RegExpMatchArray[] = [];
-      let match;
-
-      while ((match = globalRegex.exec(testString)) !== null) {
-        allMatches.push(match);
-        if (!flags.includes("g")) break;
-      }
-
-      setMatches(allMatches);
-      setError("");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("invalidRegex"));
-      setMatches([]);
-    }
-  };
-
-  const handlePatternChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPattern(e.target.value);
-    setError("");
-  };
-
-  const handleFlagsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFlags(e.target.value);
-    setError("");
-  };
-
-  const handleTestStringChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setTestString(e.target.value);
-  };
-
-  // Auto-test on changes
-  useState(() => {
-    handleTest();
-  });
+  // A group that did not take part in the match is undefined, which is not the
+  // same as a group that matched the text "undefined".
+  const formatGroups = (match: RegExpExecArray) =>
+    match
+      .slice(1)
+      .map((g, i) => (g === undefined ? `$${i + 1} ${t("groupNotMatched")}` : `$${i + 1}="${g}"`))
+      .join(", ");
 
   const handleCopy = async () => {
     if (matches.length > 0) {
       const matchesText = matches
         .map((match, i) => {
-          let text = `Match ${i + 1}: "${match[0]}"`;
-          if (match.index !== undefined) {
-            text += ` (Position: ${match.index})`;
-          }
+          let text = `${t("match")} ${i + 1}: "${match[0]}" (${t("position")} ${match.index})`;
           if (match.length > 1) {
-            text += ` [Groups: ${match.slice(1).map((g, i) => `$${i + 1}="${g}"`).join(", ")}]`;
+            text += ` [${t("groups")} ${formatGroups(match)}]`;
           }
           return text;
         })
@@ -90,8 +89,7 @@ export function RegexTesterTool() {
         <Label className="mb-2 block text-sm">{t("patternLabel")}</Label>
         <Input
           value={pattern}
-          onChange={handlePatternChange}
-          onKeyUp={handleTest}
+          onChange={(e) => setPattern(e.target.value)}
           placeholder="\d+"
           className="font-mono text-sm"
         />
@@ -102,8 +100,7 @@ export function RegexTesterTool() {
         <Label className="mb-2 block text-sm">{t("flagsLabel")}</Label>
         <Input
           value={flags}
-          onChange={handleFlagsChange}
-          onKeyUp={handleTest}
+          onChange={(e) => setFlags(e.target.value)}
           placeholder="g"
           className="font-mono text-sm"
         />
@@ -117,8 +114,7 @@ export function RegexTesterTool() {
         <Label className="mb-2 block text-sm">{t("testStringLabel")}</Label>
         <Textarea
           value={testString}
-          onChange={handleTestStringChange}
-          onKeyUp={handleTest}
+          onChange={(e) => setTestString(e.target.value)}
           placeholder={t("testStringPlaceholder")}
           className="min-h-[150px]"
         />
@@ -136,7 +132,7 @@ export function RegexTesterTool() {
         <div>
           <div className="mb-2 flex items-center justify-between">
             <Label className="text-sm">
-              {t("matches")} ({matches.length})
+              {t("matches")} ({total})
             </Label>
             {matches.length > 0 && (
               <button
@@ -159,19 +155,22 @@ export function RegexTesterTool() {
                 <div className="text-sm font-mono text-[var(--color-green-500)]">
                   {t("match")} {index + 1}: &quot;{match[0]}&quot;
                 </div>
-                {match.index !== undefined && (
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {t("position")} {match.index}
-                  </div>
-                )}
+                <div className="text-xs text-muted-foreground mt-1">
+                  {t("position")} {match.index}
+                </div>
                 {match.length > 1 && (
                   <div className="text-xs text-muted-foreground mt-1">
-                    {t("groups")} {match.slice(1).map((g, i) => `$${i + 1}="${g}"`).join(", ")}
+                    {t("groups")} {formatGroups(match)}
                   </div>
                 )}
               </div>
             ))}
           </div>
+          {total > matches.length && (
+            <div className="text-xs text-muted-foreground mt-2">
+              {t("showingFirst", { count: matches.length })}
+            </div>
+          )}
         </div>
       )}
 
@@ -247,26 +246,22 @@ export const regexTesterConfig: ToolConfig = {
   codeSnippet: `type RegexMatch = {
   match: string;
   index: number;
-  groups: string[];
+  groups: (string | undefined)[];
 };
 
 function testRegex(pattern: string, flags: string, testString: string): RegexMatch[] {
   try {
     const regex = new RegExp(pattern, flags);
-    const globalRegex = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g');
-    const matches: RegexMatch[] = [];
+    // matchAll steps past empty matches, so patterns like a* cannot loop forever.
+    const found = regex.global
+      ? [...testString.matchAll(regex)]
+      : [regex.exec(testString)].filter((m): m is RegExpExecArray => m !== null);
 
-    let match;
-    while ((match = globalRegex.exec(testString)) !== null) {
-      matches.push({
-        match: match[0],
-        index: match.index,
-        groups: match.slice(1),
-      });
-      if (!flags.includes('g')) break;
-    }
-
-    return matches;
+    return found.map((match) => ({
+      match: match[0],
+      index: match.index,
+      groups: match.slice(1),
+    }));
   } catch (e) {
     throw new Error(\`Invalid regular expression: \${e instanceof Error ? e.message : 'Unknown error'}\`);
   }

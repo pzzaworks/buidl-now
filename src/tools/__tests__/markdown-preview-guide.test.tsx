@@ -23,9 +23,21 @@ describe('markdown-preview guide examples', () => {
     )
   })
 
-  it('renders tables but not task lists', () => {
+  it('renders tables and task lists', () => {
     expect(html('| a | b |\n|---|---|\n| 1 | 2 |')).toContain('<table>')
-    expect(html('- [ ] task\n- [x] done')).toBe('<ul>\n<li>[ ] task</li>\n<li>[x] done</li>\n</ul>\n')
+    expect(html('## Release checklist\n\n- [x] Fix task lists\n- [ ] Update the guide\n- Ship it')).toBe(
+      [
+        '<h2>Release checklist</h2>',
+        '<ul class="contains-task-list">',
+        '<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="" checked=""> Fix task lists</li>',
+        '<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled=""> Update the guide</li>',
+        '<li>Ship it</li>',
+        '</ul>',
+        '',
+      ].join('\n'),
+    )
+    // The marker must open the item and be followed by a space.
+    expect(html('- [ ]x')).toBe('<ul>\n<li>[ ]x</li>\n</ul>\n')
   })
 
   it('applies typographic replacements', () => {

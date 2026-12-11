@@ -12,7 +12,9 @@ export const guide: ToolGuide = {
     "Decode ABI hex back to values, shown as JSON",
     "Static and dynamic types: address, bool, intN, uintN, bytesN, bytes, string",
     "Arrays, fixed-size arrays and tuples, nested in any combination",
+    "Values as one JSON array, with integers of any size read exactly",
     "Optional parameter names in the type list",
+    "Decode input is trimmed and a missing 0x prefix is added",
     "Error messages for invalid addresses, out-of-range numbers and wrong lengths",
   ],
   body: (
@@ -51,18 +53,20 @@ export const guide: ToolGuide = {
           arrays use brackets: <C>uint256[]</C>, <C>bytes32[3]</C>, <C>(address,uint256)[]</C>.
         </P>
         <P>
-          Values are JSON values separated by commas, in the same order as the types. Do not wrap
-          the whole list in brackets: the tool adds the outer <C>[...]</C> itself, so{" "}
-          <C>[&quot;0x...&quot;, 1]</C> for <C>address,uint256</C> is read as a single array value and
-          fails with <C>ABI encoding params/values length mismatch.</C> Strings need double
-          quotes; single quotes are not valid JSON.
+          Values are one JSON array with an item per type, in the same order as the types:{" "}
+          <C>[&quot;0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045&quot;, 1000000000000000000]</C>{" "}
+          for <C>address,uint256</C>. Without the outer brackets the tool shows{" "}
+          <C>Values must be a JSON array with one item per type, for example [&quot;0x...&quot;, 1].</C>{" "}
+          Strings need double quotes; single quotes are not valid JSON. An array or tuple value is
+          itself a JSON array inside the outer one, so a single <C>uint256[]</C> is written{" "}
+          <C>[[1, 2, 3]]</C>.
         </P>
         <Table
           caption="How to write each value"
           head={["Type", "Value", "Notes"]}
           rows={[
             [<C key="t">address</C>, <C key="v">&quot;0xd8dA...6045&quot;</C>, "Checksummed or all lower case. A mixed-case address with a wrong checksum is rejected."],
-            [<C key="t">uint256, int256, uint8...</C>, <C key="v">42, &quot;1000000000000000000&quot;, &quot;0x10&quot;</C>, "A JSON number, or a decimal or 0x hex string. Use a string above 2^53. Decimals and 1e18 are rejected."],
+            [<C key="t">uint256, int256, uint8...</C>, <C key="v">42, 1e18, &quot;1000000000000000000&quot;, &quot;0x10&quot;</C>, "A JSON number, exact at any size, or a decimal or 0x hex string. Fractions such as 1.5 are rejected."],
             [<C key="t">bool</C>, <C key="v">true</C>, "true or false, without quotes"],
             [<C key="t">string</C>, <C key="v">&quot;Hello&quot;</C>, "Encoded as UTF-8"],
             [<C key="t">bytes</C>, <C key="v">&quot;0x1234&quot;</C>, "Hex string of any length"],
@@ -71,15 +75,18 @@ export const guide: ToolGuide = {
             [<C key="t">(T1,T2)</C>, <C key="v">[&quot;0x...&quot;, 5]</C>, "A JSON array of the components, in order"],
           ]}
         />
-        <SubSection title="Large integers lose precision as JSON numbers">
+        <SubSection title="Large integers are read exactly">
           <P>
-            A JSON number is a JavaScript double, exact only up to 2^53. The unquoted value{" "}
-            <C>123456789012345678901</C> for a <C>uint256</C> is encoded as{" "}
-            <C>123456789012345683968</C>, with no error. <C>1000000000000000000</C> (10^18) happens
-            to survive, but quote big amounts anyway: <C>&quot;1000000000000000000&quot;</C> is
-            always exact. For wei and token amounts, the{" "}
-            <ToolLink id="eth-unit-converter">ETH unit converter</ToolLink> gives the integer to
-            paste.
+            A plain <C>JSON.parse</C> turns every number into a JavaScript double, which is exact
+            only up to 2^53, so <C>123456789012345678901</C> would silently become{" "}
+            <C>123456789012345683968</C>. The tool reads number literals itself and keeps every
+            digit: <C>[123456789012345678901]</C> for a <C>uint256</C> encodes exactly that value,
+            the same as the quoted <C>[&quot;123456789012345678901&quot;]</C>. Whole numbers in
+            exponent form work too (<C>1e18</C> is 10^18). A number with a fractional part is
+            rejected instead of rounded: <C>[1.5]</C> shows{" "}
+            <C>1.5 is not a whole number that fits an ABI integer type.</C> For wei and token
+            amounts, the <ToolLink id="eth-unit-converter">ETH unit converter</ToolLink> gives the
+            integer to paste.
           </P>
         </SubSection>
       </Section>
@@ -94,7 +101,7 @@ export const guide: ToolGuide = {
           <C>bool</C>, <C>bytesN</C>, and tuples or fixed arrays of them) sit in place: numbers and
           addresses padded on the left, <C>bytesN</C> on the right. Types <C>address,uint256</C>{" "}
           with values{" "}
-          <C>&quot;0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045&quot;, &quot;1000000000000000000&quot;</C>:
+          <C>[&quot;0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045&quot;, &quot;1000000000000000000&quot;]</C>:
         </P>
         <Pre label="Encoded Data, split into words">{`
 000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045   address
@@ -103,7 +110,7 @@ export const guide: ToolGuide = {
         <P>
           Dynamic types (<C>string</C>, <C>bytes</C>, <C>T[]</C>) put an offset in the head that
           points to the tail, where the length and the content are stored. Types{" "}
-          <C>string,uint256</C> with values <C>&quot;Hello&quot;, 42</C>:
+          <C>string,uint256</C> with values <C>[&quot;Hello&quot;, 42]</C>:
         </P>
         <Pre label="Encoded Data, split into words">{`
 0000000000000000000000000000000000000000000000000000000000000040   offset of the string: 64 bytes
@@ -145,9 +152,9 @@ export const guide: ToolGuide = {
             <C>Error(string)</C> payload decodes with type <C>string</C> to the message.
           </Item>
           <Item>
-            <strong>Keep the 0x prefix, and nothing else.</strong> The hex is not cleaned up:
-            without <C>0x</C> the decode fails with an out-of-bounds error, and a trailing line
-            break or space fails with <C>Invalid byte sequence</C>.
+            <strong>Paste the hex as you have it.</strong> Spaces and line breaks around it are
+            removed and a missing <C>0x</C> is added, so <C>000000...0000</C> decodes the same as{" "}
+            <C>0x000000...0000</C>.
           </Item>
           <Item>
             <strong>Give enough data.</strong> Too few bytes for the types fails with, for{" "}
@@ -167,16 +174,18 @@ export const guide: ToolGuide = {
           caption="Common encoding errors and their causes"
           head={["Types", "Values", "Message (first line)"]}
           rows={[
-            [<C key="t">address,uint256</C>, <C key="v">[&quot;0xd8dA...6045&quot;, 1]</C>, <C key="m">ABI encoding params/values length mismatch.</C>],
-            [<C key="t">address,uint256</C>, <C key="v">&quot;0x123&quot;, 1</C>, <C key="m">Address &quot;0x123&quot; is invalid.</C>],
-            [<C key="t">uint8</C>, <C key="v">256</C>, <C key="m">Number &quot;256&quot; is not in safe 8-bit unsigned integer range (0 to 255)</C>],
-            [<C key="t">bytes32</C>, <C key="v">&quot;0x1234&quot;</C>, <C key="m">Size of bytes &quot;0x1234&quot; (bytes2) does not match expected size (bytes32).</C>],
+            [<C key="t">address,uint256</C>, <C key="v">[&quot;0xd8dA...6045&quot;]</C>, <C key="m">ABI encoding params/values length mismatch.</C>],
+            [<C key="t">address,uint256</C>, <C key="v">[&quot;0x123&quot;, 1]</C>, <C key="m">Address &quot;0x123&quot; is invalid.</C>],
+            [<C key="t">uint8</C>, <C key="v">[256]</C>, <C key="m">Number &quot;256&quot; is not in safe 8-bit unsigned integer range (0 to 255)</C>],
+            [<C key="t">bytes32</C>, <C key="v">[&quot;0x1234&quot;]</C>, <C key="m">Size of bytes &quot;0x1234&quot; (bytes2) does not match expected size (bytes32).</C>],
           ]}
         />
         <P>
-          The first row is a value count that differs from the type count, often from wrapping the
-          values in brackets or a missing value. Invalid JSON, such as single quotes or an
-          unquoted <C>0x10</C>, shows your browser&apos;s JSON parse error. A checksum error on an
+          The first row is a value count that differs from the type count, usually a missing value.
+          Invalid JSON, such as single quotes or an unquoted <C>0x10</C>, names the character
+          where parsing stopped: <C>[0x10]</C> gives{" "}
+          <C>Values are not valid JSON (problem at character 3). Strings and addresses need double
+          quotes.</C> A checksum error on an
           address you trust usually means it was retyped; the{" "}
           <ToolLink id="address-checksum">address checksum tool</ToolLink> gives the correct form.
         </P>
@@ -205,7 +214,7 @@ const [to, amount] = decodeAbiParameters(params, data); // amount is a bigint
     {
       question: "How do I enter values in the ABI encoder?",
       answer:
-        "Type the values as JSON separated by commas, in the order of the types, without outer brackets: for address,uint256 enter \"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\", \"1000000000000000000\". Strings and addresses need double quotes, arrays and tuples are JSON arrays, and large integers should be quoted.",
+        "Type one JSON array with a value per type, in the order of the types: for address,uint256 enter [\"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045\", 1000000000000000000]. Strings and addresses need double quotes, and array and tuple values are nested JSON arrays. Integers can be unquoted at any size.",
     },
     {
       question: "Is this abi.encode or abi.encodePacked?",
@@ -218,9 +227,9 @@ const [to, amount] = decodeAbiParameters(params, data); // amount is a bigint
         "The calldata still starts with the 4-byte function selector. The decoder then reads every word 4 bytes off, which gives values such as an address with leading zero bytes, without reporting an error. Remove the first 8 hex digits after 0x and decode again.",
     },
     {
-      question: "Why does a large uint256 encode to a different number?",
+      question: "Are large integers encoded exactly?",
       answer:
-        "Unquoted numbers are parsed as JSON numbers, which are exact only up to 2^53. 123456789012345678901 becomes 123456789012345683968. Enter large integers as quoted decimal strings, for example \"123456789012345678901\".",
+        "Yes. The tool reads number literals itself instead of using JSON.parse, so an unquoted 123456789012345678901 stays exact rather than becoming the double 123456789012345683968. Quoted decimal or 0x hex strings work too. Numbers with a fractional part are rejected instead of rounded.",
     },
     {
       question: "How do I build calldata for a contract call?",

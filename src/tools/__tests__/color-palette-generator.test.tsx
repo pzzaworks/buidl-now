@@ -141,7 +141,7 @@ describe('ColorPaletteGeneratorTool', () => {
     expect(hexCodes.length).toBe(3)
   })
 
-  it('clamps color count to minimum of 2', () => {
+  it('rejects a color count below 2 instead of clamping it', () => {
     render(<ColorPaletteGeneratorTool />)
     const colorCountInput = screen.getByPlaceholderText('5')
     const generateButton = screen.getByRole('button', { name: /generate palette/i })
@@ -149,22 +149,62 @@ describe('ColorPaletteGeneratorTool', () => {
     fireEvent.change(colorCountInput, { target: { value: '1' } })
     fireEvent.click(generateButton)
 
-    // Should have at least 2 colors
-    const hexCodes = screen.getAllByText(/#[A-F0-9]{6}/i)
-    expect(hexCodes.length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a whole number from 2 to 10.')
+    expect(generateButton).toBeDisabled()
+    expect(screen.queryByText('Generated Palette')).not.toBeInTheDocument()
   })
 
-  it('clamps color count to maximum of 10', () => {
+  it('rejects a color count above 10 instead of clamping it', () => {
     render(<ColorPaletteGeneratorTool />)
     const colorCountInput = screen.getByPlaceholderText('5')
-    const generateButton = screen.getByRole('button', { name: /generate palette/i })
 
     fireEvent.change(colorCountInput, { target: { value: '15' } })
-    fireEvent.click(generateButton)
 
-    // Should have at most 10 colors
-    const hexCodes = screen.getAllByText(/#[A-F0-9]{6}/i)
-    expect(hexCodes.length).toBeLessThanOrEqual(10)
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(colorCountInput).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('rejects 0 instead of falling back to 5 colors', () => {
+    render(<ColorPaletteGeneratorTool />)
+    const colorCountInput = screen.getByPlaceholderText('5')
+
+    fireEvent.change(colorCountInput, { target: { value: '0' } })
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /generate palette/i })).toBeDisabled()
+  })
+
+  it('ignores the count in the other palette types', () => {
+    render(<ColorPaletteGeneratorTool />)
+    fireEvent.change(screen.getByPlaceholderText('5'), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: /monochromatic/i }))
+
+    const generateButton = screen.getByRole('button', { name: /generate palette/i })
+    expect(generateButton).toBeEnabled()
+    fireEvent.click(generateButton)
+    expect(screen.getAllByText(/#[A-F0-9]{6}/i)).toHaveLength(5)
+  })
+
+  it('complementary color is the base hue plus 180 degrees', () => {
+    render(<ColorPaletteGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: /complementary/i }))
+    fireEvent.click(screen.getByRole('button', { name: /generate palette/i }))
+
+    const hsl = screen.getAllByText(/hsl\(\d+, \d+%, \d+%\)/).map((el) => el.textContent ?? '')
+    const [base, complement] = hsl.map((v) => v.match(/\d+/g)!.map(Number))
+    expect(complement[0]).toBe((base[0] + 180) % 360)
+    expect(complement.slice(1)).toEqual(base.slice(1))
+  })
+
+  it('monochromatic palette contains the base color', () => {
+    render(<ColorPaletteGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: /monochromatic/i }))
+    fireEvent.click(screen.getByRole('button', { name: /generate palette/i }))
+
+    // Math.random is mocked, so the base is the first color randomColor() returns.
+    const rgb = screen.getAllByText(/rgb\(\d+, \d+, \d+\)/).map((el) => el.textContent)
+    const [r, g, b] = [0.123, 0.246, 0.369].map((x) => Math.floor(x * 256))
+    expect(rgb).toContain(`rgb(${r}, ${g}, ${b})`)
   })
 
   it('has copy buttons for individual colors', () => {

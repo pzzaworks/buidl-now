@@ -7,10 +7,12 @@ import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/b
 export const guide: ToolGuide = {
   heading: "Delegatecall storage collision analyzer",
   features: [
-    "Assign slots and offsets to simple state variable declarations, with packing",
-    "Flag variables of a proxy and an implementation that share a slot",
+    "Assign slots and offsets to state variables with Solidity's packing rules",
+    "Size mappings, arrays, structs, enums, strings and contract types",
+    "Skip constant, immutable and transient variables, which use no slot",
+    "Flag different variables of a proxy and an implementation that share storage",
     "Flag type mismatches between variables at the same position",
-    "Detect a uint256[N] __gap and report its size",
+    "Detect a __gap array and report how many slots it reserves",
     "Safe, Warning or Dangerous verdict with recommendations",
     "Runs in your browser",
   ],
@@ -27,7 +29,7 @@ export const guide: ToolGuide = {
           variable it recognized, and a list of recommendations.
         </P>
         <P>
-          The analysis is plain text matching in your browser. The source is not compiled, not
+          The analysis is a text parser that runs in your browser. The source is not compiled, not
           sent anywhere and not stored.
         </P>
       </Section>
@@ -81,58 +83,68 @@ Slot 0  medium  Type mismatch at slot 0: _implementation (address) vs _value (ui
           caption="Conditions behind each Safety Score"
           head={["Safety Score", "When"]}
           rows={[
-            ["Dangerous", "A proxy variable and an implementation variable overlap in the same slot (high)"],
-            ["Warning", "Only type mismatches (medium), or the implementation has no __gap"],
-            ["Safe", "No conflicts and a __gap in the implementation"],
+            ["Dangerous", "A proxy variable and a different implementation variable share bytes of storage (high)"],
+            ["Warning", "Only type mismatches between variables at the same position (medium)"],
+            ["Safe", "No conflicts"],
           ]}
         />
         <P>
-          Slots are assigned in the order the declarations appear. Each type gets its size in
-          bytes (<C>address</C> 20, <C>bool</C> 1, <C>uintN</C> N/8, <C>bytesN</C> N, <C>string</C>{" "}
-          and <C>bytes</C> 32), and a variable that still fits moves into the remaining bytes of
-          the current slot, so <C>uint128 a; uint128 b;</C> share slot 0 at offsets 0 and 16. A
-          line matching <C>uint256[N] ... __gap</C> reserves N slots.
+          The same variable declared on both sides, with the same name and type at the same slot
+          and offset, is shared storage and not a conflict, so two identical layouts are{" "}
+          <strong>Safe</strong>. A missing <C>__gap</C> does not change the verdict; it adds the
+          recommendation to add one.
         </P>
       </Section>
 
-      <Section title="What the parser reads and what it misses">
+      <Section title="How slots are assigned">
         <P>
-          Only lines that start with a <C>uint</C>, <C>int</C>, <C>bool</C>, <C>address</C>,{" "}
-          <C>bytes</C> or <C>string</C> type, followed by <C>public</C>, <C>private</C> or{" "}
-          <C>internal</C> and a name, are counted. Read the Storage Layout Comparison to see what
-          was picked up, and keep these limits in mind:
+          The tool reads the state variables of the contracts you paste, in order, and follows
+          the{" "}
+          <Ext href="https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html">
+            Solidity storage layout rules
+          </Ext>
+          . Declarations with or without a visibility keyword count; local variables inside
+          functions, comments and string contents do not.
         </P>
         <List>
           <Item>
-            Declarations without a visibility keyword, such as <C>uint256 value;</C>, are
-            skipped.
+            Value types are packed in declaration order: <C>bool</C> and enums take 1 byte,{" "}
+            <C>address</C> and contract or interface types 20, <C>uintN</C> N/8, <C>bytesN</C> N,
+            and user-defined value types the size of their underlying type. A variable that does
+            not fit in the rest of the current slot starts the next one, so{" "}
+            <C>uint128 a; uint128 b;</C> share slot 0 at offsets 0 and 16.
           </Item>
           <Item>
-            <C>constant</C> and <C>immutable</C> variables use no storage, but the tool gives them
-            a slot and names them <C>constant</C> or <C>immutable</C>, which shifts every later
-            slot.
+            Mappings, dynamic arrays, <C>string</C> and <C>bytes</C> take one full slot.
           </Item>
           <Item>
-            Mappings, arrays other than <C>__gap</C>, structs, enums and contract-typed variables
-            are skipped, although each of them takes at least one slot.
+            Structs and fixed-size arrays start a new slot and occupy whole slots, and the
+            variable after them starts a new slot too. A <C>uint256[49] private __gap</C> after{" "}
+            <C>bool public paused;</C> in slot 2 therefore starts at slot 3 and reports
+            &quot;Storage gap detected: 49 slots reserved for future variables&quot;.
           </Item>
           <Item>
-            A <C>__gap</C> that follows a partly filled slot is placed in that same slot instead
-            of the next one: after <C>bool public paused;</C> in slot 1, the gap also starts at
-            slot 1.
-          </Item>
-          <Item>
-            Inherited contracts are not followed; only the text you paste is read. Paste the
-            variables of the base contracts first, in inheritance order.
-          </Item>
-          <Item>
-            An ABI holds no storage information, so pasting one gives &quot;No storage
-            variables&quot; on that side.
+            <C>constant</C>, <C>immutable</C> and <C>transient</C> variables take no storage slot
+            and are left out of the list.
           </Item>
         </List>
         <P>
-          A Safe verdict therefore only covers the declarations the tool recognized. For an
-          authoritative layout, ask the compiler: <C>forge inspect MyContract storageLayout</C>{" "}
+          For the declarations it recognizes, the slots match the layout solc reports. Paste struct, enum and{" "}
+          <C>type ... is ...</C> definitions together with the variables so their sizes are
+          known; a type name that the paste does not define is treated as a contract or
+          interface type (20 bytes). Paste base contracts first, in inheritance order, because
+          imports are not followed.
+        </P>
+        <P>
+          A declaration whose size cannot be worked out, such as a struct from a library like{" "}
+          <C>Checkpoints.Trace224 private _history;</C>, a function-type variable or an array
+          whose length is not a number or a constant from the paste, is listed under the layout
+          as &quot;Not laid out: _history. Their size is unknown here, so the slots after them
+          may be wrong.&quot; An ABI holds no storage information, so pasting one gives &quot;No
+          storage variables&quot; on that side.
+        </P>
+        <P>
+          For an authoritative layout, ask the compiler: <C>forge inspect MyContract storageLayout</C>{" "}
           with Foundry, or the <C>storageLayout</C> output selection of solc, lists every
           variable with its slot, offset and type.
         </P>
@@ -140,10 +152,14 @@ Slot 0  medium  Type mismatch at slot 0: _implementation (address) vs _value (ui
 
       <Section title="Upgrades between implementation versions">
         <P>
-          The tool compares a proxy with an implementation, not one implementation version with
-          the next. If you paste V1 into the proxy field and V2 into the implementation field,
-          every variable that stays in place is reported as a collision: two identical{" "}
-          <C>address public owner;</C> declarations give <strong>Dangerous</strong>.
+          You can also paste one implementation version into the proxy field and the next into
+          the implementation field. Variables that stay in place are shared, so identical
+          layouts are <strong>Safe</strong>. A variable inserted before existing ones shifts
+          them: with <C>uint256 public fee;</C> added above <C>address public owner;</C> and{" "}
+          <C>uint256 public total;</C>, the tool reports <strong>Dangerous</strong> with
+          &quot;Storage collision at slot 0: owner (proxy) conflicts with fee
+          (implementation)&quot;. A renamed variable in the same place is reported as a
+          collision too, so check those by hand.
         </P>
         <P>For an upgrade, the rules are:</P>
         <List>
@@ -181,17 +197,17 @@ Slot 0  medium  Type mismatch at slot 0: _implementation (address) vs _value (ui
     {
       question: "What does the delegatecall analyzer check?",
       answer:
-        "It reads simple state variable declarations from both pasted sources, assigns slots and offsets in order with packing, and reports overlapping slots between proxy and implementation, type mismatches at the same position, and whether the implementation has a uint256 __gap.",
+        "It reads the state variables of both pasted sources, assigns slots and offsets with Solidity's layout rules, and reports different variables that share storage, type mismatches at the same position, and whether the implementation has a __gap array.",
     },
     {
       question: "Can I use it to compare two versions of an implementation?",
       answer:
-        "No. It treats any proxy and implementation variables in the same slot as a collision, so variables that correctly stay in place between versions are flagged. Compare compiled storage layouts from forge inspect or the OpenZeppelin upgrades plugins instead.",
+        "Yes, for a first check. Paste the old version into the proxy field and the new one into the implementation field: variables that keep their name, type and position are shared and not flagged, while inserted or reordered variables show up as collisions. Renamed variables are flagged as well, and inherited contracts must be pasted, so confirm with forge inspect or the OpenZeppelin upgrades plugins.",
     },
     {
       question: "Why are some of my variables missing from the result?",
       answer:
-        "The parser only reads value types, string and bytes declared with public, private or internal. Variables without a visibility keyword, mappings, structs, enums and arrays other than __gap are skipped, and inherited contracts are not followed.",
+        "constant, immutable and transient variables use no storage slot, so they are left out on purpose. Declarations whose size is unknown, such as a struct from a library, are listed as not laid out. Inherited contracts are not followed, so paste base contracts first.",
     },
     {
       question: "What is a storage gap?",

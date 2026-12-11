@@ -20,7 +20,8 @@ export const guide: ToolGuide = {
   features: [
     "Converts any valid Ethereum address to its EIP-55 mixed-case checksum form",
     "Tells you whether the address you pasted was already correctly checksummed",
-    "Accepts lowercase, uppercase and mixed-case input",
+    "Flags a mixed-case address whose checksum is wrong, a sign of a typo",
+    "Accepts lowercase, uppercase and mixed-case input, trimming spaces around it",
     "Rejects input that is not 0x plus 40 hex characters",
     "Copy button on the checksummed result",
     "Runs in the browser with viem's getAddress, without a network request",
@@ -30,7 +31,7 @@ export const guide: ToolGuide = {
       <Section title="Checksum an Ethereum address">
         <P>
           Paste an address into <strong>Ethereum Address</strong> and press{" "}
-          <strong>Convert to Checksum</strong>. The tool answers with one of three messages:
+          <strong>Convert to Checksum</strong>. The tool answers with one of four messages:
         </P>
         <List>
           <Item>
@@ -38,9 +39,15 @@ export const guide: ToolGuide = {
             exactly the checksummed form, character for character.
           </Item>
           <Item>
-            <strong>Converted to checksum format (EIP-55)</strong>: the address is valid, but your
-            input differed from the checksummed form. The correct form appears in{" "}
+            <strong>Converted to checksum format (EIP-55)</strong>: you pasted an all-lowercase or
+            all-uppercase address, which carries no checksum. The checksummed form appears in{" "}
             <strong>Checksum Address (EIP-55)</strong> with a copy button.
+          </Item>
+          <Item>
+            <strong>Invalid checksum: the letter case does not match EIP-55</strong>: you pasted
+            a mixed-case address, but its casing is not the EIP-55 form. The tool still shows the
+            EIP-55 form of the characters you entered, with a warning to confirm the address
+            before using it.
           </Item>
           <Item>
             <strong>Invalid Ethereum Address</strong>: the input is not <C>0x</C> followed by
@@ -48,35 +55,35 @@ export const guide: ToolGuide = {
           </Item>
         </List>
         <P>
-          The input must start with a lowercase <C>0x</C> and contain nothing else: a leading
-          space, a missing prefix, a capital <C>0X</C>, a truncated address or an ENS name such as{" "}
-          <C>vitalik.eth</C> all give <strong>Invalid Ethereum Address</strong>. Editing the field
-          clears the previous result, and <strong>Reset</strong> empties everything.
+          Spaces and line breaks around the address are trimmed. Apart from that, the input must
+          be a lowercase <C>0x</C> followed by the 40 hex characters: a missing prefix, a capital{" "}
+          <C>0X</C>, a truncated address or an ENS name such as <C>vitalik.eth</C> all give{" "}
+          <strong>Invalid Ethereum Address</strong>. Editing the field clears the previous
+          result, and <strong>Reset</strong> empties everything.
         </P>
       </Section>
 
-      <Section title="Reading the result: a wrong checksum is converted, not rejected">
+      <Section title="Reading the result: unchecksummed versus a wrong checksum">
         <P>
-          The tool always produces the correct checksum for the 20 bytes you gave it. It does not
-          treat a mixed-case address with a broken checksum as an error. All three inputs below
-          give the same result, <C>0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed</C>:
+          All three inputs below are the same 20 bytes, and each shows{" "}
+          <C>0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed</C> as the EIP-55 form. The message is
+          what tells them apart:
         </P>
         <Table
           head={["Input", "Message"]}
           rows={[
             [<C key="i">0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed</C>, "Converted to checksum format (EIP-55)"],
             [<C key="i">0x5AAEB6053F3E94C9B9A09F33669435E7EF1BEAED</C>, "Converted to checksum format (EIP-55)"],
-            [<C key="i">0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD</C>, "Converted to checksum format (EIP-55)"],
+            [<C key="i">0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD</C>, "Invalid checksum: the letter case does not match EIP-55"],
           ]}
         />
         <P>
-          The first two carry no checksum at all, so converting them is the normal case. The third
-          is mixed-case with its last letter flipped, which is exactly what a checksum is meant to
-          catch. So when you want to check an address someone sent you, read the message: only{" "}
-          <strong>Already in correct checksum format</strong> means the casing was right. If you
-          pasted a mixed-case address and get <strong>Converted</strong>, its checksum was wrong:
-          the address may have a typo, or it was edited by hand. Do not send funds to it until you
-          have confirmed it from the original source.
+          The first two carry no checksum at all, so converting them is the normal case. Per
+          EIP-55 they are valid, just unprotected. The third is mixed-case with its last letter
+          flipped, which is exactly what a checksum is meant to catch: the address may have a
+          typo, or it was edited by hand. Do not send funds to it until you have confirmed it
+          from the original source, and do not copy the EIP-55 form shown under the warning as
+          a fix, since it only re-cases the characters you entered.
         </P>
       </Section>
 
@@ -129,8 +136,8 @@ result      5 a A e b 6 0 5 3 F ...
           <Item>
             <strong>Using the wrong library call to validate.</strong> In viem,{" "}
             <C>isAddress</C> is strict by default and returns false for a broken mixed-case
-            checksum, while <C>getAddress</C> silently returns the corrected form (this tool uses{" "}
-            <C>getAddress</C>). ethers v6 <C>getAddress</C> throws on a mixed-case input with a
+            checksum, while <C>getAddress</C> silently returns the corrected form. This tool
+            compares your input with <C>getAddress</C> and flags the mismatch instead. ethers v6 <C>getAddress</C> throws on a mixed-case input with a
             wrong checksum.
           </Item>
           <Item>
@@ -173,7 +180,7 @@ getAddress("0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed");
     {
       question: "How do I check if an Ethereum address has a valid checksum?",
       answer:
-        "Paste it into the tool and press Convert to Checksum. If the message is Already in correct checksum format, the casing is right. If you pasted a mixed-case address and the message is Converted to checksum format, the original checksum was wrong and the address should be confirmed from its source.",
+        "Paste it into the tool and press Convert to Checksum. Already in correct checksum format means the casing is right. Invalid checksum means a mixed-case address has the wrong casing, so confirm it from its source. Converted to checksum format means the input was all lowercase or all uppercase and had no checksum to check.",
     },
     {
       question: "Is a lowercase Ethereum address valid?",
@@ -183,7 +190,7 @@ getAddress("0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed");
     {
       question: "Why does my address show as invalid?",
       answer:
-        "The tool needs a lowercase 0x prefix followed by exactly 40 hex characters and nothing else. Spaces, a missing or capital 0X prefix, a shortened address or an ENS name are rejected.",
+        "The tool needs a lowercase 0x prefix followed by exactly 40 hex characters. Spaces around the address are trimmed, but a missing or capital 0X prefix, a shortened address or an ENS name is rejected.",
     },
   ],
 };

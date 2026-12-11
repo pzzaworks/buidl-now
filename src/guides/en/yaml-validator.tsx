@@ -7,11 +7,12 @@ import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/b
 export const guide: ToolGuide = {
   heading: "YAML validator: check YAML and see it as JSON",
   features: [
-    "Check YAML mappings and show the parsed result as JSON",
-    "Nested mappings by indentation",
-    "Strings, numbers, booleans and null values",
+    "Check YAML 1.2 and show the parsed result as JSON",
+    "Mappings, lists, lists of mappings and flow collections",
     "Literal and folded block strings (| and >)",
-    "Error messages with the line number",
+    "Anchors, aliases and << merge keys",
+    "Several documents separated by --- shown as a JSON array",
+    "Duplicate keys and syntax errors reported with line and column",
     "Copy the JSON with one click",
   ],
   body: (
@@ -22,7 +23,8 @@ export const guide: ToolGuide = {
           A green <strong>Valid YAML</strong> banner means the text was parsed, and the result
           appears below as <strong>Parsed as JSON</strong>, indented with 2 spaces and ready to
           copy. A red <strong>Invalid YAML</strong> banner comes with a message that names the
-          line. <strong>Reset</strong> clears everything.
+          line and column, and the lines around the problem. <strong>Reset</strong> clears
+          everything.
         </P>
         <Pre label="YAML Input">{`
 server:
@@ -51,114 +53,103 @@ db: ~
 
       <Section title="What the validator understands">
         <P>
-          The tool uses its own lightweight parser for configuration-style YAML, not a complete
-          implementation of the{" "}
-          <Ext href="https://yaml.org/spec/1.2.2/">YAML 1.2 specification</Ext>. It reads:
+          The tool parses with js-yaml, a complete implementation of the{" "}
+          <Ext href="https://yaml.org/spec/1.2.2/">YAML 1.2 specification</Ext>, using the core
+          schema plus <C>&lt;&lt;</C> merge keys. That covers what Kubernetes manifests, GitHub
+          Actions workflows and Docker Compose files use:
         </P>
         <List>
           <Item>
-            <strong>Mappings</strong>: <C>key: value</C> pairs, nested by indentation. A key with
-            nothing after the colon opens a nested mapping.
+            <strong>Lists</strong>: <C>hobbies:</C> followed by <C>{"  - reading"}</C> and{" "}
+            <C>{"  - coding"}</C> gives <C>{`"hobbies": ["reading", "coding"]`}</C>. Lists of
+            mappings, top-level lists and lists written at the same indentation as their key work
+            too.
           </Item>
           <Item>
-            <strong>Scalars</strong>: <C>true</C> and <C>false</C>; <C>null</C> and <C>~</C>;
-            anything JavaScript reads as a number; strings in single or double quotes, with the
-            quotes removed; everything else as a plain string.
+            <strong>Flow collections</strong>: <C>tags: [a, b]</C> gives an array and{" "}
+            <C>{"limits: {cpu: 1, memory: 512Mi}"}</C> an object.
           </Item>
           <Item>
-            <strong>Block strings</strong> after <C>|</C> or <C>&gt;</C>: the indented lines
-            that follow are joined with line breaks. Both markers are treated the same, so{" "}
-            <C>&gt;</C> does not fold lines into one.
+            <strong>Comments</strong>: everything from a <C>#</C> after a space to the end of the
+            line is skipped, so <C>port: 8080 # comment</C> gives the number <C>8080</C>.
           </Item>
           <Item>
-            <strong>Comments</strong> on their own line, starting with <C>#</C>, and blank lines,
-            which are skipped.
+            <strong>Block strings</strong>: <C>|</C> keeps line breaks and <C>&gt;</C> folds
+            lines into one, so <C>&gt;</C> over the lines <C>line one</C> and <C>line two</C>{" "}
+            gives <C>&quot;line one line two\n&quot;</C>.
+          </Item>
+          <Item>
+            <strong>Anchors and merge keys</strong>: <C>&lt;&lt;: *base</C> copies the keys of
+            the mapping anchored with <C>&amp;base</C>, and keys written next to it win.
+          </Item>
+          <Item>
+            <strong>Several documents</strong>: a <C>---</C> line starts a new document. One
+            document is shown as its JSON value; <C>a: 1</C>, <C>---</C>, <C>b: 2</C> is shown as{" "}
+            <C>{`[{"a": 1}, {"b": 2}]`}</C> with the note{" "}
+            <C>2 documents, shown as a JSON array</C>.
           </Item>
         </List>
-      </Section>
-
-      <Section title="Not supported: lists and other YAML features">
         <P>
-          Several common YAML constructs are outside what the parser handles. Valid YAML that
-          uses them is reported as invalid or parsed differently from a full YAML parser:
-        </P>
-        <Table
-          caption="Constructs the validator does not handle"
-          head={["Construct", "Example lines", "Result in this tool"]}
-          rows={[
-            [
-              "List under a key",
-              <>
-                <C>hobbies:</C>, then <C>{"  - reading"}</C>
-              </>,
-              <C key="r">Line 2: Array item without parent key</C>,
-            ],
-            [
-              "Top-level list",
-              <>
-                <C>- a</C>, then <C>- b</C>
-              </>,
-              <C key="r">Line 1: Array item without parent key</C>,
-            ],
-            [
-              "Document marker",
-              <>
-                <C>---</C>, then <C>name: x</C>
-              </>,
-              <C key="r">Line 1: Array item without parent key</C>,
-            ],
-            ["Flow list", <C key="y">tags: [a, b]</C>, <C key="r">{`"tags": "[a, b]"`}</C>],
-            [
-              "Comment after a value",
-              <C key="y">port: 8080 # comment</C>,
-              <C key="r">{`"port": "8080 # comment"`}</C>,
-            ],
-            [
-              "Duplicate key",
-              <>
-                <C>a: 1</C>, then <C>a: 2</C>
-              </>,
-              <C key="r">{`"a": 2`}</C>,
-            ],
-          ]}
-        />
-        <P>
-          In words: block sequences (lines starting with <C>-</C>) are always rejected, which
-          includes lists nested under a key and the <C>---</C> document marker. Flow collections
-          in brackets or braces and comments at the end of a line are kept as part of a string.
-          Duplicate keys, which the YAML specification forbids, are accepted and the last value
-          wins. Anchors, aliases and tags are not interpreted either.
-        </P>
-        <P>
-          For YAML with lists, such as Kubernetes manifests, GitHub Actions workflows or Docker
-          Compose files, use a complete parser instead, for example js-yaml in JavaScript or
-          yamllint on the command line.
+          Any YAML value is a valid document, so a plain sentence such as <C>just text</C> is
+          valid and parses as the string <C>&quot;just text&quot;</C>.
         </P>
       </Section>
 
       <Section title="Error messages">
+        <P>
+          Errors come from the parser and are shown with a 1-based line and column, followed by
+          the lines around the problem with a caret under the exact spot. For <C>a: 1</C>{" "}
+          followed by <C>a: 2</C>:
+        </P>
+        <Pre label="Invalid YAML">{`Line 2, column 1: duplicated mapping key
+
+ 1 | a: 1
+ 2 | a: 2
+-----^`}</Pre>
         <Table
-          caption="Error messages and their usual cause"
-          head={["Message", "Usual cause"]}
+          caption="Common error messages and their cause"
+          head={["Input", "Message"]}
           rows={[
             [
-              <C key="m">Line N: Array item without parent key</C>,
-              "A line starting with -, which this parser does not support",
+              <>
+                <C>a: 1</C>, then <C>a: 2</C>
+              </>,
+              <C key="m">Line 2, column 1: duplicated mapping key</C>,
             ],
-            [<C key="m">Line N: Missing key before colon</C>, "A line that starts with a colon, such as : value"],
+            [<C key="y">a: b: c</C>, <C key="m">Line 1, column 5: bad indentation of a mapping entry</C>],
             [
-              <C key="m">Line N: Invalid YAML syntax - expected key:value pair or array item</C>,
-              "A line with no colon, such as a sentence or a key without its colon",
+              <>
+                <C>a:</C>, <C>{"  b: 1"}</C>, then <C>{" c: 2"}</C>
+              </>,
+              <C key="m">Line 3, column 2: bad indentation of a mapping entry</C>,
             ],
+            [
+              <C key="y">key: [1, 2</C>,
+              <C key="m">Line 2, column 1: unexpected end of the stream within a flow collection</C>,
+            ],
+            [
+              <C key="y">name: &quot;unterminated</C>,
+              <C key="m">
+                Line 2, column 1: unexpected end of the stream within a double quoted scalar
+              </C>,
+            ],
+            [<C key="y">a: *missing</C>, <C key="m">Line 1, column 12: unidentified alias &quot;missing&quot;</C>],
           ]}
         />
+        <P>
+          Duplicate keys are rejected because the YAML specification forbids them; many parsers
+          silently keep the last value instead, which hides mistakes in long config files. A
+          message that points past the end of the input, such as line 2 of a one-line file,
+          means the parser reached the end while something was still open, usually a bracket or
+          a quote.
+        </P>
       </Section>
 
       <Section title="Type surprises to watch for">
         <P>
           YAML guesses types from how a value looks, and the JSON output makes those guesses
-          visible. This tool turns anything that looks like a number into one, which catches
-          people out with values that are really text:
+          visible. Unquoted values that look like numbers become numbers, which catches people
+          out with values that are really text:
         </P>
         <Table
           caption="Values that change type"
@@ -171,8 +162,10 @@ db: ~
         />
         <P>
           Words such as <C>yes</C>, <C>no</C>, <C>on</C> and <C>off</C> stay strings here, as in
-          YAML 1.2. Older YAML 1.1 parsers, still common in some tools, read them as booleans, so
-          quote them if a file is shared between tools.
+          YAML 1.2, and dates such as <C>2024-01-01</C> stay strings too. Older YAML 1.1
+          parsers, still common in some tools, read them as booleans and dates, so quote them if a
+          file is shared between tools. Quotes are removed only around a whole value:{" "}
+          <C>title: &quot;It&apos;s fine&quot;</C> gives <C>&quot;It&apos;s fine&quot;</C>.
         </P>
       </Section>
 
@@ -186,6 +179,10 @@ db: ~
 
       <Section title="Related tools">
         <List>
+          <Item>
+            <ToolLink id="json-yaml">JSON to YAML converter</ToolLink> to convert in both
+            directions as you type.
+          </Item>
           <Item>
             <ToolLink id="json-formatter">JSON formatter</ToolLink> to validate and format the
             JSON output.
@@ -209,12 +206,17 @@ db: ~
     {
       question: "How do I validate YAML online?",
       answer:
-        "Paste the YAML and press Validate YAML. If it parses, the tool shows Valid YAML and the result as JSON; otherwise it shows Invalid YAML with the line number of the problem.",
+        "Paste the YAML and press Validate YAML. If it parses, the tool shows Valid YAML and the result as JSON; otherwise it shows Invalid YAML with the line and column of the problem and the lines around it.",
     },
     {
       question: "Does the validator support YAML lists?",
       answer:
-        "No. Its lightweight parser handles mappings, scalars and block strings, but rejects lines that start with a dash, including lists under a key, with the message Array item without parent key. Use a complete YAML parser such as js-yaml for files with lists.",
+        "Yes. Block lists with dashes, lists of mappings, top-level lists and flow lists like [a, b] are all parsed and shown as JSON arrays.",
+    },
+    {
+      question: "Does it catch duplicate keys?",
+      answer:
+        "Yes. A key repeated in the same mapping is reported as duplicated mapping key with its line and column, because the YAML specification does not allow it.",
     },
     {
       question: "Why did my version number change from 1.10 to 1.1?",
@@ -222,9 +224,9 @@ db: ~
         "An unquoted 1.10 looks like a number, so it is parsed as the number 1.1. Quote values that are really text, such as versions, ZIP codes and hex strings.",
     },
     {
-      question: "Are comments allowed in YAML?",
+      question: "Can I validate a file with several YAML documents?",
       answer:
-        "Yes, YAML comments start with #. This tool skips comment lines, but a comment after a value on the same line is kept as part of the value.",
+        "Yes. Documents separated by --- are all parsed, and the result is shown as a JSON array with one entry per document.",
     },
   ],
 };

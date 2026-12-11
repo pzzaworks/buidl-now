@@ -89,13 +89,13 @@ describe('JsonToonTool', () => {
     render(<JsonToonTool />)
     const toonInput = screen.getByPlaceholderText(/key: value/i)
     const toonData = `[2]{id,name}:
- 1,Alice
- 2,Bob`
+  1,Alice
+  2,Bob`
     fireEvent.change(toonInput, { target: { value: toonData } })
 
     await waitFor(() => {
       const jsonInput = screen.getByPlaceholderText(/{"key": "value"}/i) as HTMLTextAreaElement
-      expect(jsonInput.value.length).toBeGreaterThan(0)
+      expect(JSON.parse(jsonInput.value)).toEqual([{ id: 1, name: 'Alice' }, { id: 2, name: 'Bob' }])
     })
   })
 
@@ -106,29 +106,34 @@ describe('JsonToonTool', () => {
     const toonInput = screen.getByPlaceholderText(/key: value/i) as HTMLTextAreaElement
 
     fireEvent.change(jsonInput, { target: { value: '{"test": 123}' } })
-    const originalJsonValue = jsonInput.value
+    expect(toonInput.value).toBe('test: 123')
 
-    await waitFor(() => {
-      expect(toonInput.value.length).toBeGreaterThan(0)
-    })
+    fireEvent.click(screen.getByTitle('Swap'))
 
-    const swapButton = screen.getByTitle('Swap')
-    fireEvent.click(swapButton)
+    // TOON is now the source, shown first, and the JSON is rebuilt from it.
+    const [first, second] = screen.getAllByRole('textbox') as HTMLTextAreaElement[]
+    expect(first.placeholder).toBe('key: value')
+    expect(first.value).toBe('test: 123')
+    expect(second.value).toBe('{\n  "test": 123\n}')
 
-    // After swap, values should be exchanged
-    expect(jsonInput.value).not.toBe(originalJsonValue)
+    // Swapping back makes JSON the source again and rebuilds the TOON from it.
+    fireEvent.change(second, { target: { value: '{"a": [1, 2]}' } })
+    fireEvent.click(screen.getByTitle('Swap'))
+    const [jsonFirst, toonSecond] = screen.getAllByRole('textbox') as HTMLTextAreaElement[]
+    expect(jsonFirst.placeholder).toBe('{"key": "value"}')
+    expect(toonSecond.value).toBe('a[2]: 1,2')
   })
 
   it('handles quoted values in TOON', async () => {
     render(<JsonToonTool />)
     const toonInput = screen.getByPlaceholderText(/key: value/i)
     const toonData = `[1]{name}:
- "Hello, World"`
+  "Hello, World"`
     fireEvent.change(toonInput, { target: { value: toonData } })
 
     await waitFor(() => {
       const jsonInput = screen.getByPlaceholderText(/{"key": "value"}/i) as HTMLTextAreaElement
-      expect(jsonInput.value.length).toBeGreaterThan(0)
+      expect(JSON.parse(jsonInput.value)).toEqual([{ name: 'Hello, World' }])
     })
   })
 
@@ -193,14 +198,14 @@ describe('JsonToonTool', () => {
     })
   })
 
-  it('handles empty object', async () => {
+  it('writes an empty object as an empty document, as the spec requires', async () => {
     render(<JsonToonTool />)
     const jsonInput = screen.getByPlaceholderText(/{"key": "value"}/i)
     fireEvent.change(jsonInput, { target: { value: '{}' } })
 
     await waitFor(() => {
       const toonInput = screen.getByPlaceholderText(/key: value/i) as HTMLTextAreaElement
-      expect(toonInput.value).toBe('{}')
+      expect(toonInput.value).toBe('')
     })
   })
 

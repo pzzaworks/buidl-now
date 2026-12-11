@@ -14,6 +14,102 @@ interface PickedColor {
   hsl: string;
 }
 
+export interface DominantColor {
+  r: number;
+  g: number;
+  b: number;
+  /** Number of sampled pixels that fell into this color group. */
+  count: number;
+}
+
+/** Pixels with an alpha below this are mostly see-through and are not counted. */
+export const MIN_ALPHA = 128;
+/** Upper bound on sampled pixels, so large photos stay fast. */
+const MAX_SAMPLES = 250_000;
+/** Color groups closer than this (Euclidean distance in RGB, 0-255) are merged. */
+export const MERGE_DISTANCE = 24;
+/** Only this many groups are formed; rarer colors join the nearest group or are dropped. */
+const MAX_GROUPS = 64;
+
+/**
+ * Finds the most common colors of an RGBA pixel buffer.
+ *
+ * 1. Samples a regular grid of pixels (every pixel for images up to 250,000 pixels).
+ * 2. Skips mostly transparent pixels, which would otherwise count as the black or
+ *    white their RGB channels happen to store.
+ * 3. Buckets the rest at 5 bits per channel, then merges buckets whose average colors
+ *    are within MERGE_DISTANCE, so near-identical shades from noise, anti-aliasing
+ *    and compression count as one color.
+ * 4. Returns the average color of each group, most frequent first.
+ */
+export function findDominantColors(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  limit = 5,
+): DominantColor[] {
+  const step = Math.max(1, Math.ceil(Math.sqrt((width * height) / MAX_SAMPLES)));
+  const buckets = new Map<number, { r: number; g: number; b: number; count: number }>();
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
+      const i = (y * width + x) * 4;
+      if (data[i + 3] < MIN_ALPHA) continue;
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      const bucket = buckets.get(key);
+      if (bucket) {
+        bucket.r += r;
+        bucket.g += g;
+        bucket.b += b;
+        bucket.count++;
+      } else {
+        buckets.set(key, { r, g, b, count: 1 });
+      }
+    }
+  }
+
+  // Merge from the largest bucket down, so each group grows around its most common shade.
+  const groups: { r: number; g: number; b: number; count: number }[] = [];
+  const maxDistance = MERGE_DISTANCE * MERGE_DISTANCE;
+  for (const bucket of [...buckets.values()].sort((a, b) => b.count - a.count)) {
+    const br = bucket.r / bucket.count;
+    const bg = bucket.g / bucket.count;
+    const bb = bucket.b / bucket.count;
+    let nearest: (typeof groups)[number] | undefined;
+    let nearestDistance = Infinity;
+    for (const group of groups) {
+      const dr = group.r / group.count - br;
+      const dg = group.g / group.count - bg;
+      const db = group.b / group.count - bb;
+      const distance = dr * dr + dg * dg + db * db;
+      if (distance < nearestDistance) {
+        nearest = group;
+        nearestDistance = distance;
+      }
+    }
+    if (nearest && nearestDistance <= maxDistance) {
+      nearest.r += bucket.r;
+      nearest.g += bucket.g;
+      nearest.b += bucket.b;
+      nearest.count += bucket.count;
+    } else if (groups.length < MAX_GROUPS) {
+      groups.push({ ...bucket });
+    }
+  }
+
+  return groups
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit)
+    .map((group) => ({
+      r: Math.round(group.r / group.count),
+      g: Math.round(group.g / group.count),
+      b: Math.round(group.b / group.count),
+      count: group.count,
+    }));
+}
+
 export function ImageColorPickerTool() {
   const t = useTranslations("toolUI.image-color-picker");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -115,8 +211,11 @@ export function ImageColorPickerTool() {
     if (!imageRef.current || !canvasRef.current) return;
 
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) {
+      setError(t("errorCanvas"));
+      return;
+    }
 
     const rect = imageRef.current.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -128,14 +227,19 @@ export function ImageColorPickerTool() {
     const actualX = Math.floor(x * scaleX);
     const actualY = Math.floor(y * scaleY);
 
-    canvas.width = imageRef.current.naturalWidth;
-    canvas.height = imageRef.current.naturalHeight;
-    ctx.drawImage(imageRef.current, 0, 0);
+    try {
+      canvas.width = imageRef.current.naturalWidth;
+      canvas.height = imageRef.current.naturalHeight;
+      ctx.drawImage(imageRef.current, 0, 0);
 
-    const imageData = ctx.getImageData(actualX, actualY, 1, 1);
-    const [r, g, b] = imageData.data;
+      const imageData = ctx.getImageData(actualX, actualY, 1, 1);
+      const [r, g, b] = imageData.data;
 
-    setPickedColor(createColorObject(r, g, b));
+      setError("");
+      setPickedColor(createColorObject(r, g, b));
+    } catch {
+      setError(t("errorCanvas"));
+    }
   };
 
   const copyColor = async (hex: string, index: number) => {
@@ -145,41 +249,34 @@ export function ImageColorPickerTool() {
   };
 
   const extractDominantColors = () => {
-    if (!imageRef.current || !canvasRef.current) return;
-
-    setIsExtracting(true);
+    const image = imageRef.current;
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!image || !canvas) return;
 
-    canvas.width = imageRef.current.naturalWidth;
-    canvas.height = imageRef.current.naturalHeight;
-    ctx.drawImage(imageRef.current, 0, 0);
-
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const pixels = imageData.data;
-
-    // Sample pixels (every 10th pixel for performance)
-    const colorMap = new Map<string, number>();
-    for (let i = 0; i < pixels.length; i += 40) {
-      const r = pixels[i];
-      const g = pixels[i + 1];
-      const b = pixels[i + 2];
-      const key = `${r},${g},${b}`;
-      colorMap.set(key, (colorMap.get(key) || 0) + 1);
-    }
-
-    // Get top 5 colors
-    const sortedColors = Array.from(colorMap.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([color]) => {
-        const [r, g, b] = color.split(",").map(Number);
-        return createColorObject(r, g, b);
-      });
-
-    setDominantColors(sortedColors);
-    setIsExtracting(false);
+    setError("");
+    setIsExtracting(true);
+    // Let the "Extracting..." state paint before the synchronous pixel work starts.
+    setTimeout(() => {
+      try {
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) {
+          setError(t("errorCanvas"));
+          return;
+        }
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        ctx.drawImage(image, 0, 0);
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const colors = findDominantColors(data, canvas.width, canvas.height);
+        if (colors.length === 0) setError(t("errorNoVisiblePixels"));
+        setDominantColors(colors.map(({ r, g, b }) => createColorObject(r, g, b)));
+      } catch {
+        // getImageData throws when the browser cannot allocate or read the pixels.
+        setError(t("errorCanvas"));
+      } finally {
+        setIsExtracting(false);
+      }
+    }, 0);
   };
 
   const handleReset = () => {
@@ -422,24 +519,30 @@ async function extractDominantColors(imagePath: string, count: number = 5): Prom
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const pixels = imageData.data;
 
-  // Sample pixels (every 10th pixel for performance)
-  const colorMap = new Map<string, number>();
-  for (let i = 0; i < pixels.length; i += 40) {
-    const r = pixels[i];
-    const g = pixels[i + 1];
-    const b = pixels[i + 2];
-    const key = \`\${r},\${g},\${b}\`;
-    colorMap.set(key, (colorMap.get(key) || 0) + 1);
+  // Group similar shades: 5 bits per channel, averaging the pixels in each group.
+  // Mostly transparent pixels are skipped, since their RGB values are not visible.
+  const groups = new Map<number, { r: number; g: number; b: number; count: number }>();
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] < 128) continue;
+    const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+    const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    const group = groups.get(key) ?? { r: 0, g: 0, b: 0, count: 0 };
+    group.r += r;
+    group.g += g;
+    group.b += b;
+    group.count++;
+    groups.set(key, group);
   }
 
   // Get top N colors
-  return Array.from(colorMap.entries())
-    .sort((a, b) => b[1] - a[1])
+  return [...groups.values()]
+    .sort((a, b) => b.count - a.count)
     .slice(0, count)
-    .map(([color]) => {
-      const [r, g, b] = color.split(',').map(Number);
-      return { r, g, b };
-    });
+    .map((group) => ({
+      r: Math.round(group.r / group.count),
+      g: Math.round(group.g / group.count),
+      b: Math.round(group.b / group.count),
+    }));
 }
 
 // Example usage

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { HashGeneratorTool } from '../hash-generator'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { HashGeneratorTool, hashGeneratorConfig } from '../hash-generator'
 
 describe('HashGeneratorTool', () => {
   it('renders without crashing', () => {
@@ -94,5 +95,26 @@ describe('HashGeneratorTool', () => {
       (el) => el.getAttribute('readonly') !== null
     )
     expect(hashInputs.some((el) => el.getAttribute('value') !== '')).toBe(true)
+  })
+})
+
+describe('hashGeneratorConfig password guidance', () => {
+  it('points password storage to Argon2id, scrypt or bcrypt, not SHA-256', () => {
+    const example = hashGeneratorConfig.examples?.find((e) => e.title === 'Password hashing')
+    expect(example?.content).toBe(
+      'Do not store passwords as SHA-256 or SHA-512 hashes. Use a slow, salted password hashing function such as Argon2id, scrypt or bcrypt.',
+    )
+  })
+
+  it('does not recommend fast hashes for password storage in the sections', () => {
+    const text = (hashGeneratorConfig.sections ?? [])
+      .map((section) =>
+        typeof section.content === 'string' ? section.content : renderToStaticMarkup(section.content),
+      )
+      .join(' ')
+    expect(text).not.toMatch(/password storage/i)
+    expect(text).toContain(
+      'Fast hashes such as SHA-256 are not suitable for storing passwords: use a slow, salted password hashing function such as Argon2id, scrypt or bcrypt instead.',
+    )
   })
 })

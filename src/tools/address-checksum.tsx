@@ -2,59 +2,66 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { MdCheck, MdClose } from "react-icons/md";
+import { MdCheck, MdClose, MdWarning } from "react-icons/md";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { getAddress, isAddress } from "viem";
 import { ToolConfig } from "@/types/tool";
 
+/**
+ * EIP-55 outcome for one input:
+ * - checksummed: the input is exactly its EIP-55 form
+ * - converted: all-lowercase or all-uppercase, so it carries no checksum to verify
+ * - mismatch: mixed-case, but the casing is not the EIP-55 form, so the checksum is wrong
+ * - invalid: not 0x followed by 40 hex characters
+ */
+type ChecksumCheck =
+  | { status: "checksummed" | "converted" | "mismatch"; checksum: string }
+  | { status: "invalid" };
+
+function checkAddressChecksum(input: string): ChecksumCheck {
+  const address = input.trim();
+  // Non-strict: accept any casing here, the checksum is judged below.
+  if (!isAddress(address, { strict: false })) {
+    return { status: "invalid" };
+  }
+
+  const checksum = getAddress(address);
+  if (address === checksum) {
+    return { status: "checksummed", checksum };
+  }
+
+  const hex = address.slice(2);
+  const isSingleCase = hex === hex.toLowerCase() || hex === hex.toUpperCase();
+  return { status: isSingleCase ? "converted" : "mismatch", checksum };
+}
+
 export function AddressChecksumTool() {
   const t = useTranslations("toolUI.address-checksum");
   const [inputAddress, setInputAddress] = useState("");
-  const [checksumAddress, setChecksumAddress] = useState("");
-  const [isValid, setIsValid] = useState<boolean | null>(null);
-  const [hasCorrectChecksum, setHasCorrectChecksum] = useState<boolean | null>(null);
+  const [result, setResult] = useState<ChecksumCheck | null>(null);
 
   const handleConvert = () => {
-    if (!inputAddress) {
-      setChecksumAddress("");
-      setIsValid(null);
-      setHasCorrectChecksum(null);
-      return;
-    }
-
-    try {
-      // Try to convert to checksum - this validates the format
-      const checksum = getAddress(inputAddress);
-      setChecksumAddress(checksum);
-      setIsValid(true);
-
-      // Check if the input already had correct checksum
-      const alreadyChecksummed = inputAddress === checksum;
-      setHasCorrectChecksum(alreadyChecksummed);
-    } catch (e) {
-      // If getAddress fails, the format is invalid
-      setIsValid(false);
-      setChecksumAddress("");
-      setHasCorrectChecksum(null);
-    }
+    setResult(inputAddress.trim() ? checkAddressChecksum(inputAddress) : null);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setInputAddress(value);
-    setIsValid(null);
-    setChecksumAddress("");
-    setHasCorrectChecksum(null);
+    setInputAddress(e.target.value);
+    setResult(null);
   };
 
   const handleReset = () => {
     setInputAddress("");
-    setChecksumAddress("");
-    setIsValid(null);
-    setHasCorrectChecksum(null);
+    setResult(null);
   };
+
+  const statusClass =
+    result?.status === "checksummed"
+      ? "bg-[var(--color-green-50)] border-green-500/30 text-[var(--color-green-500)]"
+      : result?.status === "converted"
+        ? "bg-blue-500/10 border-blue-500/30 text-blue-400"
+        : "bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]";
 
   return (
     <div className="space-y-6">
@@ -78,35 +85,25 @@ export function AddressChecksumTool() {
       </div>
 
       {/* Validation Status */}
-      {isValid !== null && (
-        <div
-          className={`p-3 rounded-[12px] border ${
-            isValid
-              ? hasCorrectChecksum
-                ? "bg-[var(--color-green-50)] border-green-500/30 text-[var(--color-green-500)]"
-                : "bg-blue-500/10 border-blue-500/30 text-blue-400"
-              : "bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]"
-          }`}
-        >
+      {result && (
+        <div className={`p-3 rounded-[12px] border ${statusClass}`}>
           <div className="text-sm font-medium flex items-center gap-1">
-            {isValid ? (
-              hasCorrectChecksum ? (
-                <><MdCheck className="inline" /> {t("alreadyChecksum")}</>
-              ) : (
-                <><MdCheck className="inline" /> {t("converted")}</>
-              )
-            ) : (
-              <><MdClose className="inline" /> {t("invalidAddress")}</>
-            )}
+            {result.status === "checksummed" && <><MdCheck className="inline" /> {t("alreadyChecksum")}</>}
+            {result.status === "converted" && <><MdCheck className="inline" /> {t("converted")}</>}
+            {result.status === "mismatch" && <><MdWarning className="inline" /> {t("checksumMismatch")}</>}
+            {result.status === "invalid" && <><MdClose className="inline" /> {t("invalidAddress")}</>}
           </div>
+          {result.status === "mismatch" && (
+            <div className="text-xs mt-1">{t("checksumMismatchHint")}</div>
+          )}
         </div>
       )}
 
       {/* Checksum Address */}
-      {checksumAddress && (
+      {result && result.status !== "invalid" && (
         <Input
           label={t("resultLabel")}
-          value={checksumAddress}
+          value={result.checksum}
           readOnly
           showCopy
           className="font-mono text-sm bg-[var(--color-gray-0)]"
@@ -145,9 +142,9 @@ export const addressChecksumConfig: ToolConfig = {
       type: "code",
     },
     {
-      title: "Wrong checksum correction",
+      title: "Wrong mixed-case checksum is flagged",
       content: `0xD8DA6bf26964af9d7eed9E03e53415d37aa96045
-→ 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045`,
+→ Invalid checksum (EIP-55 form: 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045)`,
       type: "code",
     },
     {

@@ -71,12 +71,44 @@ describe('access control visualizer guide examples', () => {
     expect(result.publicAdminFunctions).toEqual(['grantRole', 'revokeRole', 'transfer'])
   })
 
-  it('warns about missing access control only when no role name matches', () => {
+  it('warns about missing access control when privileged functions have no owner or roles', () => {
+    const noAccessControl = [{ key: 'warningNoAccessControl' }]
     const mintOnly = analyzeAbi(parseAbiJson(JSON.stringify([fn('mint', [['address', 'to'], ['uint256', 'amount']])])))
     expect(mintOnly.type).toBe('Unknown')
-    expect(mintOnly.warnings).toEqual([])
-    const withdrawOnly = analyzeAbi(parseAbiJson(JSON.stringify([fn('withdraw')])))
-    expect(withdrawOnly.warnings).toEqual([{ key: 'warningNoAccessControl' }])
+    expect(mintOnly.roles.map((role) => role.name)).toEqual(['MINTER_ROLE'])
+    expect(mintOnly.warnings).toEqual(noAccessControl)
+    for (const name of ['pause', 'upgradeTo', 'withdraw']) {
+      expect(analyzeAbi(parseAbiJson(JSON.stringify([fn(name)]))).warnings).toEqual(noAccessControl)
+    }
+    // A privileged-looking burn(address,uint256) is flagged too.
+    const burnAny = analyzeAbi(parseAbiJson(JSON.stringify([fn('burn', [['address', 'from'], ['uint256', 'amount']])])))
+    expect(burnAny.warnings).toEqual(noAccessControl)
+  })
+
+  it('does not warn when an owner, roles or a self-service burn are present', () => {
+    const mint = fn('mint', [['address', 'to'], ['uint256', 'amount']])
+    expect(analyzeAbi(parseAbiJson(JSON.stringify(ownableAbi)))).toMatchObject({ type: 'Ownable' })
+    expect(analyzeAbi(parseAbiJson(JSON.stringify(ownableAbi))).warnings).not.toContainEqual({ key: 'warningNoAccessControl' })
+    expect(analyzeAbi(parseAbiJson(JSON.stringify(accessControlAbi))).warnings).toEqual([])
+    for (const extra of [
+      fn('owner', [], 'view'),
+      fn('hasRole', [['bytes32', 'role'], ['address', 'account']], 'view'),
+      fn('isMinter', [['address', 'account']], 'view'),
+    ]) {
+      expect(analyzeAbi(parseAbiJson(JSON.stringify([mint, extra]))).warnings).toEqual([])
+    }
+    // ERC20Burnable: burn(uint256) and burnFrom(address,uint256) burn the caller's own or approved tokens.
+    const burnable = [fn('burn', [['uint256', 'amount']]), fn('burnFrom', [['address', 'account'], ['uint256', 'amount']])]
+    expect(analyzeAbi(parseAbiJson(JSON.stringify(burnable))).warnings).toEqual([])
+  })
+
+  it('shows the missing access control warning in the page', async () => {
+    render(<AccessControlVisualizerTool />)
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: JSON.stringify([fn('mint', [['address', 'to'], ['uint256', 'amount']]), fn('withdraw')]) },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze Access Control' }))
+    await waitFor(() => expect(screen.getByText('Privileged functions detected but no access control found')).toBeInTheDocument())
   })
 
   it('needs a bare ABI array, not a whole artifact', () => {

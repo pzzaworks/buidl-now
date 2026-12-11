@@ -7,186 +7,51 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdCheck, MdClose } from "react-icons/md";
-
-// Simple YAML parser and validator
-// A syntax error at a 1-based line; `code` is the catalog key of its message.
-class YamlSyntaxError extends Error {
-  constructor(
-    readonly code: "errorArrayWithoutParent" | "errorMissingKey" | "errorExpectedPair",
-    readonly line: number,
-  ) {
-    super(code);
-  }
-}
-
-function parseYaml(yaml: string): any {
-  const lines = yaml.split("\n");
-  const result: any = {};
-  const stack: any[] = [{ obj: result, indent: -2 }];
-  let currentArray: any[] | null = null;
-  let currentArrayIndent = -1;
-
-  for (let lineNum = 0; lineNum < lines.length; lineNum++) {
-    const line = lines[lineNum];
-    const trimmed = line.trim();
-
-    // Skip empty lines and comments
-    if (trimmed === "" || trimmed.startsWith("#")) continue;
-
-    const indent = line.search(/\S/);
-    if (indent === -1) continue;
-
-    // Pop stack based on indentation
-    while (stack.length > 1 && indent <= stack[stack.length - 1].indent) {
-      stack.pop();
-      if (currentArrayIndent >= indent) {
-        currentArray = null;
-        currentArrayIndent = -1;
-      }
-    }
-
-    const currentObj = stack[stack.length - 1].obj;
-
-    // Handle array items
-    if (trimmed.startsWith("-")) {
-      const value = trimmed.substring(1).trim();
-
-      if (currentArray === null || currentArrayIndent !== indent) {
-        // Start new array
-        currentArray = [];
-        currentArrayIndent = indent;
-
-        // Find the parent key
-        const parentKeys = Object.keys(currentObj);
-        const lastKey = parentKeys[parentKeys.length - 1];
-
-        if (lastKey && currentObj[lastKey] === null) {
-          currentObj[lastKey] = currentArray;
-        } else {
-          throw new YamlSyntaxError("errorArrayWithoutParent", lineNum + 1);
-        }
-      }
-
-      if (value.includes(":")) {
-        // Array of objects
-        const [key, ...valueParts] = value.split(":");
-        const objValue = valueParts.join(":").trim();
-        const newObj: any = {};
-        currentArray.push(newObj);
-
-        if (objValue === "") {
-          newObj[key.trim()] = null;
-          stack.push({ obj: newObj, indent });
-        } else {
-          newObj[key.trim()] = parseValue(objValue);
-        }
-      } else {
-        // Simple array item
-        currentArray.push(parseValue(value));
-      }
-    } else if (trimmed.includes(":")) {
-      // Key-value pair
-      const colonIndex = trimmed.indexOf(":");
-      const key = trimmed.substring(0, colonIndex).trim();
-      const value = trimmed.substring(colonIndex + 1).trim();
-
-      if (!key) {
-        throw new YamlSyntaxError("errorMissingKey", lineNum + 1);
-      }
-
-      if (value === "") {
-        // Nested object or array will follow
-        currentObj[key] = null;
-        const newObj: any = {};
-        currentObj[key] = newObj;
-        stack.push({ obj: newObj, indent });
-        currentArray = null;
-        currentArrayIndent = -1;
-      } else if (value === "|" || value === ">") {
-        // Multiline string (simplified - just collect next indented lines)
-        const stringLines: string[] = [];
-        let i = lineNum + 1;
-        const baseIndent = indent;
-
-        while (i < lines.length) {
-          const nextLine = lines[i];
-          const nextIndent = nextLine.search(/\S/);
-
-          if (nextIndent <= baseIndent && nextLine.trim() !== "") break;
-          if (nextLine.trim() !== "") {
-            stringLines.push(nextLine.substring(baseIndent + 2));
-          }
-          i++;
-        }
-
-        currentObj[key] = stringLines.join("\n");
-        lineNum = i - 1;
-      } else {
-        currentObj[key] = parseValue(value);
-      }
-    } else {
-      throw new YamlSyntaxError("errorExpectedPair", lineNum + 1);
-    }
-  }
-
-  return result;
-}
-
-function parseValue(value: string): any {
-  // Remove quotes if present
-  if (
-    (value.startsWith('"') && value.endsWith('"')) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    return value.slice(1, -1);
-  }
-
-  // Parse boolean
-  if (value === "true") return true;
-  if (value === "false") return false;
-
-  // Parse null
-  if (value === "null" || value === "~") return null;
-
-  // Parse number
-  if (!isNaN(Number(value)) && value !== "") {
-    return Number(value);
-  }
-
-  // Return as string
-  return value;
-}
+import { getYamlErrorDetails, parseYamlStream } from "@/lib/yaml";
 
 export function YamlValidatorTool() {
   const t = useTranslations("toolUI.yaml-validator");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
+  const [documentCount, setDocumentCount] = useState(0);
   const [isValid, setIsValid] = useState<boolean | null>(null);
   const [error, setError] = useState("");
+  const [errorSnippet, setErrorSnippet] = useState("");
 
   const handleValidate = () => {
     if (!input.trim()) {
       setOutput("");
+      setDocumentCount(0);
       setIsValid(null);
       setError("");
+      setErrorSnippet("");
       return;
     }
 
     try {
-      const parsed = parseYaml(input);
-      const json = JSON.stringify(parsed, null, 2);
-      setOutput(json);
+      // A stream with several `---` documents is valid YAML; it is shown as a JSON array.
+      const documents = parseYamlStream(input);
+      const parsed = documents.length === 1 ? documents[0] : documents;
+      setOutput(JSON.stringify(parsed, null, 2));
+      setDocumentCount(documents.length);
       setIsValid(true);
       setError("");
+      setErrorSnippet("");
     } catch (e) {
-      const errorMsg =
-        e instanceof YamlSyntaxError
-          ? t(e.code, { line: e.line })
-          : e instanceof Error
-            ? e.message
-            : t("invalidSyntax");
-      setError(errorMsg);
+      const details = getYamlErrorDetails(e);
+      if (details) {
+        setError(
+          details.line !== undefined && details.column !== undefined
+            ? t("errorAt", { line: details.line, column: details.column, reason: details.reason })
+            : details.reason,
+        );
+        setErrorSnippet(details.snippet ?? "");
+      } else {
+        setError(e instanceof Error ? e.message : t("invalidSyntax"));
+        setErrorSnippet("");
+      }
       setOutput("");
+      setDocumentCount(0);
       setIsValid(false);
     }
   };
@@ -194,8 +59,10 @@ export function YamlValidatorTool() {
   const handleReset = () => {
     setInput("");
     setOutput("");
+    setDocumentCount(0);
     setIsValid(null);
     setError("");
+    setErrorSnippet("");
   };
 
   return (
@@ -235,7 +102,13 @@ export function YamlValidatorTool() {
             {isValid ? <MdCheck className="w-4 h-4" /> : <MdClose className="w-4 h-4" />}
             <span>{isValid ? t("valid") : t("invalid")}</span>
           </div>
+          {isValid && documentCount > 1 && (
+            <div className="mt-2 text-sm">{t("multipleDocuments", { count: documentCount })}</div>
+          )}
           {error && <div className="mt-2 text-sm">{error}</div>}
+          {errorSnippet && (
+            <pre className="mt-2 text-xs font-mono whitespace-pre overflow-x-auto">{errorSnippet}</pre>
+          )}
         </div>
       )}
 

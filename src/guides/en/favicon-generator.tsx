@@ -1,8 +1,8 @@
 import type { ToolGuide } from "@/guides/types";
 import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
 
-// Canvas sizes, font scaling, file names and the shortened link tag are asserted
-// in src/tools/__tests__/favicon-generator-guide.test.tsx.
+// Canvas sizes, font scaling, file names, the link tag and the two-character
+// limit are asserted in src/tools/__tests__/favicon-generator-guide.test.tsx.
 
 export const guide: ToolGuide = {
   heading: "Favicon generator: text and emoji favicons as PNG",
@@ -12,7 +12,7 @@ export const guide: ToolGuide = {
     "Custom background and text colors, font family, font size and corner radius",
     "Preview at 64, 32 and 16 pixels and in a browser tab",
     "PNG downloads at 16, 32, 48, 64, 128, 180, 192 and 512 pixels",
-    "Base64 data URL of the 128px icon",
+    "Base64 data URL of the 128px icon and a ready-to-paste link tag",
     "Runs in your browser",
   ],
   body: (
@@ -101,10 +101,11 @@ export const guide: ToolGuide = {
 
       <Section title="The link tag and data URL fields">
         <P>
-          The <strong>HTML Link Tag</strong> field is shortened: it shows only the first 50
-          characters of the data URL followed by <C>...</C>, so the tag cannot be pasted into a
-          page as is. Use the downloaded PNG files with tags like the ones above, or copy the
-          complete <strong>Base64 Data URL</strong> and put it in the <C>href</C> yourself.
+          The <strong>HTML Link Tag</strong> field holds a complete tag with the whole data URL,
+          in the form{" "}
+          <C>{`<link rel="icon" href="data:image/png;base64,…" type="image/png">`}</C>. Copy it
+          into your page&apos;s head and the icon works without any file. The{" "}
+          <strong>Base64 Data URL</strong> field holds the same data URL on its own.
         </P>
         <P>
           A data URL embeds the 128px PNG in your HTML, so the icon needs no extra request. The
@@ -129,9 +130,10 @@ export const guide: ToolGuide = {
             without warning, so check the preview before downloading.
           </Item>
           <Item>
-            <strong>Two characters at most.</strong> The field takes two UTF-16 code units. Most
-            single emoji fit, but emoji built from several code points, such as flags, skin tone
-            variants and family emoji, are cut off.
+            <strong>Two characters at most.</strong> The field keeps two characters as you see
+            them. An emoji built from several code points, such as a flag, a skin tone variant
+            or a family emoji, counts as one, so you can combine two of them or a letter and an
+            emoji. Typing or pasting more keeps only the first two.
           </Item>
           <Item>
             <strong>Low contrast at 16px.</strong> Thin fonts and similar colors blur together in
@@ -162,7 +164,7 @@ export const guide: ToolGuide = {
     {
       question: "How do I make a favicon from a letter or an emoji?",
       answer:
-        "Type up to two characters into Text or Emoji, or pick a letter or emoji preset, then choose colors, font, font size and border radius. Download the sizes you need as PNG files.",
+        "Type up to two characters into Text or Emoji, or pick a letter or emoji preset, then choose colors, font, font size and border radius. Flags, skin tone variants and other multi-part emoji count as one character. Download the sizes you need as PNG files.",
     },
     {
       question: "What favicon sizes do I need?",
@@ -172,7 +174,7 @@ export const guide: ToolGuide = {
     {
       question: "Can I copy the HTML link tag directly?",
       answer:
-        "Not as is. The HTML Link Tag field shortens the data URL to its first 50 characters followed by three dots. Upload the downloaded PNG files and link them, or copy the full Base64 Data URL into the href yourself.",
+        "Yes. The HTML Link Tag field contains the complete data URL of the 128px icon, so you can paste the tag into your page's head as is. For a public site, linking downloaded PNG files is usually better because browsers can cache them.",
     },
     {
       question: "Does the favicon generator create an .ico file?",

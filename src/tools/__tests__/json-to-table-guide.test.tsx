@@ -21,10 +21,22 @@ describe('json-to-table guide examples', () => {
     ).toBe('name,born,languages,field\nAda,1815,"English, French",\nAlan,1912,,computing')
   })
 
-  it('flattens nested values with String() and leaves line breaks unquoted', () => {
+  it('writes nested values as JSON text and quotes line breaks', () => {
     expect(
       convert('[{"id":1,"tags":["a","b"],"meta":{"x":1},"quote":"say \\"hi\\"","note":"line1\\nline2","n":null}]'),
-    ).toBe('id,tags,meta,quote,note,n\n1,"a,b",[object Object],"say ""hi""",line1\nline2,')
+    ).toBe('id,tags,meta,quote,note,n\n1,"[""a"",""b""]","{""x"":1}","say ""hi""","line1\nline2",')
+  })
+
+  it('gives one row per plain value in a value column', () => {
+    expect(convert('[1,2,3]')).toBe('value\n1\n2\n3')
+  })
+
+  it('mixes objects and plain values', () => {
+    expect(convert('[{"name":"Ada"},"Alan"]')).toBe('name,value\nAda,\n,Alan')
+  })
+
+  it('quotes header names that contain commas', () => {
+    expect(convert('[{"city, country":"London, UK"}]')).toBe('"city, country"\n"London, UK"')
   })
 
   it('rejects anything that is not a non-empty array', () => {

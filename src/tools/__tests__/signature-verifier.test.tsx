@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { SignatureVerifierTool } from '../signature-verifier'
 
@@ -6,7 +6,7 @@ describe('SignatureVerifierTool', () => {
   it('renders without crashing', () => {
     render(<SignatureVerifierTool />)
     expect(screen.getByText('Original Message')).toBeInTheDocument()
-    expect(screen.getByText('Signature (65 bytes hex)')).toBeInTheDocument()
+    expect(screen.getByText('Signature (65 or 64 bytes hex)')).toBeInTheDocument()
     expect(screen.getByText('Expected Signer Address (Optional)')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Verify Signature' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
@@ -64,17 +64,17 @@ describe('SignatureVerifierTool', () => {
     expect(messageInput).toHaveValue('')
   })
 
-  it('does not verify without message', async () => {
+  it('asks for the message when it is empty', async () => {
     render(<SignatureVerifierTool />)
     const verifyButton = screen.getByRole('button', { name: 'Verify Signature' })
 
     fireEvent.click(verifyButton)
 
-    // Should not show any result
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter the message that was signed.')
     expect(screen.queryByText('Recovered Signer Address')).not.toBeInTheDocument()
   })
 
-  it('does not verify without signature', async () => {
+  it('asks for the signature when it is empty', async () => {
     render(<SignatureVerifierTool />)
     const messageInput = screen.getByPlaceholderText('Hello, Ethereum!')
     const verifyButton = screen.getByRole('button', { name: 'Verify Signature' })
@@ -82,14 +82,11 @@ describe('SignatureVerifierTool', () => {
     fireEvent.change(messageInput, { target: { value: 'Test message' } })
     fireEvent.click(verifyButton)
 
-    // Should not show any result
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter the signature.')
     expect(screen.queryByText('Recovered Signer Address')).not.toBeInTheDocument()
   })
 
-  // Note: Testing actual signature verification requires valid signatures
-  // which would require mocking the viem library or using actual test vectors.
-  // The following test verifies the component handles invalid signatures gracefully.
-  it('handles invalid signature gracefully', async () => {
+  it('shows an error for a signature that is not hex', async () => {
     render(<SignatureVerifierTool />)
     const messageInput = screen.getByPlaceholderText('Hello, Ethereum!')
     const signatureInputs = screen.getAllByPlaceholderText('0x...')
@@ -100,7 +97,7 @@ describe('SignatureVerifierTool', () => {
     fireEvent.change(signatureInput, { target: { value: '0x1234invalid' } })
     fireEvent.click(verifyButton)
 
-    // Should not crash and should not show recovered address
+    expect(await screen.findByRole('alert')).toHaveTextContent('The signature is not a hex string.')
     await waitFor(() => {
       expect(screen.queryByText('Recovered Signer Address')).not.toBeInTheDocument()
     })

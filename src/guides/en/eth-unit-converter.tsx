@@ -21,7 +21,7 @@ export const guide: ToolGuide = {
   features: [
     "Convert between wei, gwei and ETH in both directions as you type",
     "Exact integer math on bigint values, with no floating point rounding",
-    "Fractions beyond the smallest unit rounded to the nearest wei",
+    "Strict input: invalid values and fractions smaller than one wei show an error",
     "No upper limit, up to and beyond the uint256 maximum",
     "Copy button on each field and a Reset button",
   ],
@@ -35,8 +35,10 @@ export const guide: ToolGuide = {
           <strong>Reset</strong> sets all three back to <C>0</C>. Clearing a field does the same.
         </P>
         <P>
-          The math uses viem&apos;s <C>parseEther</C>, <C>parseGwei</C>, <C>formatEther</C> and{" "}
-          <C>formatGwei</C>, which work on <C>bigint</C> integers of wei. Results are exact at any
+          The math uses viem&apos;s <C>parseUnits</C> with 18 and 9 decimals (what{" "}
+          <C>parseEther</C> and <C>parseGwei</C> do) and <C>formatEther</C> and <C>formatGwei</C>,
+          which work on <C>bigint</C> integers of wei. Input is checked first, so viem never has
+          to round. Results are exact at any
           size and never pick up floating point noise. Everything runs in your browser with no
           network request.
         </P>
@@ -72,32 +74,31 @@ export const guide: ToolGuide = {
       <Section title="What the fields accept">
         <List>
           <Item>
-            <strong>Plain decimal numbers.</strong> The ETH and Gwei fields take a decimal point,
-            including partial input such as <C>1.</C> or <C>.5</C> while you type. The Wei field
-            takes whole numbers only, because there is nothing smaller than one wei.
+            <strong>Plain, non-negative decimal numbers.</strong> The ETH and Gwei fields take
+            digits and at most one dot, including partial input such as <C>1.</C> or <C>.5</C>{" "}
+            while you type. The Wei field takes digits only, because there is nothing smaller than
+            one wei.
           </Item>
           <Item>
-            <strong>Rejected input is ignored.</strong> Scientific notation (<C>1e18</C>), thousands
-            separators or a decimal comma (<C>1,5</C>), a leading space and a decimal point in the Wei
-            field are not accepted; the keystroke is dropped and all three fields keep their previous
-            values. There is no error message.
+            <strong>Invalid input shows an error.</strong> Scientific notation (<C>1e18</C>),
+            thousands separators or a decimal comma (<C>1,5</C>), a minus sign (<C>-0.5</C>) or a
+            leading space keep your text in the field, mark it as invalid and show{" "}
+            <C>Enter a non-negative decimal number using only digits and at most one dot.</C> below
+            it. The other two fields are cleared until the value is valid again. In the Wei field,
+            a dot, a sign or <C>0x</C> hex shows{" "}
+            <C>Wei must be a non-negative whole number using only digits.</C> To convert a hex value
+            from an RPC response, turn it into decimal first with the{" "}
+            <ToolLink id="number-base">number base converter</ToolLink>.
           </Item>
           <Item>
-            <strong>Hex in the Wei field.</strong> The Wei field is parsed with JavaScript&apos;s{" "}
-            <C>BigInt</C>, which also reads <C>0x</C> hex, so you can paste a hex value from an RPC
-            response: <C>0x10</C> becomes 16 wei, or <C>0.000000016</C> gwei. The Wei field keeps
-            showing the hex you typed.
-          </Item>
-          <Item>
-            <strong>Too many decimals are rounded to the nearest wei.</strong> ETH has 18 decimal
-            places and gwei has 9. Type <C>0.0000000000000000015</C> ETH (19 places) and the Wei
-            field shows <C>2</C>; <C>0.0000000000000000014</C> gives <C>1</C>; and{" "}
-            <C>0.0000000005</C> gwei gives <C>1</C> wei. The field you typed in keeps your text.
-          </Item>
-          <Item>
-            <strong>Negative values convert too.</strong> <C>-1</C> ETH gives{" "}
-            <C>-1000000000000000000</C> wei. On chain, amounts are unsigned, so this is only useful
-            for differences.
+            <strong>Too many decimals are an error, not rounded.</strong> ETH has 18 decimal
+            places and gwei has 9, and nothing smaller than one wei exists. Type{" "}
+            <C>0.0000000000000000015</C> ETH (19 places) and the tool shows{" "}
+            <C>Too many decimal places: ETH has at most 18. Smaller amounts cannot be expressed in wei.</C>{" "}
+            instead of a result; <C>0.0000000005</C> gwei shows the same message for Gwei with a
+            maximum of 9. viem&apos;s <C>parseEther</C> and <C>parseGwei</C> would silently round
+            these to 2 wei and 1 wei. Trailing zeros do not count: <C>1.0000000000</C> gwei is{" "}
+            <C>1000000000</C> wei.
           </Item>
           <Item>
             <strong>No upper limit.</strong> The largest <C>uint256</C>, 2^256 - 1 wei, converts to{" "}
@@ -128,8 +129,8 @@ parseEther("1.1")    // 1100000000000000000n  (exact)
 
       <Section title="Convert units in code">
         <P>
-          With <Ext href="https://viem.sh/docs/utilities/parseEther">viem</Ext>, the same four
-          functions the tool uses:
+          With <Ext href="https://viem.sh/docs/utilities/parseEther">viem</Ext>, the same
+          conversions the tool does:
         </P>
         <Pre label="TypeScript (viem)">{`
 import { formatEther, formatGwei, parseEther, parseGwei } from "viem";
@@ -186,7 +187,7 @@ formatGwei(1n);                // "0.000000001"
     {
       question: "What happens if I enter more decimals than the unit allows?",
       answer:
-        "The amount is rounded to the nearest wei. For example 0.0000000000000000015 ETH, which has 19 decimal places, converts to 2 wei, and 0.0000000005 gwei converts to 1 wei.",
+        "The converter shows an error instead of rounding, because nothing smaller than one wei exists. ETH allows at most 18 decimal places and gwei at most 9, so 0.0000000000000000015 ETH or 0.0000000005 gwei are rejected. viem's parseEther and parseGwei would round them to 2 wei and 1 wei.",
     },
     {
       question: "Can I use this converter for ERC-20 tokens?",

@@ -1753,7 +1753,7 @@
       "story": [
         {
           "title": "ブロックタイムとは?",
-          "body": "ブロックタイムは、新しいブロックがブロックチェーンに追加されるまでの平均時間です。チェーンによってブロックタイムは異なります: Ethereum (約 12 秒)、Polygon (約 2 秒)、BSC (約 3 秒)、Arbitrum (約 0.25 秒)、Optimism (約 2 秒)。"
+          "body": "ブロックタイムは、新しいブロックがブロックチェーンに追加されるまでの平均時間です。チェーンによってブロックタイムは異なります: Ethereum (約 12 秒)、Polygon (約 1.5 秒)、BSC (約 0.45 秒)、Arbitrum (約 0.25 秒)、Optimism (約 2 秒)。"
         },
         {
           "title": "どのように動作するのか?",
@@ -2077,7 +2077,12 @@
       "functionLabel": "関数",
       "convert": "変換",
       "reset": "リセット",
-      "outputLabel": "関数セレクター (4 byte エンコード)"
+      "outputLabel": "関数セレクター (4 byte エンコード)",
+      "canonicalLabel": "正規シグネチャ",
+      "errorInvalid": "有効な関数シグネチャではありません。transfer(address,uint256) や function transfer(address to, uint256 amount) の形式で入力してください。",
+      "errorUnknownType": "不明な型「{type}」です。構造体は (address,uint256) のようにメンバーの型のタプルとして、enum は uint8 として書いてください。",
+      "errorEvent": "イベントには 4 バイトのセレクタはありません。topic0 は 32 バイトのハッシュ全体です。イベントトピック計算ツールを使ってください。",
+      "errorNoSelector": "セレクタを持つのは関数とカスタムエラーだけです。"
     },
     "abi-encoder": {
       "encodeHeading": "ABI パラメーターをエンコード",
@@ -2091,7 +2096,10 @@
       "encodedDataInputLabel": "エンコード済みデータ (hex)",
       "decode": "デコード",
       "decodingFailed": "デコードに失敗しました",
-      "decodedValuesLabel": "デコード済みの値"
+      "decodedValuesLabel": "デコード済みの値",
+      "valuesNotArray": "値は型ごとに 1 要素を持つ JSON 配列にしてください。例: [\"0x...\", 1]",
+      "invalidJson": "値が有効な JSON ではありません（{position} 文字目に問題があります）。文字列とアドレスにはダブルクォートが必要です。",
+      "invalidNumber": "{value} は ABI の整数型に収まる整数ではありません。"
     },
     "access-control-visualizer": {
       "errorAddressRpc": "コントラクトアドレスと RPC URL を入力してください",
@@ -2146,7 +2154,9 @@
       "alreadyChecksum": "すでに正しいチェックサム形式 (EIP-55) です",
       "converted": "チェックサム形式 (EIP-55) に変換しました",
       "invalidAddress": "無効な Ethereum アドレス",
-      "resultLabel": "チェックサムアドレス (EIP-55)"
+      "resultLabel": "チェックサムアドレス (EIP-55)",
+      "checksumMismatch": "チェックサムが無効です: 大文字と小文字の並びが EIP-55 と一致しません",
+      "checksumMismatchHint": "この大文字小文字混在のアドレスはチェックサムが誤っているため、タイプミスを含んでいる可能性があります。入力した文字の EIP-55 形式を下に表示しています。使用する前に、入手元でアドレスを確認してください。"
     },
     "ascii-art": {
       "textInputLabel": "テキスト入力",
@@ -2184,7 +2194,9 @@
       "reset": "リセット",
       "text": "テキスト",
       "encodePlaceholder": "エンコードするテキストを入力...",
-      "decodePlaceholder": "デコードする Base64 を入力..."
+      "decodePlaceholder": "デコードする Base64 を入力...",
+      "invalidBase64": "無効な Base64 です。A-Z、a-z、0-9、+、/ のみを使用し、末尾に任意で = のパディングを付けてください。",
+      "invalidUtf8": "この Base64 をデコードしたバイト列は有効な UTF-8 テキストではありません（画像などのバイナリデータの可能性があります）。"
     },
     "binary-text": {
       "encode": "エンコード",
@@ -2212,7 +2224,7 @@
       "timestampToBlock": "タイムスタンプ → ブロック",
       "timestampToBlockDesc": "日時をブロック番号に変換",
       "referencePointTitle": "基準点 (任意 - より高い精度のため)",
-      "referencePointDesc": "既知のブロック番号とタイムスタンプを入力すると、より正確に計算できます。指定しない場合、推定値は大まかになることがあります。",
+      "referencePointDesc": "目的の時点に近い既知のブロック番号とそのタイムスタンプを入力すると、最も正確な結果が得られます。両方を空欄にすると、選択したチェーンの最近の組み込みブロックを使用します。",
       "referenceBlock": "基準ブロック",
       "referenceTimestamp": "基準タイムスタンプ",
       "useNow": "現在時刻を使用",
@@ -2231,12 +2243,14 @@
       "isoPrefix": "ISO:",
       "blocksPerDay": "1日あたりのブロック数",
       "blockTime": "ブロックタイム",
-      "estimateNote": "注: これは推定値です。正確な結果を得るには、基準ブロックとタイムスタンプを入力してください。",
+      "estimateNote": "注: 組み込みの {chain} 基準 (ブロック {block}、タイムスタンプ {timestamp}) から推定しています。精度を上げるには、目的の時点に近い基準を入力してください。",
       "howItWorksTitle": "仕組み:",
       "howItWorksBody": "ブロックタイムはチェーンによって異なります。このツールは平均ブロックタイムに基づいてタイムスタンプを計算します。最も高い精度を得るには、基準点 (既知のブロック番号とそのタイムスタンプ) を入力してください。",
       "blockTimesTitle": "ブロックタイム:",
       "examplePlaceholder": "例: {value}",
-      "blockTimeValue": "約 {seconds} 秒/ブロック"
+      "blockTimeValue": "約 {seconds} 秒/ブロック",
+      "errIncompleteReference": "基準ブロックと基準タイムスタンプの両方を入力するか、両方を空欄にして組み込みの基準を使用してください。",
+      "errBeforeFirstBlock": "その時刻はチェーンの最初のブロックより前です。"
     },
     "border-radius-generator": {
       "unit": "単位",
@@ -2275,7 +2289,8 @@
       "previewBackground": "プレビューの背景",
       "preview": "プレビュー",
       "cssCode": "CSS コード",
-      "tailwindArbitraryValue": "Tailwind 任意の値"
+      "tailwindArbitraryValue": "Tailwind 任意の値",
+      "invalidColor": "HEX カラーを入力してください: #rgb、#rgba、#rrggbb、#rrggbbaa。"
     },
     "bytecode-differ": {
       "inputMode": "入力モード",
@@ -2322,9 +2337,9 @@
       "groupLabel": "グループ",
       "otherLabel": "その他 (World)",
       "numericLabel": "数値 (Octal)",
-      "numericHelp": "3 桁 (0-7) を入力してください。例: 755, 644, 777",
+      "numericHelp": "3 桁または 4 桁 (0-7) を入力してください。例: 755, 644, 4755, 1777",
       "symbolicLabel": "シンボリック",
-      "symbolicHelp": "r (読み取り)、w (書き込み)、x (実行)、- (なし) を使用します",
+      "symbolicHelp": "r (読み取り)、w (書き込み)、x (実行)、- (なし) を使用します。setuid と setgid は s または S、スティッキーは t または T",
       "command": "コマンド",
       "commonPresets": "よく使うプリセット",
       "resetDefault": "デフォルトに戻す",
@@ -2334,7 +2349,13 @@
       "colSymbolic": "シンボリック",
       "roleOwner": "所有者",
       "roleGroup": "グループ",
-      "roleOther": "その他"
+      "roleOther": "その他",
+      "specialLabel": "特殊ビット",
+      "setuid": "Setuid",
+      "setgid": "Setgid",
+      "sticky": "スティッキー",
+      "numericError": "無効なモードです。755 や 4755 のように 3 桁または 4 桁の 8 進数 (0-7) を入力してください。",
+      "symbolicError": "無効なパーミッションです。rwxr-xr-x のように 9 文字で入力してください。各位置には決まった文字 (r, w, x) か - だけを使えます。所有者とグループの実行位置には s または S、最後の位置には t または T も使えます。"
     },
     "cidr-calculator": {
       "errInvalidCidr": "無効な CIDR 表記です。形式: x.x.x.x/prefix",
@@ -2352,7 +2373,6 @@
       "rangeToCidrTitle": "IP 範囲から CIDR へ",
       "convertToCidr": "CIDR に変換",
       "cidrBlocks": "CIDR ブロック",
-      "addresses": "アドレス",
       "splitTitle": "CIDR を小さいサブネットに分割",
       "cidrToSplitLabel": "分割する CIDR",
       "newPrefixLabel": "新しいプレフィックス",
@@ -2363,11 +2383,17 @@
       "quickReference": "クイックリファレンス",
       "note31": "* /31 はポイントツーポイントリンクに使用されます (RFC 3021)",
       "hostCount": "{count, plural, other {# ホスト}}",
-      "hostCountMillions": "{value}M ホスト"
+      "hostCountMillions": "{value}M ホスト",
+      "addressCount": "{count, plural, other {# 個のアドレス}}",
+      "showingSubnets": "{total, number} 件中 {from, number} から {to, number} 件目を表示",
+      "previousPage": "前へ",
+      "nextPage": "次へ",
+      "pageLabel": "ページ",
+      "pageOf": "/ {pages, number}"
     },
     "color-converter": {
       "errorEmpty": "色の値を入力してください",
-      "errorInvalid": "無効な色形式です。HEX、RGB、または HSL 形式を使用してください。",
+      "errorInvalid": "無効な色です。HEX（#RGB、#RRGGBB、アルファ付きも可）、rgb()、rgba()、hsl()、hsla()、または CSS の色名を使用してください。",
       "inputLabel": "色の入力",
       "convert": "変換",
       "reset": "リセット",
@@ -2384,22 +2410,16 @@
       "generatedPalette": "生成されたパレット",
       "copyAllHexCodes": "すべての hex コードをコピー",
       "copied": "コピーしました!",
-      "copyToClipboard": "クリップボードにコピー"
+      "copyToClipboard": "クリップボードにコピー",
+      "countError": "{min} から {max} までの整数を入力してください。"
     },
     "contract-size-calculator": {
       "errorNoBytecode": "コントラクトのバイトコードを入力してください",
-      "errorNoSolidity": "Solidity コードを入力してください",
-      "estimationWarning": "⚠️ これは大まかな推定です。正確なバイトコードサイズを得るには、コントラクトをコンパイルしてください。",
       "errorInvalidHex": "バイトコードは有効な hexadecimal である必要があります",
-      "errorCalculationFailed": "計算に失敗しました",
       "statusSafe": "コントラクトサイズは安全な範囲内です",
       "statusWarning": "コントラクトがサイズ制限に近づいています - 最適化を検討してください",
-      "statusDanger": "コントラクトが 24KB 制限を超えているか非常に近いです!",
-      "tabBytecode": "バイトコード",
-      "tabSolidity": "Solidity コード",
+      "statusDanger": "コントラクトが 24KB の上限を超えているため、デプロイに失敗します!",
       "bytecodeLabel": "コントラクトのバイトコード (Hex)",
-      "solidityLabel": "Solidity ソースコード (推定)",
-      "solidityNote": "注: これは大まかな推定です。正確なサイズを得るには、コンパイルしてバイトコードを使用してください。",
       "calculateButton": "サイズを計算",
       "reset": "リセット",
       "sizeLimitProgress": "サイズ制限の進捗",
@@ -2428,7 +2448,8 @@
       "hardhatConfigLabel": "最適化のための Hardhat 設定",
       "customErrorsLabel": "例: カスタムエラーの使用 (容量を節約)",
       "sizeSummary": "{bytes} バイト ({kilobytes} KB)",
-      "byteValue": "{bytes} バイト"
+      "byteValue": "{bytes} バイト",
+      "errorOddLength": "バイトコードの 16 進数の桁数が奇数です。1 バイトは 16 進数 2 桁なので、バイトコードの一部が欠けている可能性があります。"
     },
     "contract-storage-slot": {
       "calcFailed": "計算に失敗しました",
@@ -2558,7 +2579,9 @@
       "onWeekends": "週末に",
       "onDayOfWeek": "{day}に",
       "onDayOfWeekNumber": "週の {day} 日目に",
-      "dayOfWeekRange": "0-6、日-土"
+      "dayOfWeekRange": "0-6、日-土",
+      "fromTimeToTime": "{start} から {end} まで",
+      "dayOfMonthOrWeek": "{dayOfMonth}、または{dayOfWeek}"
     },
     "cron-parser": {
       "errorEmpty": "Cron 式を入力してください",
@@ -2638,7 +2661,9 @@
       "errorFieldCount": "crontab のスケジュールは、ちょうど 5 つのフィールド (minute hour day-of-month month day-of-week) か、@daily などのマクロで指定します。",
       "errorInvalid": "無効な Cron 式",
       "fullerToolText": "もっと多くの実行時刻、秒フィールド、完全なフィールドリファレンスが必要ですか?",
-      "fullerToolLink": "CRON 式パーサーを開く"
+      "fullerToolLink": "CRON 式パーサーを開く",
+      "dayRuleEither": "日と曜日の両方が指定されているため、cron は日または曜日のどちらかに一致する日に実行されます。",
+      "dayRuleBoth": "日のフィールドの一方が * で始まるため、cron は日と曜日の両方に一致する日にのみ実行されます。"
     },
     "css-formatter": {
       "format": "整形",
@@ -2648,7 +2673,8 @@
       "minifyPlaceholder": "圧縮する CSS を入力...",
       "reset": "リセット",
       "formattedLabel": "整形済み CSS",
-      "minifiedLabel": "圧縮済み CSS"
+      "minifiedLabel": "圧縮済み CSS",
+      "failedToProcess": "CSS の処理に失敗しました"
     },
     "csv-json": {
       "errorInvalidCsv": "無効な CSV",
@@ -2663,7 +2689,8 @@
       "swap": "入れ替え",
       "errorCsvEmpty": "CSV 入力が空です",
       "errorJsonNotArray": "JSON はオブジェクトの配列である必要があります",
-      "errorJsonArrayEmpty": "JSON 配列が空です"
+      "errorJsonArrayEmpty": "JSON 配列が空です",
+      "errorUnclosedQuote": "引用符が閉じられていません: {line} 行目で始まる引用符付きフィールドが終わっていません"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "スロット {slot} でストレージの衝突: {proxyName} (プロキシ) が {implName} (実装) と競合しています",
@@ -2698,7 +2725,8 @@
       "implementationContract": "実装コントラクト",
       "noStorage": "ストレージ変数なし",
       "slotDetails": "型: {type} | オフセット: {offset} | サイズ: {size}",
-      "recommendations": "推奨事項"
+      "recommendations": "推奨事項",
+      "unsupportedDeclarations": "配置できませんでした: {names}。サイズが不明なため、それ以降のスロットは正しくない可能性があります。"
     },
     "diff-viewer": {
       "originalLabel": "元のテキスト",
@@ -2723,8 +2751,6 @@
       "parityEven": "0 (偶数)",
       "parityOdd": "1 (奇数)",
       "parityChainId": "{parity} (Chain ID: {chainId})",
-      "vNotPresent": "存在しません (64-byte 署名)",
-      "parityNotPresent": "存在しません (65-byte 署名が必要)",
       "parseFailed": "解析に失敗しました",
       "signatureLabel": "署名 (hex 文字列)",
       "parse": "解析",
@@ -2743,9 +2769,19 @@
       "aboutV": "公開鍵の復元を助けるリカバリ ID (1 byte、任意)",
       "commonVValues": "一般的な v の値:",
       "vLegacy": "27 または 28: レガシー Ethereum 署名",
-      "vCompact": "0 または 1: モダンな EIP-2098 コンパクト署名",
       "vChainId": "35+: chain ID 付きの EIP-155 署名",
-      "signaturePlaceholder": "0xabcdef...1b (65 バイトなら 130 hex 文字、64 バイトなら 128 hex 文字)"
+      "signaturePlaceholder": "0xabcdef...1b (65 バイトなら 130 hex 文字、64 バイトなら 128 hex 文字)",
+      "parityUnknown": "不明（無効な v）",
+      "invalidVWarning": "v = {v} は有効なリカバリー値ではありません。27 または 28、0 または 1、あるいは 35 以上の EIP-155 の値（chainId × 2 + 35 + Y パリティ）が必要です。",
+      "rangeWarning": "r と s はどちらも 1 から n - 1（secp256k1 の群の位数）の範囲になければなりません。これは有効な署名ではありません。",
+      "highSWarning": "高い s: s が n/2 より大きいです。EIP-2 はトランザクションでこの形式を拒否し、OpenZeppelin の ECDSA などのライブラリも拒否します。low-s の対になる署名（n - s と反対の Y パリティ）でも同じ署名者が復元されます。",
+      "lowSLabel": "正規化された low-s 署名",
+      "descLowS": "s を n - s に置き換え、Y パリティを反転した同じ署名（入力と同じ形式）",
+      "compactNote": "64 バイトの EIP-2098 コンパクト署名としてデコードしました。後半 32 バイトは yParityAndS = {yParityAndS} で、最上位ビットが Y パリティ、残りのビットが s です。",
+      "descSCompact": "最上位ビットをクリアした yParityAndS",
+      "descVCompact": "コンパクト署名には含まれません: 27 + yParityAndS の最上位ビットから得た Y パリティ",
+      "vRawParity": "0 または 1: 生の Y パリティ（recovery id）。型付きトランザクションで使われます",
+      "aboutCompact": "64 バイトの署名は EIP-2098 のコンパクト形式です。r の後に yParityAndS が続き、2 番目のワードの最上位ビットが Y パリティです。"
     },
     "eip712-hasher": {
       "allFieldsRequired": "すべてのフィールドが必須です",
@@ -2783,7 +2819,9 @@
       "liveDataLabel": "ライブデータ:",
       "liveDataDesc": "このツールは Ethereum メインネット上の ENS Registry と Resolver コントラクトに直接クエリします。信頼性のため 3 つのパブリック RPC 間で自動フォールバックを使用します。",
       "tipLabel": "ヒント:",
-      "tipDesc": "稼働の保証とレート制限の回避のため、詳細設定で独自の RPC URL を追加してください (API キー付きの Infura、Alchemy、Ankr)。"
+      "tipDesc": "稼働の保証とレート制限の回避のため、詳細設定で独自の RPC URL を追加してください (API キー付きの Infura、Alchemy、Ankr)。",
+      "errInvalidName": "無効な ENS 名です。ENSIP-15 の正規化に失敗しました: {reason}",
+      "errTooLong": "ENS 名が長すぎます (最大 253 文字)"
     },
     "epoch-converter": {
       "invalid": "無効",
@@ -2851,16 +2889,28 @@
       "escape": "エスケープ",
       "unescape": "アンエスケープ",
       "reset": "リセット",
-      "output": "出力"
+      "output": "出力",
+      "modeJson": "JSON 文字列",
+      "modeJs": "JavaScript 文字列",
+      "modeJsonHint": "JSON の文字列値用: バックスラッシュ、ダブルクォート、制御文字をエスケープします。シングルクォートとその他の文字はそのままです。",
+      "modeJsHint": "シングルクォートまたはダブルクォートで囲む JavaScript 文字列リテラル用: バックスラッシュ、両方のクォート、制御文字をエスケープします。",
+      "invalidEscape": "位置 {position} のエスケープシーケンス {sequence} は無効です。"
     },
     "eth-unit-converter": {
-      "reset": "リセット"
+      "reset": "リセット",
+      "invalidNumber": "数字と小数点 1 つまでを使った 0 以上の 10 進数を入力してください。",
+      "invalidWei": "Wei は数字のみの 0 以上の整数で入力してください。",
+      "tooManyDecimals": "小数点以下の桁数が多すぎます。{unit} は最大 {max} 桁です。それより小さい量は wei で表せません。"
     },
     "event-topic": {
       "eventSignatureLabel": "イベントシグネチャ",
       "calculate": "計算",
       "reset": "リセット",
-      "outputLabel": "イベントトピック (Topic0 - 32 bytes)"
+      "outputLabel": "イベントトピック (Topic0 - 32 bytes)",
+      "canonicalLabel": "正規シグネチャ",
+      "errorInvalid": "有効なイベントシグネチャではありません。Transfer(address,address,uint256) や event Transfer(address indexed from, address indexed to, uint256 value) の形式で入力してください。",
+      "errorUnknownType": "不明な型「{type}」です。構造体は (address,uint256) のようにメンバーの型のタプルとして、enum は uint8 として書いてください。",
+      "errorNotEvent": "トピックを持つのはイベントだけです。関数やカスタムエラーには関数セレクタツールを使ってください。"
     },
     "favicon-generator": {
       "textOrEmoji": "テキストまたは絵文字",
@@ -2924,7 +2974,7 @@
       "exampleUsage": "使用例",
       "resetAll": "すべてリセット",
       "infoBoxTitle": "Foundry cheatcode:",
-      "infoBoxText": "EVM の状態を操作する特別なテスト関数です。Foundry テストでこれらを使用して、時間の制御、アカウントのなりすまし、呼び出しの mock などを行います。すべての cheatcode には次のプレフィックスが付きます",
+      "infoBoxText": "EVM の状態を操作する特別なテスト関数です。Foundry テストでこれらを使用して、時間の制御、アカウントのなりすまし、呼び出しの mock などを行います。forge-std のヘルパー skip、rewind、hoax は Test から継承され、プレフィックスなしで呼び出します。cheatcode には次のプレフィックスが付きます",
       "cheatcodeDescriptions": {
         "prank": "次の呼び出しに限り msg.sender を設定します",
         "startPrank": "stopPrank までの後続のすべての呼び出しで msg.sender を設定します",
@@ -2964,7 +3014,11 @@
         "ethValue": "ETH の送金額",
         "expectedCallTarget": "期待される呼び出し先",
         "expectedCallData": "期待される calldata"
-      }
+      },
+      "errMissingParams": "すべてのパラメーターを入力してください: {params}",
+      "errInvalidAddress": "{param} は 20 バイトのアドレス (0x の後に 16 進数 40 桁) か、alice や address(token) のような Solidity 式である必要があります。",
+      "errBadChecksum": "{param} の大文字と小文字が EIP-55 チェックサムと一致しません。アドレスに誤りがないか確認するか、小文字で入力してください。",
+      "errInvalidHex": "{param} は 0x の後の 16 進数の桁数が偶数である必要があります。"
     },
     "gas-estimator": {
       "presetLow": "低",
@@ -3017,7 +3071,8 @@
       "gradientPreview": "グラデーションプレビュー",
       "cssCode": "CSS コード",
       "cssPropertyValue": "CSS プロパティ値",
-      "backgroundImage": "背景画像"
+      "backgroundImage": "背景画像",
+      "invalidColor": "HEX カラーを入力してください: #rgb、#rgba、#rrggbb、#rrggbbaa。"
     },
     "graphql-formatter": {
       "inputLabel": "GraphQL クエリ / スキーマ",
@@ -3044,7 +3099,10 @@
       "decodeButton": "テキストにデコード",
       "reset": "リセット",
       "hexOutputLabel": "Hex 出力",
-      "textOutputLabel": "テキスト出力"
+      "textOutputLabel": "テキスト出力",
+      "invalidHex": "無効な 16 進数です。0-9 と a-f の数字のみを使用してください（スペースと先頭の 0x は省略可）。",
+      "oddLength": "16 進数の桁数は偶数である必要があります。1 バイトは 2 桁で表されます。",
+      "invalidUtf8": "この 16 進数をデコードしたバイト列は有効な UTF-8 テキストではありません。"
     },
     "html-encoder": {
       "plainTextLabel": "プレーンテキスト",
@@ -3143,7 +3201,8 @@
       "category2xx": "2xx 成功",
       "category3xx": "3xx リダイレクト",
       "category4xx": "4xx クライアントエラー",
-      "category5xx": "5xx サーバーエラー"
+      "category5xx": "5xx サーバーエラー",
+      "formerly": "旧称 {name}"
     },
     "image-base64": {
       "errorInvalidImage": "有効な画像ファイルを選択してください",
@@ -3156,7 +3215,7 @@
       "originalSize": "元のサイズ",
       "encodedSize": "エンコード後のサイズ",
       "base64DataUrl": "Base64 データ URL",
-      "sizeWarning": "注: Base64 エンコードはファイルサイズを約 33% 増加させます。大きな画像には直接ファイル参照の使用を検討してください。",
+      "sizeWarning": "注: データ URL は元のファイルより {percent}% 大きくなっています。Base64 はどのファイルでも約 33% サイズが増えるため、大きな画像はファイルを直接参照することを検討してください。",
       "reset": "リセット",
       "bytesUnit": "バイト"
     },
@@ -3173,7 +3232,9 @@
       "dominantColors": "主要な色",
       "copied": "コピーしました!",
       "copyToClipboard": "クリップボードにコピー",
-      "reset": "リセット"
+      "reset": "リセット",
+      "errorCanvas": "ブラウザーが画像のピクセルを読み取れませんでした。もう一度試すか、別のブラウザーを使ってください。",
+      "errorNoVisiblePixels": "画像に見えるピクセルがありません。全体またはほぼ全体が透明です。"
     },
     "ip-calculator": {
       "errEnterIp": "IP アドレスを入力してください",
@@ -3205,7 +3266,13 @@
       "ipTypeMulticast": "マルチキャスト",
       "ipTypeReserved": "予約済み",
       "ipTypePublic": "パブリック",
-      "ipPlaceholder": "192.168.1.100 または 192.168.1.100/24"
+      "ipPlaceholder": "192.168.1.100 または 192.168.1.100/24",
+      "ipTypeThisNetwork": "このネットワーク",
+      "ipTypeSharedAddressSpace": "共有アドレス空間 (CGNAT)",
+      "ipTypeIetfProtocol": "IETF プロトコル割り当て",
+      "ipTypeDocumentation": "ドキュメント用 ({range})",
+      "ipTypeBenchmarking": "ベンチマーク用",
+      "ipTypeBroadcast": "限定ブロードキャスト"
     },
     "js-formatter": {
       "format": "整形",
@@ -3242,7 +3309,8 @@
       "reset": "リセット",
       "matchesFound": "{count, plural, one {# 件の一致} other {# 件の一致}} が見つかりました",
       "extractedValues": "抽出された値",
-      "pathPlaceholder": "$.store.books[0].title または store.books[*].price"
+      "pathPlaceholder": "$.store.books[0].title または store.books[*].price",
+      "pathError": "無効なパス式：{detail}"
     },
     "json-to-table": {
       "errorNotArray": "入力は JSON 配列である必要があります",
@@ -3262,13 +3330,13 @@
       "aboutTabular": "表形式配列: キーを一度宣言し、データを行としてストリーム",
       "aboutIndentation": "インデントベース: YAML のように、波括弧の代わりに空白を使用",
       "aboutMinimal": "最小限の構文: 冗長な区切り記号を削除",
-      "errorToonFormat": "無効な TOON 形式です",
       "errorParseToon": "TOON の解析に失敗しました: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "無効な JSON",
       "errorInvalidYaml": "無効な YAML",
-      "swap": "入れ替え"
+      "swap": "入れ替え",
+      "errorAt": "{line} 行目 {column} 列: {reason}"
     },
     "jwt-decoder": {
       "invalidBase64": "無効な base64 エンコーディング",
@@ -3300,7 +3368,9 @@
       "textPlaceholder": "ハッシュ化するテキストを入力してください...",
       "hash": "ハッシュ化",
       "reset": "リセット",
-      "outputLabel": "Keccak-256 ハッシュ"
+      "outputLabel": "Keccak-256 ハッシュ",
+      "errorInvalidHex": "無効な 16 進数です。0-9 と a-f の数字だけを使い、0x プレフィックスは任意、空白は入れないでください。文字列としてハッシュするには「テキスト」に切り替えてください。",
+      "errorOddLength": "無効な 16 進数です。桁数が奇数のため、バイト単位になりません。意図した値なら先頭に 0 を付けてください。"
     },
     "license-generator": {
       "selectLicense": "ライセンスを選択",
@@ -3336,7 +3406,8 @@
       "descBsd2": "BSD 2-Clause と BSD 3-Clause の 2 種類がある寛容型ライセンスです。どちらもソフトウェアの再配布方法に関する要件はごく最小限です。",
       "descIsc": "適切なクレジット表記があれば、無保証のもとでコードを自由に利用できる寛容型ライセンスです。ISC ライセンスは BSD 2-Clause および MIT ライセンスと機能的に同等です。",
       "descUnlicense": "一切の条件がなく、著作物をパブリックドメインに捧げるライセンスです。Unlicense の著作物、その改変物、およびそれを含むより大きな著作物は、異なる条件のもとでソースコードなしで配布できます。",
-      "descMpl2": "この弱いコピーレフトライセンスでは、ライセンス対象のファイルとその改変のソースコードを同じライセンスのもとで公開することが許可の条件となります。"
+      "descMpl2": "この弱いコピーレフトライセンスでは、ライセンス対象のファイルとその改変のソースコードを同じライセンスのもとで公開することが許可の条件となります。",
+      "noticeLabel": "各ソースファイルの先頭に記載する告知文"
     },
     "line-sorter": {
       "inputLabel": "入力テキスト（1 行に 1 項目）",
@@ -3371,12 +3442,14 @@
       "words": "単語",
       "startWithLorem": "\"Lorem ipsum dolor sit amet\" で開始",
       "generate": "Lorem Ipsum を生成",
-      "generatedText": "生成されたテキスト"
+      "generatedText": "生成されたテキスト",
+      "countRange": "{min}〜{max} の整数を入力してください。"
     },
     "markdown-html": {
       "invalidMarkdown": "無効な Markdown",
       "invalidHtml": "無効な HTML",
-      "swap": "入れ替え"
+      "swap": "入れ替え",
+      "sanitizedNote": "Markdown から生成された HTML はサニタイズされます。スクリプト、イベントハンドラー属性、javascript: リンクは削除されます。"
     },
     "markdown-preview": {
       "inputLabel": "Markdown 入力",
@@ -3444,7 +3517,7 @@
       "errPrivateKeyRequired": "秘密鍵が必要です",
       "errInvalidPrivateKeyLength": "無効な秘密鍵の長さです（64 文字の hex である必要があります）",
       "errMnemonicRequired": "ニーモニックフレーズが必要です",
-      "errMnemonicWordCount": "ニーモニックは 12 語または 24 語である必要があります",
+      "errMnemonicWordCount": "ニーモニックは 12、15、18、21、24 語のいずれかである必要があります ({count} 語)",
       "errDeriveFailed": "アドレスの導出に失敗しました",
       "securityWarningTitle": "セキュリティ警告",
       "securityWarning1": "このツールは完全にブラウザ内で実行されます。鍵がデバイスから外部に送信されることはありません。",
@@ -3453,7 +3526,7 @@
       "inputTypeLabel": "入力タイプ",
       "mnemonicButton": "ニーモニックフレーズ",
       "privateKeyButton": "秘密鍵",
-      "mnemonicFieldLabel": "ニーモニックフレーズ（12 語または 24 語）",
+      "mnemonicFieldLabel": "ニーモニックフレーズ (12、15、18、21、24 語)",
       "mnemonicFieldHelp": "リカバリーフレーズ（シードフレーズ）",
       "derivationPathLabel": "導出パス",
       "derivationPathHelp": "BIP44 導出パス（デフォルト: m/44'/60'/0'/0/0）",
@@ -3476,7 +3549,9 @@
       "bip44FirstAccount": "最初のアカウント",
       "bip44ExternalChain": "外部チェーン",
       "bip44AddressNumber": "アドレス番号",
-      "mnemonicPlaceholder": "単語1 単語2 単語3 ... 単語12"
+      "mnemonicPlaceholder": "単語1 単語2 単語3 ... 単語12",
+      "errMnemonicUnknownWords": "BIP-39 英語単語リストにない単語: {words}",
+      "errMnemonicChecksum": "BIP-39 チェックサムが無効です。すべての単語は単語リストにありますが、フレーズとして整合しません。打ち間違い、順序の入れ替わり、抜けている単語を確認してください。"
     },
     "nanoid-generator": {
       "length": "長さ (1-128)",
@@ -3484,7 +3559,11 @@
       "generateNanoid": "Nanoid を生成",
       "generateNanoids": "Nanoid を生成",
       "generatedNanoid": "生成された Nanoid",
-      "generatedNanoids": "生成された Nanoid ({count})"
+      "generatedNanoids": "生成された Nanoid ({count})",
+      "lengthError": "長さは {min} から {max} までの整数で入力してください。",
+      "countError": "ID の数は {min} から {max} までの整数で入力してください。",
+      "collisionEstimate": "約 {ids} 個の ID で衝突の確率が 1% になります。毎秒 100 万個の ID を生成すると {time} かかります。",
+      "lessThanOneSecond": "1 秒未満"
     },
     "nft-metadata-validator": {
       "errorEmptyMetadata": "メタデータが空か、無効な JSON です",
@@ -3497,7 +3576,7 @@
       "errorImageString": "'image' は文字列 (URI) である必要があります",
       "errorImageProtocol": "'image' は ipfs://、https://、ar://、または data: URI を使用する必要があります",
       "warnImageHttp": "image に http:// を使用しています（セキュリティのため https:// を推奨します）",
-      "errorImageMissing": "必須フィールドがありません: 'image'",
+      "errorImageMissing": "必須フィールドがありません: 'image'（または 'image_data'）",
       "warnAttrTraitType": "属性 {idx} に 'trait_type' がありません",
       "warnAttrValue": "属性 {idx} に 'value' がありません",
       "warnAttrDisplayType": "属性 {idx} の 'display_type' が無効です: {displayType}",
@@ -3510,7 +3589,7 @@
       "errorBackgroundColorString": "'background_color' は文字列である必要があります",
       "warnBackgroundColorHex": "'background_color' は 6 文字の hex カラー（# なし）である必要があります",
       "warnPropertiesField": "'properties' フィールドが見つかりました（一部のプラットフォームは 'attributes' を優先します）",
-      "warnUnknownField": "不明なフィールド: '{key}'（すべてのプラットフォームで表示されるとは限りません）",
+      "warnUnknownField": "不明なフィールド: ''{key}''（すべてのプラットフォームで表示されるとは限りません）",
       "errorInvalidJson": "無効な JSON 形式",
       "errorEnterUri": "URI を入力してください",
       "errorFetchFailed": "メタデータの取得に失敗しました",
@@ -3531,18 +3610,20 @@
       "unnamedNft": "名前のない NFT",
       "noDescription": "説明なし",
       "propertiesLabel": "プロパティ",
-      "unnamedTrait": "名前なし"
+      "unnamedTrait": "名前なし",
+      "errorImageDataString": "'image_data' は文字列（生の SVG）である必要があります"
     },
     "number-base": {
       "decimalLabel": "10 進数 (Base 10)",
       "decimalDigits": "使用文字: 0-9",
       "binaryLabel": "2 進数 (Base 2)",
-      "binaryDigits": "使用文字: 0-1",
+      "binaryDigits": "使用文字: 0-1（接頭辞 0b は省略可）",
       "octalLabel": "8 進数 (Base 8)",
-      "octalDigits": "使用文字: 0-7",
+      "octalDigits": "使用文字: 0-7（接頭辞 0o は省略可）",
       "hexLabel": "16 進数 (Base 16)",
-      "hexDigits": "使用文字: 0-9, A-F",
-      "reset": "リセット"
+      "hexDigits": "使用文字: 0-9, A-F（接頭辞 0x は省略可）",
+      "reset": "リセット",
+      "invalidDigit": "「{char}」は{base}進数の数字として無効です"
     },
     "password-generator": {
       "passwordLength": "パスワードの長さ (4-128)",
@@ -3582,7 +3663,11 @@
       "convert": "JSON Schema に変換",
       "reset": "リセット",
       "jsonSchemaOutput": "JSON Schema 出力",
-      "typeMappingTitle": "Protobuf から JSON への型マッピング"
+      "typeMappingTitle": "Protobuf から JSON への型マッピング",
+      "syntaxError": "{line} 行目の \"{token}\" 付近に構文エラーがあります",
+      "unexpectedEnd": "ブロックまたは文が閉じられる前にスキーマが終わっています",
+      "noDefinitions": "message または enum の定義が見つかりません",
+      "unresolvedTypes": "入力内で定義されていないため、スキーマでは制約なしになっています: {types}"
     },
     "proxy-implementation-checker": {
       "errorMissingInput": "プロキシアドレスと RPC URL の両方を指定してください",
@@ -3619,14 +3704,20 @@
       "decodeTab": "デコード (Punycode から Unicode)",
       "unicodeDomainLabel": "Unicode ドメイン",
       "punycodeDomainLabel": "Punycode ドメイン",
-      "unicodePlaceholder": "Unicode ドメインを入力してください（例: munchen.de または example.com）",
+      "unicodePlaceholder": "Unicode ドメインまたは URL を入力してください（例: münchen.de または https://bücher.example/path）",
       "punycodePlaceholder": "Punycode ドメインを入力してください（例: xn--mnchen-3ya.de）",
       "encodeButton": "Punycode にエンコード",
       "decodeButton": "Unicode にデコード",
       "reset": "リセット",
       "errorNonAsciiBasic": "無効な Punycode: 基本部分に非 ASCII 文字が含まれています",
       "errorUnexpectedEnd": "無効な Punycode: 入力が途中で終了しています",
-      "errorInvalidDigit": "無効な Punycode: 無効な桁です"
+      "errorInvalidDigit": "無効な Punycode: 無効な桁です",
+      "labelError": "ラベル {label}: {reason}",
+      "errorOverflow": "無効な Punycode: エンコードされた値が Unicode の範囲を超えています",
+      "errorAsciiOnly": "無効な Punycode: このラベルはただの ASCII にデコードされるため、xn-- プレフィックスを付けてはいけません",
+      "errorNotCanonical": "無効な Punycode: デコードされたテキストの標準的なエンコードではありません",
+      "errorDisallowedChar": "U+{codePoint} はドメイン名に使用できません（制御文字、空白、私用領域、または未割り当ての文字）",
+      "errorNoHost": "ホスト名が見つかりません。münchen.de のようなドメインか、https://münchen.de/path のような URL を入力してください。"
     },
     "qr-code-generator": {
       "enterTextOrUrl": "テキストまたは URL を入力してください",
@@ -3636,7 +3727,9 @@
       "qrCodeSize": "QR コードのサイズ (128-1024)",
       "generateQrCode": "QR コードを生成",
       "qrCodeAlt": "QR コード",
-      "downloadQrCode": "QR コードをダウンロード"
+      "downloadQrCode": "QR コードをダウンロード",
+      "sizeError": "サイズは {min} から {max} までの整数のピクセル数で入力してください。",
+      "sizeTooSmall": "このテキストでは、各モジュールに 1 ピクセル以上を割り当てるため、サイズを {min} ピクセル以上にする必要があります。サイズを大きくするか、テキストを短くしてください。"
     },
     "random-string-generator": {
       "characterType": "文字の種類",
@@ -3654,7 +3747,10 @@
       "generateString": "文字列を生成",
       "generateStrings": "文字列を生成",
       "generatedString": "生成された文字列",
-      "generatedStrings": "生成された文字列 ({count})"
+      "generatedStrings": "生成された文字列 ({count})",
+      "lengthError": "長さは {min} から {max} までの整数で入力してください。",
+      "countError": "文字列の数は {min} から {max} までの整数で入力してください。",
+      "noCharacterSetError": "文字列を生成するには、文字セットを 1 つ以上選択してください。"
     },
     "readme-generator": {
       "templateStyle": "テンプレートスタイル",
@@ -3688,7 +3784,7 @@
       "generatedLabel": "生成された正規表現パターン",
       "explanationLabel": "パターンの説明",
       "testStringLabel": "テスト文字列",
-      "testPlaceholder": "パターンをテストするテキストを入力してください...",
+      "testPlaceholder": "テストする値を 1 行に 1 つずつ入力してください...",
       "test": "パターンをテスト",
       "matches": "マッチ ({count})",
       "noMatches": "マッチが見つかりません",
@@ -3749,7 +3845,11 @@
       "explainPositiveLookahead": "(?=...) - 肯定先読み",
       "explainNegativeLookahead": "(?!...) - 否定先読み",
       "explainAlternation": "| - 選択（OR）",
-      "explainLiteral": "このパターンはリテラル文字に一致します"
+      "explainLazy": "? - 最短一致：できるだけ少ない繰り返し",
+      "explainPositiveLookbehind": "(?<=...) - 肯定後読み",
+      "explainNegativeLookbehind": "(?<!...) - 否定後読み",
+      "explainBackreference": "{token} - 後方参照：グループ {group} が一致したのと同じテキスト",
+      "explainLiteralChars": "{token} - 「{text}」にそのまま一致"
     },
     "regex-tester": {
       "invalidRegex": "無効な正規表現",
@@ -3764,7 +3864,9 @@
       "match": "マッチ",
       "position": "位置:",
       "groups": "グループ:",
-      "noMatches": "マッチが見つかりません"
+      "noMatches": "マッチが見つかりません",
+      "groupNotMatched": "（未マッチ）",
+      "showingFirst": "最初の {count, number} 件のマッチを表示しています。"
     },
     "remove-duplicates": {
       "caseSensitive": "大文字と小文字を区別",
@@ -3859,16 +3961,13 @@
     "safe-batch-builder": {
       "errorNoToAddress": "すべてのトランザクションに 'to' アドレスが必要です",
       "errorInvalidAddress": "無効なアドレス: {address}",
-      "errorDataPrefix": "データは 0x で始まる必要があります: {data}",
+      "errorDataPrefix": "Data は 0x に続く偶数桁の hex である必要があります: {data}",
       "errorInvalidValue": "無効な値: {value}",
       "errorGenerateFailed": "バッチの生成に失敗しました",
       "transactionHeading": "トランザクション #{number}",
       "remove": "削除",
       "toAddressLabel": "To アドレス",
       "valueLabel": "値 (Wei)",
-      "operationLabel": "操作",
-      "callOption": "Call (0)",
-      "delegateCallOption": "DelegateCall (1)",
       "dataLabel": "データ (Hex)",
       "addTransaction": "+ トランザクションを追加",
       "generateBatch": "バッチを生成",
@@ -3876,25 +3975,37 @@
       "outputLabel": "バッチ JSON 出力",
       "copied": "コピーしました！",
       "copyToClipboard": "クリップボードにコピー",
-      "noteLabel": "注:",
-      "chainIdNoteBefore": "Safe UI にインポートする前に、",
-      "chainIdNoteAfter": "フィールドをターゲットネットワークに合わせて更新してください。",
       "howToUseLabel": "Safe UI での使い方",
-      "step1": "上記の JSON 出力をコピーします",
-      "step2": "Safe UI の Safe Transaction Builder に移動します",
-      "step3": "\"Import transactions\" または \"Load from JSON\" をクリックします",
-      "step4": "JSON を貼り付けてトランザクションを確認します",
-      "step5": "バッチに署名して実行します"
+      "step1": "JSON ファイルをダウンロードする",
+      "step2": "チェーン ID のネットワークで、Safe の Transaction Builder アプリを開く",
+      "step3": "ファイルを Transaction Builder にドラッグ&ドロップするか、ドロップ領域をクリックして選択する",
+      "step4": "読み込まれたトランザクションを確認する",
+      "step5": "バッチを作成し、署名して実行する",
+      "networkLabel": "ネットワーク",
+      "customNetworkOption": "その他(チェーン ID を入力)",
+      "chainIdLabel": "チェーン ID",
+      "networkHelp": "chainId として書き込まれます。Safe のネットワークと異なる場合、Transaction Builder が警告します。",
+      "errorInvalidChainId": "無効なチェーン ID: {chainId}。正の整数を入力してください。例: 11155111",
+      "valueHelp": "ネイティブトークンの量を wei の整数で入力します(1 ETH = 1000000000000000000)",
+      "downloadJson": "JSON ファイルをダウンロード"
     },
     "signature-verifier": {
       "messageLabel": "元のメッセージ",
-      "signatureLabel": "署名（65 バイトの hex）",
+      "signatureLabel": "署名（65 または 64 バイトの hex）",
       "expectedAddressLabel": "期待される署名者アドレス（任意）",
       "verify": "署名を検証",
       "reset": "リセット",
       "recoveredLabel": "復元された署名者アドレス",
       "matchSuccess": "署名は期待されるアドレスと一致します",
-      "matchFail": "署名は期待されるアドレスと一致しません"
+      "matchFail": "署名は期待されるアドレスと一致しません",
+      "messageRequired": "署名されたメッセージを入力してください。",
+      "signatureRequired": "署名を入力してください。",
+      "signatureNotHex": "署名が hex 文字列ではありません。",
+      "signatureLength": "署名は 65 バイト（130 hex 文字）か、64 バイトの EIP-2098 コンパクト署名（128 hex 文字）である必要がありますが、{count} hex 文字あります。",
+      "signatureInvalidV": "サポートされていない v の値 {v}: メッセージ署名では 27 または 28（もしくは 0 または 1）を使います。",
+      "expectedAddressInvalid": "期待される署名者アドレスが有効なアドレスではありません。0x と 40 文字の hex を使用し、大文字と小文字が混在する場合は正しい EIP-55 チェックサムが必要です。",
+      "recoverFailed": "署名者を復元できませんでした: {message}",
+      "compactNote": "64 バイトの EIP-2098 コンパクト署名として読み取りました。Y パリティは後半 32 バイトの最上位ビットから取得しています。"
     },
     "slug-generator": {
       "inputLabel": "テキスト入力",
@@ -3913,7 +4024,9 @@
       "placeholder": "整形する SQL クエリを入力してください...",
       "formatSql": "SQL を整形",
       "reset": "リセット",
-      "formattedLabel": "整形された SQL"
+      "formattedLabel": "整形された SQL",
+      "dialectLabel": "SQL 方言",
+      "standardSql": "標準 SQL"
     },
     "string-truncator": {
       "inputLabel": "テキスト入力",
@@ -3933,7 +4046,7 @@
     },
     "svg-viewer": {
       "emptyError": "SVG コードを入力してください",
-      "mustContainSvg": "無効な SVG: <svg> タグを含む必要があります",
+      "mustContainSvg": "無効な SVG: '<svg>' タグを含む必要があります",
       "svgCodeLabel": "SVG コード",
       "placeholder": "SVG マークアップをここに貼り付けてください...",
       "previewWidthLabel": "プレビュー幅 (px)",
@@ -3943,7 +4056,8 @@
       "svgPreviewLabel": "SVG プレビュー",
       "codeLengthLabel": "コードの長さ",
       "charactersUnit": "文字",
-      "fileSizeLabel": "ファイルサイズ"
+      "fileSizeLabel": "ファイルサイズ",
+      "svgTagCase": "無効な SVG: タグ名は大文字と小文字が区別されるため、'<svg>' は小文字で書いてください"
     },
     "text-analyzer": {
       "inputLabel": "分析するテキストを入力",
@@ -3957,7 +4071,7 @@
       "totalWords": "総単語数",
       "uniqueWords": "固有の単語数",
       "avgWordLength": "平均単語長",
-      "lexicalDensity": "語彙密度",
+      "lexicalDensity": "タイプ・トークン比",
       "longestWord": "最長の単語",
       "shortestWord": "最短の単語",
       "charUnitSingular": "文字",
@@ -3970,8 +4084,8 @@
       "readingTimeBasis": "200 単語／分を基準",
       "charFreqDist": "文字頻度分布",
       "aboutMetrics": "これらの指標について",
-      "lexicalDensityTermLabel": "語彙密度:",
-      "lexicalDensityTermDesc": "総単語数に対する固有の単語数の比率。値が高いほど語彙が多様であることを示します。",
+      "lexicalDensityTermLabel": "タイプ・トークン比:",
+      "lexicalDensityTermDesc": "異なり語数を総語数で割った値です。値が高いほど語彙が多様です。文章が長くなるほど値は下がるため、同じくらいの長さの文章同士で比較してください。",
       "charFreqTermLabel": "文字頻度:",
       "charFreqTermDesc": "テキスト内で最も一般的な文字／数字を表示します。"
     },
@@ -3995,38 +4109,76 @@
       "errInvalidTargetAddress": "無効なターゲットアドレス",
       "errDelayPositive": "遅延は 0 より大きい必要があります",
       "targetAddressLabel": "ターゲットコントラクトアドレス",
-      "targetAddressHelp": "呼び出すコントラクトのアドレス",
+      "targetAddressHelp": "タイムロックが呼び出すコントラクトのアドレス",
       "functionSignatureLabel": "関数シグネチャ",
-      "functionSignatureHelp": "'function' キーワードなしの関数シグネチャ",
+      "functionSignatureHelp": "関数名とパラメーター型。例: transfer(address,uint256)。パラメーター名や 'function' キーワードを含めても構いません。正規形が使われます。",
       "parametersLabel": "パラメータ（カンマ区切り）",
-      "parametersHelp": "カンマで区切られた関数パラメータ",
+      "parametersHelp": "シグネチャの順に値をカンマ区切りで入力します。配列は [ ]、タプルは ( ) で囲み、カンマを含む文字列はダブルクォートで囲みます。",
       "valueLabel": "値 (ETH)",
-      "valueHelp": "トランザクションで送信する ETH の量（通常は 0）",
+      "valueHelp": "呼び出しで送る ETH(通常は 0)。0.5 のような通常の10進数で入力し、wei に変換されます。",
       "delayDaysLabel": "遅延（日）",
       "delayHoursLabel": "遅延（時間）",
-      "delayHelp": "トランザクションが実行可能になるまでの最小遅延（通常 2-7 日）",
+      "delayHelp": "タイムロックの遅延(日と時間、整数)。コントラクトの最小遅延以上である必要があります。",
       "generateButton": "Timelock データを生成",
       "calldataLabel": "関数 Calldata",
-      "calldataHelp": "エンコードされた関数呼び出しデータ",
+      "calldataHelp": "セレクターと ABI エンコードされたパラメーター: タイムロックがターゲットに対して行う呼び出し",
       "etaTimestampLabel": "ETA タイムスタンプ (Unix)",
-      "etaTimestampHelp": "Unix タイムスタンプでの最早実行時刻",
+      "etaTimestampHelp": "現在時刻 + 遅延 + 安全マージン(Unix 秒): eta 引数",
       "executionTimeLabel": "実行時刻（人間が読める形式）",
-      "executionTimeHelp": "トランザクションが実行可能になる時刻",
+      "executionTimeHelp": "ブラウザーのタイムゾーンでの最も早い実行時刻",
       "queueDataLabel": "Queue トランザクションデータ",
-      "queueDataHelp": "Timelock コントラクトで queueTransaction() を呼び出すためのデータ",
+      "queueDataHelp": "Timelock の queueTransaction() の引数",
       "executeDataLabel": "Execute トランザクションデータ",
-      "executeDataHelp": "ETA 後に executeTransaction() を呼び出すためのデータ",
+      "executeDataHelp": "executeTransaction() の引数: キューに入れたときと同じ値",
       "workflowTitle": "Timelock ワークフロー",
-      "workflowStep1": "Queue Data を使って queueTransaction() を呼び出します",
-      "workflowStep2": "遅延期間が経過するまで（ETA まで）待ちます",
-      "workflowStep3": "Execute Data を使って executeTransaction() を呼び出します",
-      "workflowStep4": "トランザクションは猶予期間内（通常 14 日）に実行する必要があります",
+      "workflowStep1": "キュー用 calldata で Timelock の queueTransaction() を呼び出す(admin のみ)",
+      "workflowStep2": "遅延期間が過ぎるまで(ETA まで)待つ",
+      "workflowStep3": "実行用 calldata で executeTransaction() を呼び出し、値を wei で送る",
+      "workflowStep4": "猶予期間内に実行する必要があります(Compound の Timelock では 14 日)",
       "parametersTitle": "Timelock パラメータ",
-      "resetButton": "ビルダーをリセット"
+      "resetButton": "ビルダーをリセット",
+      "errInvalidSignature": "関数シグネチャが無効です。name(type1,type2) の形式で入力してください。例: transfer(address,uint256)",
+      "errUnbalancedParameters": "パラメーターの角かっこ、丸かっこ、または引用符が閉じていません",
+      "errArgumentCount": "シグネチャのパラメーターは {expected} 個ですが、{actual} 個入力されています",
+      "errInvalidArgument": "パラメーター {index} ({type}) が無効です: {value}",
+      "errUnsupportedType": "パラメーター {index} の型はサポートされていません: {type}",
+      "errInvalidValue": "Value (ETH) は小数点以下 18 桁までの 0 以上の10進数で入力してください。例: 0.5",
+      "errInvalidDelay": "遅延の日数と時間は 0 以上の整数で入力してください",
+      "errInvalidMargin": "安全マージンは 0 以上の整数(分)で入力してください",
+      "errInvalidPredecessor": "Predecessor は 32 バイトの hex(0x と 64 文字の hex)で入力してください",
+      "errInvalidSalt": "Salt は 32 バイトの hex(0x と 64 文字の hex)で入力してください",
+      "errBuildFailed": "タイムロックトランザクションを作成できませんでした",
+      "timelockTypeLabel": "タイムロックの種類",
+      "timelockTypeCompound": "Compound Timelock",
+      "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta): data はエンコードされたパラメーターのみで、eta は絶対時刻です",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay): data は完全な calldata で、遅延は相対値です",
+      "marginLabel": "ETA の安全マージン(分)",
+      "marginHelp": "ETA に加算されます。Compound の Timelock は eta >= block.timestamp + delay を要求するため、ETA がちょうど現在時刻 + 遅延だと、キュートランザクションが後でマイニングされたときにリバートします。キュートランザクションに先にマルチシグの署名が必要な場合は大きくしてください。",
+      "predecessorLabel": "Predecessor (bytes32)",
+      "predecessorHelp": "先に実行されている必要がある操作の ID。空欄はなし(bytes32 のゼロ)を意味します。",
+      "saltLabel": "Salt (bytes32)",
+      "saltHelp": "それ以外が同一の操作を区別します。空欄は bytes32 のゼロを意味します。",
+      "argsDataLabel": "data 引数(エンコード済みパラメーター)",
+      "argsDataHelp": "queueTransaction の data 引数に渡す値。シグネチャのセレクターはタイムロック自身が先頭に付けるため、ここには含まれません。",
+      "readyTimestampLabel": "実行可能タイムスタンプ(Unix)",
+      "readyTimestampHelp": "現在時刻 + 遅延: schedule() が今マイニングされた場合に操作が実行可能になる時刻。コントラクトは schedule トランザクションのブロックから数えます。",
+      "scheduleDataLabel": "schedule トランザクションデータ",
+      "scheduleDataHelp": "TimelockController の schedule() の引数",
+      "executeOzDataHelp": "execute() の引数: スケジュール時と同じ target、value、data、predecessor、salt",
+      "queueCalldataLabel": "queueTransaction の calldata",
+      "scheduleCalldataLabel": "schedule の calldata",
+      "queueCalldataHelp": "値なしでタイムロックのアドレスに送ると、呼び出しがキューに入ります",
+      "executeCalldataLabel": "executeTransaction の calldata",
+      "executeOzCalldataLabel": "execute の calldata",
+      "executeCalldataHelp": "実行可能になったら、{value} wei を付けてタイムロックのアドレスに送ります",
+      "workflowOzStep1": "schedule 用 calldata で TimelockController の schedule() を呼び出す(proposer ロール)",
+      "workflowOzStep2": "遅延が過ぎるまで待つ",
+      "workflowOzStep3": "実行用 calldata で execute() を呼び出し、値を wei で送る(executor ロール)",
+      "workflowOzStep4": "猶予期間はありません: 実行可能になった操作は、実行またはキャンセルされるまで実行可能なままです"
     },
     "token-decimals-converter": {
       "invalidDecimals": "無効な小数桁数 (0-77)",
-      "invalidInput": "無効な入力",
       "decimalsLabel": "小数桁数",
       "decimalsHelp": "小数点以下の桁数 (0-77)。一般的な値: ETH は 18、USDC は 6",
       "humanToRaw": "人間が読める形式 → Raw",
@@ -4036,7 +4188,10 @@
       "rawToHuman": "Raw → 人間が読める形式",
       "convertToHuman": "人間が読める形式に変換",
       "humanAmountLabel": "人間が読める形式の金額",
-      "reset": "リセット"
+      "reset": "リセット",
+      "invalidAmount": "数字と小数点 1 つまでを使った 0 以上の 10 進数を入力してください (例: 1.5)。",
+      "tooManyDecimals": "小数点以下の桁数が多すぎます。このトークンの decimals は {decimals} です。余分な桁を削除してください。このコンバーターは丸めを行いません。",
+      "invalidRawAmount": "Raw 量は数字のみの 0 以上の整数で入力してください。"
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "トークン配分",
@@ -4049,7 +4204,7 @@
       "ethAmountLabel": "流動性向け ETH 量",
       "ethAmountHelp": "トークンとペアにする ETH の量",
       "desiredPriceLabel": "希望初期価格（トークンあたり ETH）",
-      "desiredPriceHelp": "ローンチ時のトークンあたり目標価格（任意の参考値）",
+      "desiredPriceHelp": "任意。ローンチ時のトークンあたりの目標価格。入力すると、その価格で開始するのに必要な ETH が結果に表示されます",
       "calculateButton": "ローンチ指標を計算",
       "tokensForPoolLabel": "流動性プール向けトークン",
       "tokensForPoolHelp": "プールに追加するトークンの量",
@@ -4068,7 +4223,11 @@
       "checklistLock": "信頼のために流動性のロックを検討",
       "checklistMarketing": "マーケティングとコミュニティ告知を準備",
       "checklistDoubleCheck": "すべての計算とトークン配分を再確認",
-      "resetButton": "計算機をリセット"
+      "resetButton": "計算機をリセット",
+      "allocationOutOfRange": "流動性プールへの割り当ては 0% より大きく 100% 以下にしてください。バーは 0-100% に制限されます。",
+      "ethForDesiredPriceLabel": "希望価格に必要な ETH",
+      "ethForDesiredPriceHelp": "プールが希望価格で開始するために、プールのトークンとペアにする ETH",
+      "desiredPriceInvalid": "希望初期価格は正の数で入力してください。他の結果はこの値に依存しません。"
     },
     "token-uri-generator": {
       "errorInvalidJson": "無効な JSON 形式",
@@ -4078,16 +4237,14 @@
       "metadataJsonLabel": "NFT メタデータ JSON",
       "generateButton": "URI を生成",
       "resetButton": "リセット",
-      "infoNote": "注: CID と Arweave ID はデモンストレーション用にシミュレートされています。本番環境では、メタデータを IPFS/Arweave にアップロードして実際の識別子を取得してください。",
+      "infoNote": "ブラウザ内でローカルに計算しています。アップロードやピン留めは一切行いません。メタデータはご自身でアップロードし、ストレージサービスが返す識別子を使用してください。",
       "ipfsSectionTitle": "IPFS URI（標準形式）",
       "ipfsUriLabel": "ipfs:// URI",
       "cidLabel": "コンテンツ識別子 (CID)",
       "ipfsHelp": "この形式をスマートコントラクトの tokenURI で使用します",
       "gatewaySectionTitle": "IPFS ゲートウェイ URL",
       "ipfsIoGateway": "IPFS.io ゲートウェイ",
-      "cloudflareGateway": "Cloudflare IPFS ゲートウェイ",
       "pinataGateway": "Pinata ゲートウェイ",
-      "infuraGateway": "Infura IPFS ゲートウェイ",
       "dwebGateway": "Dweb.link ゲートウェイ",
       "gatewayHelp": "ゲートウェイ URL を使うと、ブラウザは HTTP 経由で IPFS コンテンツを取得できます",
       "arweaveSectionTitle": "Arweave URI（永続ストレージ）",
@@ -4105,12 +4262,17 @@
       "arweavePros": "利点: 永続ストレージ、一度の支払い",
       "arweaveCons": "欠点: 初期コストが高い、エコシステムの成熟度が低い",
       "dataUriPros": "利点: 完全オンチェーン、不変、外部依存なし",
-      "dataUriCons": "欠点: gas コストが非常に高い、サイズ制限がある"
+      "dataUriCons": "欠点: gas コストが非常に高い、サイズ制限がある",
+      "cidNote": "下のメタデータプレビューのテキストの CIDv1（raw、SHA-256）です。256 KiB 以下のファイルなら ipfs add --cid-version=1 で同じ CID になります。CIDv0 や別のチャンク設定を使うサービスでは、同じファイルでも異なる CID が返されます。ゲートウェイから取得できるのはファイルがピン留めされてからです。",
+      "arweaveIdNote": "Arweave ID 形式（base64url 43 文字）のプレースホルダーで、メタデータの SHA-256 から導出しています。実際の Arweave トランザクション ID はアップロード時に割り当てられるため、返された ID に置き換えてください。",
+      "fourEverlandGateway": "4EVERLAND ゲートウェイ"
     },
     "toml-json": {
       "invalidToml": "無効な TOML",
       "invalidJson": "無効な JSON",
-      "swap": "入れ替え"
+      "swap": "入れ替え",
+      "notTable": "TOML ドキュメントはテーブルなので、JSON はオブジェクトである必要があります。",
+      "nullValue": "TOML には null 値がありません。{path} を削除するか、値を設定してください。"
     },
     "trace-visualizer": {
       "failed": "失敗",
@@ -4177,7 +4339,9 @@
       "maxFeePerGas": "Max Fee Per Gas",
       "maxPriorityFee": "Max Priority Fee",
       "infoTitle": "実際の RLP デコード:",
-      "infoBody": "このツールは viem の parseTransaction を使用して、署名済みトランザクションを適切にデコードします。すべてのトランザクションタイプ（legacy、EIP-2930、EIP-1559）をサポートし、すべてのトランザクションフィールドを抽出します。"
+      "infoBody": "このツールは viem の parseTransaction を使用して、あらゆるタイプ（legacy、EIP-2930、EIP-1559、EIP-4844、EIP-7702）のシリアライズ済みトランザクションをデコードします。署名済みトランザクションでは、署名から送信者を復元し、トランザクションハッシュも計算します。",
+      "unsignedNote": "未署名のトランザクションです。署名がないため、復元できる送信者もトランザクションハッシュもありません。",
+      "recoverFailed": "送信者を復元できませんでした: {message}"
     },
     "unicode-escape": {
       "invalidInput": "エラー: 無効な入力",
@@ -4191,7 +4355,11 @@
       "escapedPlaceholder": "エスケープされたテキストを入力してください（例: \\u0048\\u0065\\u006c\\u006c\\u006f）",
       "reset": "リセット",
       "escapedOutputLabel": "エスケープされた出力",
-      "decodedTextLabel": "デコードされたテキスト"
+      "decodedTextLabel": "デコードされたテキスト",
+      "formatJavascript": "JavaScript",
+      "formatPython": "Python",
+      "formatCss": "CSS",
+      "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
       "reserve0Label": "Reserve Token0",
@@ -4201,20 +4369,24 @@
       "amountInLabel": "Amount In (Token0)",
       "amountInHelp": "スワップする Token0 の量",
       "poolFeeLabel": "プール手数料",
-      "poolFeeHelp": "V3: 0.05%（安定）, 0.3%（標準）, 1%（変動）",
+      "poolFeeHelp": "スワップ前に入力から差し引かれます。Uniswap V2 の手数料は 0.3% です。0.01%、0.05%、1% は V3 の手数料ティアで、ここでは V2 の式に適用します。",
       "calculateButton": "価格と出力を計算",
       "priceLabel": "価格 (Token0 あたり Token1)",
       "priceHelp": "現在の交換レート",
       "amountOutLabel": "Amount Out (Token1)",
       "amountOutHelp": "スワップ後の予想出力",
       "priceImpactLabel": "価格インパクト (%)",
-      "priceImpactHelp": "取引によって価格がどれだけ動くか",
+      "priceImpactHelp": "手数料を除いた約定価格が中間価格をどれだけ下回るか",
       "impermanentLossLabel": "変動損失 (%)",
       "impermanentLossHelp": "価格変動による推定 IL",
       "priceImpactFormulaTitle": "価格インパクト",
       "impermanentLossFormulaTitle": "変動損失",
       "resetButton": "計算機をリセット",
-      "v2FormulaTitle": "Uniswap V2 の計算式 (x * y = k)"
+      "v2FormulaTitle": "Uniswap V2 の計算式 (x * y = k)",
+      "modelNote": "入力したリザーブに Uniswap V2 の定数積の式 (x * y = k) を適用します。Uniswap V3 と V4 の集中流動性はモデル化していないため、それらのプールの結果は概算です。",
+      "feeAmountLabel": "手数料 (Token0)",
+      "feeAmountHelp": "入力量のうち、{fee}% の流動性提供者手数料としてプールが受け取る分",
+      "feeFormulaTitle": "手数料"
     },
     "url-encoder": {
       "decodedLabel": "デコードされたテキスト",
@@ -4307,10 +4479,9 @@
       "valid": "有効な YAML",
       "invalid": "無効な YAML",
       "parsedAsJsonLabel": "JSON として解析",
-      "infoText": "このバリデータは YAML を解析し、結果を JSON として表示します。ネストされたオブジェクト、配列、文字列、数値、真偽値、null 値を含む基本的な YAML 機能をサポートしています。",
-      "errorArrayWithoutParent": "{line} 行目: 親キーのない配列要素です",
-      "errorMissingKey": "{line} 行目: コロンの前にキーがありません",
-      "errorExpectedPair": "{line} 行目: 無効な YAML 構文です - key:value のペアまたは配列要素が必要です"
+      "infoText": "このバリデータは YAML 1.2（コアスキーマ、マージキー対応）を解析し、結果を JSON として表示します。構文エラーと重複キーは行と列の位置とともに報告されます。",
+      "errorAt": "{line} 行目 {column} 列: {reason}",
+      "multipleDocuments": "{count} 個のドキュメントを JSON 配列として表示しています"
     }
   },
   "seo": {

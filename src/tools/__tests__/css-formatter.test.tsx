@@ -1,186 +1,117 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { CssFormatterTool } from '../css-formatter'
+import { minifyCss } from '@/lib/css-minify'
+
+type Mode = 'Format' | 'Minify'
+
+function outputArea(): HTMLTextAreaElement | null {
+  return document.querySelector('textarea[readonly]')
+}
+
+async function run(mode: Mode, input: string): Promise<{ output?: string; error?: string }> {
+  cleanup()
+  render(<CssFormatterTool />)
+  fireEvent.click(screen.getAllByRole('button', { name: mode })[0])
+  fireEvent.change(document.querySelector('textarea')!, { target: { value: input } })
+  fireEvent.click(screen.getAllByRole('button', { name: mode })[1])
+  await waitFor(() => expect(outputArea() ?? screen.queryByRole('alert')).toBeTruthy(), { timeout: 10000 })
+  return { output: outputArea()?.value, error: screen.queryByRole('alert')?.textContent ?? undefined }
+}
 
 describe('CssFormatterTool', () => {
-  it('renders without crashing', () => {
+  it('renders both modes and starts in format mode', () => {
     render(<CssFormatterTool />)
     expect(screen.getByText('CSS Input')).toBeInTheDocument()
-    // Mode buttons and action button
-    const formatButtons = screen.getAllByRole('button', { name: /format/i })
-    expect(formatButtons.length).toBeGreaterThanOrEqual(2)
-  })
-
-  it('starts in format mode', () => {
-    render(<CssFormatterTool />)
     expect(screen.getByPlaceholderText('Enter CSS to format...')).toBeInTheDocument()
-  })
-
-  it('formats minified CSS', () => {
-    render(<CssFormatterTool />)
-    const textarea = screen.getByPlaceholderText('Enter CSS to format...')
-
-    fireEvent.change(textarea, {
-      target: { value: 'body{margin:0;padding:0}' }
-    })
-
-    // Click the action Format button (the one in the button group, not the mode button)
-    // In format mode: mode button "Format" + action button "Format"
-    const formatButtons = screen.getAllByRole('button', { name: /format/i })
-    // The action button is the last one (index 1 since there are 2 format buttons)
-    fireEvent.click(formatButtons[formatButtons.length - 1])
-
-    expect(screen.getByText('Formatted CSS')).toBeInTheDocument()
-  })
-
-  it('switches to minify mode', () => {
-    render(<CssFormatterTool />)
-
-    // Click the Minify mode button
-    const minifyButtons = screen.getAllByRole('button', { name: /minify/i })
-    fireEvent.click(minifyButtons[0]) // First one is the mode button
-
+    fireEvent.click(screen.getAllByRole('button', { name: 'Minify' })[0])
     expect(screen.getByPlaceholderText('Enter CSS to minify...')).toBeInTheDocument()
   })
 
-  it('minifies formatted CSS', () => {
-    render(<CssFormatterTool />)
+  it('formats one declaration per line', async () => {
+    const { output } = await run('Format', 'body{margin:0;padding:0}')
+    expect(output).toBe('body {\n  margin: 0;\n  padding: 0;\n}')
+    expect(screen.getByText('Formatted CSS')).toBeInTheDocument()
+  })
 
-    // Switch to minify mode
-    const minifyModeButton = screen.getAllByRole('button', { name: /minify/i })[0]
-    fireEvent.click(minifyModeButton)
+  it('keeps semicolons inside strings and data URLs on one line', async () => {
+    const { output } = await run(
+      'Format',
+      'a::before { content: "a;b"; } .icon { background: url("data:image/svg+xml;utf8,<svg></svg>"); }',
+    )
+    expect(output).toBe(
+      'a::before {\n  content: "a;b";\n}\n.icon {\n  background: url("data:image/svg+xml;utf8,<svg></svg>");\n}',
+    )
+  })
 
-    const textarea = screen.getByPlaceholderText('Enter CSS to minify...')
+  it('indents nested blocks without a stray leading space', async () => {
+    const { output } = await run('Format', '@media (max-width: 600px) { .card { padding: 8px; } .title { font-size: 18px } }')
+    expect(output).toBe(
+      '@media (max-width: 600px) {\n  .card {\n    padding: 8px;\n  }\n  .title {\n    font-size: 18px;\n  }\n}',
+    )
+    expect(output!.split('\n').every((line) => !/^ (?! )/.test(line))).toBe(true)
+  })
 
-    fireEvent.change(textarea, {
-      target: { value: 'body {\n  margin: 0;\n  padding: 0;\n}' }
+  it('reports syntax errors when formatting', async () => {
+    expect(await run('Format', '.a { color: red')).toEqual({
+      output: undefined,
+      error: 'CssSyntaxError: Unclosed block (1:1)',
     })
+  })
 
-    // Click the Minify action button (now there are 2 minify buttons)
-    const minifyButtons = screen.getAllByRole('button', { name: /minify/i })
-    fireEvent.click(minifyButtons[minifyButtons.length - 1])
+  it('keeps the descendant combinator before a pseudo-class when minifying', async () => {
+    expect((await run('Minify', '.list :first-child { margin: 0 }')).output).toBe('.list :first-child{margin:0}')
+    expect((await run('Minify', '.list *:first-child { margin: 0 }')).output).toBe('.list *:first-child{margin:0}')
+  })
 
+  it('minifies a media query and labels the result', async () => {
+    expect((await run('Minify', '@media (max-width: 600px) { .card { padding: 8px; } }')).output).toBe(
+      '@media (max-width:600px){.card{padding:8px;}}',
+    )
     expect(screen.getByText('Minified CSS')).toBeInTheDocument()
   })
 
-  it('removes comments when formatting', () => {
-    render(<CssFormatterTool />)
-    const textarea = screen.getByPlaceholderText('Enter CSS to format...')
+  it('clears the result when switching modes and on reset', async () => {
+    await run('Format', 'a{color:red}')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Minify' })[0])
+    expect(outputArea()).toBeNull()
 
-    fireEvent.change(textarea, {
-      target: { value: '/* comment */ body{margin:0}' }
-    })
-
-    const formatButtons = screen.getAllByRole('button', { name: /format/i })
-    fireEvent.click(formatButtons[formatButtons.length - 1])
-
-    // Output should be visible and not contain the comment
-    expect(screen.getByText('Formatted CSS')).toBeInTheDocument()
-    // Get all textareas, the output is the one that's readonly
-    const textareas = screen.getAllByRole('textbox')
-    const outputTextarea = textareas.find(t => t.hasAttribute('readonly')) as HTMLTextAreaElement
-    expect(outputTextarea?.value).not.toContain('/* comment */')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Minify' })[1])
+    await waitFor(() => expect(outputArea()?.value).toBe('a{color:red}'))
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect((document.querySelector('textarea') as HTMLTextAreaElement).value).toBe('')
+    expect(outputArea()).toBeNull()
   })
 
-  it('removes comments when minifying', () => {
+  it('shows nothing for empty input', () => {
     render(<CssFormatterTool />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Format' })[1])
+    expect(outputArea()).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
 
-    // Switch to minify mode
-    const minifyModeButton = screen.getAllByRole('button', { name: /minify/i })[0]
-    fireEvent.click(minifyModeButton)
-
-    const textarea = screen.getByPlaceholderText('Enter CSS to minify...')
-
-    fireEvent.change(textarea, {
-      target: { value: '/* comment */ body { margin: 0; }' }
-    })
-
-    const minifyButtons = screen.getAllByRole('button', { name: /minify/i })
-    fireEvent.click(minifyButtons[minifyButtons.length - 1])
-
-    // Output should be visible and not contain the comment
-    expect(screen.getByText('Minified CSS')).toBeInTheDocument()
-    const textareas = screen.getAllByRole('textbox')
-    const outputTextarea = textareas.find(t => t.hasAttribute('readonly')) as HTMLTextAreaElement
-    expect(outputTextarea?.value).not.toContain('/* comment */')
+describe('minifyCss', () => {
+  it('copies strings, escapes and url() values unchanged', () => {
+    expect(minifyCss('a::before { content: "a ; b  {c}"; }')).toBe('a::before{content:"a ; b  {c}";}')
+    expect(minifyCss(".a { content: 'it\\'s  here' }")).toBe(".a{content:'it\\'s  here'}")
+    expect(minifyCss('.icon { background: url( data:image/svg+xml;utf8,<svg></svg> ) no-repeat; }')).toBe(
+      '.icon{background:url(data:image/svg+xml;utf8,<svg></svg>) no-repeat;}',
+    )
+    expect(minifyCss('.a\\:hover { color: red }')).toBe('.a\\:hover{color:red}')
   })
 
-  it('handles multiple selectors', () => {
-    render(<CssFormatterTool />)
-    const textarea = screen.getByPlaceholderText('Enter CSS to format...')
-
-    fireEvent.change(textarea, {
-      target: { value: 'body{margin:0}.header{color:blue}' }
-    })
-
-    const formatButtons = screen.getAllByRole('button', { name: /format/i })
-    fireEvent.click(formatButtons[formatButtons.length - 1])
-
-    expect(screen.getByText('Formatted CSS')).toBeInTheDocument()
+  it('keeps spaces that separate tokens', () => {
+    expect(minifyCss('.a { width: calc(100% - 2 * 8px); margin: 0  auto !important }')).toBe(
+      '.a{width:calc(100% - 2 * 8px);margin:0 auto!important}',
+    )
+    expect(minifyCss('@media screen and (min-width: 600px) { a { color: red } }')).toBe(
+      '@media screen and (min-width:600px){a{color:red}}',
+    )
   })
 
-  it('resets input and output', () => {
-    render(<CssFormatterTool />)
-    const textarea = screen.getByPlaceholderText('Enter CSS to format...') as HTMLTextAreaElement
-
-    fireEvent.change(textarea, {
-      target: { value: 'body{margin:0}' }
-    })
-
-    const formatButtons = screen.getAllByRole('button', { name: /format/i })
-    fireEvent.click(formatButtons[formatButtons.length - 1])
-
-    expect(screen.getByText('Formatted CSS')).toBeInTheDocument()
-
-    const resetButton = screen.getByRole('button', { name: /reset/i })
-    fireEvent.click(resetButton)
-
-    expect(textarea.value).toBe('')
-    expect(screen.queryByText('Formatted CSS')).not.toBeInTheDocument()
-  })
-
-  it('handles empty input gracefully', () => {
-    render(<CssFormatterTool />)
-
-    const formatButtons = screen.getAllByRole('button', { name: /format/i })
-    fireEvent.click(formatButtons[formatButtons.length - 1])
-
-    // Should not show output for empty input
-    expect(screen.queryByText('Formatted CSS')).not.toBeInTheDocument()
-  })
-
-  it('clears output when switching modes', () => {
-    render(<CssFormatterTool />)
-    const textarea = screen.getByPlaceholderText('Enter CSS to format...')
-
-    fireEvent.change(textarea, {
-      target: { value: 'body{margin:0}' }
-    })
-
-    const formatButtons = screen.getAllByRole('button', { name: /format/i })
-    fireEvent.click(formatButtons[formatButtons.length - 1])
-
-    expect(screen.getByText('Formatted CSS')).toBeInTheDocument()
-
-    // Switch to minify mode
-    const minifyModeButton = screen.getAllByRole('button', { name: /minify/i })[0]
-    fireEvent.click(minifyModeButton)
-
-    // Output should be cleared
-    expect(screen.queryByText('Formatted CSS')).not.toBeInTheDocument()
-  })
-
-  it('handles CSS properties correctly', () => {
-    render(<CssFormatterTool />)
-    const textarea = screen.getByPlaceholderText('Enter CSS to format...')
-
-    fireEvent.change(textarea, {
-      target: { value: '.class{color:red;background:blue;font-size:16px}' }
-    })
-
-    const formatButtons = screen.getAllByRole('button', { name: /format/i })
-    fireEvent.click(formatButtons[formatButtons.length - 1])
-
-    expect(screen.getByText('Formatted CSS')).toBeInTheDocument()
+  it('drops comments without merging the tokens around them', () => {
+    expect(minifyCss('/*! license */ a { border: 1px/**/solid red }')).toBe('a{border:1px solid red}')
+    expect(minifyCss('div/**/.x , a > b ~ c { color: red }')).toBe('div.x,a>b~c{color:red}')
   })
 })

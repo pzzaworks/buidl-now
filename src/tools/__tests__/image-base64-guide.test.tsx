@@ -17,7 +17,7 @@ async function load(file: File) {
   return {
     sizes: Array.from(document.querySelectorAll('p.font-mono')).map((p) => p.textContent),
     dataUrl: (document.querySelector('input[readonly]') as HTMLInputElement).value,
-    note: screen.queryByText(/increases file size by approximately 33%/) !== null,
+    note: screen.queryByText(/^Note: the data URL is/)?.textContent ?? null,
   }
 }
 
@@ -28,20 +28,21 @@ describe('image to base64 guide examples', () => {
     const result = await load(new File([bytes], 'dot.png', { type: 'image/png' }))
     expect(result.dataUrl).toBe(`data:image/png;base64,${PNG_1X1}`)
     expect(result.sizes).toEqual(['70 Bytes', '118 Bytes'])
-    expect(result.note).toBe(true)
+    expect(result.note).toBe('Note: the data URL is 69% larger than the original file. Base64 adds about 33% to any file, so consider direct file references for large images.')
   })
 
   it('base64-encodes SVG too', async () => {
     const result = await load(new File([SVG], 'mark.svg', { type: 'image/svg+xml' }))
     expect(result.dataUrl.startsWith('data:image/svg+xml;base64,PHN2ZyB4bWxucz0i')).toBe(true)
     expect(result.sizes).toEqual(['110 Bytes', '174 Bytes'])
+    expect(result.note).toBe('Note: the data URL is 58% larger than the original file. Base64 adds about 33% to any file, so consider direct file references for large images.')
   })
 
-  it('counts the whole data URL as the encoded size and skips the note for larger files', async () => {
+  it('counts the whole data URL as the encoded size and notes the 33% growth for larger files too', async () => {
     const bytes = new Uint8Array(30000).map((_, i) => (i * 31) % 256)
     const result = await load(new File([bytes], 'photo.png', { type: 'image/png' }))
     expect(result.dataUrl.length).toBe(40022)
     expect(result.sizes).toEqual(['29.3 KB', '39.08 KB'])
-    expect(result.note).toBe(false)
+    expect(result.note).toBe('Note: the data URL is 33% larger than the original file. Base64 adds about 33% to any file, so consider direct file references for large images.')
   })
 })

@@ -29,10 +29,11 @@ describe('word-frequency guide examples', () => {
     expect(text).toContain('1.the519.2%')
   })
 
-  it('keeps a capitalized The in case-sensitive mode', () => {
+  it('still filters a capitalized The in case-sensitive mode', () => {
     const text = analyze(wordFrequencySample, () => fireEvent.click(screen.getByLabelText('Case sensitive')))
-    expect(text).toContain('Total Words18')
-    expect(text).toContain('1.The211.1%')
+    expect(text).toContain('Total Words16Unique Words12')
+    expect(text).not.toMatch(/\d\.The\d/)
+    expect(text).toContain('Cat-lovers1')
   })
 
   it('applies a minimum word length of 4', () => {
@@ -43,7 +44,11 @@ describe('word-frequency guide examples', () => {
     expect(text).toContain("1.cats233.3%2.cat's116.7%3.cat-lovers116.7%4.rule116.7%5.hats116.7%")
   })
 
-  it('splits words at accented letters', () => {
-    expect(analyze('Café naïve résumé café')).toContain('1.caf233.3%2.na116.7%3.ve116.7%4.r116.7%5.sum116.7%')
+  it('keeps accented letters inside words', () => {
+    expect(analyze('Café naïve résumé cafe\u0301')).toContain('1.café250.0%2.naïve125.0%3.résumé125.0%')
+  })
+
+  it('counts words in other scripts', () => {
+    expect(analyze('Привет мир, привет')).toContain('1.привет266.7%2.мир133.3%')
   })
 })

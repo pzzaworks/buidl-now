@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { toFunctionSelector } from 'viem'
 import { FunctionSelectorTool } from '../function-selector'
 
 describe('FunctionSelectorTool', () => {
@@ -91,5 +92,26 @@ describe('FunctionSelectorTool', () => {
 
     // The selector for ownerOf(uint256) is 0x6352211e
     expect(screen.getByDisplayValue('0x6352211e')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['function   transfer ( address  to , uint256 amount ) ;', 'transfer(address,uint256)'],
+    ['function f(uint256[ 2 ][] calldata grid, int x)', 'f(uint256[2][],int256)'],
+    ['function f((uint256,(address,bytes32)[])[3] nested) public', 'f((uint256,(address,bytes32)[])[3])'],
+    ['function pay(address payable to) external payable', 'pay(address)'],
+  ])('canonicalises %s to %s and hashes that', (input, canonical) => {
+    render(<FunctionSelectorTool />)
+    fireEvent.change(screen.getByPlaceholderText('function ownerOf(uint256 tokenId)'), { target: { value: input } })
+    expect(screen.getByDisplayValue(canonical)).toBeInTheDocument()
+    expect(screen.getByDisplayValue(toFunctionSelector(`function ${canonical}`))).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows an error for an unknown type and clears it on reset', () => {
+    render(<FunctionSelectorTool />)
+    fireEvent.change(screen.getByPlaceholderText('function ownerOf(uint256 tokenId)'), { target: { value: 'f(byte)' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Unknown type "byte"')
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

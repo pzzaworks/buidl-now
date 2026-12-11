@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { MarkdownHtmlTool } from '../markdown-html'
 
 // Every example quoted in src/guides/en/markdown-html.tsx.
@@ -7,12 +7,14 @@ import { MarkdownHtmlTool } from '../markdown-html'
 const boxes = () => screen.getAllByRole('textbox') as HTMLTextAreaElement[]
 
 function fromMarkdown(markdown: string): string {
+  cleanup()
   render(<MarkdownHtmlTool />)
   fireEvent.change(boxes()[0], { target: { value: markdown } })
   return boxes()[1].value
 }
 
 function fromHtml(html: string): string {
+  cleanup()
   render(<MarkdownHtmlTool />)
   fireEvent.change(boxes()[1], { target: { value: html } })
   return boxes()[0].value
@@ -25,7 +27,7 @@ describe('markdown-html guide examples', () => {
         '# Release notes\n\nThis is **bold**, *italic* and `code`.\n\n- [Docs](https://example.com)\n- Item two',
       ),
     ).toBe(
-      '<h1>Release notes</h1>\n<p>This is <strong>bold</strong>, <em>italic</em> and <code>code</code>.</p>\n<ul>\n<li><a href="https://example.com">Docs</a></li>\n<li>Item two</li>\n</ul>\n',
+      '<h1>Release notes</h1>\n<p>This is <strong>bold</strong>, <em>italic</em> and <code>code</code>.</p>\n<ul>\n<li><a href="https://example.com">Docs</a></li>\n<li>Item two</li>\n</ul>',
     )
   })
 
@@ -39,18 +41,35 @@ describe('markdown-html guide examples', () => {
 
   it('supports GFM tables, strikethrough and fenced code languages', () => {
     expect(fromMarkdown('| Name | Value |\n| --- | --- |\n| a | 1 |')).toContain('<th>Name</th>')
-    expect(fromMarkdown('~~old~~ new')).toBe('<p><del>old</del> new</p>\n')
-    expect(fromMarkdown('```js\nconst x = 1;\n```')).toBe('<pre><code class="language-js">const x = 1;\n</code></pre>\n')
+    expect(fromMarkdown('~~old~~ new')).toBe('<p><del>old</del> new</p>')
+    expect(fromMarkdown('```js\nconst x = 1;\n```')).toBe('<pre><code class="language-js">const x = 1;\n</code></pre>')
   })
 
-  it('keeps raw HTML in Markdown as is', () => {
-    expect(fromMarkdown('<script>alert(1)</script>')).toBe('<script>alert(1)</script>')
+  it('sanitizes raw HTML in Markdown', () => {
+    expect(fromMarkdown('<script>alert(1)</script>')).toBe('')
+    expect(fromMarkdown('Hi <img src="x" onerror="alert(1)"> [click](javascript:alert(1)) <kbd>Ctrl</kbd>')).toBe(
+      '<p>Hi <img src="x"> <a>click</a> <kbd>Ctrl</kbd></p>',
+    )
+    expect(fromMarkdown('<iframe src="https://example.com"></iframe>')).toBe('')
+    expect(fromMarkdown('Say "hi" <img src=x>')).toBe('<p>Say "hi" <img src="x"></p>')
+    expect(fromMarkdown('<details><summary>More</summary>\n\nHidden **text**\n\n</details>')).toBe(
+      '<details><summary>More</summary>\n\n<p>Hidden <strong>text</strong></p>\n</details>',
+    )
+  })
+
+  it('clears the other field when one is emptied', () => {
+    cleanup()
+    render(<MarkdownHtmlTool />)
+    fireEvent.change(boxes()[0], { target: { value: '# Title' } })
+    expect(boxes()[1].value).toBe('<h1>Title</h1>')
+    fireEvent.change(boxes()[0], { target: { value: '' } })
+    expect(boxes()[1].value).toBe('')
   })
 
   it('joins soft line breaks into one paragraph', () => {
-    expect(fromMarkdown('line one\nline two')).toBe('<p>line one\nline two</p>\n')
-    expect(fromMarkdown('line one  \nline two')).toBe('<p>line one<br>line two</p>\n')
-    expect(fromMarkdown('line one\\\nline two')).toBe('<p>line one<br>line two</p>\n')
+    expect(fromMarkdown('line one\nline two')).toBe('<p>line one\nline two</p>')
+    expect(fromMarkdown('line one  \nline two')).toBe('<p>line one<br>line two</p>')
+    expect(fromMarkdown('line one\\\nline two')).toBe('<p>line one<br>line two</p>')
   })
 
   it('flattens tables, drops strikethrough and keeps only text from unknown tags', () => {
@@ -58,8 +77,8 @@ describe('markdown-html guide examples', () => {
       'Name\n\nValue\n\na\n\n1',
     )
     expect(fromHtml('<p><del>old</del> <b>new</b> <i>it</i></p>')).toBe('old **new** *it*')
-    expect(fromHtml('<div><span style="color:red">red</span></div><script>alert(1)</script>')).toBe('red\n\nalert(1)')
-    expect(fromHtml('<script>alert(1)</script>')).toBe('alert(1)')
+    expect(fromHtml('<div><span style="color:red">red</span></div><script>alert(1)</script>')).toBe('red')
+    expect(fromHtml('<style>p{color:red}</style><p>Hi</p><script>alert(1)</script>')).toBe('Hi')
   })
 
   it('escapes Markdown characters found in plain text', () => {

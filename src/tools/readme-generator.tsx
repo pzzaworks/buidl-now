@@ -16,6 +16,28 @@ const TEMPLATE_STYLES: { value: TemplateStyle; labelKey: string; descKey: string
   { value: "detailed", labelKey: "styleDetailed", descKey: "styleDetailedDesc" },
 ];
 
+// Full names for the license sentence, keyed by the SPDX ids the select offers.
+// "the Unlicense" already names the license, so it takes no "License" suffix.
+const LICENSE_NAMES: Record<string, string> = {
+  MIT: "MIT License",
+  "Apache-2.0": "Apache License 2.0",
+  "GPL-3.0": "GNU General Public License v3.0",
+  "BSD-3-Clause": "BSD 3-Clause License",
+  ISC: "ISC License",
+  Unlicense: "Unlicense",
+};
+
+function licenseName(license: string): string {
+  return LICENSE_NAMES[license] ?? `${license} License`;
+}
+
+// Shields.io static badges read the path as label-message-color, so a literal
+// hyphen must be written as "--" and a literal underscore as "__" before the
+// rest is URL-encoded. https://shields.io/badges/static-badge
+export function shieldsBadgeText(text: string): string {
+  return encodeURIComponent(text.replace(/-/g, "--").replace(/_/g, "__"));
+}
+
 function generateReadme(
   projectName: string,
   description: string,
@@ -82,7 +104,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## License
 
-This project is licensed under the ${license || "MIT"} License.
+This project is licensed under the ${licenseName(license || "MIT")}.
 
 ## Author
 
@@ -93,7 +115,7 @@ ${author || "Your Name"}
   // Detailed
   return `# ${projectName}
 
-[![License](https://img.shields.io/badge/license-${encodeURIComponent(license || "MIT")}-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-${shieldsBadgeText(license || "MIT")}-blue.svg)](LICENSE)
 
 ${description}
 
@@ -189,7 +211,7 @@ npm test
 
 ## License
 
-This project is licensed under the ${license || "MIT"} License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the ${licenseName(license || "MIT")} - see the [LICENSE](LICENSE) file for details.
 
 ## Author
 

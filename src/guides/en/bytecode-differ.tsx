@@ -51,8 +51,8 @@ export const guide: ToolGuide = {
 
       <Section title="How the score is computed">
         <P>
-          Both inputs are lowercased and lose their <C>0x</C>. If an input ends in <C>0033</C>,
-          the tool cuts off the Solidity metadata (more on that below) and compares only the code
+          Both inputs are lowercased and lose their <C>0x</C>. If an input ends in a Solidity
+          metadata trailer, the tool cuts it off (more on that below) and compares only the code
           before it. It then walks both codes one byte at a time by position: a byte counts as a
           match only when the other bytecode has the same byte at the same offset. The score is
           the number of matching bytes divided by the length of the longer code.
@@ -116,26 +116,31 @@ export const guide: ToolGuide = {
         </P>
       </Section>
 
-      <Section title="Limits of the metadata split">
+      <Section title="How the metadata is found">
         <P>
-          The tool finds the metadata by looking for the first occurrence of the hex text{" "}
-          <C>a264</C> in the input, at any position, when the input ends in <C>0033</C>.
-          Everything from there to the end is treated as metadata and left out of the score. If{" "}
-          <C>a264</C> appears earlier inside the code, which is common in large contracts, part of
-          the code is moved into the metadata box and changes there are not scored: in a test
-          where a changed byte sat after such an occurrence, the tool still reported{" "}
-          <strong>Bytecodes are identical</strong>.
+          The tool reads the last two bytes of each input as the length of the CBOR blob before
+          them, and cuts off that many bytes plus the two length bytes. It only does so when the
+          blob fits inside the input and starts like Solidity&apos;s metadata: a CBOR map header
+          from <C>a1</C> to <C>a5</C> followed by a text key such as <C>ipfs</C>,{" "}
+          <C>bzzr0</C> or <C>solc</C>. Because the split position comes from the length, a{" "}
+          <C>a264</C> that happens to appear inside the code stays code, and a change after it
+          is scored: in that case the tool reports <strong>95.83%</strong> and{" "}
+          <strong>1 difference(s) detected</strong> for the 24-byte example code.
         </P>
-        <P>Check the <strong>Metadata Hash</strong> box before you trust a high score:</P>
         <List>
           <Item>
-            A default Solidity trailer shows as exactly 102 hex characters starting with{" "}
-            <C>a2646970667358</C>. Anything longer contains code.
+            A default Solidity trailer shows as 102 hex characters starting with{" "}
+            <C>a2646970667358</C>.
           </Item>
           <Item>
-            Other layouts, such as <C>bytecodeHash: &quot;none&quot;</C> (which ends in{" "}
-            <C>000a</C>), older compilers or Vyper, are not recognized, so the trailer is compared
-            as code.
+            With <C>bytecodeHash: &quot;none&quot;</C> the trailer holds only the compiler
+            version and ends in <C>000a</C>; it is recognized too and shows as{" "}
+            <C>a164736f6c6343</C> plus the 3-byte version.
+          </Item>
+          <Item>
+            When the last two bytes do not point at such a map, nothing is cut off and the whole
+            input is compared as code. That covers Vyper, contracts compiled without metadata and
+            creation code with constructor arguments appended.
           </Item>
           <Item>
             Input is not validated as hex. Spaces or line breaks inside it are compared as if they
@@ -184,7 +189,7 @@ export const guide: ToolGuide = {
     {
       question: "Does the bytecode differ ignore metadata?",
       answer:
-        "Yes, when it finds it. If an input ends in 0033, everything from the first a264 in the hex onward is shown as metadata and left out of the similarity score. Check that the metadata box shows exactly 102 hex characters starting with a2646970667358; if it is longer, part of the code was left out too.",
+        "Yes, when it finds it. The tool reads the CBOR length from the last 2 bytes, checks that the bytes before it start with a Solidity metadata map, and then shows that trailer as metadata and leaves it out of the similarity score. Without a recognizable trailer the whole input is compared as code.",
     },
     {
       question: "Why is the similarity score so low for a small change?",

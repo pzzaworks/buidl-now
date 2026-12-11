@@ -25,7 +25,8 @@ describe('slug-generator guide examples', () => {
     ["İstanbul'da Şehir Gezisi", 'istanbulda-sehir-gezisi'],
     ['Ærø Øl', 'aero-ol'],
     ['Ärger über Straße', 'arger-uber-strasse'],
-    ['Szőlő és bor', 'szl-es-bor'],
+    ['Szőlő és bor', 'szolo-es-bor'],
+    ['Đorđe Łódź', 'dorde-lodz'],
   ])('%s -> %s', (input, expected) => {
     expect(slug(input)).toBe(expected)
   })
@@ -34,6 +35,11 @@ describe('slug-generator guide examples', () => {
     expect(slug('Hello World!', 'underscore')).toBe('hello_world')
     expect(slug('Hello World!', 'keepCase')).toBe('Hello-World')
     expect(slug('Crème Brûlée & Café', 'noTransliterate')).toBe('crme-brle-caf')
+  })
+
+  it('keeps the Turkish dotted capital I with lowercase off', () => {
+    expect(slug("İstanbul'da Şehir Gezisi", 'keepCase')).toBe('Istanbulda-Sehir-Gezisi')
+    expect(slug('Ærø Øl Straße', 'keepCase')).toBe('Aero-Ol-Strasse')
   })
 
   it('shows no slug for non-Latin scripts', () => {

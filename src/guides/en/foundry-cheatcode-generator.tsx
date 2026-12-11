@@ -1,14 +1,14 @@
 import type { ToolGuide } from "@/guides/types";
 import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
 
-// Every generated line below, including the ones flagged as invalid, is asserted in
+// Every generated line and message below is asserted in
 // src/tools/__tests__/foundry-cheatcode-generator-guide.test.tsx. Signatures are
 // checked against forge-std's Vm.sol and StdCheats.sol.
 
 const entryRows = [
-  ["Pranking", "vm.prank, vm.startPrank, vm.stopPrank, vm.pranks with origin", "Set msg.sender (and tx.origin) for the next call or until stopPrank"],
-  ["Balance", "vm.deal, vm.hoax", "Set an ETH balance; hoax also pranks"],
-  ["Time", "vm.warp, vm.skip, vm.rewind", "Set or move block.timestamp"],
+  ["Pranking", "vm.prank, vm.startPrank, vm.stopPrank, vm.prank with origin", "Set msg.sender (and tx.origin) for the next call or until stopPrank"],
+  ["Balance", "vm.deal, hoax", "Set an ETH balance; hoax also pranks"],
+  ["Time", "vm.warp, skip, rewind", "Set or move block.timestamp"],
   ["Block", "vm.roll, vm.fee, vm.chainId, vm.coinbase", "Set block.number, block.basefee, block.chainid, block.coinbase"],
   ["Mock", "vm.mockCall, vm.mockCall with value, vm.clearMockedCalls, vm.expectCall", "Fake return data for a call, or assert that a call happens"],
 ].map(([category, entries, purpose]) => [category, <C key="e">{entries}</C>, purpose]);
@@ -19,7 +19,7 @@ export const guide: ToolGuide = {
     "Browse 17 Foundry cheatcodes and forge-std helpers in five categories",
     "Search by name or description",
     "Syntax, parameter types and an example snippet for each entry",
-    "Generate a one-line call from your own arguments",
+    "Generate a one-line call from your own arguments, with required fields and literal checks",
     "Copy the generated line or the example with one click",
   ],
   body: (
@@ -29,26 +29,41 @@ export const guide: ToolGuide = {
           Pick a category (<strong>All</strong>, <strong>Pranking</strong>, <strong>Balance</strong>,{" "}
           <strong>Time</strong>, <strong>Block</strong> or <strong>Mock</strong>) or type in{" "}
           <strong>Search cheatcodes...</strong>, which matches both the name and the description, so
-          searching <C>timestamp</C> finds <C>vm.warp</C>, <C>vm.skip</C> and <C>vm.rewind</C>. Click an
+          searching <C>timestamp</C> finds <C>vm.warp</C>, <C>skip</C> and <C>rewind</C>. Click an
           entry to see its <strong>Syntax</strong>, one input per parameter and an{" "}
           <strong>Example Usage</strong> block. Fill in the parameters and press{" "}
           <strong>Generate Code</strong>.
         </P>
         <P>
-          The generator writes the entry name, your values in order and a closing <C>);</C>. Values are
-          pasted as typed, so Solidity variables and unit literals work. A field you leave empty falls
-          back to its placeholder text:
+          The generator writes the function to call, your values in order and a closing{" "}
+          <C>);</C>. Values are pasted as typed, so Solidity variables, unit literals and{" "}
+          <C>abi.encode</C> calls work. Every field is required; an empty one is reported instead
+          of filled in:
         </P>
         <Pre label="Generated Code">{`
-sender = alice                       ->  vm.prank(alice);
-account = alice, amount = 100 ether  ->  vm.deal(alice, 100 ether);
-(both fields empty)                  ->  vm.deal(0x..., 1000000000000000000);
-(no parameters)                      ->  vm.stopPrank();
+msgSender = alice                        ->  vm.prank(alice);
+account = alice, newBalance = 100 ether  ->  vm.deal(alice, 100 ether);
+(both fields empty)                      ->  Fill in every parameter: account, newBalance
+(no parameters)                          ->  vm.stopPrank();
 `}</Pre>
+        <P>Two kinds of literal are rewritten so the line compiles:</P>
+        <List>
+          <Item>
+            A hex address in an <C>address</C> field gets its EIP-55 checksum, because Solidity
+            rejects address literals without one: 40 hex digits of <C>ab</C> become{" "}
+            <C>0xABaBaBaBABabABabAbAbABAbABabababaBaBABaB</C>. A mixed-case address whose
+            checksum does not match is rejected as a likely typo, and a <C>0x</C> value that is not
+            40 hex digits is rejected too.
+          </Item>
+          <Item>
+            <C>0x</C> hex in a <C>bytes</C> field becomes a hex string literal, since a bare{" "}
+            <C>0x70a08231</C> is a number in Solidity: <C>0x70A08231</C> is written as{" "}
+            <C>hex&quot;70a08231&quot;</C>. An odd number of hex digits is an error.
+          </Item>
+        </List>
         <P>
-          Nothing is checked: <C>0x...</C> is not an address and will not compile, and a misspelled
-          variable only fails when you run <C>forge build</C>. Treat the output as a starting line and
-          keep the Example Usage block nearby for context.
+          Anything else is not checked, so a misspelled variable only fails when you run{" "}
+          <C>forge build</C>. Keep the Example Usage block nearby for context.
         </P>
       </Section>
 
@@ -69,39 +84,22 @@ account = alice, amount = 100 ether  ->  vm.deal(alice, 100 ether);
         </P>
       </Section>
 
-      <Section title="Entries whose generated line is wrong">
+      <Section title="Cheatcodes, overloads and forge-std helpers">
         <P>
-          Five entries produce a line that does not compile or does something else. Use the{" "}
-          <strong>Syntax</strong> and <strong>Example Usage</strong> blocks for these instead of the{" "}
-          <strong>Generated Code</strong>:
-        </P>
-        <Table
-          caption="Entries with a broken generated line and the call to write instead"
-          head={["Entry", "Generated Code (not valid)", "Write instead"]}
-          rows={[
-            ["vm.pranks with origin", <C key="g">vm.pranks with origin(alice, bob);</C>, <C key="w">vm.prank(alice, bob);</C>],
-            [
-              "vm.mockCall with value",
-              <C key="g">vm.mockCall with value(0x..., 1000000000000000000, 0x..., 0x...);</C>,
-              <C key="w">vm.mockCall(target, 1 ether, callData, returnData);</C>,
-            ],
-            ["vm.skip", <C key="g">vm.skip(86400);</C>, <C key="w">skip(86400);</C>],
-            ["vm.rewind", <C key="g">vm.rewind(3600);</C>, <C key="w">rewind(3600);</C>],
-            ["vm.hoax", <C key="g">vm.hoax(alice, 10 ether);</C>, <C key="w">hoax(alice, 10 ether);</C>],
-          ]}
-        />
-        <P>
-          The first two put the entry&apos;s display name, spaces included, in front of the bracket.
-          The real cheatcodes are the overloads <C>prank(address msgSender, address txOrigin)</C> and{" "}
-          <C>mockCall(address callee, uint256 msgValue, bytes data, bytes returnData)</C>, which the
-          Syntax box shows correctly.
+          Two entries are overloads of the cheatcode above them and generate a call to it:{" "}
+          <strong>vm.prank with origin</strong> writes <C>vm.prank(alice, bob);</C> using{" "}
+          <C>prank(address msgSender, address txOrigin)</C>, and{" "}
+          <strong>vm.mockCall with value</strong> writes{" "}
+          <C>vm.mockCall(address(vault), 1 ether, abi.encodeCall(vault.deposit, ()), abi.encode(true));</C>{" "}
+          using <C>mockCall(address callee, uint256 msgValue, bytes data, bytes returnData)</C>.
         </P>
         <P>
           <C>skip</C>, <C>rewind</C> and <C>hoax</C> are not cheatcodes but helpers in forge-std&apos;s{" "}
           <Ext href="https://github.com/foundry-rs/forge-std/blob/master/src/StdCheats.sol">StdCheats</Ext>,
-          inherited by <C>Test</C> and called without the <C>vm.</C> prefix. <C>vm.hoax</C> does not exist,
-          and <C>vm.skip</C> is a different cheatcode: <C>vm.skip(bool)</C> marks the current test as
-          skipped, so <C>vm.skip(86400)</C> fails to compile rather than moving the clock.
+          inherited by <C>Test</C>, so the generator calls them without the <C>vm.</C> prefix:{" "}
+          <C>skip(1 days);</C>, <C>rewind(3600);</C> and <C>hoax(alice, 10 ether);</C>. Do not add{" "}
+          <C>vm.</C> by hand: <C>vm.hoax</C> does not exist, and <C>vm.skip</C> is a different
+          cheatcode, <C>vm.skip(bool)</C>, which marks the current test as skipped.
         </P>
       </Section>
 
@@ -152,22 +150,22 @@ account = alice, amount = 100 ether  ->  vm.deal(alice, 100 ether);
     {
       question: "Why does vm.skip not compile in my test?",
       answer:
-        "skip(uint256) is a forge-std helper inherited from Test and is called without the vm. prefix. vm.skip is a different cheatcode that takes a bool and marks the test as skipped. The same applies to rewind and hoax, which have no vm. versions. The generator adds vm. to all three, so remove it.",
+        "skip(uint256) is a forge-std helper inherited from Test and is called without the vm. prefix. vm.skip is a different cheatcode that takes a bool and marks the test as skipped. The same applies to rewind and hoax, which have no vm. versions. The generator writes all three without vm.",
     },
     {
       question: "How do I set both msg.sender and tx.origin in Foundry?",
       answer:
-        "Call vm.prank(sender, origin) for one call or vm.startPrank(sender, origin) for several. The generator's 'vm.pranks with origin' entry shows this syntax in its Syntax box, but its Generated Code line is not valid Solidity, so type the call yourself.",
+        "Call vm.prank(sender, origin) for one call or vm.startPrank(sender, origin) for several. The generator's 'vm.prank with origin' entry generates the one-call version.",
     },
     {
       question: "How do I mock a call that sends ETH?",
       answer:
-        "Use the four-argument overload vm.mockCall(address callee, uint256 msgValue, bytes data, bytes returnData). It only matches calls with that exact value. The generator's 'vm.mockCall with value' entry produces an invalid line, so copy its Example Usage block instead.",
+        "Use the four-argument overload vm.mockCall(address callee, uint256 msgValue, bytes data, bytes returnData). It only matches calls with that exact value. The generator's 'vm.mockCall with value' entry generates it.",
     },
     {
       question: "Does the generator check my arguments?",
       answer:
-        "No. It pastes each value as typed and uses the placeholder for empty fields, so 0x... can end up in the output. The compiler is the first thing that checks the line.",
+        "Partly. Every field is required, hex addresses are checksummed (and a wrong mixed-case checksum is rejected), and 0x hex for a bytes parameter becomes a hex\"...\" literal. Other values are pasted as typed, so the compiler is the first thing that checks variable names and expressions.",
     },
   ],
 };

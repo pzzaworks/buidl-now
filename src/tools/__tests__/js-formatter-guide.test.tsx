@@ -1,51 +1,75 @@
 import { describe, it, expect } from 'vitest'
-import { cleanup, render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { JsFormatterTool } from '../js-formatter'
 
 // Checks the examples in src/guides/en/js-formatter.tsx against the tool.
 
-function run(mode: 'Format' | 'Minify', input: string) {
+async function run(mode: 'Format' | 'Minify', input: string): Promise<string> {
   cleanup()
   render(<JsFormatterTool />)
   fireEvent.click(screen.getByRole('button', { name: mode }))
   fireEvent.change(document.querySelector('textarea')!, { target: { value: input } })
   fireEvent.click(screen.getByRole('button', { name: mode === 'Format' ? 'Format Code' : 'Minify Code' }))
-  return (document.querySelector('textarea[readonly]') as HTMLTextAreaElement | null)?.value
+  await waitFor(
+    () => expect(document.querySelector('textarea[readonly]') ?? screen.queryByRole('alert')).toBeTruthy(),
+    { timeout: 10000 },
+  )
+  const output = document.querySelector('textarea[readonly]') as HTMLTextAreaElement | null
+  return output ? output.value : `error: ${screen.getByRole('alert').textContent}`
 }
 
 const greeting = "const greeting = 'Hello'; function sayHello() { console.log(greeting); }"
+const asi = 'const url = "https://example.com/a" // home page\nconst label = `Go to ${url}`\nlet n = a\n++b'
 
 describe('js-formatter guide examples', () => {
-  it('formats and minifies the greeting example', () => {
-    expect(run('Format', greeting)).toBe(
-      "const greeting = 'Hello';\nfunction sayHello()  {\n  console.log(greeting);\n}",
+  it('formats and minifies the greeting example', async () => {
+    expect(await run('Format', greeting)).toBe(
+      'const greeting = "Hello";\nfunction sayHello() {\n  console.log(greeting);\n}',
     )
-    expect(run('Minify', greeting)).toBe("const greeting='Hello';function sayHello(){console.log(greeting);}")
+    expect(await run('Minify', greeting)).toBe('const greeting="Hello";function sayHello(){console.log("Hello")}')
   })
 
-  it('formats objects and loops', () => {
+  it('formats objects, loops and long chains', async () => {
     expect(
-      run('Format', 'const user = { name: "Ada", langs: ["en", "fr"] }; for (let i = 0; i < 3; i++) { log(i); }'),
-    ).toBe('const user =  {\n  name: "Ada",\n  langs: ["en",\n  "fr"]\n};\nfor (let i = 0; i < 3; i++)  {\n  log(i);\n}')
+      await run('Format', 'const user = { name: "Ada", langs: ["en", "fr"] }; for (let i = 0; i < 3; i++) { log(i); }'),
+    ).toBe('const user = { name: "Ada", langs: ["en", "fr"] };\nfor (let i = 0; i < 3; i++) {\n  log(i);\n}')
+    expect(
+      await run('Format', 'const items = [1, 2, 3].map((n) => n * 2).filter((n) => n > 2).reduce((sum, n) => sum + n, 0);'),
+    ).toBe(
+      'const items = [1, 2, 3]\n  .map((n) => n * 2)\n  .filter((n) => n > 2)\n  .reduce((sum, n) => sum + n, 0);',
+    )
   })
 
-  it('leaves code after a closing brace on its line and minifies it', () => {
-    const code = 'function add(a, b) { return a + b; } const total = add(1, 2);'
-    expect(run('Format', code)).toContain('} const total = add(1, 2);')
-    expect(run('Minify', code)).toBe('function add(a,b){return a+b;}const total=add(1,2);')
+  it('keeps strings, template literals, comments and semicolon rules', async () => {
+    expect(await run('Format', asi)).toBe(
+      'const url = "https://example.com/a"; // home page\nconst label = `Go to ${url}`;\nlet n = a;\n++b;',
+    )
+    expect(await run('Minify', asi)).toBe('const url="https://example.com/a",label=`Go to ${url}`;let n=a;++b;')
   })
 
-  it('breaks code in the documented cases', () => {
-    expect(run('Minify', 'const url = "https://example.com/a"; const n = a - -b;')).toBe('const url="https:')
-    expect(run('Minify', 'const a = 1\nconst b = 2')).toBe('const a=1 const b=2')
-    expect(run('Minify', 'let x = a\n++b')).toBe('let x=a++b')
-    expect(run('Minify', 'const s = "a = b";')).toBe('const s="a=b";')
-    expect(run('Format', 'let s = "x  y";')).toBe('let s = "x y";')
-    expect(run('Format', 'const a = 1 // one\nconst b = 2')).toBe('const a = 1 // one const b = 2')
-    expect(run('Format', 'function greet(name) { return `Hi ${name}`; }')).toContain('`Hi $ {\n')
+  it('formats TypeScript but only minifies JavaScript', async () => {
+    const ts =
+      "type User = { id: number; name?: string }\nexport function getName(user: User): string { return user.name ?? 'anonymous' }"
+    expect(await run('Format', ts)).toBe(
+      'type User = { id: number; name?: string };\nexport function getName(user: User): string {\n  return user.name ?? "anonymous";\n}',
+    )
+    expect(await run('Minify', ts)).toBe('error: Unexpected token: name (User) (1:6)')
   })
 
-  it('puts a space back after keywords', () => {
-    expect(run('Minify', 'if (x) { y(); } else { z(); }')).toBe('if (x){y();}else {z();}')
+  it('minifies the add example and keeps top-level names', async () => {
+    expect(await run('Minify', 'function add(a, b) { return a + b; } const total = add(1, 2);')).toBe(
+      'function add(t,d){return t+d}const total=add(1,2);',
+    )
+  })
+
+  it('keeps license comments when minifying', async () => {
+    expect(await run('Minify', '/*! v1 */\n/* @license MIT */\n/* @copyright Ada */\n// note\nvar a = 1;')).toBe(
+      '/*! v1 */\n/* @license MIT */\n/* @copyright Ada */\nvar a=1;',
+    )
+  })
+
+  it('reports syntax errors', async () => {
+    expect(await run('Format', 'const x = ;')).toBe('error: Expression expected. (1:11)')
+    expect(await run('Minify', 'const x = ;')).toBe('error: Unexpected token: punc (;) (1:11)')
   })
 })

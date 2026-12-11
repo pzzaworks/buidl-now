@@ -11,8 +11,8 @@ export const guide: ToolGuide = {
     "Convert a JSON array of objects back to CSV",
     "Comma, semicolon or tab delimiter",
     "First row as headers, or generated column1, column2 names",
-    "Quoted fields with delimiters and doubled quotes",
-    "Swap button to exchange the contents of both fields",
+    "Quoted fields with delimiters, doubled quotes and line breaks",
+    "Swap button to reverse the direction",
   ],
   body: (
     <>
@@ -36,8 +36,10 @@ export const guide: ToolGuide = {
         </List>
         <P>
           Changing an option reconverts from the field you edited last. The round{" "}
-          <strong>Swap</strong> button exchanges the raw text of the two fields without converting
-          it.
+          <strong>Swap</strong> button reverses the direction: the field that was below moves on
+          top as the source and is converted again, so the field below always matches the one
+          above. Swapping <C>{`name,note`}</C> and <C>{`Ada," hi, there "`}</C> puts the JSON
+          array on top and writes the same two CSV lines back below it.
         </P>
         <Pre label="CSV">{`name,city,note
 Ada,London,"says ""hi"""
@@ -92,49 +94,62 @@ Cake;3,20
           head={["Input", "Result"]}
           rows={[
             ["Every value", <span key="s">A string, including numbers: <C>&quot;1815&quot;</C></span>],
-            ["Spaces around a value", "Trimmed"],
+            ["Spaces around an unquoted value", "Trimmed"],
+            ["Spaces inside a quoted value", <span key="q">Kept: <C>&quot; Ada &quot;</C> stays <C>&quot; Ada &quot;</C></span>],
             ["Row with fewer cells than the header", <span key="f">Missing cells become <C>&quot;&quot;</C></span>],
-            ["Row with more cells than the header", "Extra cells are dropped"],
-            ["Line break inside a quoted field", "Not supported: the row is split in two"],
+            ["Row with more cells than the header", <span key="m">Kept under <C>column3</C>, <C>column4</C> and so on, after their position</span>],
+            ["Line break inside a quoted field", "Kept inside the value"],
+            ["Blank lines and Windows (CRLF) line endings", "Blank lines are skipped, CRLF works like LF"],
+            ["A quote that is never closed", <C key="u">Unclosed quote: the quoted field that starts on line 2 never ends</C>],
             ["Empty or whitespace-only input", <C key="e">CSV input is empty</C>],
           ]}
         />
         <P>
-          The line break case matters for exports with free-text columns such as comments or
-          addresses. The tool splits the input into lines before it looks at quotes, so this
-          input produces two records:
+          Line breaks matter for exports with free-text columns such as comments or addresses. A
+          quoted field can span several lines and still gives one value:
         </P>
         <Pre label="Quoted line break">{`name,bio
 Ada,"line one
 line two"
+Alan,computing
 
 [
   {
     "name": "Ada",
-    "bio": "line one"
+    "bio": "line one\\nline two"
   },
   {
-    "name": "line two",
-    "bio": ""
+    "name": "Alan",
+    "bio": "computing"
   }
 ]`}</Pre>
-        <P>Replace line breaks inside fields before converting such a file.</P>
+        <P>
+          Cells beyond the header are not dropped. The row <C>1,2,3</C> under the header{" "}
+          <C>a,b</C> gives <C>{`{"a": "1", "b": "2", "column3": "3"}`}</C>, so a row with an
+          unquoted delimiter stands out instead of silently losing data. If a quote opens a field
+          and never closes, the converter stops with the line where the quote started rather than
+          reading the rest of the file as one value.
+        </P>
       </Section>
 
       <Section title="Convert JSON to CSV">
         <P>
           Paste a JSON array of objects into the JSON field. The header row lists every key found
           in any object, in order of first appearance, and objects without a key get an empty
-          cell. Values that contain the delimiter, a double quote or a line break are quoted.
+          cell. Values that contain the delimiter, a double quote, a line break or spaces at either
+          end are quoted, so reading the CSV back gives the same strings.
         </P>
         <Pre label="JSON to CSV">{`[{"name":"Ada","born":1815,"tags":["math","poetry"]},{"name":"Alan","field":"computing","meta":{"x":1}}]
 
 name,born,tags,field,meta
-Ada,1815,"math,poetry",,
-Alan,,,computing,[object Object]`}</Pre>
+Ada,1815,"[""math"",""poetry""]",,
+Alan,,,computing,"{""x"":1}"`}</Pre>
         <P>
-          Nested data is not flattened: an array turns into its items joined with commas and an
-          object into the text <C>[object Object]</C>. With <strong>Tab</strong> selected,{" "}
+          Nested arrays and objects are written as compact JSON text in one cell, so no data is
+          lost; reading that CSV back gives the JSON text as a string. Array items that are not
+          objects, such as <C>[1,&quot;two&quot;,null]</C>, go into a <C>value</C> column with one
+          row each, and an empty value in a single-column file is written as <C>&quot;&quot;</C>{" "}
+          so the row is not mistaken for a blank line. With <strong>Tab</strong> selected,{" "}
           <C>{`[{"name":"Ada","born":1815}]`}</C> gives a tab-separated header <C>name</C>,{" "}
           <C>born</C> and the row <C>Ada</C>, <C>1815</C>, which pastes straight into spreadsheet
           cells.
@@ -192,17 +207,17 @@ Alan,,,computing,[object Object]`}</Pre>
     {
       question: "What if my CSV has no header row?",
       answer:
-        "Select No Headers. The first row is then treated as data and the properties are named column1, column2 and so on.",
+        "Select No Headers. The first row is then treated as data and the properties are named column1, column2 and so on, up to the widest row.",
     },
     {
       question: "Does the converter handle commas and quotes inside values?",
       answer:
-        "Yes. A value wrapped in double quotes can contain the delimiter, and two double quotes inside it stand for one. Line breaks inside quoted values are not supported and split the row.",
+        "Yes. A value wrapped in double quotes can contain the delimiter, and two double quotes inside it stand for one. A quoted value can also span several lines and still stays one value.",
     },
     {
       question: "Can I convert JSON to CSV here too?",
       answer:
-        "Yes. Paste a JSON array of objects into the JSON field. The header lists every key from any object, missing values are empty, and the selected delimiter is used.",
+        "Yes. Paste a JSON array of objects into the JSON field. The header lists every key from any object, missing values are empty, nested arrays and objects are written as JSON text, and the selected delimiter is used. Swap puts the JSON field on top.",
     },
   ],
 };

@@ -10,7 +10,8 @@ export const guide: ToolGuide = {
     "Convert a JSON array of objects to comma-separated CSV",
     "Header row built from every key found in any object",
     "Missing keys and null values written as empty cells",
-    "Values containing commas or double quotes are quoted and escaped",
+    "Values containing commas, double quotes or line breaks are quoted and escaped",
+    "Nested arrays and objects written as JSON text, plain values as a value column",
     "Shows the JSON parser's error message for invalid input",
     "Copy the CSV with one click",
   ],
@@ -44,9 +45,9 @@ Alan,1912,,computing`}</Pre>
         <P>
           The output follows the common CSV conventions described in{" "}
           <Ext href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</Ext>: fields are separated
-          by commas, a field that contains a comma or a double quote is enclosed in double quotes,
-          and a double quote inside such a field is doubled. Rows are separated by a single line
-          feed.
+          by commas, a field that contains a comma, a double quote, a line break or spaces at
+          either end is enclosed in double quotes, and a double quote inside such a field is
+          doubled. Header names follow the same rule. Rows are separated by a single line feed.
         </P>
         <Table
           caption="How JSON values appear in the CSV output"
@@ -57,8 +58,9 @@ Alan,1912,,computing`}</Pre>
             [<C key="j">null</C>, "Empty cell"],
             ["Key missing from the object", "Empty cell"],
             [<C key="j">{`"say \\"hi\\""`}</C>, <C key="c">{`"say ""hi"""`}</C>],
-            [<C key="j">{`["a","b"]`}</C>, <C key="c">{`"a,b"`}</C>],
-            [<C key="j">{`{"x":1}`}</C>, <C key="c">[object Object]</C>],
+            [<C key="j">{`"line1\\nline2"`}</C>, <span key="c">Quoted, with the line break kept inside the quotes</span>],
+            [<C key="j">{`["a","b"]`}</C>, <C key="c">{`"[""a"",""b""]"`}</C>],
+            [<C key="j">{`{"x":1}`}</C>, <C key="c">{`"{""x"":1}"`}</C>],
           ]}
         />
         <P>
@@ -87,30 +89,39 @@ Alan,1912,,computing`}</Pre>
             cause is not obvious.
           </Item>
           <Item>
-            <strong>Nested objects.</strong> The tool does not flatten nested data. An object value
-            becomes the literal text <C>[object Object]</C> and an array becomes its items joined
-            with commas. Flatten the records first, or pull out the field you need with{" "}
-            <ToolLink id="json-path">JSON path</ToolLink>.
+            <strong>Nested objects and arrays.</strong> The tool does not split nested data into
+            extra columns. Each nested value is written as compact JSON text in its cell, so
+            nothing is lost and a program can parse it back. To get a nested field as its own
+            column, pull it out first with <ToolLink id="json-path">JSON path</ToolLink>.
           </Item>
           <Item>
-            <strong>Line breaks inside values.</strong> A string with a newline is not quoted, so{" "}
-            <C>{`"line1\\nline2"`}</C> splits the row in two when another program reads the CSV.
-            Replace newlines in such fields before converting.
+            <strong>Line breaks inside values.</strong> A string with a newline is quoted, so the
+            line break stays inside one cell when a spreadsheet or CSV parser reads the file.
           </Item>
           <Item>
-            <strong>Commas in keys.</strong> Header names are joined as they are, without quoting,
-            so a key that contains a comma shifts the header out of line with the data.
+            <strong>Commas in keys.</strong> Header names are quoted like values, so{" "}
+            <C>{`[{"city, country":"London, UK"}]`}</C> gives the header{" "}
+            <C>&quot;city, country&quot;</C> and the row <C>&quot;London, UK&quot;</C>.
           </Item>
           <Item>
-            <strong>Arrays of plain values.</strong> An array such as <C>[1,2,3]</C> has no keys,
-            so the output is only empty lines. The tool expects an array of objects.
+            <strong>Arrays of plain values.</strong> An array such as <C>[1,2,3]</C> gives a
+            single <C>value</C> column with one row per item. In a mixed array such as{" "}
+            <C>{`[{"name":"Ada"},"Alan"]`}</C>, objects fill their own columns and plain values
+            go into the <C>value</C> column: <C>name,value</C>, then <C>Ada,</C> and{" "}
+            <C>,Alan</C>.
           </Item>
         </List>
         <Pre label="Nested values, quotes and a line break">{`[{"id":1,"tags":["a","b"],"meta":{"x":1},"quote":"say \\"hi\\"","note":"line1\\nline2","n":null}]
 
 id,tags,meta,quote,note,n
-1,"a,b",[object Object],"say ""hi""",line1
-line2,`}</Pre>
+1,"[""a"",""b""]","{""x"":1}","say ""hi""","line1
+line2",`}</Pre>
+        <Pre label="Array of plain values">{`[1,2,3]
+
+value
+1
+2
+3`}</Pre>
       </Section>
 
       <Section title="Opening the CSV in a spreadsheet">
@@ -168,7 +179,7 @@ line2,`}</Pre>
     {
       question: "What happens to nested objects and arrays?",
       answer:
-        "They are not flattened. A nested object becomes the text [object Object] and an array becomes its items joined with commas, quoted because of the commas. Flatten nested fields before converting if you need them as separate columns.",
+        "They are written as compact JSON text in one cell, for example {\"x\":1}, quoted and with the inner quotes doubled. Nothing is lost, but they are not split into separate columns; extract nested fields first if you need them as their own columns.",
     },
     {
       question: "What if my objects have different keys?",

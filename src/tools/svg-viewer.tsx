@@ -17,13 +17,16 @@ export function SvgViewerTool() {
   const [height, setHeight] = useState("300");
   // Derived from the code. This used to be state set by a validator called during render, which
   // re-rendered forever ("Too many re-renders") the moment any SVG was pasted.
+  const svgTag = findSvgTag(svgCode);
   const error = !svgCode
     ? ""
     : !svgCode.trim()
       ? t("emptyError")
-      : !svgCode.trim().includes("<svg")
+      : svgTag === "missing"
         ? t("mustContainSvg")
-        : "";
+        : svgTag === "wrongCase"
+          ? t("svgTagCase")
+          : "";
 
   const handleReset = () => {
     setSvgCode("");
@@ -271,6 +274,17 @@ console.log('\\nIs valid SVG:', validateSvg(smileyFace));
 };
 
 /** The SVG as a data URL for an <img>. An image needs the SVG namespace, which inline markup does not. */
+/**
+ * Looks for an <svg> start tag. The tag is found in any letter case so that
+ * <SVG> gets a precise message instead of "no <svg> tag": SVG is XML, whose
+ * element names are case-sensitive, so only the lowercase form draws.
+ */
+export function findSvgTag(code: string): "ok" | "wrongCase" | "missing" {
+  if (/<svg(?=[\s/>])/.test(code)) return "ok";
+  if (/<svg(?=[\s/>])/i.test(code)) return "wrongCase";
+  return "missing";
+}
+
 function svgDataUrl(svg: string): string {
   const withNamespace = /<svg\b[^>]*\bxmlns=/i.test(svg)
     ? svg

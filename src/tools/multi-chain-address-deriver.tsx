@@ -6,8 +6,9 @@ import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToolConfig } from "@/types/tool";
-import { privateKeyToAccount, mnemonicToAccount, HDKey } from "viem/accounts";
+import { privateKeyToAccount, mnemonicToAccount } from "viem/accounts";
 import { MdWarning } from "react-icons/md";
+import { normalizeMnemonic, validateMnemonic } from "@/lib/bip39";
 
 interface ChainAddress {
   chain: string;
@@ -102,17 +103,27 @@ export function MultiChainAddressDeriverTool() {
         address = account.address;
       } else {
         // Validate mnemonic
-        if (!mnemonic) {
+        if (!mnemonic.trim()) {
           throw new Error(t("errMnemonicRequired"));
         }
 
-        const words = mnemonic.trim().split(/\s+/);
-        if (words.length !== 12 && words.length !== 24) {
-          throw new Error(t("errMnemonicWordCount"));
+        // Word count, English word list and SHA-256 checksum, on the NFKD-normalized,
+        // lowercased phrase. Without this check a typo silently derives another wallet.
+        const validation = validateMnemonic(mnemonic);
+        if (!validation.isValid) {
+          if (validation.reason === "wordCount") {
+            throw new Error(t("errMnemonicWordCount", { count: validation.count }));
+          }
+          if (validation.reason === "unknownWords") {
+            throw new Error(
+              t("errMnemonicUnknownWords", { words: [...new Set(validation.words)].join(", ") }),
+            );
+          }
+          throw new Error(t("errMnemonicChecksum"));
         }
 
-        // Derive account from mnemonic
-        const account = mnemonicToAccount(mnemonic, {
+        // Derive from the canonical form: single spaces, lowercase, NFKD.
+        const account = mnemonicToAccount(normalizeMnemonic(mnemonic).join(" "), {
           path: derivationPath as `m/44'/60'/${string}`,
         });
         address = account.address;
@@ -125,8 +136,8 @@ export function MultiChainAddressDeriverTool() {
       }));
 
       setAddresses(derivedAddresses);
-    } catch (e: any) {
-      setError(e.message || t("errDeriveFailed"));
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : t("errDeriveFailed"));
       setAddresses([]);
     }
   };
@@ -362,11 +373,13 @@ const account = privateKeyToAccount(privateKey);
 console.log("Address:", account.address);
 
 // Derive address from mnemonic phrase
-const mnemonic = "duty clump embody almost vanish excite same mass";
+// Public BIP-39 test vector: never use it for real funds.
+const mnemonic = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const mnemonicAccount = mnemonicToAccount(mnemonic, {
   path: "m/44'/60'/0'/0/0" // BIP44 derivation path for Ethereum
 });
 console.log("Address:", mnemonicAccount.address);
+// 0x9858EfFD232B4033E47d90003D41EC34EcaEda94
 
 // Derive multiple addresses from same mnemonic
 for (let i = 0; i < 5; i++) {
@@ -410,25 +423,25 @@ for (let i = 0; i < 5; i++) {
   examples: [
     {
       title: "Mnemonic to Address",
-      content: `Mnemonic: duty clump embody almost vanish excite same mass
+      content: `Mnemonic: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
 Path: m/44'/60'/0'/0/0
-→ Address: 0xFA5d2937796725F25Dc867b80436a8DE75Dc372F0
-(Same address on Ethereum, BSC, Polygon, Arbitrum, Optimism)`,
+→ Address: 0x9858EfFD232B4033E47d90003D41EC34EcaEda94
+(Same address on Ethereum, BSC, Polygon, Arbitrum, Optimism, Avalanche, Base)`,
       type: "code",
     },
     {
       title: "Private Key to Address",
-      content: `Private Key: <your 64-hex-character key>
-→ Address: 0xb67C268fAC7C2Fba5eD461C8085008D75F5Db8A70
+      content: `Private Key: 0x0000000000000000000000000000000000000000000000000000000000000001
+→ Address: 0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf
 (Works across all EVM-compatible chains)`,
       type: "code",
     },
     {
       title: "Multiple Addresses from Same Mnemonic",
-      content: `Same mnemonic with different paths:
-m/44'/60'/0'/0/0 → 0xFA5d2937796725F25Dc867b80436a8DE75Dc372F0
-m/44'/60'/0'/0/1 → Different address
-m/44'/60'/0'/0/2 → Another different address`,
+      content: `Same mnemonic (abandon ... about) with different paths:
+m/44'/60'/0'/0/0 → 0x9858EfFD232B4033E47d90003D41EC34EcaEda94
+m/44'/60'/0'/0/1 → 0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0
+m/44'/60'/0'/0/2 → 0xb6716976A3ebe8D39aCEB04372f22Ff8e6802D7A`,
       type: "code",
     },
   ],

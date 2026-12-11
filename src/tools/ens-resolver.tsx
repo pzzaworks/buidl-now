@@ -6,7 +6,7 @@ import { MdCheck } from "react-icons/md";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToolConfig } from "@/types/tool";
-import { normalizeEnsName, resolveEnsAddress } from "@/lib/ens";
+import { checkEnsName, resolveEnsAddress, type EnsNameCheck } from "@/lib/ens";
 
 /** Resolves through our API route (fixed public RPCs, avoids browser CORS limits). Null means not found. */
 async function resolveThroughApi(name: string): Promise<string | null> {
@@ -34,26 +34,29 @@ export function EnsResolverTool() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [customRpc, setCustomRpc] = useState("");
 
+  const nameError = (check: Exclude<EnsNameCheck, { ok: true }>): string => {
+    switch (check.reason) {
+      case "empty":
+        return t("errEnterName");
+      case "tooLong":
+        return t("errTooLong");
+      case "notEth":
+        return t("errMustEndEth");
+      case "invalid":
+        return t("errInvalidName", { reason: check.detail });
+    }
+  };
+
   const handleResolve = async () => {
-    if (!ensName) {
-      setError(t("errEnterName"));
+    // ENSIP-15 normalization first, then the .eth check on the normalized name.
+    // Names that fail normalization cannot be registered, so no request is sent.
+    const check = checkEnsName(ensName);
+    if (!check.ok) {
+      setError(nameError(check));
       setResolvedAddress("");
       return;
     }
-
-    if (!ensName.trim().endsWith(".eth")) {
-      setError(t("errMustEndEth"));
-      setResolvedAddress("");
-      return;
-    }
-
-    // Names that fail ENS normalization cannot be registered, so they can never resolve.
-    const name = normalizeEnsName(ensName);
-    if (!name) {
-      setError(t("errNotFound"));
-      setResolvedAddress("");
-      return;
-    }
+    const { name } = check;
 
     setIsResolving(true);
     setError("");
@@ -208,7 +211,8 @@ export const ensResolverConfig: ToolConfig = {
   ],
   codeSnippet: `// npm install viem
 
-import { createPublicClient, http, normalize } from 'viem';
+import { createPublicClient, http } from 'viem';
+import { normalize } from 'viem/ens';
 import { mainnet } from 'viem/chains';
 
 // Create a public client for ENS resolution

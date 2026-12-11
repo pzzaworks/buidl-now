@@ -10,14 +10,22 @@ import { AbiEncoderTool } from '../abi-encoder'
 
 type Mode = 'Text' | 'Hex'
 
-function hashOf(mode: Mode, input: string): string {
+function run(mode: Mode, input: string): { hash: string; error: string | null } {
   render(<KeccakHashTool />)
   fireEvent.click(screen.getByRole('button', { name: mode }))
   fireEvent.change(document.querySelector('textarea') as HTMLTextAreaElement, { target: { value: input } })
-  const value = (screen.getByText('Keccak-256 Hash').parentElement?.querySelector('input') as HTMLInputElement).value
+  const hash = (screen.getByText('Keccak-256 Hash').parentElement?.querySelector('input') as HTMLInputElement).value
+  const error = screen.queryByRole('alert')?.textContent ?? null
   cleanup()
-  return value
+  return { hash, error }
 }
+
+const hashOf = (mode: Mode, input: string) => run(mode, input).hash
+
+const invalidHex =
+  'Invalid hex. Use only the digits 0-9 and a-f, with an optional 0x prefix and no spaces. To hash this as a string, switch to Text.'
+const oddLength =
+  'Invalid hex: the input has an odd number of digits, so it is not a whole number of bytes. Add a leading 0 if you meant one.'
 
 const empty = '0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470'
 const deadbeefBytes = '0xd4fd4e189132273036449fc9e11198c739161b4c0116a9a2dccdfa1c492006f1'
@@ -47,6 +55,7 @@ describe('keccak guide: example table', () => {
     ['Text', 'Hello, World!', '0xacaf3289d7b601cbd114fb36c4d29c85bbfd5e133f14cb355c3fd8d99367964f'],
     ['Text', 'transfer(address,uint256)', '0xa9059cbb2ab09eb219583f4a59a5d0623ade346d962bcd4e46b11da047c9049b'],
     ['Text', 'deadbeef', '0x9f24c52e0fcd1ac696d00405c3bd5adc558c48936919ac5ab3718fcb7d70f93f'],
+    ['Text', '0xdeadbeef', '0x4f440a001006a49f24a7de53c04eca3f79aef851ac58e460c9630d044277c8b0'],
     ['Hex', '0xdeadbeef', deadbeefBytes],
     ['Text', 'abc', '0x4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45'],
   ] as [Mode, string, string][])('%s %s', (mode, input, hash) => {
@@ -60,20 +69,34 @@ describe('keccak guide: hex parser details', () => {
     expect(hashOf('Hex', '0xDEADBEEF')).toBe(deadbeefBytes)
   })
 
-  it('pads an odd number of digits with a leading zero', () => {
-    expect(hashOf('Hex', '0xabc')).toBe(hashOf('Hex', '0x0abc'))
+  it('ignores surrounding whitespace', () => {
+    expect(run('Hex', '  0xdeadbeef\n')).toEqual({ hash: deadbeefBytes, error: null })
   })
 
-  it('hashes invalid hex as text instead of failing', () => {
-    expect(hashOf('Hex', 'zz')).toBe(keccak256(stringToBytes('0xzz')))
-    expect(hashOf('Hex', '0xde ad')).toBe(keccak256(stringToBytes('0xde ad')))
+  it('refuses an odd number of digits', () => {
+    expect(run('Hex', '0xabc')).toEqual({ hash: '', error: oddLength })
+    expect(hashOf('Hex', '0x0abc')).toBe(keccak256(hexToBytes('0x0abc')))
   })
 
-  it('treats 0x hex typed in Text mode as bytes', () => {
-    expect(hashOf('Text', '0xdeadbeef')).toBe(deadbeefBytes)
-    expect(keccak256(stringToBytes('0xdeadbeef'))).toBe(
-      '0x4f440a001006a49f24a7de53c04eca3f79aef851ac58e460c9630d044277c8b0',
-    )
+  it('refuses invalid hex instead of hashing it as text', () => {
+    expect(run('Hex', 'zz')).toEqual({ hash: '', error: invalidHex })
+    expect(run('Hex', '0xde ad')).toEqual({ hash: '', error: invalidHex })
+  })
+
+  it('hashes 0x-looking input in Text mode as text', () => {
+    expect(hashOf('Text', '0xdeadbeef')).toBe('0x4f440a001006a49f24a7de53c04eca3f79aef851ac58e460c9630d044277c8b0')
+    expect(hashOf('Text', '0xdeadbeef')).toBe(keccak256(stringToBytes('0xdeadbeef')))
+  })
+
+  it('switching from Hex to Text clears the error and hashes the text', () => {
+    render(<KeccakHashTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Hex' }))
+    fireEvent.change(document.querySelector('textarea') as HTMLTextAreaElement, { target: { value: 'zz' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid hex.')
+    fireEvent.click(screen.getByRole('button', { name: 'Text' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    const output = screen.getByText('Keccak-256 Hash').parentElement?.querySelector('input') as HTMLInputElement
+    expect(output.value).toBe(keccak256(stringToBytes('zz')))
   })
 
   it('shows nothing for an empty box and the empty hash for 0x', () => {
@@ -110,7 +133,7 @@ describe('keccak guide: mapping slot via the ABI encoder', () => {
     render(<AbiEncoderTool />)
     const boxes = screen.getAllByRole('textbox')
     fireEvent.change(boxes[0], { target: { value: 'address,uint256' } })
-    fireEvent.change(boxes[1], { target: { value: '"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", 0' } })
+    fireEvent.change(boxes[1], { target: { value: '["0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", 0]' } })
     fireEvent.click(screen.getByRole('button', { name: 'Encode' }))
     const encoded = (screen.getByText('Encoded Data').parentElement?.querySelector('textarea') as HTMLTextAreaElement).value
     cleanup()

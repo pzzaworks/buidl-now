@@ -22,7 +22,9 @@ export const guide: ToolGuide = {
           color appears as a swatch with its HEX code (uppercase), an <C>rgb()</C> value and an{" "}
           <C>hsl()</C> value. The round button next to a HEX code copies that one color, and{" "}
           <strong>Copy All Hex Codes</strong> copies every HEX code in the palette, one per line,
-          ready for a design token file or a CSS custom property list.
+          ready for a design token file or a CSS custom property list. Both confirm the copy: the
+          round button shows a check mark and Copy All Hex Codes reads <strong>Copied!</strong>{" "}
+          for two seconds.
         </P>
         <P>
           Every press starts from a new random color, so you cannot lock a color you like and
@@ -33,15 +35,17 @@ export const guide: ToolGuide = {
           head={["Palette Type", "Colors", "How they are built"]}
           rows={[
             ["Random", "2 to 10", "Each color is an independent random RGB value"],
-            ["Complementary", "2", "A random base color and its RGB inverse"],
+            ["Complementary", "2", "A random base color and the hue opposite it (180 degrees away)"],
             ["Analogous", "3", "A random base color and the hues 30 degrees on either side"],
-            ["Monochromatic", "5", "The base hue and saturation at five lightness levels"],
+            ["Monochromatic", "5", "The base color and four other lightness levels of its hue"],
           ]}
         />
         <P>
-          <strong>Number of Colors (2-10)</strong> only appears for Random. Values outside the
-          range are clamped, so 25 gives 10 colors and 1 gives 2, and an empty or non-numeric
-          field gives 5.
+          <strong>Number of Colors (2-10)</strong> only appears for Random and takes a whole
+          number from 2 to 10. Anything else, such as 0, 1, 25, 2.5 or an empty field, shows{" "}
+          <strong>Enter a whole number from 2 to 10.</strong> under the field and disables
+          Generate Palette until it is fixed, so you never get a different count than you asked
+          for.
         </P>
       </Section>
 
@@ -53,6 +57,10 @@ export const guide: ToolGuide = {
           . With the same base color, <C>#3B82F6</C> (<C>hsl(217, 91%, 60%)</C>), the tool
           produces:
         </P>
+        <Pre label="Complementary">{`
+#3B82F6  rgb(59, 130, 246)  hsl(217, 91%, 60%)
+#F6AF3C  rgb(246, 175, 60)  hsl(37, 91%, 60%)
+`}</Pre>
         <Pre label="Analogous">{`
 #3B82F6  rgb(59, 130, 246)  hsl(217, 91%, 60%)
 #523CF6  rgb(82, 60, 246)   hsl(247, 91%, 60%)
@@ -62,36 +70,26 @@ export const guide: ToolGuide = {
 #052861  hsl(217, 91%, 20%)
 #0846AA  hsl(217, 91%, 35%)
 #0B64F4  hsl(217, 91%, 50%)
-#5593F7  hsl(217, 91%, 65%)
+#3B82F6  hsl(217, 91%, 60%)
 #9EC1FA  hsl(217, 91%, 80%)
 `}</Pre>
         <P>
-          Analogous keeps saturation and lightness and moves the hue by +30 and -30 degrees.
-          Monochromatic keeps hue and saturation and uses fixed lightness steps of 20, 35, 50, 65
-          and 80 percent. The base color itself is not one of the five, so a base at 60% lightness
-          does not appear in its own monochromatic palette.
+          Complementary keeps saturation and lightness and turns the hue 180 degrees, from 217 to
+          37, so a light blue gets an equally light orange. Analogous keeps saturation and
+          lightness and moves the hue by +30 and -30 degrees.
         </P>
         <P>
-          Both modes start from the HSL values after rounding to whole numbers. Converting back to
-          RGB can therefore land a step away from a mathematically exact rotation, which does not
-          matter visually but explains small differences against other tools.
-        </P>
-      </Section>
-
-      <Section title="Complementary colors here are RGB inverses">
-        <P>
-          The Complementary mode subtracts each RGB channel from 255. For <C>#3B82F6</C> that
-          gives <C>#C47D09</C>, <C>rgb(196, 125, 9)</C>. Inverting RGB does move the hue by 180
-          degrees, from 217 to 37, but it also mirrors lightness: the real HSL of{" "}
-          <C>#C47D09</C> is <C>hsl(37, 91%, 40%)</C>, not 60%. A light base gives a dark
-          complement and the other way round. A strict hue rotation, as described in color theory
-          texts, would keep the lightness at 60%.
+          Monochromatic keeps hue and saturation and starts from fixed lightness steps of 20, 35,
+          50, 65 and 80 percent. The base color always takes the place of the step closest to its
+          own lightness, so it appears in its own palette and the shades stay ordered from dark to
+          light. Here the base at 60% replaces the 65% step.
         </P>
         <P>
-          Be careful with the HSL line on the second swatch: it repeats the base color&apos;s HSL
-          (<C>hsl(217, 91%, 60%)</C>) instead of the complement&apos;s own. Use the HEX and RGB
-          values, which are correct, or run the HEX code through the{" "}
-          <ToolLink id="color-converter">color converter</ToolLink> to get its true HSL.
+          The generated colors start from the base&apos;s HSL values after rounding to whole
+          numbers. Converting back to RGB can therefore land a step away from a mathematically
+          exact rotation, which does not matter visually but explains small differences against
+          other tools. To check any HEX code in another format, use the{" "}
+          <ToolLink id="color-converter">color converter</ToolLink>.
         </P>
       </Section>
 
@@ -156,12 +154,12 @@ export const guide: ToolGuide = {
     {
       question: "What is the difference between analogous and monochromatic colors?",
       answer:
-        "Analogous colors have neighbouring hues, here 30 degrees either side of the base, with the same saturation and lightness. Monochromatic colors share one hue and saturation and differ only in lightness, here 20, 35, 50, 65 and 80 percent.",
+        "Analogous colors have neighbouring hues, here 30 degrees either side of the base, with the same saturation and lightness. Monochromatic colors share one hue and saturation and differ only in lightness: the base color plus four of the steps 20, 35, 50, 65 and 80 percent, with the base replacing the step closest to its own lightness.",
     },
     {
       question: "How is the complementary color calculated?",
       answer:
-        "Each RGB channel is subtracted from 255. That turns the hue 180 degrees but also mirrors lightness, so #3B82F6 at 60% lightness becomes #C47D09 at 40%. The HSL line shown for the complement repeats the base color's HSL, so rely on its HEX and RGB values.",
+        "The hue is turned 180 degrees on the HSL color wheel while saturation and lightness stay the same, so #3B82F6, hsl(217, 91%, 60%), gets #F6AF3C, hsl(37, 91%, 60%). Each swatch shows its own HEX, RGB and HSL values.",
     },
     {
       question: "Does the palette generator check color contrast?",

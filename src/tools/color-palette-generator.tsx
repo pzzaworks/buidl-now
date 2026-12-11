@@ -61,38 +61,29 @@ function randomColor(): Color {
   };
 }
 
+function parseHsl(color: Color): [number, number, number] | null {
+  const hslMatch = color.hsl.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
+  if (!hslMatch) return null;
+  return [parseInt(hslMatch[1]), parseInt(hslMatch[2]), parseInt(hslMatch[3])];
+}
+
+// The base color and the hue opposite it on the color wheel (+180 degrees), with the
+// same saturation and lightness.
 function generateComplementary(baseColor: Color): Color[] {
-  const hex = baseColor.hex;
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-
-  const compR = 255 - r;
-  const compG = 255 - g;
-  const compB = 255 - b;
-
-  const compHex = `#${compR.toString(16).padStart(2, "0")}${compG.toString(16).padStart(2, "0")}${compB.toString(16).padStart(2, "0")}`.toUpperCase();
-
-  return [
-    baseColor,
-    {
-      hex: compHex,
-      rgb: `rgb(${compR}, ${compG}, ${compB})`,
-      hsl: baseColor.hsl, // Simplified
-    },
-  ];
+  const hsl = parseHsl(baseColor);
+  if (!hsl) return [baseColor];
+  const [h, s, l] = hsl;
+  return [baseColor, hslToColor((h + 180) % 360, s, l)];
 }
 
 function generateAnalogous(baseColor: Color): Color[] {
   const colors: Color[] = [baseColor];
-  const hslMatch = baseColor.hsl.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
+  const hsl = parseHsl(baseColor);
 
-  if (hslMatch) {
-    const h = parseInt(hslMatch[1]);
-    const s = parseInt(hslMatch[2]);
-    const l = parseInt(hslMatch[3]);
+  if (hsl) {
+    const [h, s, l] = hsl;
 
-    for (let offset of [30, -30]) {
+    for (const offset of [30, -30]) {
       const newH = (h + offset + 360) % 360;
       const color = hslToColor(newH, s, l);
       colors.push(color);
@@ -100,6 +91,22 @@ function generateAnalogous(baseColor: Color): Color[] {
   }
 
   return colors;
+}
+
+const MONOCHROMATIC_LIGHTNESS = [20, 35, 50, 65, 80];
+
+// Five shades of the base hue and saturation, darkest first. The base color itself takes
+// the place of the lightness step closest to its own lightness, so it is always included.
+function generateMonochromatic(baseColor: Color): Color[] {
+  const hsl = parseHsl(baseColor);
+  if (!hsl) return [baseColor];
+  const [h, s, l] = hsl;
+  const closest = MONOCHROMATIC_LIGHTNESS.reduce((best, step, index) =>
+    Math.abs(step - l) < Math.abs(MONOCHROMATIC_LIGHTNESS[best] - l) ? index : best,
+  0);
+  return MONOCHROMATIC_LIGHTNESS.map((step, index) =>
+    index === closest ? baseColor : hslToColor(h, s, step)
+  );
 }
 
 function hslToColor(h: number, s: number, l: number): Color {
@@ -141,19 +148,33 @@ function hslToColor(h: number, s: number, l: number): Color {
 
 type PaletteType = "random" | "complementary" | "analogous" | "monochromatic";
 
+const MIN_COLORS = 2;
+const MAX_COLORS = 10;
+
+// The Number of Colors field as a whole number from 2 to 10, or null when it is anything else.
+function parseColorCount(value: string): number | null {
+  if (!/^\d+$/.test(value.trim())) return null;
+  const count = Number(value);
+  return count >= MIN_COLORS && count <= MAX_COLORS ? count : null;
+}
+
 export function ColorPaletteGeneratorTool() {
   const t = useTranslations("toolUI.color-palette-generator");
   const [colors, setColors] = useState<Color[]>([]);
   const [paletteType, setPaletteType] = useState<PaletteType>("random");
   const [colorCount, setColorCount] = useState("5");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [copiedAll, setCopiedAll] = useState(false);
+
+  const count = parseColorCount(colorCount);
+  const countInvalid = paletteType === "random" && count === null;
 
   const handleGenerate = () => {
-    const count = Math.min(Math.max(parseInt(colorCount) || 5, 2), 10);
     let newColors: Color[] = [];
 
     switch (paletteType) {
       case "random":
+        if (count === null) return;
         newColors = Array.from({ length: count }, () => randomColor());
         break;
       case "complementary":
@@ -163,22 +184,18 @@ export function ColorPaletteGeneratorTool() {
         newColors = generateAnalogous(randomColor());
         break;
       case "monochromatic":
-        const base = randomColor();
-        const hslMatch = base.hsl.match(/hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)/);
-        if (hslMatch) {
-          const h = parseInt(hslMatch[1]);
-          const s = parseInt(hslMatch[2]);
-          newColors = [20, 35, 50, 65, 80].map(l => hslToColor(h, s, l));
-        }
+        newColors = generateMonochromatic(randomColor());
         break;
     }
 
     setColors(newColors);
   };
 
-  const copyAllColors = () => {
+  const copyAllColors = async () => {
     const text = colors.map(c => c.hex).join("\n");
-    navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(text);
+    setCopiedAll(true);
+    setTimeout(() => setCopiedAll(false), 2000);
   };
 
   const copyColor = async (hex: string, index: number) => {
@@ -235,12 +252,23 @@ export function ColorPaletteGeneratorTool() {
             value={colorCount}
             onChange={(e) => setColorCount(e.target.value)}
             placeholder="5"
+            aria-invalid={countInvalid}
           />
+          {countInvalid && (
+            <p role="alert" className="mt-1 text-xs text-[var(--color-red-500)]">
+              {t("countError", { min: MIN_COLORS, max: MAX_COLORS })}
+            </p>
+          )}
         </div>
       )}
 
       {/* Generate Button */}
-      <Button onClick={handleGenerate} variant="primary" className="w-full">
+      <Button
+        onClick={handleGenerate}
+        variant="primary"
+        className="w-full"
+        disabled={countInvalid}
+      >
         {t("generatePalette")}
       </Button>
 
@@ -249,8 +277,15 @@ export function ColorPaletteGeneratorTool() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <Label className="text-sm">{t("generatedPalette")}</Label>
-            <Button onClick={copyAllColors} size="sm">
-              {t("copyAllHexCodes")}
+            <Button onClick={copyAllColors} size="sm" aria-live="polite">
+              {copiedAll ? (
+                <>
+                  <MdCheck style={{ width: 16, height: 16, color: 'var(--color-green-500)' }} />
+                  {t("copied")}
+                </>
+              ) : (
+                t("copyAllHexCodes")
+              )}
             </Button>
           </div>
 
@@ -335,7 +370,7 @@ export const colorPaletteGeneratorConfig: ToolConfig = {
   examples: [
     {
       title: "Complementary palette",
-      content: "#FF6B6B and #6BFFB8 (red and cyan)",
+      content: "#FF6B6B and #6BFFFF (red and cyan)",
       type: "code",
     },
     {

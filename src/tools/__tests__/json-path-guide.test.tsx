@@ -34,10 +34,18 @@ describe('json-path guide examples', () => {
     ['$.store.books[*].title', 'Found 3 matches', ['Dune', 'Neuromancer', 'Snow Crash']],
     ['$.store.books[0:2].title', 'Found 2 matches', ['Dune', 'Neuromancer']],
     ['$.store.books[-2:].title', 'Found 2 matches', ['Neuromancer', 'Snow Crash']],
+    ['$.store.books[0:3:2].title', 'Found 2 matches', ['Dune', 'Snow Crash']],
+    ['$.store.books[::-1].title', 'Found 3 matches', ['Snow Crash', 'Neuromancer', 'Dune']],
+    ['$.store.books[0,2].title', 'Found 2 matches', ['Dune', 'Snow Crash']],
+    ["$.store.bicycle['color','price']", 'Found 2 matches', ['red', 19.95]],
     ['$..price', 'Found 4 matches', [9.99, 7.5, 12, 19.95]],
     ['$..author', 'Found 3 matches', ['Frank Herbert', 'William Gibson', 'Neal Stephenson']],
-    ['$.store.books[0,2].title', 'Found 1 match', 'Dune'],
-    ['$.store.books[0:3:2].title', 'Found 1 match', 'Dune'],
+    ['$.store.books[?@.price < 10].title', 'Found 2 matches', ['Dune', 'Neuromancer']],
+    ['$.store.books[?(@.price < 10)].title', 'Found 2 matches', ['Dune', 'Neuromancer']],
+    ["$.store.books[?@.price < 10 && @.author == 'Frank Herbert'].title", 'Found 1 match', 'Dune'],
+    ['$.store.books[?length(@.title) > 5].title', 'Found 2 matches', ['Neuromancer', 'Snow Crash']],
+    ["$.store.books[?match(@.author, 'N.*')].title", 'Found 1 match', 'Snow Crash'],
+    ['$..[?@.price > 15]', 'Found 1 match', { color: 'red', price: 19.95 }],
   ]
 
   for (const [path, count, value] of cases) {
@@ -52,14 +60,20 @@ describe('json-path guide examples', () => {
     expect(extract('$.store.books[0].title').value).toBe('"Dune"')
   })
 
-  it('reports no matches for unsupported filters', () => {
-    const result = extract('$.store.books[?(@.price<10)].title')
-    expect(result.count).toBe('Found 0 matches')
-    expect(result.value).toBe('No matches found')
-  })
-
-  it('does not index arrays with dot notation', () => {
-    expect(extract('$.store.books.0').count).toBe('Found 0 matches')
+  it('reports invalid paths instead of returning no matches', () => {
+    const dot = extract('$.store.books.0')
+    expect(dot.count).toBeUndefined()
+    expect(dot.text).toContain('Invalid path expression: expected a shorthand selector, found INTEGER LITERAL ("0")')
+    document.body.innerHTML = ''
+    expect(extract('$.store.books[?@.price ~ 10]').text).toContain('Invalid path expression:')
+    document.body.innerHTML = ''
+    expect(extract('$.store.books[?count(@.price)]').text).toContain(
+      'Invalid path expression: result of count() must be compared',
+    )
+    document.body.innerHTML = ''
+    expect(extract('$.store.books[?first(@.title)]').text).toContain(
+      "Invalid path expression: unknown function 'first'",
+    )
   })
 
   it('shows the parser message for invalid JSON', () => {

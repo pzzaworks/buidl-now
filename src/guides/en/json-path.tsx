@@ -1,5 +1,5 @@
 import type { ToolGuide } from "@/guides/types";
-import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
+import { C, Ext, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
 
 // Every path, result and message below is asserted in
 // src/tools/__tests__/json-path-guide.test.tsx (the parser message as produced by V8).
@@ -11,7 +11,9 @@ export const guide: ToolGuide = {
     "Array indexes, including negative indexes from the end",
     "Wildcards for every element or property",
     "Recursive descent with ..",
-    "Array slices with [start:end]",
+    "Array slices with [start:end:step] and unions such as [0,2]",
+    "RFC 9535 filter expressions and functions, such as [?@.price < 10]",
+    "Clear errors for invalid paths instead of an empty result",
     "Match count and results as formatted JSON",
     "Runs in your browser",
   ],
@@ -51,11 +53,14 @@ export const guide: ToolGuide = {
       <Section title="Supported path syntax">
         <P>
           JSONPath started as an informal proposal by Stefan Goessner and was standardized in{" "}
-          <Ext href="https://www.rfc-editor.org/rfc/rfc9535">RFC 9535</Ext>. This tool supports
-          the most used part of it:
+          <Ext href="https://www.rfc-editor.org/rfc/rfc9535">RFC 9535</Ext>. The tool evaluates
+          paths with{" "}
+          <Ext href="https://github.com/jg-rp/json-p3">json-p3</Ext>, an implementation of the
+          full standard, including unions, slices with a step, filters and the standard filter
+          functions:
         </P>
         <Table
-          caption="JSONPath syntax supported by the tool, with results for the example document"
+          caption="JSONPath syntax, with results for the example document"
           head={["Syntax", "Meaning", "Example", "Result"]}
           rows={[
             [<C key="s">$</C>, "The root; optional at the start", <C key="e">$</C>, "The whole document"],
@@ -66,44 +71,61 @@ export const guide: ToolGuide = {
             [<C key="s">[*]</C>, "Every element or property value", <C key="e">$.store.books[*].title</C>, "3 matches"],
             [<C key="s">[start:end]</C>, "A slice; end is excluded", <C key="e">$.store.books[0:2].title</C>, <C key="r">Dune, Neuromancer</C>],
             [<C key="s">[start:]</C>, "A slice to the end", <C key="e">$.store.books[-2:].title</C>, <C key="r">Neuromancer, Snow Crash</C>],
+            [<C key="s">[start:end:step]</C>, "A slice that takes every step-th element", <C key="e">$.store.books[0:3:2].title</C>, <C key="r">Dune, Snow Crash</C>],
+            [<C key="s">[::-1]</C>, "A negative step walks backwards", <C key="e">$.store.books[::-1].title</C>, <C key="r">Snow Crash, Neuromancer, Dune</C>],
+            [<C key="s">[a,b]</C>, "A union of several selectors", <C key="e">$.store.books[0,2].title</C>, <C key="r">Dune, Snow Crash</C>],
+            [<C key="s">[&apos;a&apos;,&apos;b&apos;]</C>, "A union of properties", <C key="e">$.store.bicycle[&apos;color&apos;,&apos;price&apos;]</C>, <C key="r">&quot;red&quot;, 19.95</C>],
             [<C key="s">..name</C>, "The property at any depth", <C key="e">$..price</C>, <C key="r">9.99, 7.5, 12, 19.95</C>],
+            [<C key="s">[?filter]</C>, "Elements for which the filter is true", <C key="e">$.store.books[?@.price &lt; 10].title</C>, <C key="r">Dune, Neuromancer</C>],
           ]}
         />
         <P>
           Use bracket notation for keys that contain dots, spaces or other characters that would
           otherwise end the name, such as <C>$[&apos;content-type&apos;]</C>. Recursive descent
-          finds matches in document order, so <C>$..price</C> lists the three book prices before
-          the bicycle&apos;s.
+          lists <C>$..price</C> as the three book prices followed by the bicycle&apos;s.
         </P>
       </Section>
 
-      <Section title="What is not supported">
+      <Section title="Filter expressions">
         <P>
-          Some RFC 9535 features are missing, and the tool does not reject them with an error.
-          Check the match count when you use them:
+          A filter keeps the array elements, or object member values, for which its condition is
+          true. Inside the filter, <C>@</C> is the element being tested. Conditions compare with{" "}
+          <C>==</C>, <C>!=</C>, <C>&lt;</C>, <C>&lt;=</C>, <C>&gt;</C> and <C>&gt;=</C>, combine
+          with <C>&amp;&amp;</C>, <C>||</C> and <C>!</C>, and may be wrapped in parentheses, so
+          the older <C>[?(@.price &lt; 10)]</C> form works too.
         </P>
-        <List>
-          <Item>
-            <strong>Filters</strong> such as <C>$.store.books[?(@.price&lt;10)].title</C> return{" "}
-            <strong>Found 0 matches</strong> and <strong>No matches found</strong>. To filter,
-            extract the array and filter it in your own code.
-          </Item>
-          <Item>
-            <strong>Unions</strong> such as <C>$.store.books[0,2].title</C> return only the first
-            index, <C>&quot;Dune&quot;</C>, instead of two titles.
-          </Item>
-          <Item>
-            <strong>Slices with a step</strong> such as <C>[0:3:2]</C> also return only the
-            element at the first index.
-          </Item>
-          <Item>
-            <strong>Dot notation for array indexes</strong>, <C>$.store.books.0</C>, finds
-            nothing. Write <C>$.store.books[0]</C>.
-          </Item>
-        </List>
+        <Table
+          caption="Filter examples on the example document"
+          head={["Path", "Result"]}
+          rows={[
+            [<C key="p">$.store.books[?@.price &lt; 10].title</C>, <C key="r">Dune, Neuromancer</C>],
+            [<C key="p">$.store.books[?@.price &lt; 10 &amp;&amp; @.author == &apos;Frank Herbert&apos;].title</C>, <C key="r">&quot;Dune&quot;</C>],
+            [<C key="p">$.store.books[?length(@.title) &gt; 5].title</C>, <C key="r">Neuromancer, Snow Crash</C>],
+            [<C key="p">$.store.books[?match(@.author, &apos;N.*&apos;)].title</C>, <C key="r">&quot;Snow Crash&quot;</C>],
+            [<C key="p">$..[?@.price &gt; 15]</C>, <C key="r">{`{ "color": "red", "price": 19.95 }`}</C>],
+          ]}
+        />
+        <P>
+          The standard functions are <C>length()</C>, <C>count()</C>, <C>match()</C> (the whole
+          string must match the regular expression), <C>search()</C> (any part may match) and{" "}
+          <C>value()</C>. JavaScript expressions are not evaluated, so a path cannot run code in
+          the page.
+        </P>
       </Section>
 
       <Section title="Errors and empty results">
+        <P>
+          A path that does not follow RFC 9535 is rejected with{" "}
+          <strong>Invalid path expression:</strong> and the reason, instead of quietly returning
+          nothing. Dot notation for array indexes is one example; write <C>$.store.books[0]</C>{" "}
+          instead of <C>$.store.books.0</C>, which shows:
+        </P>
+        <Pre label="Error">{`Invalid path expression: expected a shorthand selector, found INTEGER LITERAL ("0")`}</Pre>
+        <P>
+          Unknown functions such as <C>first()</C> give &quot;unknown function
+          &apos;first&apos;&quot;, and a function used where a true or false answer is needed,
+          such as <C>[?count(@.price)]</C>, gives &quot;result of count() must be compared&quot;.
+        </P>
         <P>
           The JSON is parsed with the browser&apos;s <C>JSON.parse</C>, so invalid input shows the
           parser&apos;s own message. Single quotes, for example, give this in Chromium-based
@@ -150,12 +172,12 @@ export const guide: ToolGuide = {
     {
       question: "What does $.. mean in JSONPath?",
       answer:
-        "Two dots are recursive descent: $..price finds every price property at any depth of the document, in document order.",
+        "Two dots are recursive descent: $..price finds every price property at any depth of the document. On the example document it lists the three book prices, then the bicycle's.",
     },
     {
       question: "Does this tool support JSONPath filter expressions?",
       answer:
-        "No. Filters such as [?(@.price<10)] and unions such as [0,2] are not supported. A filter returns no matches, and a union returns only the first index.",
+        "Yes. Filters follow RFC 9535: $.store.books[?@.price < 10].title returns Dune and Neuromancer, and the older [?(@.price < 10)] form with parentheses works too. The standard functions length, count, match, search and value are available. Invalid filters show an error instead of an empty result.",
     },
     {
       question: "Do I need to start the path with $?",

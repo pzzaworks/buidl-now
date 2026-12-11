@@ -1755,7 +1755,7 @@
       "story": [
         {
           "title": "Was ist Block-Zeit?",
-          "body": "Die Block-Zeit ist die durchschnittliche Zeit, die benötigt wird, um einen neuen Block zur Blockchain hinzuzufügen. Verschiedene Chains haben unterschiedliche Block-Zeiten: Ethereum (~12s), Polygon (~2s), BSC (~3s), Arbitrum (~0,25s), Optimism (~2s)."
+          "body": "Die Block-Zeit ist die durchschnittliche Zeit, die benötigt wird, um einen neuen Block zur Blockchain hinzuzufügen. Verschiedene Chains haben unterschiedliche Block-Zeiten: Ethereum (~12s), Polygon (~1,5s), BSC (~0,45s), Arbitrum (~0,25s), Optimism (~2s)."
         },
         {
           "title": "Wie funktioniert es?",
@@ -2079,7 +2079,12 @@
       "functionLabel": "Funktion",
       "convert": "Konvertieren",
       "reset": "Zurücksetzen",
-      "outputLabel": "Function Selector (4-Byte-Kodierung)"
+      "outputLabel": "Function Selector (4-Byte-Kodierung)",
+      "canonicalLabel": "Kanonische Signatur",
+      "errorInvalid": "Keine gültige Funktionssignatur. Verwende eine Form wie transfer(address,uint256) oder function transfer(address to, uint256 amount).",
+      "errorUnknownType": "Unbekannter Typ \"{type}\". Schreibe ein Struct als Tupel seiner Feldtypen, etwa (address,uint256), und ein Enum als uint8.",
+      "errorEvent": "Events haben keinen 4-Byte-Selektor: Ihr topic0 ist der vollständige 32-Byte-Hash. Nutze den Event-Topic-Rechner.",
+      "errorNoSelector": "Nur Funktionen und Custom Errors haben einen Selektor."
     },
     "abi-encoder": {
       "encodeHeading": "ABI-Parameter kodieren",
@@ -2093,7 +2098,10 @@
       "encodedDataInputLabel": "Kodierte Daten (hex)",
       "decode": "Dekodieren",
       "decodingFailed": "Dekodierung fehlgeschlagen",
-      "decodedValuesLabel": "Dekodierte Werte"
+      "decodedValuesLabel": "Dekodierte Werte",
+      "valuesNotArray": "Die Werte müssen ein JSON-Array mit einem Eintrag pro Typ sein, zum Beispiel [\"0x...\", 1].",
+      "invalidJson": "Die Werte sind kein gültiges JSON (Problem bei Zeichen {position}). Strings und Adressen brauchen doppelte Anführungszeichen.",
+      "invalidNumber": "{value} ist keine ganze Zahl, die in einen ABI-Integer-Typ passt."
     },
     "access-control-visualizer": {
       "errorAddressRpc": "Bitte gib die Contract-Adresse und die RPC-URL an",
@@ -2148,7 +2156,9 @@
       "alreadyChecksum": "Bereits im korrekten Prüfsummenformat (EIP-55)",
       "converted": "In Prüfsummenformat konvertiert (EIP-55)",
       "invalidAddress": "Ungültige Ethereum-Adresse",
-      "resultLabel": "Prüfsummen-Adresse (EIP-55)"
+      "resultLabel": "Prüfsummen-Adresse (EIP-55)",
+      "checksumMismatch": "Ungültige Prüfsumme: Die Groß- und Kleinschreibung entspricht nicht EIP-55",
+      "checksumMismatchHint": "Diese Adresse in gemischter Schreibweise hat eine falsche Prüfsumme und enthält möglicherweise einen Tippfehler. Unten steht die EIP-55-Form der eingegebenen Zeichen; prüfe die Adresse an ihrer Quelle, bevor du sie verwendest."
     },
     "ascii-art": {
       "textInputLabel": "Texteingabe",
@@ -2186,7 +2196,9 @@
       "reset": "Zurücksetzen",
       "text": "Text",
       "encodePlaceholder": "Text zum Kodieren eingeben...",
-      "decodePlaceholder": "Base64 zum Dekodieren eingeben..."
+      "decodePlaceholder": "Base64 zum Dekodieren eingeben...",
+      "invalidBase64": "Ungültiges Base64. Erlaubt sind nur A-Z, a-z, 0-9, + und / sowie optionales =-Padding am Ende.",
+      "invalidUtf8": "Das Base64 ergibt Bytes, die kein gültiger UTF-8-Text sind, etwa ein Bild oder andere Binärdaten."
     },
     "binary-text": {
       "encode": "Kodieren",
@@ -2214,7 +2226,7 @@
       "timestampToBlock": "Timestamp → Block",
       "timestampToBlockDesc": "Datum/Uhrzeit in Blocknummer konvertieren",
       "referencePointTitle": "Referenzpunkt (optional - für bessere Genauigkeit)",
-      "referencePointDesc": "Gib eine bekannte Blocknummer und einen Timestamp für genauere Berechnungen an. Ohne diese Angaben können die Schätzungen ungenau sein.",
+      "referencePointDesc": "Gib eine bekannte Blocknummer und ihren Timestamp nahe an deinem Ziel an, um das genaueste Ergebnis zu erhalten. Lass beide Felder leer, um einen aktuellen eingebauten Block der gewählten Chain zu verwenden.",
       "referenceBlock": "Referenzblock",
       "referenceTimestamp": "Referenz-Timestamp",
       "useNow": "Jetzt verwenden",
@@ -2233,12 +2245,14 @@
       "isoPrefix": "ISO:",
       "blocksPerDay": "Blöcke pro Tag",
       "blockTime": "Blockzeit",
-      "estimateNote": "Hinweis: Dies ist eine Schätzung. Für genaue Ergebnisse gib einen Referenzblock und einen Timestamp an.",
+      "estimateNote": "Hinweis: Geschätzt anhand der eingebauten {chain}-Referenz, Block {block} mit Timestamp {timestamp}. Gib für mehr Genauigkeit eine eigene Referenz nahe am Ziel an.",
       "howItWorksTitle": "So funktioniert es:",
       "howItWorksBody": "Blockzeiten variieren je nach Chain. Dieses Tool berechnet Timestamps auf Basis durchschnittlicher Blockzeiten. Für beste Genauigkeit gib einen Referenzpunkt an (eine bekannte Blocknummer und deren Timestamp).",
       "blockTimesTitle": "Blockzeiten:",
       "examplePlaceholder": "z. B. {value}",
-      "blockTimeValue": "~{seconds} s/Block"
+      "blockTimeValue": "~{seconds} s/Block",
+      "errIncompleteReference": "Gib sowohl einen Referenzblock als auch einen Referenz-Timestamp an oder lass beide leer, um die eingebaute Referenz zu verwenden.",
+      "errBeforeFirstBlock": "Dieser Zeitpunkt liegt vor dem ersten Block der Chain."
     },
     "border-radius-generator": {
       "unit": "Einheit",
@@ -2277,7 +2291,8 @@
       "previewBackground": "Vorschauhintergrund",
       "preview": "Vorschau",
       "cssCode": "CSS-Code",
-      "tailwindArbitraryValue": "Tailwind-Arbitrary-Wert"
+      "tailwindArbitraryValue": "Tailwind-Arbitrary-Wert",
+      "invalidColor": "Gib eine HEX-Farbe ein: #rgb, #rgba, #rrggbb oder #rrggbbaa."
     },
     "bytecode-differ": {
       "inputMode": "Eingabemodus",
@@ -2324,9 +2339,9 @@
       "groupLabel": "Gruppe",
       "otherLabel": "Andere (World)",
       "numericLabel": "Numerisch (Oktal)",
-      "numericHelp": "Gib 3 Ziffern (0-7) ein, z. B. 755, 644, 777",
+      "numericHelp": "Gib 3 oder 4 Ziffern (0-7) ein, z. B. 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolisch",
-      "symbolicHelp": "Verwende r (Lesen), w (Schreiben), x (Ausführen), - (keine)",
+      "symbolicHelp": "Verwende r (Lesen), w (Schreiben), x (Ausführen), - (keine); s oder S für Setuid und Setgid, t oder T für Sticky",
       "command": "Befehl",
       "commonPresets": "Gängige Presets",
       "resetDefault": "Auf Standard zurücksetzen",
@@ -2336,7 +2351,13 @@
       "colSymbolic": "Symbolisch",
       "roleOwner": "Eigentümer",
       "roleGroup": "Gruppe",
-      "roleOther": "Andere"
+      "roleOther": "Andere",
+      "specialLabel": "Sonderbits",
+      "setuid": "Setuid",
+      "setgid": "Setgid",
+      "sticky": "Sticky",
+      "numericError": "Ungültiger Modus: Gib 3 oder 4 Oktalziffern (0-7) ein, z. B. 755 oder 4755.",
+      "symbolicError": "Ungültige Rechte: Gib 9 Zeichen wie rwxr-xr-x ein. Jede Position akzeptiert nur ihren eigenen Buchstaben (r, w, x) oder -, die Ausführen-Positionen von Besitzer und Gruppe zusätzlich s oder S und die letzte Position t oder T."
     },
     "cidr-calculator": {
       "errInvalidCidr": "Ungültige CIDR-Notation. Verwende das Format: x.x.x.x/prefix",
@@ -2354,7 +2375,6 @@
       "rangeToCidrTitle": "IP-Bereich in CIDR",
       "convertToCidr": "In CIDR konvertieren",
       "cidrBlocks": "CIDR-Blöcke",
-      "addresses": "Adressen",
       "splitTitle": "CIDR in kleinere Subnetze aufteilen",
       "cidrToSplitLabel": "Aufzuteilende CIDR",
       "newPrefixLabel": "Neues Präfix",
@@ -2365,11 +2385,17 @@
       "quickReference": "Kurzreferenz",
       "note31": "* /31 wird für Punkt-zu-Punkt-Verbindungen verwendet (RFC 3021)",
       "hostCount": "{count, plural, one {# Host} other {# Hosts}}",
-      "hostCountMillions": "{value} Mio. Hosts"
+      "hostCountMillions": "{value} Mio. Hosts",
+      "addressCount": "{count, plural, one {# Adresse} other {# Adressen}}",
+      "showingSubnets": "{from, number} bis {to, number} von {total, number}",
+      "previousPage": "Zurück",
+      "nextPage": "Weiter",
+      "pageLabel": "Seite",
+      "pageOf": "von {pages, number}"
     },
     "color-converter": {
       "errorEmpty": "Bitte gib einen Farbwert ein",
-      "errorInvalid": "Ungültiges Farbformat. Bitte verwende das HEX-, RGB- oder HSL-Format.",
+      "errorInvalid": "Ungültige Farbe. Verwende HEX (#RGB, #RRGGBB, optional mit Alpha), rgb(), rgba(), hsl(), hsla() oder einen CSS-Farbnamen.",
       "inputLabel": "Farbeingabe",
       "convert": "Konvertieren",
       "reset": "Zurücksetzen",
@@ -2386,22 +2412,16 @@
       "generatedPalette": "Generierte Palette",
       "copyAllHexCodes": "Alle Hex-Codes kopieren",
       "copied": "Kopiert!",
-      "copyToClipboard": "In die Zwischenablage kopieren"
+      "copyToClipboard": "In die Zwischenablage kopieren",
+      "countError": "Gib eine ganze Zahl von {min} bis {max} ein."
     },
     "contract-size-calculator": {
       "errorNoBytecode": "Bitte gib den Contract-Bytecode an",
-      "errorNoSolidity": "Bitte gib den Solidity-Code an",
-      "estimationWarning": "⚠️ Dies ist eine grobe Schätzung. Kompiliere deinen Contract, um die genaue Bytecode-Größe zu erhalten.",
       "errorInvalidHex": "Bytecode muss gültiges Hexadezimal sein",
-      "errorCalculationFailed": "Berechnung fehlgeschlagen",
       "statusSafe": "Contract-Größe liegt innerhalb sicherer Grenzen",
       "statusWarning": "Contract nähert sich dem Größenlimit - erwäge eine Optimierung",
-      "statusDanger": "Contract überschreitet das 24-KB-Limit oder liegt sehr nah daran!",
-      "tabBytecode": "Bytecode",
-      "tabSolidity": "Solidity-Code",
+      "statusDanger": "Der Contract überschreitet das 24-KB-Limit und lässt sich nicht deployen!",
       "bytecodeLabel": "Contract-Bytecode (Hex)",
-      "solidityLabel": "Solidity-Quellcode (Schätzung)",
-      "solidityNote": "Hinweis: Dies liefert eine grobe Schätzung. Für die genaue Größe kompiliere und verwende den Bytecode.",
       "calculateButton": "Größe berechnen",
       "reset": "Zurücksetzen",
       "sizeLimitProgress": "Fortschritt zum Größenlimit",
@@ -2430,7 +2450,8 @@
       "hardhatConfigLabel": "Hardhat-Konfiguration zur Optimierung",
       "customErrorsLabel": "Beispiel: Custom Errors verwenden (spart Platz)",
       "sizeSummary": "{bytes} Bytes ({kilobytes} KB)",
-      "byteValue": "{bytes} Bytes"
+      "byteValue": "{bytes} Bytes",
+      "errorOddLength": "Der Bytecode hat eine ungerade Anzahl von Hex-Ziffern. Jedes Byte besteht aus zwei Hex-Ziffern, daher fehlt vermutlich ein Teil des Bytecodes."
     },
     "contract-storage-slot": {
       "calcFailed": "Berechnung fehlgeschlagen",
@@ -2560,7 +2581,9 @@
       "onWeekends": "an Wochenenden",
       "onDayOfWeek": "am {day}",
       "onDayOfWeekNumber": "am Tag {day} der Woche",
-      "dayOfWeekRange": "0-6, So-Sa"
+      "dayOfWeekRange": "0-6, So-Sa",
+      "fromTimeToTime": "von {start} bis {end}",
+      "dayOfMonthOrWeek": "{dayOfMonth} oder {dayOfWeek}"
     },
     "cron-parser": {
       "errorEmpty": "Bitte gib einen Cron-Ausdruck ein",
@@ -2640,7 +2663,9 @@
       "errorFieldCount": "Ein Crontab-Zeitplan hat genau 5 Felder (Minute Stunde Tag-des-Monats Monat Wochentag) oder ist ein Makro wie @daily.",
       "errorInvalid": "Ungültiger Cron-Ausdruck",
       "fullerToolText": "Brauchst du mehr Ausführungszeiten, ein Sekundenfeld oder die vollständige Feldreferenz?",
-      "fullerToolLink": "CRON-Ausdruck-Parser öffnen"
+      "fullerToolLink": "CRON-Ausdruck-Parser öffnen",
+      "dayRuleEither": "Beide Tagesfelder sind gesetzt, daher läuft cron an jedem Tag, der zum Tag des Monats oder zum Wochentag passt.",
+      "dayRuleBoth": "Ein Tagesfeld beginnt mit *, daher läuft cron nur an Tagen, die sowohl zum Tag des Monats als auch zum Wochentag passen."
     },
     "css-formatter": {
       "format": "Formatieren",
@@ -2650,7 +2675,8 @@
       "minifyPlaceholder": "CSS zum Minifizieren eingeben...",
       "reset": "Zurücksetzen",
       "formattedLabel": "Formatiertes CSS",
-      "minifiedLabel": "Minifiziertes CSS"
+      "minifiedLabel": "Minifiziertes CSS",
+      "failedToProcess": "CSS konnte nicht verarbeitet werden"
     },
     "csv-json": {
       "errorInvalidCsv": "Ungültiges CSV",
@@ -2665,7 +2691,8 @@
       "swap": "Tauschen",
       "errorCsvEmpty": "CSV-Eingabe ist leer",
       "errorJsonNotArray": "JSON muss ein Array von Objekten sein",
-      "errorJsonArrayEmpty": "JSON-Array ist leer"
+      "errorJsonArrayEmpty": "JSON-Array ist leer",
+      "errorUnclosedQuote": "Nicht geschlossenes Anführungszeichen: Das Feld in Anführungszeichen ab Zeile {line} endet nie"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "Storage-Kollision an Slot {slot}: {proxyName} (Proxy) kollidiert mit {implName} (Implementierung)",
@@ -2700,7 +2727,8 @@
       "implementationContract": "Implementierungs-Contract",
       "noStorage": "Keine Storage-Variablen",
       "slotDetails": "Typ: {type} | Offset: {offset} | Größe: {size}",
-      "recommendations": "Empfehlungen"
+      "recommendations": "Empfehlungen",
+      "unsupportedDeclarations": "Nicht zugeordnet: {names}. Ihre Größe ist hier unbekannt, daher können die Slots danach falsch sein."
     },
     "diff-viewer": {
       "originalLabel": "Originaltext",
@@ -2725,8 +2753,6 @@
       "parityEven": "0 (gerade)",
       "parityOdd": "1 (ungerade)",
       "parityChainId": "{parity} (Chain ID: {chainId})",
-      "vNotPresent": "Nicht vorhanden (64-Byte-Signatur)",
-      "parityNotPresent": "Nicht vorhanden (erfordert 65-Byte-Signatur)",
       "parseFailed": "Parsing fehlgeschlagen",
       "signatureLabel": "Signatur (Hex-Zeichenkette)",
       "parse": "Parsen",
@@ -2745,9 +2771,19 @@
       "aboutV": "Recovery-ID, die beim Wiederherstellen des Public Key hilft (1 Byte, optional)",
       "commonVValues": "Gängige v-Werte:",
       "vLegacy": "27 oder 28: Legacy-Ethereum-Signaturen",
-      "vCompact": "0 oder 1: Moderne kompakte EIP-2098-Signaturen",
       "vChainId": "35+: EIP-155-Signaturen mit Chain ID",
-      "signaturePlaceholder": "0xabcdef...1b (130 Hex-Zeichen für 65 Bytes oder 128 für 64 Bytes)"
+      "signaturePlaceholder": "0xabcdef...1b (130 Hex-Zeichen für 65 Bytes oder 128 für 64 Bytes)",
+      "parityUnknown": "Unbekannt (ungültiges v)",
+      "invalidVWarning": "v = {v} ist kein gültiger Recovery-Wert. Erwartet werden 27 oder 28, 0 oder 1 oder ein EIP-155-Wert ab 35 (chainId × 2 + 35 + Y-Parität).",
+      "rangeWarning": "r und s müssen beide zwischen 1 und n - 1 liegen (der Gruppenordnung von secp256k1). Dies ist keine gültige Signatur.",
+      "highSWarning": "Hohes s: s ist größer als n/2. EIP-2 lehnt diese Form in Transaktionen ab, ebenso Bibliotheken wie ECDSA von OpenZeppelin. Der Low-s-Zwilling (n - s mit umgekehrter Y-Parität) ergibt denselben Signer.",
+      "lowSLabel": "Normalisierte Low-s-Signatur",
+      "descLowS": "Dieselbe Signatur mit s ersetzt durch n - s und umgekehrter Y-Parität, im Format der Eingabe",
+      "compactNote": "Als 64-Byte-Kompaktsignatur nach EIP-2098 dekodiert. Die zweiten 32 Bytes sind yParityAndS = {yParityAndS}: Das oberste Bit ist die Y-Parität, die übrigen Bits sind s.",
+      "descSCompact": "yParityAndS mit gelöschtem obersten Bit",
+      "descVCompact": "In einer Kompaktsignatur nicht gespeichert: 27 + die Y-Parität aus dem obersten Bit von yParityAndS",
+      "vRawParity": "0 oder 1: Rohe Y-Parität (Recovery-ID), wie in typisierten Transaktionen",
+      "aboutCompact": "Eine 64-Byte-Signatur ist die Kompaktform nach EIP-2098: r gefolgt von yParityAndS, wobei das oberste Bit des zweiten Worts die Y-Parität ist."
     },
     "eip712-hasher": {
       "allFieldsRequired": "Alle Felder sind erforderlich",
@@ -2785,7 +2821,9 @@
       "liveDataLabel": "Live-Daten:",
       "liveDataDesc": "Dieses Tool fragt ENS-Registry- und Resolver-Contracts direkt auf dem Ethereum-Mainnet ab. Verwendet einen automatischen Fallback über 3 öffentliche RPCs für Zuverlässigkeit.",
       "tipLabel": "Tipp:",
-      "tipDesc": "Für garantierte Verfügbarkeit und keine Rate-Limits füge deine eigene RPC-URL in den erweiterten Einstellungen hinzu (Infura, Alchemy, Ankr mit deinem API-Schlüssel)."
+      "tipDesc": "Für garantierte Verfügbarkeit und keine Rate-Limits füge deine eigene RPC-URL in den erweiterten Einstellungen hinzu (Infura, Alchemy, Ankr mit deinem API-Schlüssel).",
+      "errInvalidName": "Ungültiger ENS-Name, die ENSIP-15-Normalisierung schlägt fehl: {reason}",
+      "errTooLong": "ENS-Name ist zu lang (höchstens 253 Zeichen)"
     },
     "epoch-converter": {
       "invalid": "Ungültig",
@@ -2853,16 +2891,28 @@
       "escape": "Escapen",
       "unescape": "Unescapen",
       "reset": "Zurücksetzen",
-      "output": "Ausgabe"
+      "output": "Ausgabe",
+      "modeJson": "JSON-String",
+      "modeJs": "JavaScript-String",
+      "modeJsonHint": "Für einen JSON-Stringwert: maskiert Backslashes, doppelte Anführungszeichen und Steuerzeichen. Einfache Anführungszeichen und alle anderen Zeichen bleiben unverändert.",
+      "modeJsHint": "Für ein JavaScript-Stringliteral in einfachen oder doppelten Anführungszeichen: maskiert Backslashes, beide Anführungszeichen und Steuerzeichen.",
+      "invalidEscape": "Ungültige Escape-Sequenz {sequence} an Position {position}."
     },
     "eth-unit-converter": {
-      "reset": "Zurücksetzen"
+      "reset": "Zurücksetzen",
+      "invalidNumber": "Gib eine nicht negative Dezimalzahl nur mit Ziffern und höchstens einem Punkt ein.",
+      "invalidWei": "Wei muss eine nicht negative ganze Zahl nur aus Ziffern sein.",
+      "tooManyDecimals": "Zu viele Nachkommastellen: {unit} hat höchstens {max}. Kleinere Beträge lassen sich nicht in Wei ausdrücken."
     },
     "event-topic": {
       "eventSignatureLabel": "Event-Signatur",
       "calculate": "Berechnen",
       "reset": "Zurücksetzen",
-      "outputLabel": "Event-Topic (Topic0 - 32 Bytes)"
+      "outputLabel": "Event-Topic (Topic0 - 32 Bytes)",
+      "canonicalLabel": "Kanonische Signatur",
+      "errorInvalid": "Keine gültige Event-Signatur. Verwende eine Form wie Transfer(address,address,uint256) oder event Transfer(address indexed from, address indexed to, uint256 value).",
+      "errorUnknownType": "Unbekannter Typ \"{type}\". Schreibe ein Struct als Tupel seiner Feldtypen, etwa (address,uint256), und ein Enum als uint8.",
+      "errorNotEvent": "Nur Events haben ein Topic. Für eine Funktion oder einen Custom Error nutze das Function-Selector-Tool."
     },
     "favicon-generator": {
       "textOrEmoji": "Text oder Emoji",
@@ -2926,7 +2976,7 @@
       "exampleUsage": "Anwendungsbeispiel",
       "resetAll": "Alle zurücksetzen",
       "infoBoxTitle": "Foundry-Cheatcodes:",
-      "infoBoxText": "Spezielle Testfunktionen, die den EVM-Zustand manipulieren. Verwende sie in deinen Foundry-Tests, um die Zeit zu steuern, Accounts zu impersonieren, Calls zu mocken und mehr. Alle Cheatcodes haben das Präfix",
+      "infoBoxText": "Spezielle Testfunktionen, die den EVM-Zustand manipulieren. Verwende sie in deinen Foundry-Tests, um die Zeit zu steuern, Accounts zu impersonieren, Calls zu mocken und mehr. Die forge-std-Helfer skip, rewind und hoax werden von Test geerbt und ohne Präfix aufgerufen; Cheatcodes haben das Präfix",
       "cheatcodeDescriptions": {
         "prank": "Setzt msg.sender nur für den nächsten Call",
         "startPrank": "Setzt msg.sender für alle folgenden Calls bis stopPrank",
@@ -2966,7 +3016,11 @@
         "ethValue": "ETH-Wert",
         "expectedCallTarget": "Erwartetes Call-Ziel",
         "expectedCallData": "Erwartete Calldata"
-      }
+      },
+      "errMissingParams": "Fülle jeden Parameter aus: {params}",
+      "errInvalidAddress": "{param} muss eine 20-Byte-Adresse (0x gefolgt von 40 Hex-Ziffern) oder ein Solidity-Ausdruck wie alice oder address(token) sein.",
+      "errBadChecksum": "{param} enthält Groß- und Kleinbuchstaben, die nicht zur EIP-55-Prüfsumme passen. Prüfe die Adresse auf Tippfehler oder gib sie in Kleinbuchstaben ein.",
+      "errInvalidHex": "{param} muss nach 0x eine gerade Anzahl von Hex-Ziffern haben."
     },
     "gas-estimator": {
       "presetLow": "Niedrig",
@@ -3019,7 +3073,8 @@
       "gradientPreview": "Gradienten-Vorschau",
       "cssCode": "CSS-Code",
       "cssPropertyValue": "CSS-Eigenschaftswert",
-      "backgroundImage": "Background Image"
+      "backgroundImage": "Background Image",
+      "invalidColor": "Gib eine HEX-Farbe ein: #rgb, #rgba, #rrggbb oder #rrggbbaa."
     },
     "graphql-formatter": {
       "inputLabel": "GraphQL-Query / -Schema",
@@ -3046,7 +3101,10 @@
       "decodeButton": "In Text dekodieren",
       "reset": "Zurücksetzen",
       "hexOutputLabel": "Hex-Ausgabe",
-      "textOutputLabel": "Text-Ausgabe"
+      "textOutputLabel": "Text-Ausgabe",
+      "invalidHex": "Ungültiges Hex. Verwende nur die Ziffern 0-9 und a-f, optional mit Leerzeichen und führendem 0x.",
+      "oddLength": "Hex braucht eine gerade Anzahl Ziffern: Jedes Byte wird mit zwei Ziffern geschrieben.",
+      "invalidUtf8": "Das Hex ergibt Bytes, die kein gültiger UTF-8-Text sind."
     },
     "html-encoder": {
       "plainTextLabel": "Klartext",
@@ -3145,7 +3203,8 @@
       "category2xx": "2xx Erfolgreich",
       "category3xx": "3xx Umleitung",
       "category4xx": "4xx Client-Fehler",
-      "category5xx": "5xx Server-Fehler"
+      "category5xx": "5xx Server-Fehler",
+      "formerly": "früher {name}"
     },
     "image-base64": {
       "errorInvalidImage": "Bitte wähle eine gültige Bilddatei",
@@ -3158,7 +3217,7 @@
       "originalSize": "Originalgröße",
       "encodedSize": "Kodierte Größe",
       "base64DataUrl": "Base64-Data-URL",
-      "sizeWarning": "Hinweis: Die Base64-Kodierung erhöht die Dateigröße um etwa 33 %. Erwäge für große Bilder direkte Dateireferenzen.",
+      "sizeWarning": "Hinweis: Die Data-URL ist {percent} % größer als die Originaldatei. Base64 vergrößert jede Datei um etwa 33 %, verweise bei großen Bildern daher besser direkt auf die Datei.",
       "reset": "Zurücksetzen",
       "bytesUnit": "Bytes"
     },
@@ -3175,7 +3234,9 @@
       "dominantColors": "Dominante Farben",
       "copied": "Kopiert!",
       "copyToClipboard": "In die Zwischenablage kopieren",
-      "reset": "Zurücksetzen"
+      "reset": "Zurücksetzen",
+      "errorCanvas": "Dein Browser konnte die Bildpixel nicht lesen. Versuche es erneut oder nutze einen anderen Browser.",
+      "errorNoVisiblePixels": "Das Bild hat keine sichtbaren Pixel: Es ist ganz oder fast ganz transparent."
     },
     "ip-calculator": {
       "errEnterIp": "Bitte gib eine IP-Adresse ein",
@@ -3207,7 +3268,13 @@
       "ipTypeMulticast": "Multicast",
       "ipTypeReserved": "Reserviert",
       "ipTypePublic": "Öffentlich",
-      "ipPlaceholder": "192.168.1.100 oder 192.168.1.100/24"
+      "ipPlaceholder": "192.168.1.100 oder 192.168.1.100/24",
+      "ipTypeThisNetwork": "Dieses Netzwerk",
+      "ipTypeSharedAddressSpace": "Gemeinsam genutzter Adressraum (CGNAT)",
+      "ipTypeIetfProtocol": "IETF-Protokollzuweisungen",
+      "ipTypeDocumentation": "Dokumentation ({range})",
+      "ipTypeBenchmarking": "Benchmarking",
+      "ipTypeBroadcast": "Begrenzter Broadcast"
     },
     "js-formatter": {
       "format": "Formatieren",
@@ -3244,7 +3311,8 @@
       "reset": "Zurücksetzen",
       "matchesFound": "{count, plural, one {# Treffer} other {# Treffer}} gefunden",
       "extractedValues": "Extrahierte Werte",
-      "pathPlaceholder": "$.store.books[0].title oder store.books[*].price"
+      "pathPlaceholder": "$.store.books[0].title oder store.books[*].price",
+      "pathError": "Ungültiger Pfadausdruck: {detail}"
     },
     "json-to-table": {
       "errorNotArray": "Die Eingabe muss ein JSON-Array sein",
@@ -3264,13 +3332,13 @@
       "aboutTabular": "Tabellarische Arrays: Deklariere Keys einmal, streame Daten als Zeilen",
       "aboutIndentation": "Einrückungsbasiert: Wie YAML, verwendet Leerzeichen statt geschweifter Klammern",
       "aboutMinimal": "Minimale Syntax: Entfernt überflüssige Interpunktion",
-      "errorToonFormat": "Ungültiges TOON-Format",
       "errorParseToon": "TOON konnte nicht geparst werden: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "Ungültiges JSON",
       "errorInvalidYaml": "Ungültiges YAML",
-      "swap": "Tauschen"
+      "swap": "Tauschen",
+      "errorAt": "Zeile {line}, Spalte {column}: {reason}"
     },
     "jwt-decoder": {
       "invalidBase64": "Ungültige base64-Kodierung",
@@ -3302,7 +3370,9 @@
       "textPlaceholder": "Text zum Hashen eingeben...",
       "hash": "Hashen",
       "reset": "Zurücksetzen",
-      "outputLabel": "Keccak-256 Hash"
+      "outputLabel": "Keccak-256 Hash",
+      "errorInvalidHex": "Ungültiges Hex. Verwende nur die Ziffern 0-9 und a-f, optional mit 0x-Präfix und ohne Leerzeichen. Um die Eingabe als String zu hashen, wechsle zu Text.",
+      "errorOddLength": "Ungültiges Hex: Die Eingabe hat eine ungerade Anzahl Ziffern und ergibt daher keine ganzen Bytes. Ergänze eine führende 0, falls du das gemeint hast."
     },
     "license-generator": {
       "selectLicense": "Lizenz auswählen",
@@ -3338,7 +3408,8 @@
       "descBsd2": "Eine permissive Lizenz in zwei Varianten, BSD 2-Clause und BSD 3-Clause. Beide stellen nur minimale Anforderungen an die Weiterverbreitung der Software.",
       "descIsc": "Eine permissive Lizenz, die es erlaubt, mit deinem Code alles zu tun, sofern die Urheberschaft genannt wird, und ohne Gewährleistung. Die ISC-Lizenz ist funktional gleichwertig mit der BSD-2-Clause- und der MIT-Lizenz.",
       "descUnlicense": "Eine Lizenz ganz ohne Bedingungen, die Werke der Public Domain widmet. Nicht lizenzierte Werke, Änderungen und größere Werke dürfen unter anderen Bedingungen und ohne Quellcode verbreitet werden.",
-      "descMpl2": "Die Rechte dieser schwachen Copyleft-Lizenz sind daran geknüpft, den Quellcode lizenzierter Dateien und Änderungen an diesen Dateien unter derselben Lizenz verfügbar zu machen."
+      "descMpl2": "Die Rechte dieser schwachen Copyleft-Lizenz sind daran geknüpft, den Quellcode lizenzierter Dateien und Änderungen an diesen Dateien unter derselben Lizenz verfügbar zu machen.",
+      "noticeLabel": "Hinweis für den Anfang jeder Quelldatei"
     },
     "line-sorter": {
       "inputLabel": "Eingabetext (ein Element pro Zeile)",
@@ -3373,12 +3444,14 @@
       "words": "Wörter",
       "startWithLorem": "Mit \"Lorem ipsum dolor sit amet\" beginnen",
       "generate": "Lorem Ipsum generieren",
-      "generatedText": "Generierter Text"
+      "generatedText": "Generierter Text",
+      "countRange": "Gib eine ganze Zahl von {min} bis {max} ein."
     },
     "markdown-html": {
       "invalidMarkdown": "Ungültiges Markdown",
       "invalidHtml": "Ungültiges HTML",
-      "swap": "Tauschen"
+      "swap": "Tauschen",
+      "sanitizedNote": "Aus Markdown erzeugtes HTML wird bereinigt: Skripte, Event-Handler-Attribute und javascript:-Links werden entfernt."
     },
     "markdown-preview": {
       "inputLabel": "Markdown-Eingabe",
@@ -3446,7 +3519,7 @@
       "errPrivateKeyRequired": "Private Key ist erforderlich",
       "errInvalidPrivateKeyLength": "Ungültige Private-Key-Länge (sollte 64 Hex-Zeichen sein)",
       "errMnemonicRequired": "Mnemonic-Phrase ist erforderlich",
-      "errMnemonicWordCount": "Mnemonic muss 12 oder 24 Wörter sein",
+      "errMnemonicWordCount": "Die Mnemonic muss 12, 15, 18, 21 oder 24 Wörter haben (erhalten: {count})",
       "errDeriveFailed": "Adressen konnten nicht abgeleitet werden",
       "securityWarningTitle": "Sicherheitswarnung",
       "securityWarning1": "Dieses Tool läuft vollständig in deinem Browser. Deine Schlüssel verlassen niemals dein Gerät.",
@@ -3455,7 +3528,7 @@
       "inputTypeLabel": "Eingabetyp",
       "mnemonicButton": "Mnemonic-Phrase",
       "privateKeyButton": "Private Key",
-      "mnemonicFieldLabel": "Mnemonic-Phrase (12 oder 24 Wörter)",
+      "mnemonicFieldLabel": "Mnemonic-Phrase (12, 15, 18, 21 oder 24 Wörter)",
       "mnemonicFieldHelp": "Deine Wiederherstellungsphrase (Seed-Phrase)",
       "derivationPathLabel": "Ableitungspfad",
       "derivationPathHelp": "BIP44-Ableitungspfad (Standard: m/44'/60'/0'/0/0)",
@@ -3478,7 +3551,9 @@
       "bip44FirstAccount": "erstes Konto",
       "bip44ExternalChain": "externe Chain",
       "bip44AddressNumber": "Adressnummer",
-      "mnemonicPlaceholder": "Wort1 Wort2 Wort3 ... Wort12"
+      "mnemonicPlaceholder": "Wort1 Wort2 Wort3 ... Wort12",
+      "errMnemonicUnknownWords": "Nicht in der englischen BIP-39-Wortliste: {words}",
+      "errMnemonicChecksum": "Ungültige BIP-39-Prüfsumme: Alle Wörter stehen in der Wortliste, aber die Phrase stimmt nicht. Suche nach einem vertippten, vertauschten oder fehlenden Wort."
     },
     "nanoid-generator": {
       "length": "Länge (1-128)",
@@ -3486,7 +3561,11 @@
       "generateNanoid": "Nanoid generieren",
       "generateNanoids": "Nanoids generieren",
       "generatedNanoid": "Generierte Nanoid",
-      "generatedNanoids": "Generierte Nanoids ({count})"
+      "generatedNanoids": "Generierte Nanoids ({count})",
+      "lengthError": "Die Länge muss eine ganze Zahl von {min} bis {max} sein.",
+      "countError": "Die Anzahl der IDs muss eine ganze Zahl von {min} bis {max} sein.",
+      "collisionEstimate": "Nach etwa {ids} IDs liegt die Wahrscheinlichkeit einer Kollision bei 1 %. Bei 1 Million IDs pro Sekunde dauert das {time}.",
+      "lessThanOneSecond": "weniger als eine Sekunde"
     },
     "nft-metadata-validator": {
       "errorEmptyMetadata": "Metadaten sind leer oder ungültiges JSON",
@@ -3499,7 +3578,7 @@
       "errorImageString": "'image' muss ein String sein (URI)",
       "errorImageProtocol": "'image' sollte ipfs://, https://, ar:// oder data: URI verwenden",
       "warnImageHttp": "http:// für Bild verwendet (https:// wird aus Sicherheitsgründen empfohlen)",
-      "errorImageMissing": "Erforderliches Feld fehlt: 'image'",
+      "errorImageMissing": "Erforderliches Feld fehlt: 'image' (oder 'image_data')",
       "warnAttrTraitType": "Attribut {idx} fehlt 'trait_type'",
       "warnAttrValue": "Attribut {idx} fehlt 'value'",
       "warnAttrDisplayType": "Attribut {idx} hat ungültigen 'display_type': {displayType}",
@@ -3512,7 +3591,7 @@
       "errorBackgroundColorString": "'background_color' muss ein String sein",
       "warnBackgroundColorHex": "'background_color' sollte eine 6-stellige Hex-Farbe sein (ohne #)",
       "warnPropertiesField": "'properties'-Feld gefunden (manche Plattformen bevorzugen 'attributes')",
-      "warnUnknownField": "Unbekanntes Feld: '{key}' (wird möglicherweise nicht auf allen Plattformen angezeigt)",
+      "warnUnknownField": "Unbekanntes Feld: ''{key}'' (wird möglicherweise nicht auf allen Plattformen angezeigt)",
       "errorInvalidJson": "Ungültiges JSON-Format",
       "errorEnterUri": "Bitte gib eine URI ein",
       "errorFetchFailed": "Metadaten konnten nicht abgerufen werden",
@@ -3533,18 +3612,20 @@
       "unnamedNft": "Unbenanntes NFT",
       "noDescription": "Keine Beschreibung",
       "propertiesLabel": "EIGENSCHAFTEN",
-      "unnamedTrait": "Unbenannt"
+      "unnamedTrait": "Unbenannt",
+      "errorImageDataString": "'image_data' muss ein String sein (rohes SVG)"
     },
     "number-base": {
       "decimalLabel": "Dezimal (Basis 10)",
       "decimalDigits": "Ziffern: 0-9",
       "binaryLabel": "Binär (Basis 2)",
-      "binaryDigits": "Ziffern: 0-1",
+      "binaryDigits": "Ziffern: 0-1, optionales Präfix 0b",
       "octalLabel": "Oktal (Basis 8)",
-      "octalDigits": "Ziffern: 0-7",
+      "octalDigits": "Ziffern: 0-7, optionales Präfix 0o",
       "hexLabel": "Hexadezimal (Basis 16)",
-      "hexDigits": "Ziffern: 0-9, A-F",
-      "reset": "Zurücksetzen"
+      "hexDigits": "Ziffern: 0-9, A-F, optionales Präfix 0x",
+      "reset": "Zurücksetzen",
+      "invalidDigit": "„{char}“ ist keine gültige Ziffer zur Basis {base}"
     },
     "password-generator": {
       "passwordLength": "Passwortlänge (4-128)",
@@ -3584,7 +3665,11 @@
       "convert": "In JSON Schema umwandeln",
       "reset": "Zurücksetzen",
       "jsonSchemaOutput": "JSON-Schema-Ausgabe",
-      "typeMappingTitle": "Protobuf-zu-JSON-Typzuordnung"
+      "typeMappingTitle": "Protobuf-zu-JSON-Typzuordnung",
+      "syntaxError": "Syntaxfehler in Zeile {line} bei \"{token}\"",
+      "unexpectedEnd": "Das Schema endet, bevor ein Block oder eine Anweisung geschlossen ist",
+      "noDefinitions": "Keine message- oder enum-Definitionen gefunden",
+      "unresolvedTypes": "In der Eingabe nicht definiert und daher im Schema nicht eingeschränkt: {types}"
     },
     "proxy-implementation-checker": {
       "errorMissingInput": "Bitte gib sowohl Proxy-Adresse als auch RPC URL an",
@@ -3621,14 +3706,20 @@
       "decodeTab": "Dekodieren (Punycode zu Unicode)",
       "unicodeDomainLabel": "Unicode-Domain",
       "punycodeDomainLabel": "Punycode-Domain",
-      "unicodePlaceholder": "Unicode-Domain eingeben (z. B. munchen.de oder example.com)",
+      "unicodePlaceholder": "Unicode-Domain oder URL eingeben (z. B. münchen.de oder https://bücher.example/path)",
       "punycodePlaceholder": "Punycode-Domain eingeben (z. B. xn--mnchen-3ya.de)",
       "encodeButton": "In Punycode kodieren",
       "decodeButton": "In Unicode dekodieren",
       "reset": "Zurücksetzen",
       "errorNonAsciiBasic": "Ungültiger Punycode: Nicht-ASCII-Zeichen im Basisteil",
       "errorUnexpectedEnd": "Ungültiger Punycode: Unerwartetes Ende der Eingabe",
-      "errorInvalidDigit": "Ungültiger Punycode: Ungültige Ziffer"
+      "errorInvalidDigit": "Ungültiger Punycode: Ungültige Ziffer",
+      "labelError": "Label {label}: {reason}",
+      "errorOverflow": "Ungültiges Punycode: Der kodierte Wert liegt außerhalb des Unicode-Bereichs",
+      "errorAsciiOnly": "Ungültiges Punycode: Das Label ergibt reines ASCII und darf daher kein xn---Präfix tragen",
+      "errorNotCanonical": "Ungültiges Punycode: Dies ist nicht die Standardkodierung des dekodierten Texts",
+      "errorDisallowedChar": "U+{codePoint} ist in einem Domainnamen nicht erlaubt (Steuer-, Leer-, Private-Use- oder nicht zugewiesenes Zeichen)",
+      "errorNoHost": "Kein Hostname gefunden. Gib eine Domain wie münchen.de oder eine URL wie https://münchen.de/path ein."
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Bitte gib Text oder URL ein",
@@ -3638,7 +3729,9 @@
       "qrCodeSize": "QR-Code-Größe (128-1024)",
       "generateQrCode": "QR-Code generieren",
       "qrCodeAlt": "QR-Code",
-      "downloadQrCode": "QR-Code herunterladen"
+      "downloadQrCode": "QR-Code herunterladen",
+      "sizeError": "Die Größe muss eine ganze Pixelzahl von {min} bis {max} sein.",
+      "sizeTooSmall": "Für diesen Text muss die Größe mindestens {min} Pixel betragen, damit jedes Modul ein ganzes Pixel erhält. Erhöhe die Größe oder kürze den Text."
     },
     "random-string-generator": {
       "characterType": "Zeichentyp",
@@ -3656,7 +3749,10 @@
       "generateString": "String generieren",
       "generateStrings": "Strings generieren",
       "generatedString": "Generierter String",
-      "generatedStrings": "Generierte Strings ({count})"
+      "generatedStrings": "Generierte Strings ({count})",
+      "lengthError": "Die Länge muss eine ganze Zahl von {min} bis {max} sein.",
+      "countError": "Die Anzahl der Zeichenfolgen muss eine ganze Zahl von {min} bis {max} sein.",
+      "noCharacterSetError": "Wähle mindestens einen Zeichensatz aus, um eine Zeichenfolge zu erzeugen."
     },
     "readme-generator": {
       "templateStyle": "Vorlagenstil",
@@ -3690,7 +3786,7 @@
       "generatedLabel": "Generiertes Regex-Pattern",
       "explanationLabel": "Pattern-Erklärung",
       "testStringLabel": "Test-String",
-      "testPlaceholder": "Text zum Testen des Patterns eingeben...",
+      "testPlaceholder": "Werte zum Testen eingeben, einen pro Zeile...",
       "test": "Pattern testen",
       "matches": "Treffer ({count})",
       "noMatches": "Keine Treffer gefunden",
@@ -3751,7 +3847,11 @@
       "explainPositiveLookahead": "(?=...) - Positiver Lookahead",
       "explainNegativeLookahead": "(?!...) - Negativer Lookahead",
       "explainAlternation": "| - Alternative (ODER)",
-      "explainLiteral": "Dieses Muster passt auf wörtliche Zeichen"
+      "explainLazy": "? - Genügsam (lazy): so wenige Wiederholungen wie möglich",
+      "explainPositiveLookbehind": "(?<=...) - Positiver Lookbehind",
+      "explainNegativeLookbehind": "(?<!...) - Negativer Lookbehind",
+      "explainBackreference": "{token} - Rückverweis: derselbe Text, den Gruppe {group} erfasst hat",
+      "explainLiteralChars": "{token} - Entspricht wörtlich \"{text}\""
     },
     "regex-tester": {
       "invalidRegex": "Ungültiger regulärer Ausdruck",
@@ -3766,7 +3866,9 @@
       "match": "Treffer",
       "position": "Position:",
       "groups": "Gruppen:",
-      "noMatches": "Keine Treffer gefunden"
+      "noMatches": "Keine Treffer gefunden",
+      "groupNotMatched": "(nicht getroffen)",
+      "showingFirst": "Die ersten {count, number} Treffer werden angezeigt."
     },
     "remove-duplicates": {
       "caseSensitive": "Groß-/Kleinschreibung beachten",
@@ -3861,16 +3963,13 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Alle Transaktionen müssen eine 'to'-Adresse haben",
       "errorInvalidAddress": "Ungültige Adresse: {address}",
-      "errorDataPrefix": "Daten müssen mit 0x beginnen: {data}",
+      "errorDataPrefix": "Data muss 0x gefolgt von einer geraden Anzahl Hex-Ziffern sein: {data}",
       "errorInvalidValue": "Ungültiger Wert: {value}",
       "errorGenerateFailed": "Batch konnte nicht generiert werden",
       "transactionHeading": "Transaktion #{number}",
       "remove": "Entfernen",
       "toAddressLabel": "An Adresse",
       "valueLabel": "Wert (in Wei)",
-      "operationLabel": "Operation",
-      "callOption": "Call (0)",
-      "delegateCallOption": "DelegateCall (1)",
       "dataLabel": "Daten (Hex)",
       "addTransaction": "+ Transaktion hinzufügen",
       "generateBatch": "Batch generieren",
@@ -3878,25 +3977,37 @@
       "outputLabel": "Batch-JSON-Ausgabe",
       "copied": "Kopiert!",
       "copyToClipboard": "In die Zwischenablage kopieren",
-      "noteLabel": "Hinweis:",
-      "chainIdNoteBefore": "Aktualisiere das",
-      "chainIdNoteAfter": "Feld, damit es zu deinem Zielnetzwerk passt, bevor du es in die Safe UI importierst.",
       "howToUseLabel": "So verwendest du es mit der Safe UI",
-      "step1": "Kopiere die JSON-Ausgabe oben",
-      "step2": "Gehe zum Safe Transaction Builder in deiner Safe UI",
-      "step3": "Klicke auf \"Import transactions\" oder \"Load from JSON\"",
-      "step4": "Füge das JSON ein und überprüfe die Transaktionen",
-      "step5": "Signiere den Batch und führe ihn aus"
+      "step1": "Die JSON-Datei herunterladen",
+      "step2": "Die Transaction-Builder-App in deinem Safe öffnen, im Netzwerk der Chain-ID",
+      "step3": "Die Datei per Drag-and-drop auf den Transaction Builder ziehen oder den Ablagebereich anklicken, um sie auszuwählen",
+      "step4": "Die geladenen Transaktionen prüfen",
+      "step5": "Den Batch erstellen, dann signieren und ausführen",
+      "networkLabel": "Netzwerk",
+      "customNetworkOption": "Andere (Chain-ID eingeben)",
+      "chainIdLabel": "Chain-ID",
+      "networkHelp": "Wird als chainId geschrieben. Der Transaction Builder warnt, wenn sie vom Netzwerk deines Safes abweicht.",
+      "errorInvalidChainId": "Ungültige Chain-ID: {chainId}. Gib eine positive ganze Zahl ein, z. B. 11155111",
+      "valueHelp": "Betrag des nativen Tokens in Wei als ganze Zahl (1 ETH = 1000000000000000000)",
+      "downloadJson": "JSON-Datei herunterladen"
     },
     "signature-verifier": {
       "messageLabel": "Ursprüngliche Nachricht",
-      "signatureLabel": "Signatur (65 Bytes Hex)",
+      "signatureLabel": "Signatur (65 oder 64 Bytes Hex)",
       "expectedAddressLabel": "Erwartete Signer-Adresse (optional)",
       "verify": "Signatur verifizieren",
       "reset": "Zurücksetzen",
       "recoveredLabel": "Wiederhergestellte Signer-Adresse",
       "matchSuccess": "Signatur stimmt mit der erwarteten Adresse überein",
-      "matchFail": "Signatur stimmt nicht mit der erwarteten Adresse überein"
+      "matchFail": "Signatur stimmt nicht mit der erwarteten Adresse überein",
+      "messageRequired": "Gib die signierte Nachricht ein.",
+      "signatureRequired": "Gib die Signatur ein.",
+      "signatureNotHex": "Die Signatur ist kein Hex-String.",
+      "signatureLength": "Die Signatur muss 65 Bytes (130 Hex-Zeichen) lang sein oder eine 64-Byte-Kompaktsignatur nach EIP-2098 (128 Hex-Zeichen), sie hat aber {count} Hex-Zeichen.",
+      "signatureInvalidV": "Nicht unterstützter v-Wert {v}: Eine Nachrichtensignatur verwendet 27 oder 28 (oder 0 oder 1).",
+      "expectedAddressInvalid": "Die erwartete Signer-Adresse ist keine gültige Adresse. Verwende 0x plus 40 Hex-Zeichen; bei gemischter Groß- und Kleinschreibung muss die EIP-55-Prüfsumme stimmen.",
+      "recoverFailed": "Signer konnte nicht wiederhergestellt werden: {message}",
+      "compactNote": "Als 64-Byte-Kompaktsignatur nach EIP-2098 gelesen: Die Y-Parität stammt aus dem obersten Bit der zweiten 32 Bytes."
     },
     "slug-generator": {
       "inputLabel": "Texteingabe",
@@ -3915,7 +4026,9 @@
       "placeholder": "SQL-Abfrage zum Formatieren eingeben...",
       "formatSql": "SQL formatieren",
       "reset": "Zurücksetzen",
-      "formattedLabel": "Formatiertes SQL"
+      "formattedLabel": "Formatiertes SQL",
+      "dialectLabel": "SQL-Dialekt",
+      "standardSql": "Standard-SQL"
     },
     "string-truncator": {
       "inputLabel": "Texteingabe",
@@ -3935,7 +4048,7 @@
     },
     "svg-viewer": {
       "emptyError": "Bitte gib SVG-Code ein",
-      "mustContainSvg": "Ungültiges SVG: Muss ein <svg>-Tag enthalten",
+      "mustContainSvg": "Ungültiges SVG: Muss ein '<svg>'-Tag enthalten",
       "svgCodeLabel": "SVG-Code",
       "placeholder": "Füge dein SVG-Markup hier ein...",
       "previewWidthLabel": "Vorschaubreite (px)",
@@ -3945,7 +4058,8 @@
       "svgPreviewLabel": "SVG-Vorschau",
       "codeLengthLabel": "Code-Länge",
       "charactersUnit": "Zeichen",
-      "fileSizeLabel": "Dateigröße"
+      "fileSizeLabel": "Dateigröße",
+      "svgTagCase": "Ungültiges SVG: Bei Tag-Namen wird Groß- und Kleinschreibung unterschieden, schreibe '<svg>' also klein"
     },
     "text-analyzer": {
       "inputLabel": "Text zum Analysieren eingeben",
@@ -3959,7 +4073,7 @@
       "totalWords": "Wörter gesamt",
       "uniqueWords": "Eindeutige Wörter",
       "avgWordLength": "Durchschnittliche Wortlänge",
-      "lexicalDensity": "Lexikalische Dichte",
+      "lexicalDensity": "Type-Token-Verhältnis",
       "longestWord": "Längstes Wort",
       "shortestWord": "Kürzestes Wort",
       "charUnitSingular": "Zeichen",
@@ -3972,8 +4086,8 @@
       "readingTimeBasis": "Basierend auf 200 Wörtern/Min.",
       "charFreqDist": "Zeichenhäufigkeitsverteilung",
       "aboutMetrics": "Über diese Metriken",
-      "lexicalDensityTermLabel": "Lexikalische Dichte:",
-      "lexicalDensityTermDesc": "Verhältnis von eindeutigen Wörtern zu Gesamtwörtern. Höhere Werte deuten auf einen abwechslungsreicheren Wortschatz hin.",
+      "lexicalDensityTermLabel": "Type-Token-Verhältnis:",
+      "lexicalDensityTermDesc": "Eindeutige Wörter geteilt durch die Gesamtzahl der Wörter. Höhere Werte bedeuten einen abwechslungsreicheren Wortschatz. Der Wert sinkt mit zunehmender Textlänge, vergleichen Sie daher Texte ähnlicher Länge.",
       "charFreqTermLabel": "Zeichenhäufigkeit:",
       "charFreqTermDesc": "Zeigt die häufigsten Buchstaben/Zahlen in deinem Text."
     },
@@ -3997,38 +4111,76 @@
       "errInvalidTargetAddress": "Ungültige Zieladresse",
       "errDelayPositive": "Verzögerung muss größer als 0 sein",
       "targetAddressLabel": "Ziel-Contract-Adresse",
-      "targetAddressHelp": "Adresse des aufzurufenden Contracts",
+      "targetAddressHelp": "Adresse des Contracts, den der Timelock aufruft",
       "functionSignatureLabel": "Funktionssignatur",
-      "functionSignatureHelp": "Funktionssignatur ohne das Schlüsselwort 'function'",
+      "functionSignatureHelp": "Funktionsname und Parametertypen, z. B. transfer(address,uint256). Parameternamen und das Schlüsselwort 'function' sind erlaubt; verwendet wird die kanonische Form.",
       "parametersLabel": "Parameter (durch Kommas getrennt)",
-      "parametersHelp": "Funktionsparameter durch Kommas getrennt",
+      "parametersHelp": "Werte in der Reihenfolge der Signatur, durch Kommas getrennt. Arrays in [ ] und Tupel in ( ) einschließen, Strings mit Kommas in doppelte Anführungszeichen setzen.",
       "valueLabel": "Wert (ETH)",
-      "valueHelp": "Menge an ETH, die mit der Transaktion gesendet wird (normalerweise 0)",
+      "valueHelp": "Mit dem Aufruf gesendete ETH (meist 0) als einfache Dezimalzahl wie 0.5. Der Wert wird in Wei umgerechnet.",
       "delayDaysLabel": "Verzögerung (Tage)",
       "delayHoursLabel": "Verzögerung (Stunden)",
-      "delayHelp": "Mindestverzögerung, bevor die Transaktion ausgeführt werden kann (typischerweise 2-7 Tage)",
+      "delayHelp": "Die Verzögerung des Timelocks in ganzen Tagen und Stunden. Sie muss mindestens der Mindestverzögerung des Contracts entsprechen.",
       "generateButton": "Timelock-Daten generieren",
       "calldataLabel": "Funktions-Calldata",
-      "calldataHelp": "Kodierte Funktionsaufruf-Daten",
+      "calldataHelp": "Selektor plus ABI-kodierte Parameter: der Aufruf, den der Timelock an das Ziel richtet",
       "etaTimestampLabel": "ETA-Timestamp (Unix)",
-      "etaTimestampHelp": "Frühester Ausführungszeitpunkt als Unix-Timestamp",
+      "etaTimestampHelp": "Jetzt + Verzögerung + Sicherheitspuffer in Unix-Sekunden: das Argument eta",
       "executionTimeLabel": "Ausführungszeit (lesbar)",
-      "executionTimeHelp": "Wann die Transaktion ausgeführt werden kann",
+      "executionTimeHelp": "Frühester Ausführungszeitpunkt in der Zeitzone deines Browsers",
       "queueDataLabel": "Queue-Transaktionsdaten",
-      "queueDataHelp": "Daten zum Aufruf von queueTransaction() auf dem Timelock-Contract",
+      "queueDataHelp": "Argumente von queueTransaction() auf dem Timelock",
       "executeDataLabel": "Execute-Transaktionsdaten",
-      "executeDataHelp": "Daten zum Aufruf von executeTransaction() nach ETA",
+      "executeDataHelp": "Argumente von executeTransaction(): dieselben Werte wie beim Einreihen",
       "workflowTitle": "Timelock-Workflow",
-      "workflowStep1": "Rufe queueTransaction() mit den Queue-Daten auf",
-      "workflowStep2": "Warte, bis die Verzögerungsperiode abgelaufen ist (bis ETA)",
-      "workflowStep3": "Rufe executeTransaction() mit den Execute-Daten auf",
-      "workflowStep4": "Die Transaktion muss innerhalb der Grace-Periode ausgeführt werden (typischerweise 14 Tage)",
+      "workflowStep1": "queueTransaction() auf dem Timelock mit den Queue-Calldata aufrufen (nur Admin)",
+      "workflowStep2": "Warten, bis die Verzögerung abgelaufen ist (bis zur ETA)",
+      "workflowStep3": "executeTransaction() mit den Execute-Calldata aufrufen und den Wert in Wei mitsenden",
+      "workflowStep4": "Die Transaktion muss innerhalb der Kulanzfrist ausgeführt werden (14 Tage im Timelock von Compound)",
       "parametersTitle": "Timelock-Parameter",
-      "resetButton": "Builder zurücksetzen"
+      "resetButton": "Builder zurücksetzen",
+      "errInvalidSignature": "Ungültige Funktionssignatur. Verwende die Form name(typ1,typ2), z. B. transfer(address,uint256)",
+      "errUnbalancedParameters": "Die Parameter enthalten nicht geschlossene Klammern oder Anführungszeichen",
+      "errArgumentCount": "Die Signatur erwartet {expected} Parameter, angegeben wurden {actual}",
+      "errInvalidArgument": "Parameter {index} ({type}) ist ungültig: {value}",
+      "errUnsupportedType": "Parameter {index} hat einen nicht unterstützten Typ: {type}",
+      "errInvalidValue": "Value (ETH) muss eine nicht negative Dezimalzahl mit höchstens 18 Nachkommastellen sein, z. B. 0.5",
+      "errInvalidDelay": "Tage und Stunden der Verzögerung müssen ganze, nicht negative Zahlen sein",
+      "errInvalidMargin": "Der Sicherheitspuffer muss eine ganze, nicht negative Anzahl Minuten sein",
+      "errInvalidPredecessor": "Predecessor muss 32 Byte Hex sein (0x gefolgt von 64 Hex-Zeichen)",
+      "errInvalidSalt": "Salt muss 32 Byte Hex sein (0x gefolgt von 64 Hex-Zeichen)",
+      "errBuildFailed": "Die Timelock-Transaktion konnte nicht erstellt werden",
+      "timelockTypeLabel": "Timelock-Typ",
+      "timelockTypeCompound": "Compound Timelock",
+      "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta): data enthält nur die kodierten Parameter, eta ist ein absoluter Zeitpunkt",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay): data sind die vollständigen Calldata, die Verzögerung ist relativ",
+      "marginLabel": "Sicherheitspuffer für die ETA (Minuten)",
+      "marginHelp": "Wird zur ETA addiert. Der Timelock von Compound verlangt eta >= block.timestamp + delay, daher schlägt eine ETA von genau jetzt + Verzögerung fehl, sobald die Queue-Transaktion später gemined wird. Erhöhe ihn, wenn die Queue-Transaktion zuerst Multisig-Signaturen braucht.",
+      "predecessorLabel": "Predecessor (bytes32)",
+      "predecessorHelp": "ID einer Operation, die zuerst ausgeführt werden muss. Leer bedeutet keine (bytes32 null).",
+      "saltLabel": "Salt (bytes32)",
+      "saltHelp": "Unterscheidet sonst identische Operationen. Leer bedeutet bytes32 null.",
+      "argsDataLabel": "data-Argument (kodierte Parameter)",
+      "argsDataHelp": "Das, was das data-Argument von queueTransaction erhält. Der Timelock stellt den Selektor der Signatur selbst voran, daher fehlt er hier.",
+      "readyTimestampLabel": "Bereit-Zeitstempel (Unix)",
+      "readyTimestampHelp": "Jetzt + Verzögerung: ab wann die Operation ausführbar ist, wenn schedule() jetzt gemined wird. Der Contract zählt ab dem Block der Schedule-Transaktion.",
+      "scheduleDataLabel": "Schedule-Transaktionsdaten",
+      "scheduleDataHelp": "Argumente von schedule() auf dem TimelockController",
+      "executeOzDataHelp": "Argumente von execute(): dieselben Werte für target, value, data, predecessor und salt wie beim Planen",
+      "queueCalldataLabel": "queueTransaction-Calldata",
+      "scheduleCalldataLabel": "schedule-Calldata",
+      "queueCalldataHelp": "An die Timelock-Adresse ohne Wert senden, um den Aufruf einzureihen",
+      "executeCalldataLabel": "executeTransaction-Calldata",
+      "executeOzCalldataLabel": "execute-Calldata",
+      "executeCalldataHelp": "Sobald es so weit ist, an die Timelock-Adresse senden, mit {value} Wei als Wert",
+      "workflowOzStep1": "schedule() auf dem TimelockController mit den Schedule-Calldata aufrufen (Proposer-Rolle)",
+      "workflowOzStep2": "Warten, bis die Verzögerung abgelaufen ist",
+      "workflowOzStep3": "execute() mit den Execute-Calldata aufrufen und den Wert in Wei mitsenden (Executor-Rolle)",
+      "workflowOzStep4": "Es gibt keine Kulanzfrist: Eine bereite Operation bleibt ausführbar, bis sie ausgeführt oder abgebrochen wird"
     },
     "token-decimals-converter": {
       "invalidDecimals": "Ungültige Dezimalstellen (0-77)",
-      "invalidInput": "Ungültige Eingabe",
       "decimalsLabel": "Dezimalstellen",
       "decimalsHelp": "Anzahl der Dezimalstellen (0-77). Gängig: 18 für ETH, 6 für USDC",
       "humanToRaw": "Lesbar → Raw",
@@ -4038,7 +4190,10 @@
       "rawToHuman": "Raw → Lesbar",
       "convertToHuman": "In lesbar umwandeln",
       "humanAmountLabel": "Lesbarer Betrag",
-      "reset": "Zurücksetzen"
+      "reset": "Zurücksetzen",
+      "invalidAmount": "Gib eine nicht negative Dezimalzahl nur mit Ziffern und höchstens einem Punkt ein, zum Beispiel 1.5.",
+      "tooManyDecimals": "Zu viele Nachkommastellen: Dieser Token hat {decimals} Dezimalstellen. Entferne die überzähligen Ziffern; der Konverter rundet nicht.",
+      "invalidRawAmount": "Gib den Rohbetrag als nicht negative ganze Zahl nur mit Ziffern ein."
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "Token-Verteilung",
@@ -4051,7 +4206,7 @@
       "ethAmountLabel": "ETH-Menge für Liquidität",
       "ethAmountHelp": "Menge an ETH, die mit den Tokens gepaart wird",
       "desiredPriceLabel": "Gewünschter Anfangspreis (ETH pro Token)",
-      "desiredPriceHelp": "Zielpreis pro Token beim Launch (optionale Referenz)",
+      "desiredPriceHelp": "Optional. Zielpreis pro Token zum Launch; wenn gesetzt, zeigen die Ergebnisse das ETH, das für diesen Startpreis nötig ist",
       "calculateButton": "Launch-Metriken berechnen",
       "tokensForPoolLabel": "Tokens für Liquidity Pool",
       "tokensForPoolHelp": "Menge an Tokens, die dem Pool hinzugefügt werden",
@@ -4070,7 +4225,11 @@
       "checklistLock": "Erwäge, die Liquidität für mehr Vertrauen zu sperren",
       "checklistMarketing": "Bereite Marketing- und Community-Ankündigung vor",
       "checklistDoubleCheck": "Überprüfe alle Berechnungen und Token-Zuteilungen doppelt",
-      "resetButton": "Rechner zurücksetzen"
+      "resetButton": "Rechner zurücksetzen",
+      "allocationOutOfRange": "Die Liquiditätspool-Zuteilung muss größer als 0% und höchstens 100% sein. Der Balken wird auf 0-100% begrenzt.",
+      "ethForDesiredPriceLabel": "Benötigtes ETH für den Wunschpreis",
+      "ethForDesiredPriceHelp": "ETH, das mit den Pool-Tokens gepaart werden muss, damit der Pool zum Wunschpreis startet",
+      "desiredPriceInvalid": "Der gewünschte Startpreis muss eine positive Zahl sein. Die übrigen Ergebnisse hängen nicht davon ab."
     },
     "token-uri-generator": {
       "errorInvalidJson": "Ungültiges JSON-Format",
@@ -4080,16 +4239,14 @@
       "metadataJsonLabel": "NFT-Metadaten-JSON",
       "generateButton": "URIs generieren",
       "resetButton": "Zurücksetzen",
-      "infoNote": "Hinweis: CID und Arweave-ID sind zu Demonstrationszwecken simuliert. In Produktion lade deine Metadaten zu IPFS/Arweave hoch, um echte Kennungen zu erhalten.",
+      "infoNote": "Lokal in deinem Browser berechnet: Nichts wird hochgeladen oder gepinnt. Lade die Metadaten selbst hoch und verwende die Kennungen, die dein Speicherdienst zurückgibt.",
       "ipfsSectionTitle": "IPFS-URI (Standardformat)",
       "ipfsUriLabel": "ipfs:// URI",
       "cidLabel": "Content Identifier (CID)",
       "ipfsHelp": "Verwende dieses Format im tokenURI deines Smart Contracts",
       "gatewaySectionTitle": "IPFS-Gateway-URLs",
       "ipfsIoGateway": "IPFS.io Gateway",
-      "cloudflareGateway": "Cloudflare IPFS Gateway",
       "pinataGateway": "Pinata Gateway",
-      "infuraGateway": "Infura IPFS Gateway",
       "dwebGateway": "Dweb.link Gateway",
       "gatewayHelp": "Gateway-URLs ermöglichen Browsern, IPFS-Inhalte über HTTP abzurufen",
       "arweaveSectionTitle": "Arweave-URI (permanenter Speicher)",
@@ -4107,12 +4264,17 @@
       "arweavePros": "Vorteile: Permanenter Speicher, einmalige Bezahlung",
       "arweaveCons": "Nachteile: Höhere Anfangskosten, weniger ausgereiftes Ökosystem",
       "dataUriPros": "Vorteile: Vollständig On-Chain, unveränderlich, keine externen Abhängigkeiten",
-      "dataUriCons": "Nachteile: Sehr hohe Gas-Kosten, Größenbeschränkungen"
+      "dataUriCons": "Nachteile: Sehr hohe Gas-Kosten, Größenbeschränkungen",
+      "cidNote": "CIDv1 (raw, SHA-256) des Texts in der Metadaten-Vorschau unten. ipfs add --cid-version=1 liefert für eine Datei bis 256 KiB dieselbe CID; Dienste mit CIDv0 oder anderen Chunking-Einstellungen geben für dieselbe Datei eine andere CID zurück. Gateways liefern sie erst aus, wenn die Datei gepinnt ist.",
+      "arweaveIdNote": "Platzhalter im Arweave-ID-Format (43 base64url-Zeichen), abgeleitet aus dem SHA-256 der Metadaten. Eine echte Arweave-Transaktions-ID wird beim Hochladen vergeben, ersetze ihn also durch die ID, die du zurückbekommst.",
+      "fourEverlandGateway": "4EVERLAND Gateway"
     },
     "toml-json": {
       "invalidToml": "Ungültiges TOML",
       "invalidJson": "Ungültiges JSON",
-      "swap": "Tauschen"
+      "swap": "Tauschen",
+      "notTable": "Ein TOML-Dokument ist eine Tabelle, daher muss das JSON ein Objekt sein.",
+      "nullValue": "TOML kennt keinen Null-Wert. Entferne {path} oder gib ihm einen Wert."
     },
     "trace-visualizer": {
       "failed": "FEHLGESCHLAGEN",
@@ -4179,7 +4341,9 @@
       "maxFeePerGas": "Max Fee Per Gas",
       "maxPriorityFee": "Max Priority Fee",
       "infoTitle": "Echtes RLP-Decoding:",
-      "infoBody": "Dieses Tool verwendet viems parseTransaction, um signierte Transaktionen korrekt zu dekodieren. Es unterstützt alle Transaktionstypen (legacy, EIP-2930, EIP-1559) und extrahiert alle Transaktionsfelder."
+      "infoBody": "Dieses Tool verwendet viems parseTransaction, um serialisierte Transaktionen aller Typen zu dekodieren (legacy, EIP-2930, EIP-1559, EIP-4844 und EIP-7702). Bei signierten Transaktionen stellt es außerdem den Absender aus der Signatur wieder her und berechnet den Transaktions-Hash.",
+      "unsignedNote": "Unsignierte Transaktion: Ohne Signatur gibt es keinen Absender, der sich wiederherstellen lässt, und keinen Transaktions-Hash.",
+      "recoverFailed": "Absender konnte nicht wiederhergestellt werden: {message}"
     },
     "unicode-escape": {
       "invalidInput": "Fehler: Ungültige Eingabe",
@@ -4193,7 +4357,11 @@
       "escapedPlaceholder": "Escapten Text eingeben (z. B. \\u0048\\u0065\\u006c\\u006c\\u006f)",
       "reset": "Zurücksetzen",
       "escapedOutputLabel": "Escapte Ausgabe",
-      "decodedTextLabel": "Dekodierter Text"
+      "decodedTextLabel": "Dekodierter Text",
+      "formatJavascript": "JavaScript",
+      "formatPython": "Python",
+      "formatCss": "CSS",
+      "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
       "reserve0Label": "Reserve Token0",
@@ -4203,20 +4371,24 @@
       "amountInLabel": "Eingabemenge (Token0)",
       "amountInHelp": "Menge von Token0 zum Swappen",
       "poolFeeLabel": "Pool-Gebühr",
-      "poolFeeHelp": "V3: 0.05% (stabil), 0.3% (standard), 1% (volatil)",
+      "poolFeeHelp": "Wird vor dem Swap von der Eingabe abgezogen. Uniswap V2 verlangt 0.3%; 0.01%, 0.05% und 1% sind V3-Gebührenstufen, hier auf die V2-Formel angewendet.",
       "calculateButton": "Preis & Output berechnen",
       "priceLabel": "Preis (Token1 pro Token0)",
       "priceHelp": "Aktueller Wechselkurs",
       "amountOutLabel": "Ausgabemenge (Token1)",
       "amountOutHelp": "Erwartete Ausgabe nach dem Swap",
       "priceImpactLabel": "Price Impact (%)",
-      "priceImpactHelp": "Wie stark sich der Preis durch deinen Trade bewegt",
+      "priceImpactHelp": "Wie weit der Ausführungspreis unter dem Mittelpreis liegt, ohne die Gebühr",
       "impermanentLossLabel": "Impermanent Loss (%)",
       "impermanentLossHelp": "Geschätzter IL durch Preisänderung",
       "priceImpactFormulaTitle": "Price Impact",
       "impermanentLossFormulaTitle": "Impermanent Loss",
       "resetButton": "Rechner zurücksetzen",
-      "v2FormulaTitle": "Uniswap V2 Formel (x * y = k)"
+      "v2FormulaTitle": "Uniswap V2 Formel (x * y = k)",
+      "modelNote": "Verwendet die Uniswap-V2-Formel des konstanten Produkts (x * y = k) auf den eingegebenen Reserven. Konzentrierte Liquidität von Uniswap V3 und V4 wird nicht modelliert, daher sind Ergebnisse für solche Pools nur Schätzungen.",
+      "feeAmountLabel": "Gebühr (Token0)",
+      "feeAmountHelp": "Teil der Eingabemenge, den der Pool als {fee}% Gebühr für Liquiditätsanbieter einbehält",
+      "feeFormulaTitle": "Gebühr"
     },
     "url-encoder": {
       "decodedLabel": "Dekodierter Text",
@@ -4309,10 +4481,9 @@
       "valid": "Gültiges YAML",
       "invalid": "Ungültiges YAML",
       "parsedAsJsonLabel": "Als JSON geparst",
-      "infoText": "Dieser Validator parst YAML und zeigt das Ergebnis als JSON an. Er unterstützt grundlegende YAML-Funktionen einschließlich verschachtelter Objekte, Arrays, Strings, Zahlen, Booleans und Null-Werten.",
-      "errorArrayWithoutParent": "Zeile {line}: Array-Element ohne übergeordneten Key",
-      "errorMissingKey": "Zeile {line}: Fehlender Key vor dem Doppelpunkt",
-      "errorExpectedPair": "Zeile {line}: Ungültige YAML-Syntax - Key:Value-Paar oder Array-Element erwartet"
+      "infoText": "Dieser Validator parst YAML 1.2 (Core-Schema, mit Merge-Keys) und zeigt das Ergebnis als JSON an. Syntaxfehler und doppelte Keys werden mit Zeile und Spalte gemeldet.",
+      "errorAt": "Zeile {line}, Spalte {column}: {reason}",
+      "multipleDocuments": "{count} Dokumente, als JSON-Array angezeigt"
     }
   },
   "seo": {

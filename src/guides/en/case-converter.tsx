@@ -7,7 +7,8 @@ export const guide: ToolGuide = {
   heading: "Case converter: camelCase, snake_case, kebab-case and more",
   features: [
     "Eight case styles at once: UPPERCASE, lowercase, Title Case, camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE",
-    "Splits words on spaces, underscores, hyphens and camelCase boundaries",
+    "Splits words on spaces, underscores, hyphens, camelCase boundaries and acronyms",
+    "Converts multi-line input line by line",
     "Live conversion as you type",
     "Copy each result with one click",
     "Runs in your browser",
@@ -48,7 +49,7 @@ export const guide: ToolGuide = {
           </Item>
           <Item>
             <strong>Title Case</strong> lowercases the text, then capitalises the first letter of
-            each space-separated word. It capitalises every word, including short ones like
+            each space-separated word, keeping the spacing as it is. It capitalises every word, including short ones like
             &quot;of&quot; and &quot;the&quot;, and it does not split on underscores or hyphens:{" "}
             <C>user_id-v2 field</C> becomes <C>User_id-v2 Field</C>.
           </Item>
@@ -56,8 +57,9 @@ export const guide: ToolGuide = {
         <P>
           The other five are identifier styles. They first split the text into words, then join
           the words with the style&apos;s own rule. Word breaks are found at spaces, underscores
-          (<C>_</C>), hyphens (<C>-</C>) and wherever a lowercase letter is followed by an
-          uppercase one. So <C>user_id-v2 field</C> becomes <C>userIdV2Field</C>,{" "}
+          (<C>_</C>), hyphens (<C>-</C>), wherever a lowercase letter or a digit is followed by
+          an uppercase letter, and at the end of a run of capitals that is followed by a
+          capitalised word. So <C>user_id-v2 field</C> becomes <C>userIdV2Field</C>,{" "}
           <C>user_id_v2_field</C> and <C>user-id-v2-field</C>, and <C>HELLO_WORLD</C> becomes{" "}
           <C>helloWorld</C>. That makes the tool handy for renaming between languages, for
           example a Solidity <C>balanceOf</C> to a Python-style <C>balance_of</C>.
@@ -66,32 +68,40 @@ export const guide: ToolGuide = {
 
       <Section title="Acronyms, numbers and punctuation">
         <P>
-          The word splitter is simple, and a few inputs come out differently from what a person
-          would choose. Check these cases before you rename code in bulk:
+          Acronyms and numbers are split the way most naming libraries split them. An acronym
+          becomes one word, so it is written with one capital in camelCase and PascalCase:
         </P>
         <Table
-          caption="Inputs where word splitting needs care"
+          caption="How acronyms, numbers and punctuation are split"
           head={["Input", "camelCase", "snake_case", "Why"]}
           rows={[
             [<C key="i">getUserID</C>, <C key="c">getUserId</C>, <C key="s">get_user_id</C>, "A trailing acronym becomes one word"],
             [<C key="i">tokenURI</C>, <C key="c">tokenUri</C>, <C key="s">token_uri</C>, "Same: the acronym is lowercased after its first letter"],
-            [<C key="i">XMLHttpRequest</C>, <C key="c">xmlhttpRequest</C>, <C key="s">xmlhttp_request</C>, "No break inside a run of capitals"],
-            [<C key="i">ERC20Token</C>, <C key="c">erc20token</C>, <C key="s">erc20token</C>, "No break between a digit and a capital"],
+            [<C key="i">XMLHttpRequest</C>, <C key="c">xmlHttpRequest</C>, <C key="s">xml_http_request</C>, "A run of capitals ends before the next capitalised word"],
+            [<C key="i">parseHTMLString</C>, <C key="c">parseHtmlString</C>, <C key="s">parse_html_string</C>, "Same, with the acronym in the middle"],
+            [<C key="i">ERC20Token</C>, <C key="c">erc20Token</C>, <C key="s">erc20_token</C>, "A digit followed by a capital starts a new word"],
+            [<C key="i">tokenId2</C>, <C key="c">tokenId2</C>, <C key="s">token_id2</C>, "A digit after a letter stays in the same word"],
             [<C key="i">first.last name</C>, <C key="c">first.lastName</C>, <C key="s">first.last_name</C>, "Dots are not separators"],
             [<C key="i">don&apos;t stop</C>, <C key="c">don&apos;tStop</C>, <C key="s">don&apos;t_stop</C>, "Apostrophes are kept"],
           ]}
         />
         <P>
-          When an acronym or a number sits in the middle of a name, add a space or underscore by
-          hand where the word should break, for example <C>ERC20 Token</C>. Title Case also
-          lowercases the rest of each word, so <C>getUserID</C> becomes <C>Getuserid</C> and{" "}
+          Dots and apostrophes are not separators. Replace them with a space first if they
+          should break words. Title Case lowercases the rest of each word, so <C>getUserID</C> becomes <C>Getuserid</C> and{" "}
           <C>iPhone 15 pro</C> becomes <C>Iphone 15 Pro</C>.
         </P>
         <P>
           Accented letters work, because the tool uses JavaScript&apos;s Unicode-aware case
-          functions: <C>café au lait</C> becomes <C>caféAuLait</C> and <C>CAFÉ_AU_LAIT</C>. Only
-          ASCII lowercase-to-uppercase pairs count as camelCase boundaries, though. The results
-          are single-line fields, so multi-line input loses its line breaks.
+          functions: <C>café au lait</C> becomes <C>caféAuLait</C> and <C>CAFÉ_AU_LAIT</C>. Case
+          boundaries work with letters from any script, so <C>étatCivil</C> becomes{" "}
+          <C>état_civil</C>.
+        </P>
+        <P>
+          Multi-line input is converted line by line, and the results keep the line breaks, so
+          you can paste a list of names and convert them all at once. Empty lines stay empty.
+          The three lines <C>user id</C>, <C>XMLHttpRequest</C> and <C>balanceOf</C> become{" "}
+          <C>user_id</C>, <C>xml_http_request</C> and <C>balance_of</C> in snake_case, still
+          one per line.
         </P>
       </Section>
 
@@ -147,9 +157,9 @@ export const guide: ToolGuide = {
         "Both join words without separators and capitalise each word. camelCase keeps the first word lowercase (userProfileData), PascalCase capitalises it too (UserProfileData).",
     },
     {
-      question: "Why does XMLHttpRequest become xmlhttp_request?",
+      question: "How are acronyms like XMLHttpRequest split?",
       answer:
-        "Words are split only where a lowercase letter meets an uppercase one, or at spaces, underscores and hyphens. A run of capitals such as XMLH has no such boundary, so it stays one word. Add a space where you want a break.",
+        "A run of capitals is one word, and it ends before the last capital when that capital starts a lowercase word. XMLHttpRequest becomes xml_http_request in snake_case and xmlHttpRequest in camelCase, and getUserID becomes get_user_id.",
     },
     {
       question: "Does Title Case follow AP or Chicago rules?",

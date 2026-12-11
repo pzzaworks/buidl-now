@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { formatEther } from "viem";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,24 @@ const callTypeColors: Record<string, string> = {
   CALLCODE: "text-yellow-400 border-yellow-500/30 bg-yellow-500/5",
 };
 
+/** A tracer quantity (hex like "0xc350", or decimal) as a bigint; undefined when it is not a number. */
+function parseQuantity(value: string | undefined): bigint | undefined {
+  if (value === undefined) return undefined;
+  try {
+    return BigInt(value.trim());
+  } catch {
+    return undefined;
+  }
+}
+
+/** A frame's wei value in ETH, null when it is zero; unparsable values are shown as given. */
+function formatValue(value: string): string | null {
+  const wei = parseQuantity(value);
+  if (wei === undefined) return value;
+  if (wei === BigInt(0)) return null;
+  return `${formatEther(wei)} ETH`;
+}
+
 function TraceNode({
   call,
   isExpanded,
@@ -63,6 +82,7 @@ function TraceNode({
   const t = useTranslations("toolUI.trace-visualizer");
   const [copied, setCopied] = useState<string | null>(null);
   const hasChildren = call.children.length > 0;
+  const displayValue = formatValue(call.value);
 
   const handleCopy = async (text: string, id: string) => {
     await navigator.clipboard.writeText(text);
@@ -163,10 +183,10 @@ function TraceNode({
                 </button>
               </div>
 
-              {call.value !== "0x0" && call.value !== "0" && (
+              {displayValue !== null && (
                 <>
                   <span className="text-muted-foreground">{t("valueLabel")}</span>
-                  <span className="font-mono">{call.value}</span>
+                  <span className="font-mono" title={call.value}>{displayValue}</span>
                 </>
               )}
 
@@ -276,6 +296,8 @@ export function TraceVisualizerTool() {
   const [parsedTrace, setParsedTrace] = useState<ParsedCall | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Bumped by Refresh to remount the tree, which re-expands every frame.
+  const [treeKey, setTreeKey] = useState(0);
 
   const parseTraceData = (trace: TraceCall, depth: number = 0): ParsedCall => {
     const parsed: ParsedCall = {
@@ -398,21 +420,13 @@ export function TraceVisualizerTool() {
     return count;
   };
 
-  const calculateTotalGas = (call: ParsedCall): number => {
-    let total = parseInt(call.gasUsed, 16) || parseInt(call.gasUsed) || 0;
-    call.children.forEach((child) => {
-      total += calculateTotalGas(child);
-    });
-    return total;
-  };
+  // The root frame's gasUsed already includes the gas of every nested call, so it
+  // is the transaction's execution gas; summing the frames would count it twice.
+  const totalGas = (root: ParsedCall): string =>
+    (parseQuantity(root.gasUsed) ?? BigInt(0)).toLocaleString();
 
-  const collapseAll = () => {
-    setParsedTrace(null);
-    setTimeout(() => {
-      if (traceJson) {
-        handleParseJson();
-      }
-    }, 0);
+  const handleRefresh = () => {
+    setTreeKey((key) => key + 1);
   };
 
   return (
@@ -541,7 +555,7 @@ export function TraceVisualizerTool() {
             <div className="p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
               <div className="text-xs text-muted-foreground mb-1">{t("totalGas")}</div>
               <div className="text-base font-mono">
-                {calculateTotalGas(parsedTrace).toLocaleString()}
+                {totalGas(parsedTrace)}
               </div>
             </div>
           </div>
@@ -551,14 +565,14 @@ export function TraceVisualizerTool() {
             <div className="text-sm font-medium text-[var(--color-green-500)]">
               {t("callTraceTree")}
             </div>
-            <Button onClick={collapseAll} size="sm">
+            <Button onClick={handleRefresh} size="sm">
               {t("refresh")}
             </Button>
           </div>
 
           {/* Tree Visualization */}
           <div className="max-h-[600px] overflow-y-auto pr-2 space-y-2">
-            <TraceNodeContainer call={parsedTrace} />
+            <TraceNodeContainer key={treeKey} call={parsedTrace} />
           </div>
 
           {/* Legend */}

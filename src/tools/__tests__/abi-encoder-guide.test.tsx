@@ -61,45 +61,47 @@ describe('ABI guide: the tool UI', () => {
 
 describe('ABI guide: types and values', () => {
   it('encodes the address,uint256 example with a quoted or an unquoted 10^18', () => {
-    expect(encode('address,uint256', `"${vitalik}", "1000000000000000000"`).output).toBe(transferArgs)
-    expect(encode('address,uint256', `"${vitalik}", 1000000000000000000`).output).toBe(transferArgs)
-    expect(encode('address to, uint256 amount', `"${vitalik}", "1000000000000000000"`).output).toBe(transferArgs)
+    expect(encode('address,uint256', `["${vitalik}", "1000000000000000000"]`).output).toBe(transferArgs)
+    expect(encode('address,uint256', `["${vitalik}", 1000000000000000000]`).output).toBe(transferArgs)
+    expect(encode('address to, uint256 amount', `["${vitalik}", "1000000000000000000"]`).output).toBe(transferArgs)
   })
 
   it('accepts a lower-case address and rejects a wrong checksum', () => {
-    expect(encode('address,uint256', `"${vitalik.toLowerCase()}", 1`).error).toBe('')
-    expect(firstLine(encode('address,uint256', '"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96046", 1').error)).toBe(
+    expect(encode('address,uint256', `["${vitalik.toLowerCase()}", 1]`).error).toBe('')
+    expect(firstLine(encode('address,uint256', '["0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96046", 1]').error)).toBe(
       'Address "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96046" is invalid.',
     )
   })
 
-  it('reads integers as numbers, decimal strings or hex strings and rejects decimals and 1e18', () => {
-    expect(encode('uint256', '42').output).toBe(`0x${word('2a')}`)
-    expect(encode('uint256', '"0x10"').output).toBe(`0x${word('10')}`)
-    expect(encode('uint256', '1.5').error).not.toBe('')
-    expect(encode('uint256', '"1e18"').error).not.toBe('')
+  it('reads integers as numbers, decimal strings or hex strings and rejects fractions and "1e18"', () => {
+    expect(encode('uint256', '[42]').output).toBe(`0x${word('2a')}`)
+    expect(encode('uint256', '["0x10"]').output).toBe(`0x${word('10')}`)
+    expect(encode('uint256', '[1.5]').error).toBe('1.5 is not a whole number that fits an ABI integer type.')
+    expect(encode('uint256', '["1e18"]').error).not.toBe('')
+    // An unquoted exponent that is a whole number is read exactly.
+    expect(encode('uint256', '[1e18]').output).toBe(`0x${word('de0b6b3a7640000')}`)
   })
 
-  it('loses precision on large unquoted integers', () => {
+  it('keeps large unquoted integers exact', () => {
     const [value] = decodeAbiParameters(
       parseAbiParameters('uint256'),
-      encode('uint256', '123456789012345678901').output as `0x${string}`,
+      encode('uint256', '[123456789012345678901]').output as `0x${string}`,
     )
-    expect(value).toBe(123456789012345683968n)
-    expect(encode('uint256', '"123456789012345678901"').output).toBe(
+    expect(value).toBe(123456789012345678901n)
+    expect(encode('uint256', '["123456789012345678901"]').output).toBe(
       encodeAbiParameters(parseAbiParameters('uint256'), [123456789012345678901n]),
     )
   })
 
   it('encodes bool, bytes, bytesN, arrays and tuples', () => {
-    expect(encode('bool', 'true').output).toBe(`0x${word('1')}`)
-    expect(encode('bytes', '"0x1234"').error).toBe('')
-    expect(encode('bytes4', '"0x12345678"').output).toBe(`0x12345678${'0'.repeat(56)}`)
-    expect(encode('bytes32', `"0x${word('1')}"`).output).toBe(`0x${word('1')}`)
-    expect(encode('uint256[]', '[1, 2, 3]').error).toBe('')
-    expect(encode('bytes32[3]', `["0x${word('1')}", "0x${word('2')}", "0x${word('3')}"]`).error).toBe('')
-    expect(encode('bytes32[3]', `["0x${word('1')}"]`).error).not.toBe('')
-    expect(encode('(address,uint256)', `["${vitalik}", 5]`).output).toBe(
+    expect(encode('bool', '[true]').output).toBe(`0x${word('1')}`)
+    expect(encode('bytes', '["0x1234"]').error).toBe('')
+    expect(encode('bytes4', '["0x12345678"]').output).toBe(`0x12345678${'0'.repeat(56)}`)
+    expect(encode('bytes32', `["0x${word('1')}"]`).output).toBe(`0x${word('1')}`)
+    expect(encode('uint256[]', '[[1, 2, 3]]').error).toBe('')
+    expect(encode('bytes32[3]', `[["0x${word('1')}", "0x${word('2')}", "0x${word('3')}"]]`).error).toBe('')
+    expect(encode('bytes32[3]', `[["0x${word('1')}"]]`).error).not.toBe('')
+    expect(encode('(address,uint256)', `[["${vitalik}", 5]]`).output).toBe(
       `0x${word('d8da6bf26964af9d7eed9e03e53415d37aa96045')}${word('5')}`,
     )
   })
@@ -107,12 +109,12 @@ describe('ABI guide: types and values', () => {
 
 describe('ABI guide: layout', () => {
   it('encodes string,uint256 with an offset, the value, the length and the bytes', () => {
-    expect(encode('string,uint256', '"Hello", 42').output).toBe(helloWords)
+    expect(encode('string,uint256', '["Hello", 42]').output).toBe(helloWords)
   })
 
   it('encodes int256 -1 as all ff and rejects negative uint', () => {
-    expect(encode('int256', '-1').output).toBe(`0x${'f'.repeat(64)}`)
-    expect(encode('uint256', '-1').error).not.toBe('')
+    expect(encode('int256', '[-1]').output).toBe(`0x${'f'.repeat(64)}`)
+    expect(encode('uint256', '[-1]').error).not.toBe('')
   })
 
   it('builds the transfer calldata from the selector and the encoded data', () => {
@@ -140,29 +142,29 @@ describe('ABI guide: decoding', () => {
     expect(JSON.parse(decode('string', payload).output)).toEqual(['Not enough Ether provided.'])
   })
 
-  it('fails without 0x, with trailing whitespace, and on short data', () => {
-    expect(decode('address,uint256', transferArgs.slice(2)).error).toMatch(/out of bounds/)
-    expect(decode('address,uint256', `${transferArgs}\n`).error).toMatch(/^Invalid byte sequence/)
-    expect(decode('address,uint256', `${transferArgs} `).error).toMatch(/^Invalid byte sequence/)
+  it('accepts hex without 0x or with whitespace around it, and fails on short data', () => {
+    const expected = [vitalik, '1000000000000000000']
+    expect(JSON.parse(decode('address,uint256', transferArgs.slice(2)).output)).toEqual(expected)
+    expect(JSON.parse(decode('address,uint256', `${transferArgs}\n`).output)).toEqual(expected)
+    expect(JSON.parse(decode('address,uint256', ` ${transferArgs} `).output)).toEqual(expected)
     expect(firstLine(decode('uint256', '0x1234').error)).toBe('Data size of 2 bytes is too small for given parameters.')
   })
 })
 
 describe('ABI guide: encoding errors table', () => {
   it.each([
-    ['address,uint256', `["${vitalik}", 1]`, 'ABI encoding params/values length mismatch.'],
-    ['address,uint256', '"0x123", 1', 'Address "0x123" is invalid.'],
-    ['uint8', '256', 'Number "256" is not in safe 8-bit unsigned integer range (0 to 255)'],
-    ['bytes32', '"0x1234"', 'Size of bytes "0x1234" (bytes2) does not match expected size (bytes32).'],
+    ['address,uint256', `["${vitalik}"]`, 'ABI encoding params/values length mismatch.'],
+    ['address,uint256', '["0x123", 1]', 'Address "0x123" is invalid.'],
+    ['uint8', '[256]', 'Number "256" is not in safe 8-bit unsigned integer range (0 to 255)'],
+    ['bytes32', '["0x1234"]', 'Size of bytes "0x1234" (bytes2) does not match expected size (bytes32).'],
+    ['address,uint256', `"${vitalik}", 1`, 'Values must be a JSON array with one item per type, for example ["0x...", 1].'],
+    ['address,uint256', `['${vitalik}', 1]`, 'Values are not valid JSON (problem at character 2). Strings and addresses need double quotes.'],
+    ['uint256', '[0x10]', 'Values are not valid JSON (problem at character 3). Strings and addresses need double quotes.'],
   ])('%s with %s', (types, values, message) => {
     expect(firstLine(encode(types, values).error)).toBe(message)
   })
-
-  it('shows a JSON error for single quotes and an unquoted 0x10', () => {
-    expect(encode('address,uint256', `'${vitalik}', 1`).error).toMatch(/JSON/)
-    expect(encode('uint256', '0x10').error).toMatch(/JSON/)
-  })
 })
+
 
 describe('ABI guide: viem snippet', () => {
   it('round-trips with named parameters', () => {

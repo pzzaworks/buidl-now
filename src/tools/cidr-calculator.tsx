@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 
 interface CidrInfo {
@@ -29,9 +28,30 @@ const QUICK_REFERENCE: { prefix: number; hosts: number; note?: boolean }[] = [
   { prefix: 32, hosts: 1 },
 ];
 
-function ipToNumber(ip: string): number {
-  const parts = ip.split(".").map(Number);
-  return (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
+// Subnets shown per page when a split produces more rows than fit comfortably.
+const SPLIT_PAGE_SIZE = 256;
+
+// Parses a dotted IPv4 address into an unsigned 32-bit number. Each octet must be
+// 1 to 3 decimal digits with a value from 0 to 255. Multiplication instead of bit
+// shifts keeps addresses at or above 128.0.0.0 positive.
+function parseIp(ip: string): number | null {
+  const parts = ip.trim().split(".");
+  if (parts.length !== 4) return null;
+  let value = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const octet = Number(part);
+    if (octet > 255) return null;
+    value = value * 256 + octet;
+  }
+  return value;
+}
+
+function parsePrefix(text: string): number | null {
+  const trimmed = text.trim();
+  if (!/^\d{1,2}$/.test(trimmed)) return null;
+  const prefix = Number(trimmed);
+  return prefix <= 32 ? prefix : null;
 }
 
 function numberToIp(num: number): string {
@@ -43,119 +63,86 @@ function numberToIp(num: number): string {
   ].join(".");
 }
 
-function isValidIp(ip: string): boolean {
-  const parts = ip.split(".");
-  if (parts.length !== 4) return false;
-  for (const part of parts) {
-    const num = parseInt(part);
-    if (isNaN(num) || num < 0 || num > 255) return false;
-  }
-  return true;
+// `x << 32` is `x << 0` in JavaScript, so /0 needs its own case.
+function prefixToMask(prefix: number): number {
+  return prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
 }
 
-function cidrToRange(cidr: string): { start: string; end: string; mask: string; total: number } | null {
+// Splits "a.b.c.d/n" and reduces the address to the network of its block.
+function parseCidr(cidr: string): { network: number; prefix: number } | null {
   const parts = cidr.split("/");
   if (parts.length !== 2) return null;
+  const ip = parseIp(parts[0]);
+  const prefix = parsePrefix(parts[1]);
+  if (ip === null || prefix === null) return null;
+  return { network: (ip & prefixToMask(prefix)) >>> 0, prefix };
+}
 
-  const ip = parts[0].trim();
-  const prefix = parseInt(parts[1]);
-
-  if (!isValidIp(ip) || isNaN(prefix) || prefix < 0 || prefix > 32) return null;
-
-  const ipNum = ipToNumber(ip);
-  const maskNum = prefix === 0 ? 0 : (~0 << (32 - prefix)) >>> 0;
-  const networkNum = (ipNum & maskNum) >>> 0;
-  const broadcastNum = (networkNum | (~maskNum >>> 0)) >>> 0;
-
+function blockInfo(network: number, prefix: number): CidrInfo {
+  const total = 2 ** (32 - prefix);
   return {
-    start: numberToIp(networkNum),
-    end: numberToIp(broadcastNum),
-    mask: numberToIp(maskNum),
-    total: Math.pow(2, 32 - prefix),
+    cidr: `${numberToIp(network)}/${prefix}`,
+    startIp: numberToIp(network),
+    endIp: numberToIp(network + total - 1),
+    subnetMask: numberToIp(prefixToMask(prefix)),
+    totalAddresses: total,
+    usableHosts: prefix >= 31 ? total : total - 2,
   };
 }
 
-function rangeToCidr(startIp: string, endIp: string): CidrInfo[] {
-  if (!isValidIp(startIp) || !isValidIp(endIp)) return [];
-
-  const start = ipToNumber(startIp);
-  const end = ipToNumber(endIp);
-
-  if (start > end) return [];
-
-  const cidrs: CidrInfo[] = [];
-  let current = start;
-
-  while (current <= end) {
-    let maxSize = 32;
-
-    // Find the largest block that fits
-    while (maxSize > 0) {
-      const mask = (~0 << (32 - (maxSize - 1))) >>> 0;
-      const network = (current & mask) >>> 0;
-      const broadcast = (network | (~mask >>> 0)) >>> 0;
-
-      if (network === current && broadcast <= end) {
-        maxSize--;
-      } else {
-        break;
-      }
-    }
-
-    const mask = maxSize === 32 ? 0xffffffff : (~0 << (32 - maxSize)) >>> 0;
-    const broadcast = (current | (~mask >>> 0)) >>> 0;
-    const total = Math.pow(2, 32 - maxSize);
-
-    cidrs.push({
-      cidr: `${numberToIp(current)}/${maxSize}`,
-      startIp: numberToIp(current),
-      endIp: numberToIp(broadcast),
-      subnetMask: numberToIp(mask),
-      totalAddresses: total,
-      usableHosts: maxSize >= 31 ? total : total - 2,
-    });
-
-    current = broadcast + 1;
-    if (current === 0) break; // Overflow check
-  }
-
-  return cidrs;
+function cidrToRange(cidr: string): { start: string; end: string; mask: string; total: number } | null {
+  const parsed = parseCidr(cidr);
+  if (!parsed) return null;
+  const block = blockInfo(parsed.network, parsed.prefix);
+  return { start: block.startIp, end: block.endIp, mask: block.subnetMask, total: block.totalAddresses };
 }
 
-function splitCidr(cidr: string, newPrefix: number): CidrInfo[] {
-  const parts = cidr.split("/");
-  if (parts.length !== 2) return [];
+// The shortest list of aligned blocks that covers start..end exactly: from the
+// current address, take the largest block that starts there (the address is a
+// multiple of its size) and does not run past the end, then continue after it.
+function rangeToCidr(startIp: string, endIp: string): CidrInfo[] {
+  const start = parseIp(startIp);
+  const end = parseIp(endIp);
+  if (start === null || end === null || start > end) return [];
 
-  const ip = parts[0].trim();
-  const prefix = parseInt(parts[1]);
-
-  if (!isValidIp(ip) || isNaN(prefix) || prefix < 0 || prefix > 32) return [];
-  if (newPrefix <= prefix || newPrefix > 32) return [];
-
-  const result: CidrInfo[] = [];
-  const numSubnets = Math.pow(2, newPrefix - prefix);
-  const subnetSize = Math.pow(2, 32 - newPrefix);
-
-  const baseNum = ipToNumber(ip);
-  const baseMask = prefix === 0 ? 0 : (~0 << (32 - prefix)) >>> 0;
-  const baseNetwork = (baseNum & baseMask) >>> 0;
-
-  for (let i = 0; i < numSubnets; i++) {
-    const networkNum = baseNetwork + i * subnetSize;
-    const broadcastNum = networkNum + subnetSize - 1;
-    const mask = newPrefix === 0 ? 0 : (~0 << (32 - newPrefix)) >>> 0;
-
-    result.push({
-      cidr: `${numberToIp(networkNum)}/${newPrefix}`,
-      startIp: numberToIp(networkNum),
-      endIp: numberToIp(broadcastNum),
-      subnetMask: numberToIp(mask),
-      totalAddresses: subnetSize,
-      usableHosts: newPrefix >= 31 ? subnetSize : subnetSize - 2,
-    });
+  const blocks: CidrInfo[] = [];
+  let current = start;
+  while (current <= end) {
+    let prefix = 32;
+    let size = 1;
+    while (prefix > 0 && current % (size * 2) === 0 && current + size * 2 - 1 <= end) {
+      size *= 2;
+      prefix--;
+    }
+    blocks.push(blockInfo(current, prefix));
+    current += size;
   }
+  return blocks;
+}
 
-  return result;
+interface SplitPlan {
+  network: number;
+  newPrefix: number;
+  count: number;
+}
+
+// Validates a split without building every subnet: a /8 into /30 is over four
+// million rows, so the UI computes only the page it shows.
+function planSplit(cidr: string, newPrefix: number): SplitPlan | null {
+  const parsed = parseCidr(cidr);
+  if (!parsed || newPrefix <= parsed.prefix || newPrefix > 32) return null;
+  return { network: parsed.network, newPrefix, count: 2 ** (newPrefix - parsed.prefix) };
+}
+
+function splitPage(plan: SplitPlan, page: number): CidrInfo[] {
+  const size = 2 ** (32 - plan.newPrefix);
+  const first = page * SPLIT_PAGE_SIZE;
+  const last = Math.min(first + SPLIT_PAGE_SIZE, plan.count);
+  const rows: CidrInfo[] = [];
+  for (let i = first; i < last; i++) {
+    rows.push(blockInfo(plan.network + i * size, plan.newPrefix));
+  }
+  return rows;
 }
 
 export function CidrCalculatorTool() {
@@ -172,9 +159,28 @@ export function CidrCalculatorTool() {
   // Split CIDR
   const [splitInput, setSplitInput] = useState("");
   const [splitPrefix, setSplitPrefix] = useState("");
-  const [splitResult, setSplitResult] = useState<CidrInfo[]>([]);
+  const [splitPlan, setSplitPlan] = useState<SplitPlan | null>(null);
+  const [splitPageIndex, setSplitPageIndex] = useState(0);
+  // The page field keeps its own text so it can be cleared while typing a new number.
+  const [splitPageInput, setSplitPageInput] = useState("1");
 
   const [error, setError] = useState("");
+
+  const splitPageCount = splitPlan ? Math.ceil(splitPlan.count / SPLIT_PAGE_SIZE) : 0;
+  const splitRows = splitPlan ? splitPage(splitPlan, splitPageIndex) : [];
+
+  const goToSplitPage = (page: number) => {
+    setSplitPageIndex(page);
+    setSplitPageInput(String(page + 1));
+  };
+
+  const handleSplitPageInput = (value: string) => {
+    setSplitPageInput(value);
+    const page = Number(value);
+    if (/^\d+$/.test(value) && page >= 1 && page <= splitPageCount) {
+      setSplitPageIndex(page - 1);
+    }
+  };
 
   const handleCidrToRange = () => {
     setError("");
@@ -209,21 +215,22 @@ export function CidrCalculatorTool() {
 
   const handleSplitCidr = () => {
     setError("");
-    setSplitResult([]);
+    setSplitPlan(null);
+    goToSplitPage(0);
 
-    const prefix = parseInt(splitPrefix);
-    if (isNaN(prefix)) {
+    const prefix = parsePrefix(splitPrefix);
+    if (prefix === null) {
       setError(t("errInvalidPrefix"));
       return;
     }
 
-    const result = splitCidr(splitInput, prefix);
-    if (result.length === 0) {
+    const plan = planSplit(splitInput, prefix);
+    if (!plan) {
       setError(t("errInvalidSplit"));
       return;
     }
 
-    setSplitResult(result);
+    setSplitPlan(plan);
   };
 
   const handleReset = () => {
@@ -234,7 +241,8 @@ export function CidrCalculatorTool() {
     setRangeResult([]);
     setSplitInput("");
     setSplitPrefix("");
-    setSplitResult([]);
+    setSplitPlan(null);
+    goToSplitPage(0);
     setError("");
   };
 
@@ -319,9 +327,9 @@ export function CidrCalculatorTool() {
                 {t("cidrBlocks")} ({rangeResult.length})
               </Label>
               <div className="space-y-2 max-h-[200px] overflow-y-auto">
-                {rangeResult.map((cidr, index) => (
-                  <div key={index} className="font-mono text-sm p-2 bg-[var(--color-gray-50)] rounded">
-                    {cidr.cidr} ({cidr.totalAddresses.toLocaleString()} {t("addresses")})
+                {rangeResult.map((cidr) => (
+                  <div key={cidr.cidr} className="font-mono text-sm p-2 bg-[var(--color-gray-50)] rounded">
+                    {cidr.cidr} ({t("addressCount", { count: cidr.totalAddresses })})
                   </div>
                 ))}
               </div>
@@ -359,14 +367,14 @@ export function CidrCalculatorTool() {
             {t("splitSubnet")}
           </Button>
 
-          {splitResult.length > 0 && (
+          {splitPlan && (
             <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
               <Label className="text-xs text-muted-foreground mb-2 block">
-                {t("resultingSubnets")} ({splitResult.length})
+                {t("resultingSubnets")} ({splitPlan.count.toLocaleString()})
               </Label>
               <div className="space-y-2 max-h-[300px] overflow-y-auto">
-                {splitResult.map((cidr, index) => (
-                  <div key={index} className="font-mono text-xs p-2 bg-[var(--color-gray-50)] rounded">
+                {splitRows.map((cidr) => (
+                  <div key={cidr.cidr} className="font-mono text-xs p-2 bg-[var(--color-gray-50)] rounded">
                     <div className="font-semibold">{cidr.cidr}</div>
                     <div className="text-muted-foreground">
                       {cidr.startIp} - {cidr.endIp} ({cidr.usableHosts.toLocaleString()} {t("usable")})
@@ -374,6 +382,47 @@ export function CidrCalculatorTool() {
                   </div>
                 ))}
               </div>
+              {splitPageCount > 1 && (
+                <div className="mt-3 space-y-2">
+                  <div className="text-xs text-muted-foreground">
+                    {t("showingSubnets", {
+                      from: splitPageIndex * SPLIT_PAGE_SIZE + 1,
+                      to: splitPageIndex * SPLIT_PAGE_SIZE + splitRows.length,
+                      total: splitPlan.count,
+                    })}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => goToSplitPage(splitPageIndex - 1)}
+                      disabled={splitPageIndex === 0}
+                    >
+                      {t("previousPage")}
+                    </Button>
+                    <div className="flex items-center gap-2 text-xs">
+                      <span>{t("pageLabel")}</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={splitPageCount}
+                        value={splitPageInput}
+                        onChange={(e) => handleSplitPageInput(e.target.value)}
+                        onBlur={() => setSplitPageInput(String(splitPageIndex + 1))}
+                        aria-label={t("pageLabel")}
+                        className="h-9 w-24 px-2 font-mono text-xs bg-[var(--color-gray-0)] border border-[var(--color-gray-200)]"
+                      />
+                      <span>{t("pageOf", { pages: splitPageCount })}</span>
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => goToSplitPage(splitPageIndex + 1)}
+                      disabled={splitPageIndex >= splitPageCount - 1}
+                    >
+                      {t("nextPage")}
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -457,9 +506,9 @@ export const cidrCalculatorConfig: ToolConfig = {
   ],
   codeSnippet: `// No external dependencies needed - pure JavaScript/TypeScript
 
+// Multiplying keeps the result unsigned; parts[0] << 24 turns negative from 128.0.0.0 up.
 function ipToNumber(ip: string): number {
-  const parts = ip.split('.').map(Number);
-  return (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
+  return ip.split('.').map(Number).reduce((value, octet) => value * 256 + octet, 0);
 }
 
 function numberToIp(num: number): string {

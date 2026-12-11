@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
+import { parseHexColor, toColorInputValue } from "@/lib/hex-color";
 
 interface ColorStop {
   id: string;
@@ -24,9 +25,17 @@ export function GradientGeneratorTool() {
     { id: "2", color: "#764ba2", position: 100 },
   ]);
 
+  // Empty while any stop holds an invalid color, so no broken CSS is ever offered for copying.
+  // Valid stops are written as a HEX code with a leading #, even when it was typed without one.
   const generateGradientCSS = (): string => {
     const sortedStops = [...colorStops].sort((a, b) => a.position - b.position);
-    const stops = sortedStops.map((stop) => `${stop.color} ${stop.position}%`).join(", ");
+    const parts: string[] = [];
+    for (const stop of sortedStops) {
+      const color = parseHexColor(stop.color);
+      if (!color) return "";
+      parts.push(`${color.css} ${stop.position}%`);
+    }
+    const stops = parts.join(", ");
 
     if (gradientType === "linear") {
       return `linear-gradient(${angle}deg, ${stops})`;
@@ -137,7 +146,7 @@ export function GradientGeneratorTool() {
               <div className="flex-shrink-0">
                 <input
                   type="color"
-                  value={stop.color}
+                  value={toColorInputValue(stop.color)}
                   onChange={(e) => updateColorStop(stop.id, "color", e.target.value)}
                   className="w-12 h-12 rounded-[12px] cursor-pointer border border-[var(--color-gray-200)]"
                 />
@@ -147,8 +156,14 @@ export function GradientGeneratorTool() {
                   value={stop.color}
                   onChange={(e) => updateColorStop(stop.id, "color", e.target.value)}
                   placeholder="#000000"
+                  aria-invalid={parseHexColor(stop.color) === null}
                   className="font-mono text-sm"
                 />
+                {parseHexColor(stop.color) === null && (
+                  <p role="alert" className="text-xs text-[var(--color-red-500)]">
+                    {t("invalidColor")}
+                  </p>
+                )}
                 <div className="flex items-center gap-2">
                   <input
                     type="range"
@@ -196,7 +211,7 @@ export function GradientGeneratorTool() {
       {/* CSS Output */}
       <Input
         label={t("cssCode")}
-        value={`background: ${cssCode};`}
+        value={cssCode && `background: ${cssCode};`}
         readOnly
         showCopy
         className="font-mono text-sm bg-[var(--color-gray-0)]"
@@ -213,7 +228,7 @@ export function GradientGeneratorTool() {
         />
         <Input
           label={t("backgroundImage")}
-          value={`background-image: ${cssCode};`}
+          value={cssCode && `background-image: ${cssCode};`}
           readOnly
           showCopy
           className="font-mono text-sm bg-[var(--color-gray-0)]"

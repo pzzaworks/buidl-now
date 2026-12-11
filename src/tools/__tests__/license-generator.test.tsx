@@ -1,6 +1,8 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
+import { createHash } from 'node:crypto'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { LicenseGeneratorTool } from '../license-generator'
+import { LicenseGeneratorTool, generateLicense } from '../license-generator'
+import { LICENSE_TEXTS } from '@/lib/license-texts'
 
 describe('LicenseGeneratorTool', () => {
   it('renders without crashing', () => {
@@ -215,5 +217,94 @@ describe('LicenseGeneratorTool', () => {
     fireEvent.change(licenseSelect, { target: { value: 'unlicense' } })
 
     expect(screen.getByText('None')).toBeInTheDocument()
+  })
+})
+
+describe('license texts', () => {
+  const sha256 = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex')
+
+  // Digests of the files as published: gnu.org/licenses/gpl-3.0.txt,
+  // mozilla.org/media/MPL/2.0/index.txt and apache.org/licenses/LICENSE-2.0.txt,
+  // and GitHub's choosealicense.com templates for the short licenses.
+  it.each([
+    ['gpl-3.0', '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986'],
+    ['mpl-2.0', '3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04'],
+    ['apache-2.0', 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'],
+    ['mit', '002c2696d92b5c8cf956c11072baa58eaf9f6ade995c031ea635c6a1ee342ad1'],
+    ['bsd-3-clause', 'f24d1328dbfffe7bf66aa877957db75e60629358357d8c366ccab616fef487ab'],
+    ['bsd-2-clause', '8116e572e44a918ea5f1b589024fbc673ccddde7a53b3bf95b4eafab0fdcd41e'],
+    ['isc', '4aca3373f1677ae2cba83e44f30b313992fbce6727ce2e172907d56ac43b0137'],
+    ['unlicense', '6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e'],
+  ] as const)('ships the verbatim %s text', (id, digest) => {
+    expect(sha256(LICENSE_TEXTS[id])).toBe(digest)
+  })
+
+  it('outputs GPL-3.0 and MPL-2.0 unchanged, whatever the year and author', () => {
+    expect(generateLicense('gpl-3.0', '2024', 'Example Labs').text).toBe(LICENSE_TEXTS['gpl-3.0'])
+    expect(generateLicense('mpl-2.0', '2024', 'Example Labs').text).toBe(LICENSE_TEXTS['mpl-2.0'])
+  })
+
+  it('contains no abbreviation markers', () => {
+    for (const id of Object.keys(LICENSE_TEXTS) as (keyof typeof LICENSE_TEXTS)[]) {
+      expect(generateLicense(id, '2024', 'Example Labs').text).not.toMatch(/would go here|abbreviated/i)
+    }
+  })
+
+  it('changes only the template fields of the short licenses', () => {
+    const { text } = generateLicense('bsd-3-clause', '2024', 'Example Labs')
+    expect(text).toBe(LICENSE_TEXTS['bsd-3-clause'].replace('[year], [fullname]', '2024, Example Labs'))
+  })
+
+  it('fills the Apache appendix fields and keeps the rest of the text', () => {
+    const { text } = generateLicense('apache-2.0', '2024', 'Example Labs')
+    expect(text).toBe(
+      LICENSE_TEXTS['apache-2.0'].replace('Copyright [yyyy] [name of copyright owner]', 'Copyright 2024 Example Labs'),
+    )
+  })
+
+  it('inserts names literally, even with replacement patterns or the other placeholder', () => {
+    const { text } = generateLicense('mit', '[fullname]', '$& Co')
+    expect(text).toContain('Copyright (c) [fullname] $& Co\n')
+  })
+
+  // Each notice is copied from the license's own appendix. Filled with the appendix's
+  // own placeholders and re-indented, it must appear verbatim in the license text.
+  it.each([
+    ['apache-2.0', 3, '[yyyy]', '[name of copyright owner]'],
+    ['gpl-3.0', 4, '<year>', '<name of author>'],
+  ] as const)('takes the %s notice from the license text', (id, indent, year, author) => {
+    const notice = generateLicense(id, year, author).notice ?? ''
+    expect(notice.split('\n').length).toBeGreaterThan(10)
+    const indented = notice
+      .split('\n')
+      .map((line) => (line ? ' '.repeat(indent) + line : line))
+      .join('\n')
+    expect(LICENSE_TEXTS[id]).toContain(indented)
+  })
+
+  it('takes the MPL-2.0 notice from Exhibit A and adds the copyright line', () => {
+    const notice = generateLicense('mpl-2.0', '2024', 'Example Labs').notice ?? ''
+    const [copyright, blank, ...exhibitA] = notice.split('\n')
+    expect(copyright).toBe('Copyright 2024 Example Labs')
+    expect(blank).toBe('')
+    expect(LICENSE_TEXTS['mpl-2.0']).toContain(exhibitA.map((line) => `  ${line}`).join('\n'))
+  })
+
+  it('has no per-file notice for the short licenses', () => {
+    for (const id of ['mit', 'bsd-3-clause', 'bsd-2-clause', 'isc', 'unlicense'] as const) {
+      expect(generateLicense(id, '2024', 'Example Labs').notice).toBeNull()
+    }
+  })
+
+  it('shows the per-file notice under the license text', () => {
+    render(<LicenseGeneratorTool />)
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'gpl-3.0' } })
+    fireEvent.change(screen.getByPlaceholderText('John Doe'), { target: { value: 'Example Labs' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Generate License' }))
+    const areas = Array.from(document.querySelectorAll('textarea')).filter((t) => t.readOnly)
+    expect(areas).toHaveLength(2)
+    expect(areas[0].value).toBe(LICENSE_TEXTS['gpl-3.0'])
+    expect(screen.getByText('Notice for the top of each source file')).toBeInTheDocument()
+    expect(areas[1].value).toContain(`Copyright (C) ${new Date().getFullYear()}  Example Labs`)
   })
 })

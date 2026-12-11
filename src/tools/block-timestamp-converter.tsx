@@ -7,20 +7,82 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToolConfig } from "@/types/tool";
 
-interface Chain {
+/** A block whose header timestamp was read from the chain with eth_getBlockByNumber. */
+export interface BlockAnchor {
+  block: number;
+  timestamp: number;
+}
+
+export interface Chain {
   id: string;
   name: string;
   blockTime: number; // in seconds
   iconPath: string;
+  /** Built-in reference used when the user leaves the reference fields empty. */
+  anchor: BlockAnchor;
 }
 
-const chains: Chain[] = [
-  { id: "ethereum", name: "Ethereum", blockTime: 12, iconPath: "/icons/networks/ethereum.svg?v=20260517" },
-  { id: "polygon", name: "Polygon", blockTime: 2, iconPath: "/icons/networks/polygon.svg?v=20260517" },
-  { id: "bsc", name: "BSC", blockTime: 3, iconPath: "/icons/networks/binance-smart-chain.svg?v=20260517" },
-  { id: "arbitrum", name: "Arbitrum", blockTime: 0.25, iconPath: "/icons/networks/arbitrum-one.svg?v=20260517" },
-  { id: "optimism", name: "Optimism", blockTime: 2, iconPath: "/icons/networks/optimism.svg?v=20260517" },
+// Block times are the current production intervals (measured over recent
+// million-block ranges); anchors are real mainnet block headers.
+export const chains: Chain[] = [
+  {
+    id: "ethereum",
+    name: "Ethereum",
+    blockTime: 12,
+    iconPath: "/icons/networks/ethereum.svg?v=20260517",
+    anchor: { block: 26_600_000, timestamp: 1_796_908_139 },
+  },
+  {
+    id: "polygon",
+    name: "Polygon",
+    blockTime: 1.5,
+    iconPath: "/icons/networks/polygon.svg?v=20260517",
+    anchor: { block: 98_800_000, timestamp: 1_796_905_507 },
+  },
+  {
+    id: "bsc",
+    name: "BSC",
+    blockTime: 0.45,
+    iconPath: "/icons/networks/binance-smart-chain.svg?v=20260517",
+    anchor: { block: 138_000_000, timestamp: 1_796_666_834 },
+  },
+  {
+    id: "arbitrum",
+    name: "Arbitrum",
+    blockTime: 0.25,
+    iconPath: "/icons/networks/arbitrum-one.svg?v=20260517",
+    anchor: { block: 530_000_000, timestamp: 1_796_360_537 },
+  },
+  {
+    id: "optimism",
+    name: "Optimism",
+    blockTime: 2,
+    iconPath: "/icons/networks/optimism.svg?v=20260517",
+    anchor: { block: 160_000_000, timestamp: 1_795_598_777 },
+  },
 ];
+
+/**
+ * Parses a non-negative integer, accepting thousands separators (commas,
+ * underscores or spaces between groups of three digits). Returns null for
+ * anything else, so "20,000,000" is 20000000 and "20abc" is rejected.
+ */
+export function parseWholeNumber(value: string): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed) && !/^\d{1,3}(?:[,_ ]\d{3})+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed.replace(/[,_ ]/g, ""));
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+/** Estimated Unix timestamp of `block`, counted from `anchor` at `blockTime` seconds per block. */
+export function estimateTimestamp(block: number, anchor: BlockAnchor, blockTime: number): number {
+  return Math.floor(anchor.timestamp + (block - anchor.block) * blockTime);
+}
+
+/** Estimated block at Unix time `timestamp`, counted from `anchor`; rounded down. */
+export function estimateBlock(timestamp: number, anchor: BlockAnchor, blockTime: number): number {
+  return anchor.block + Math.floor((timestamp - anchor.timestamp) / blockTime);
+}
 
 type ConversionMode = "block-to-time" | "time-to-block";
 
@@ -43,49 +105,55 @@ export function BlockTimestampConverterTool() {
     estimatedTimestamp?: number;
     estimatedDate?: string;
     estimatedBlock?: number;
-    blocksDifference?: number;
-    timeDifference?: string;
     blocksPerDay?: number;
+    /** Set when the chain's built-in anchor was used instead of a user reference. */
+    builtInAnchor?: BlockAnchor;
   } | null>(null);
 
   const [error, setError] = useState("");
 
+  /**
+   * The user's reference point, or the chain's built-in anchor when both fields
+   * are empty. Returns null (and sets an error) when the reference is half
+   * filled or malformed.
+   */
+  const resolveReference = (): { anchor: BlockAnchor; builtIn: boolean } | null => {
+    const hasBlock = referenceBlock.trim() !== "";
+    const hasTimestamp = referenceTimestamp.trim() !== "";
+    if (!hasBlock && !hasTimestamp) {
+      return { anchor: selectedChain.anchor, builtIn: true };
+    }
+    if (!hasBlock || !hasTimestamp) {
+      setError(t("errIncompleteReference"));
+      return null;
+    }
+    const block = parseWholeNumber(referenceBlock);
+    const timestamp = parseWholeNumber(referenceTimestamp);
+    if (block === null || timestamp === null) {
+      setError(t("errInvalidReferenceValues"));
+      return null;
+    }
+    return { anchor: { block, timestamp }, builtIn: false };
+  };
+
   const handleBlockToTime = () => {
     setError("");
 
-    if (!blockNumber) {
+    if (!blockNumber.trim()) {
       setError(t("errEnterBlockNumber"));
       return;
     }
 
-    const block = parseInt(blockNumber);
-    if (isNaN(block) || block < 0) {
+    const block = parseWholeNumber(blockNumber);
+    if (block === null) {
       setError(t("errInvalidBlockNumber"));
       return;
     }
 
-    // Use reference point if provided, otherwise use approximate values
-    let timestamp: number;
+    const reference = resolveReference();
+    if (!reference) return;
 
-    if (referenceBlock && referenceTimestamp) {
-      const refBlock = parseInt(referenceBlock);
-      const refTimestamp = parseInt(referenceTimestamp);
-
-      if (isNaN(refBlock) || isNaN(refTimestamp)) {
-        setError(t("errInvalidReferenceValues"));
-        return;
-      }
-
-      const blocksDiff = block - refBlock;
-      timestamp = refTimestamp + (blocksDiff * selectedChain.blockTime);
-    } else {
-      // Use approximate calculation from current time
-      const currentTime = Math.floor(Date.now() / 1000);
-      // Assume current block is approximately at current time (rough estimate)
-      // For better accuracy, use reference points
-      timestamp = currentTime - ((1000000000 - block) * selectedChain.blockTime);
-    }
-
+    const timestamp = estimateTimestamp(block, reference.anchor, selectedChain.blockTime);
     const date = new Date(timestamp * 1000);
     const blocksPerDay = Math.floor(86400 / selectedChain.blockTime);
 
@@ -93,6 +161,7 @@ export function BlockTimestampConverterTool() {
       estimatedTimestamp: timestamp,
       estimatedDate: date.toISOString(),
       blocksPerDay,
+      builtInAnchor: reference.builtIn ? reference.anchor : undefined,
     });
   };
 
@@ -108,38 +177,25 @@ export function BlockTimestampConverterTool() {
         return;
       }
       timestamp = Math.floor(date.getTime() / 1000);
-    } else if (targetTimestamp) {
-      timestamp = parseInt(targetTimestamp);
-      if (isNaN(timestamp)) {
+    } else if (targetTimestamp.trim()) {
+      const parsed = parseWholeNumber(targetTimestamp);
+      if (parsed === null) {
         setError(t("errInvalidTimestamp"));
         return;
       }
+      timestamp = parsed;
     } else {
       setError(t("errEnterTimestampOrDate"));
       return;
     }
 
-    // Use reference point if provided
-    let block: number;
+    const reference = resolveReference();
+    if (!reference) return;
 
-    if (referenceBlock && referenceTimestamp) {
-      const refBlock = parseInt(referenceBlock);
-      const refTimestamp = parseInt(referenceTimestamp);
-
-      if (isNaN(refBlock) || isNaN(refTimestamp)) {
-        setError(t("errInvalidReferenceValues"));
-        return;
-      }
-
-      const timeDiff = timestamp - refTimestamp;
-      const blocksDiff = Math.floor(timeDiff / selectedChain.blockTime);
-      block = refBlock + blocksDiff;
-    } else {
-      // Use approximate calculation
-      const currentTime = Math.floor(Date.now() / 1000);
-      const timeDiff = timestamp - currentTime;
-      const blocksDiff = Math.floor(timeDiff / selectedChain.blockTime);
-      block = 1000000000 + blocksDiff; // Rough estimate
+    const block = estimateBlock(timestamp, reference.anchor, selectedChain.blockTime);
+    if (block < 0) {
+      setError(t("errBeforeFirstBlock"));
+      return;
     }
 
     const date = new Date(timestamp * 1000);
@@ -150,6 +206,7 @@ export function BlockTimestampConverterTool() {
       estimatedDate: date.toISOString(),
       estimatedTimestamp: timestamp,
       blocksPerDay,
+      builtInAnchor: reference.builtIn ? reference.anchor : undefined,
     });
   };
 
@@ -168,6 +225,13 @@ export function BlockTimestampConverterTool() {
     setReferenceTimestamp("");
     setTargetTimestamp("");
     setTargetDate("");
+    setResult(null);
+    setError("");
+  };
+
+  // Switching chain or mode drops the stale result but keeps every input,
+  // including the reference point.
+  const clearOutput = () => {
     setResult(null);
     setError("");
   };
@@ -204,7 +268,10 @@ export function BlockTimestampConverterTool() {
           {chains.map((chain) => (
             <Button
               key={chain.id}
-              onClick={() => setSelectedChain(chain)}
+              onClick={() => {
+                setSelectedChain(chain);
+                clearOutput();
+              }}
               variant={selectedChain.id === chain.id ? "primary" : "secondary"}
               className="p-3 h-auto flex flex-col items-center justify-center text-center"
             >
@@ -231,7 +298,7 @@ export function BlockTimestampConverterTool() {
           <Button
             onClick={() => {
               setMode("block-to-time");
-              handleReset();
+              clearOutput();
             }}
             variant={mode === "block-to-time" ? "primary" : "secondary"}
             className="p-3 h-auto flex flex-col items-start justify-start text-left"
@@ -242,7 +309,7 @@ export function BlockTimestampConverterTool() {
           <Button
             onClick={() => {
               setMode("time-to-block");
-              handleReset();
+              clearOutput();
             }}
             variant={mode === "time-to-block" ? "primary" : "secondary"}
             className="p-3 h-auto flex flex-col items-start justify-start text-left"
@@ -306,7 +373,7 @@ export function BlockTimestampConverterTool() {
             }}
             placeholder={t("examplePlaceholder", { value: "18000000" })}
             className="font-mono text-sm"
-            type="number"
+            inputMode="numeric"
           />
         </div>
       ) : (
@@ -322,7 +389,7 @@ export function BlockTimestampConverterTool() {
             }}
             placeholder={t("examplePlaceholder", { value: "1693526400" })}
             className="font-mono text-sm flex-1"
-            type="number"
+            inputMode="numeric"
           />
           <div className="text-xs text-muted-foreground pb-[18px]">{t("or")}</div>
           <div className="max-w-[200px]">
@@ -430,9 +497,13 @@ export function BlockTimestampConverterTool() {
             </div>
           )}
 
-          {!referenceBlock && (
+          {result.builtInAnchor && (
             <div className="p-3 rounded-[12px] border border-yellow-500/30 bg-yellow-500/5 text-xs text-yellow-400">
-              {t("estimateNote")}
+              {t("estimateNote", {
+                chain: selectedChain.name,
+                block: result.builtInAnchor.block.toLocaleString(),
+                timestamp: String(result.builtInAnchor.timestamp),
+              })}
             </div>
           )}
         </div>
@@ -445,7 +516,8 @@ export function BlockTimestampConverterTool() {
             <strong>{t("howItWorksTitle")}</strong> {t("howItWorksBody")}
           </div>
           <div className="text-xs">
-            <strong>{t("blockTimesTitle")}</strong> Ethereum ~12s, Polygon ~2s, BSC ~3s, Arbitrum ~0.25s, Optimism ~2s
+            <strong>{t("blockTimesTitle")}</strong>{" "}
+            {chains.map((chain) => `${chain.name} ~${chain.blockTime}s`).join(", ")}
           </div>
         </div>
       </div>
@@ -463,14 +535,14 @@ export const blockTimestampConverterConfig: ToolConfig = {
     {
       title: "What is Block Time?",
       content:
-        "Block time is the average time it takes for a new block to be added to the blockchain. Different chains have different block times: Ethereum (~12s), Polygon (~2s), BSC (~3s), Arbitrum (~0.25s), Optimism (~2s).",
+        "Block time is the average time it takes for a new block to be added to the blockchain. Different chains have different block times: Ethereum (~12s), Polygon (~1.5s), BSC (~0.45s), Arbitrum (~0.25s), Optimism (~2s).",
     },
     {
       title: "How does it work?",
       content: (
         <>
           <p className="text-sm mb-4">
-            Block to timestamp conversion uses the average block time and a reference point (known block and timestamp). The tool calculates the time difference by multiplying the block difference by the chain&apos;s average block time. For accurate results, use a recent reference block from a block explorer.
+            Block to timestamp conversion uses the average block time and a reference point (known block and timestamp). The tool calculates the time difference by multiplying the block difference by the chain&apos;s average block time. Without a reference, it counts from a recent built-in block of the selected chain. For accurate results, use a reference block close to your target.
           </p>
 
           <h4 className="text-base font-semibold mb-2">Why Convert Blocks to Timestamps?</h4>
@@ -484,26 +556,26 @@ export const blockTimestampConverterConfig: ToolConfig = {
   examples: [
     {
       title: "Ethereum Block 18000000 to Timestamp",
-      content: `Block 18000000 (Sep 2, 2023, 09:29:23 UTC)
-Reference: block explorer verified timestamp 1693641363`,
+      content: `Block 18000000 (Aug 26, 2023, 16:21:35 UTC)
+Header timestamp 1693066895`,
       type: "code",
     },
     {
       title: "Polygon Block 50000000 to Timestamp",
-      content: `Block 50000000 (May 18, 2023, 15:42:00 UTC)
-~2s block time on Polygon`,
+      content: `Block 50000000 (Nov 16, 2023, 04:24:49 UTC)
+Header timestamp 1700108689`,
       type: "code",
     },
     {
       title: "Arbitrum Block 144000000 to Timestamp",
-      content: `Block 144000000 (Oct 15, 2024, 11:30:00 UTC)
-~0.25s block time verification`,
+      content: `Block 144000000 (Oct 25, 2023, 23:05:49 UTC)
+Header timestamp 1698275149`,
       type: "text",
     },
     {
       title: "Using Reference Points",
-      content: `Reference: ETH Block 20000000 @ timestamp 1699000000
-(Nov 3, 2023) for high-accuracy conversions`,
+      content: `Reference: ETH Block 20000000 @ timestamp 1717281407
+(Jun 1, 2024) for conversions near that block`,
       type: "code",
     },
   ],
@@ -516,7 +588,7 @@ interface Chain {
 
 const chains: Record<string, Chain> = {
   ethereum: { name: 'Ethereum', blockTime: 12 },
-  polygon: { name: 'Polygon', blockTime: 2 },
+  polygon: { name: 'Polygon', blockTime: 1.5 },
   arbitrum: { name: 'Arbitrum', blockTime: 0.25 }
 };
 
@@ -546,10 +618,10 @@ function timestampToBlock(
 
 // Example: Ethereum block to timestamp
 const ethChain = chains.ethereum;
-const refBlock = 18000000;
-const refTimestamp = 1693641363; // Known timestamp from block explorer
+const refBlock = 20000000;
+const refTimestamp = 1717281407; // Header timestamp of block 20000000
 
-const targetBlock = 18500000;
+const targetBlock = 20500000;
 const estimatedTimestamp = blockToTimestamp(
   targetBlock,
   refBlock,

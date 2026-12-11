@@ -44,8 +44,10 @@ describe('xml-json guide examples', () => {
     )
   })
 
-  it('drops text around child elements and comments, keeps CDATA', () => {
-    expect(fromXml('<p>Hello <b>world</b>!</p>')).toBe(JSON.stringify({ p: { b: 'world' } }, null, 2))
+  it('keeps text around child elements under #text, ignores comments, keeps CDATA', () => {
+    expect(fromXml('<p>Hello <b>world</b>!</p>')).toBe(
+      JSON.stringify({ p: { '#text': 'Hello !', b: 'world' } }, null, 2),
+    )
     expect(fromXml('<a><!-- c --><b/></a>')).toBe(JSON.stringify({ a: { b: '' } }, null, 2))
     expect(fromXml('<a><![CDATA[x < y]]></a>')).toBe(JSON.stringify({ a: 'x < y' }, null, 2))
   })
@@ -65,12 +67,37 @@ describe('xml-json guide examples', () => {
     )
   })
 
-  it('uses only the first top-level key', () => {
-    expect(fromJson('{"a":1,"b":2}')).toBe('<a>1</a>')
+  it('wraps several top-level keys in a root element', () => {
+    expect(fromJson('{"a":1,"b":2}')).toBe('<root>\n  <a>1</a>\n  <b>2</b>\n</root>')
+    expect(fromJson('{"tag":["scifi","classic"]}')).toBe(
+      '<root>\n  <tag>scifi</tag>\n  <tag>classic</tag>\n</root>',
+    )
   })
 
-  it('does not escape special characters', () => {
-    expect(fromJson('{"note":{"text":"x < y & z"}}')).toBe('<note>\n  <text>x < y & z</text>\n</note>')
+  it('wraps a top-level array in root with one item per entry', () => {
+    expect(fromJson('["a","b"]')).toBe('<root>\n  <item>a</item>\n  <item>b</item>\n</root>')
+  })
+
+  it('escapes special characters in text and attributes', () => {
+    expect(fromJson('{"note":{"@attributes":{"title":"\\"Q&A\\""},"text":"x < y & z"}}')).toBe(
+      '<note title="&quot;Q&amp;A&quot;">\n  <text>x &lt; y &amp; z</text>\n</note>',
+    )
+  })
+
+  it('writes #text next to child elements', () => {
+    expect(fromJson('{"p":{"#text":"Hello !","b":"world"}}')).toBe('<p>\n  Hello !\n  <b>world</b>\n</p>')
+  })
+
+  it('swaps the direction and converts the new source', () => {
+    render(<XmlJsonTool />)
+    fireEvent.change(document.querySelectorAll('textarea')[0], {
+      target: { value: '<note><text>x &lt; y</text></note>' },
+    })
+    fireEvent.click(screen.getByTitle('Swap'))
+    const [top, bottom] = Array.from(document.querySelectorAll('textarea'))
+    expect(screen.getAllByText(/^(XML|JSON)$/).map((label) => label.textContent)).toEqual(['JSON', 'XML'])
+    expect(top.value).toBe(JSON.stringify({ note: { text: 'x < y' } }, null, 2))
+    expect(bottom.value).toBe('<note>\n  <text>x &lt; y</text>\n</note>')
   })
 })
 

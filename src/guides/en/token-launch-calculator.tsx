@@ -16,12 +16,13 @@ export const guide: ToolGuide = {
     "Starting price per token from the ETH and tokens in the pool",
     "Initial market cap and fully diluted value in ETH",
     "Total value of the initial liquidity position",
-    "Token distribution bar for the pool allocation",
+    "Token distribution bar for the pool allocation, with a warning outside 0-100%",
+    "Optional target price, with the ETH needed to start the pool there",
   ],
   body: (
     <>
       <Section title="Plan the numbers of a token launch">
-        <P>Fill in the four fields and press <strong>Calculate Launch Metrics</strong>:</P>
+        <P>Fill in the fields and press <strong>Calculate Launch Metrics</strong>:</P>
         <List>
           <Item>
             <strong>Total Token Supply</strong>: every token that will ever exist.
@@ -35,7 +36,7 @@ export const guide: ToolGuide = {
             <strong>ETH Amount for Liquidity</strong>: the ETH you pair with those tokens.
           </Item>
           <Item>
-            <strong>Desired Initial Price (ETH per Token)</strong>: see the note below.
+            <strong>Desired Initial Price (ETH per Token)</strong>: optional, see the note below.
           </Item>
         </List>
         <P>
@@ -47,14 +48,16 @@ export const guide: ToolGuide = {
           everything. All values are in ETH: the tool does not fetch an ETH price, and it runs in
           your browser with no network request.
         </P>
-        <SubSection title="The desired price is required but not used">
+        <SubSection title="The desired price is optional">
           <P>
-            The calculator only produces results when <strong>Desired Initial Price</strong> holds
-            a positive number, yet none of the results depend on it. The price you get is always
-            the ETH amount divided by the pool tokens. To find the ETH a target price needs, work
-            backwards: <C>ETH = target price × tokens for pool</C>. For example, 300,000,000 pool
-            tokens at 0.00000005 ETH need 15 ETH, and entering 15 ETH shows a price of{" "}
-            <C>0.0000000500</C>.
+            You can leave <strong>Desired Initial Price</strong> empty; the results do not depend
+            on it. The price you get is always the ETH amount divided by the pool tokens. When you
+            enter a target price, the results also show <strong>ETH Needed for Desired Price</strong>,
+            worked out backwards as <C>ETH = target price × tokens for pool</C>. For example,
+            300,000,000 pool tokens at 0.00000005 ETH need <C>15.0000</C> ETH, and entering 15 ETH
+            shows a price of <C>0.0000000500</C>. A zero or negative target shows{" "}
+            <C>The desired initial price must be a positive number. The other results do not depend on it.</C>{" "}
+            and the other results stay.
           </P>
         </SubSection>
       </Section>
@@ -120,8 +123,11 @@ lpValue       = ethAmount × 2
           </Item>
           <Item>
             <strong>The allocation must be above 0 and at most 100.</strong> Otherwise no results
-            appear and there is no error message, though the distribution bar still draws, for
-            example <C>Remaining: -1.0%</C> for 101%. Supply and ETH must be positive.
+            appear and the distribution bar shows{" "}
+            <C>The liquidity pool allocation must be more than 0% and at most 100%. The bar is capped to 0-100%.</C>{" "}
+            The bar itself is clamped to that range, so 101% draws as <C>Liquidity Pool: 100%</C>{" "}
+            and <C>Remaining: 0.0%</C>, never as a negative remainder. Supply and ETH must be
+            positive; otherwise no results appear.
           </Item>
         </List>
       </Section>
@@ -169,7 +175,7 @@ lpValue       = ethAmount × 2
     {
       question: "Does the desired initial price change the results?",
       answer:
-        "No. It must be a positive number for the calculator to run, but the price shown is always the ETH amount divided by the pool tokens. To reach a target price, set the ETH amount to the target price times the pool tokens.",
+        "No. It is optional, and the price shown is always the ETH amount divided by the pool tokens. If you enter one, the calculator also shows the ETH needed to start at that price, which is the target price times the pool tokens: 300,000,000 pool tokens at 0.00000005 ETH need 15 ETH.",
     },
   ],
 };

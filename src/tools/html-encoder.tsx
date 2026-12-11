@@ -26,6 +26,9 @@ const reverseHtmlEntities: Record<string, string> = {
   "&apos;": "'",
 };
 
+// Matches any entity Decode understands, for a single-pass replacement.
+const entityPattern = new RegExp(Object.keys(reverseHtmlEntities).join("|"), "g");
+
 export function HtmlEncoderTool() {
   const t = useTranslations("toolUI.html-encoder");
   const [decoded, setDecoded] = useState("");
@@ -47,11 +50,9 @@ export function HtmlEncoderTool() {
       return;
     }
 
-    let result = encoded;
-    Object.entries(reverseHtmlEntities).forEach(([entity, char]) => {
-      result = result.replaceAll(entity, char);
-    });
-    setDecoded(result);
+    // One left-to-right pass, so the "&lt;" produced by decoding "&amp;lt;" is
+    // not decoded again: every entity is unescaped exactly once.
+    setDecoded(encoded.replace(entityPattern, (entity) => reverseHtmlEntities[entity]));
   };
 
   const handleReset = () => {
@@ -168,13 +169,11 @@ function encodeHtml(input: string): string {
   return input.replace(/[&<>"'\\/]/g, (char) => htmlEntities[char] || char);
 }
 
-// Decode HTML entities
+// Decode HTML entities in one pass, so "&amp;lt;" becomes "&lt;", not "<"
+const entityPattern = new RegExp(Object.keys(reverseHtmlEntities).join('|'), 'g');
+
 function decodeHtml(input: string): string {
-  let result = input;
-  Object.entries(reverseHtmlEntities).forEach(([entity, char]) => {
-    result = result.replaceAll(entity, char);
-  });
-  return result;
+  return input.replace(entityPattern, (entity) => reverseHtmlEntities[entity]);
 }
 
 // Example usage

@@ -59,7 +59,7 @@ describe('ColorConverterTool', () => {
     fireEvent.change(input, { target: { value: 'invalid-color' } })
     fireEvent.click(screen.getByRole('button', { name: 'Convert' }))
 
-    expect(screen.getByText(/Invalid color format/)).toBeInTheDocument()
+    expect(screen.getByText(/^Invalid color\./)).toBeInTheDocument()
   })
 
   it('resets the form', () => {

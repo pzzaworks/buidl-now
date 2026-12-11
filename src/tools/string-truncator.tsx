@@ -8,8 +8,77 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToolConfig } from "@/types/tool";
+import { graphemeCount, graphemes } from "@/lib/text-segmentation";
 
 type EllipsisPosition = "end" | "middle" | "start";
+
+export interface TruncateOptions {
+  maxLength: number;
+  ellipsis: string;
+  position: EllipsisPosition;
+  wordBoundary: boolean;
+}
+
+/**
+ * Shortens `input` to at most `maxLength` graphemes, ellipsis included. Lengths are
+ * counted in graphemes, so a cut never splits an emoji or a letter from its accent.
+ * When the ellipsis alone is as long as the limit or longer, there is no room for
+ * text and the ellipsis itself is clipped to the limit, like CSS text-overflow.
+ */
+export function truncateText(input: string, options: TruncateOptions): string {
+  const { maxLength: max, ellipsis, position, wordBoundary } = options;
+  const chars = graphemes(input);
+  if (chars.length <= max) {
+    return input;
+  }
+
+  const marker = graphemes(ellipsis);
+  if (marker.length >= max) {
+    return marker.slice(0, max).join("");
+  }
+  const available = max - marker.length;
+
+  if (position === "end") {
+    let kept = chars.slice(0, available);
+    if (wordBoundary) {
+      const lastSpace = kept.lastIndexOf(" ");
+      if (lastSpace > max * 0.3) {
+        kept = kept.slice(0, lastSpace);
+      }
+    }
+    return kept.join("").trimEnd() + ellipsis;
+  }
+
+  if (position === "start") {
+    let kept = chars.slice(chars.length - available);
+    if (wordBoundary) {
+      const firstSpace = kept.indexOf(" ");
+      if (firstSpace > 0 && firstSpace < kept.length * 0.7) {
+        kept = kept.slice(firstSpace + 1);
+      }
+    }
+    return ellipsis + kept.join("").trimStart();
+  }
+
+  // Middle: the extra grapheme of an odd budget goes to the start.
+  const startLength = Math.ceil(available / 2);
+  const endLength = available - startLength;
+  let startPart = chars.slice(0, startLength);
+  let endPart = endLength > 0 ? chars.slice(chars.length - endLength) : [];
+
+  if (wordBoundary) {
+    const lastSpaceStart = startPart.lastIndexOf(" ");
+    if (lastSpaceStart > startLength * 0.5) {
+      startPart = startPart.slice(0, lastSpaceStart);
+    }
+    const firstSpaceEnd = endPart.indexOf(" ");
+    if (firstSpaceEnd > 0 && firstSpaceEnd < endLength * 0.5) {
+      endPart = endPart.slice(firstSpaceEnd + 1);
+    }
+  }
+
+  return startPart.join("").trimEnd() + ellipsis + endPart.join("").trimStart();
+}
 
 export function StringTruncatorTool() {
   const t = useTranslations("toolUI.string-truncator");
@@ -23,64 +92,14 @@ export function StringTruncatorTool() {
     if (!input) {
       return "";
     }
-
-    const max = parseInt(maxLength) || 50;
-    const ellipsis = customEllipsis || "...";
-
-    if (input.length <= max) {
-      return input;
-    }
-
-    let result = "";
-    const ellipsisLength = ellipsis.length;
-
-    if (ellipsisPosition === "end") {
-      let truncated = input.slice(0, max - ellipsisLength);
-
-      if (wordBoundary) {
-        const lastSpace = truncated.lastIndexOf(" ");
-        if (lastSpace > max * 0.3) {
-          truncated = truncated.slice(0, lastSpace);
-        }
-      }
-
-      result = truncated.trimEnd() + ellipsis;
-    } else if (ellipsisPosition === "start") {
-      let truncated = input.slice(-(max - ellipsisLength));
-
-      if (wordBoundary) {
-        const firstSpace = truncated.indexOf(" ");
-        if (firstSpace > 0 && firstSpace < truncated.length * 0.7) {
-          truncated = truncated.slice(firstSpace + 1);
-        }
-      }
-
-      result = ellipsis + truncated.trimStart();
-    } else {
-      // Middle truncation
-      const availableLength = max - ellipsisLength;
-      const startLength = Math.ceil(availableLength / 2);
-      const endLength = Math.floor(availableLength / 2);
-
-      let startPart = input.slice(0, startLength);
-      let endPart = input.slice(-endLength);
-
-      if (wordBoundary) {
-        const lastSpaceStart = startPart.lastIndexOf(" ");
-        if (lastSpaceStart > startLength * 0.5) {
-          startPart = startPart.slice(0, lastSpaceStart);
-        }
-
-        const firstSpaceEnd = endPart.indexOf(" ");
-        if (firstSpaceEnd > 0 && firstSpaceEnd < endLength * 0.5) {
-          endPart = endPart.slice(firstSpaceEnd + 1);
-        }
-      }
-
-      result = startPart.trimEnd() + ellipsis + endPart.trimStart();
-    }
-
-    return result;
+    // An empty, zero or negative limit falls back to the default of 50.
+    const parsed = parseInt(maxLength, 10);
+    return truncateText(input, {
+      maxLength: parsed > 0 ? parsed : 50,
+      ellipsis: customEllipsis || "...",
+      position: ellipsisPosition,
+      wordBoundary,
+    });
   }, [input, maxLength, ellipsisPosition, wordBoundary, customEllipsis]);
 
   const handleReset = () => {
@@ -106,11 +125,11 @@ export function StringTruncatorTool() {
       {input && (
         <div className="p-3 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
           <div className="text-sm text-muted-foreground">
-            {t("inputLength")} <span className="font-mono font-medium text-foreground">{input.length}</span> {t("charactersUnit")}
+            {t("inputLength")} <span className="font-mono font-medium text-foreground">{graphemeCount(input)}</span> {t("charactersUnit")}
             {output && (
               <>
                 {" | "}
-                {t("outputLength")} <span className="font-mono font-medium text-foreground">{output.length}</span> {t("charactersUnit")}
+                {t("outputLength")} <span className="font-mono font-medium text-foreground">{graphemeCount(output)}</span> {t("charactersUnit")}
               </>
             )}
           </div>
@@ -253,75 +272,50 @@ export const stringTruncatorConfig: ToolConfig = {
   ],
   codeSnippet: `type EllipsisPosition = 'end' | 'middle' | 'start';
 
-interface TruncateOptions {
-  maxLength?: number;
-  ellipsis?: string;
-  position?: EllipsisPosition;
-  wordBoundary?: boolean;
-}
+// Split into user-perceived characters so an emoji is never cut in half.
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const graphemes = (s: string) => Array.from(segmenter.segment(s), (p) => p.segment);
 
 function truncateString(
   text: string,
-  options: TruncateOptions = {}
+  maxLength = 50,
+  ellipsis = '...',
+  position: EllipsisPosition = 'end'
 ): string {
-  const {
-    maxLength = 50,
-    ellipsis = '...',
-    position = 'end',
-    wordBoundary = true
-  } = options;
+  const chars = graphemes(text);
+  if (chars.length <= maxLength) return text;
 
-  if (text.length <= maxLength) {
-    return text;
-  }
+  // No room for text: clip the ellipsis itself, like CSS text-overflow.
+  const marker = graphemes(ellipsis);
+  if (marker.length >= maxLength) return marker.slice(0, maxLength).join('');
 
-  const ellipsisLength = ellipsis.length;
-
+  const available = maxLength - marker.length;
   if (position === 'end') {
-    let truncated = text.slice(0, maxLength - ellipsisLength);
-
-    if (wordBoundary) {
-      const lastSpace = truncated.lastIndexOf(' ');
-      if (lastSpace > maxLength * 0.3) {
-        truncated = truncated.slice(0, lastSpace);
-      }
-    }
-
-    return truncated.trimEnd() + ellipsis;
+    return chars.slice(0, available).join('').trimEnd() + ellipsis;
   }
-
   if (position === 'start') {
-    let truncated = text.slice(-(maxLength - ellipsisLength));
-
-    if (wordBoundary) {
-      const firstSpace = truncated.indexOf(' ');
-      if (firstSpace > 0 && firstSpace < truncated.length * 0.7) {
-        truncated = truncated.slice(firstSpace + 1);
-      }
-    }
-
-    return ellipsis + truncated.trimStart();
+    return ellipsis + chars.slice(chars.length - available).join('').trimStart();
   }
-
-  // Middle truncation
-  const availableLength = maxLength - ellipsisLength;
-  const startLength = Math.ceil(availableLength / 2);
-  const endLength = Math.floor(availableLength / 2);
-
-  return text.slice(0, startLength) + ellipsis + text.slice(-endLength);
+  const startLength = Math.ceil(available / 2);
+  const endLength = available - startLength;
+  return (
+    chars.slice(0, startLength).join('') +
+    ellipsis +
+    (endLength > 0 ? chars.slice(chars.length - endLength).join('') : '')
+  );
 }
 
 // Example usage
 const longText = 'The quick brown fox jumps over the lazy dog';
 
-console.log(truncateString(longText, { maxLength: 25 }));
-// Output: "The quick brown fox..."
+console.log(truncateString(longText, 20));
+// Output: "The quick brown f..."
 
-console.log(truncateString(longText, { maxLength: 25, position: 'middle' }));
+console.log(truncateString(longText, 20, '...', 'middle'));
 // Output: "The quick...lazy dog"
 
-console.log(truncateString(longText, { maxLength: 25, position: 'start' }));
-// Output: "...over the lazy dog"`,
+console.log(truncateString('Hi 😀😀😀 there', 7));
+// Output: "Hi 😀..."`,
   references: [
     {
       title: "CSS text-overflow Property",

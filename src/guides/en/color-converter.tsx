@@ -7,7 +7,9 @@ import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/b
 export const guide: ToolGuide = {
   heading: "Color converter: HEX, RGB, HSL and HSV",
   features: [
-    "Convert HEX, RGB or HSL input to all four formats",
+    "Convert HEX, RGB, HSL or a CSS color name to all four formats",
+    "3, 4, 6 and 8-digit HEX, rgba() and hsla() with transparency",
+    "Comma and space-separated CSS syntax, decimal values",
     "HSV output for design tools",
     "Live color preview swatch",
     "Copy each format with one click",
@@ -23,19 +25,27 @@ export const guide: ToolGuide = {
           <strong>HSV</strong>, each with its own copy button. <strong>Reset</strong> clears the
           field and the results.
         </P>
-        <P>Three input formats are accepted:</P>
+        <P>The input can be any of these CSS color forms:</P>
         <List>
           <Item>
-            <strong>HEX</strong> with six digits, with or without the <C>#</C>, in upper or lower
-            case: <C>#FF5733</C> or <C>ff5733</C>.
+            <strong>HEX</strong> with 3, 4, 6 or 8 digits, with or without the <C>#</C>, in upper
+            or lower case. The short forms repeat each digit, so <C>#F53</C> is{" "}
+            <C>#FF5533</C>, and the fourth or last two digits are the alpha channel.
           </Item>
           <Item>
-            <strong>RGB</strong> as <C>rgb(r, g, b)</C> with whole numbers from 0 to 255. Spaces
-            and case are flexible, so <C>RGB(0,128,255)</C> works.
+            <strong>RGB</strong> as <C>rgb()</C> or <C>rgba()</C>, with channels from 0 to 255
+            or as percentages. Both the comma syntax <C>rgb(255, 87, 51)</C> and the modern space
+            syntax <C>rgb(255 87 51 / 50%)</C> work, case is ignored and decimals such as{" "}
+            <C>rgb(127.5, 0, 0)</C> are allowed.
           </Item>
           <Item>
-            <strong>HSL</strong> as <C>hsl(h, s%, l%)</C> with a whole-number hue from 0 to 360
-            and saturation and lightness from 0 to 100. The percent signs are optional.
+            <strong>HSL</strong> as <C>hsl()</C> or <C>hsla()</C>, with a hue in degrees (or with
+            a <C>deg</C>, <C>rad</C>, <C>grad</C> or <C>turn</C> unit) and saturation and
+            lightness from 0 to 100. The percent signs are optional and decimals are allowed.
+          </Item>
+          <Item>
+            <strong>Color names</strong>: the 148 named colors of CSS, such as <C>red</C>,{" "}
+            <C>tomato</C> or <C>RebeccaPurple</C>, plus <C>transparent</C>.
           </Item>
         </List>
         <Pre label="Input #FF5733">{`
@@ -45,9 +55,10 @@ HSL  hsl(11, 100%, 60%)
 HSV  hsv(11, 80%, 100%)
 `}</Pre>
         <P>
-          The <C>rgb()</C> and <C>hsl()</C> patterns are found anywhere in the text, so you can
+          The <C>rgb()</C> and <C>hsl()</C> functions are found anywhere in the text, so you can
           paste a whole CSS declaration: <C>color: rgb(1, 2, 3);</C> converts to{" "}
-          <C>#010203</C>. HEX output is always uppercase with a leading <C>#</C>.
+          <C>#010203</C>. HEX output is always uppercase with a leading <C>#</C>, and{" "}
+          <C>red</C> gives <C>#FF0000</C>.
         </P>
       </Section>
 
@@ -83,43 +94,66 @@ HSV  hsv(11, 80%, 100%)
 
       <Section title="Rounding and round trips">
         <P>
-          HSL and HSV are shown as whole numbers, which is how they are usually written in CSS.
+          RGB, HSL and HSV are shown as whole numbers, which is how they are usually written in
+          CSS, so <C>rgb(127.5, 0, 0)</C> gives <C>rgb(128, 0, 0)</C> and <C>#800000</C>.
           The rounding is small but not lossless. <C>#FF5733</C> becomes{" "}
           <C>hsl(11, 100%, 60%)</C>, and converting <C>hsl(11, 100%, 60%)</C> back gives{" "}
           <C>#FF5833</C>, one step off in the green channel. When you need an exact brand color,
           keep the HEX or RGB value as the source of truth and treat HSL as a derived value.
         </P>
         <P>
-          When you enter HSL, the HSL field echoes your numbers as typed, and HEX, RGB and HSV
-          are calculated from them. A hue of 360 is accepted and is the same as 0:{" "}
-          <C>hsl(360, 100%, 50%)</C> gives <C>#FF0000</C> and <C>hsv(0, 100%, 100%)</C>. Grays
-          have no hue, so <C>#808080</C> reports hue 0 and saturation 0%.
+          When you enter HSL, the HSL field keeps your numbers, decimals included, and HEX, RGB
+          and HSV are calculated from them: <C>hsl(9.5, 100%, 60%)</C> gives <C>#FF5333</C>. The
+          hue is an angle, so it wraps around the color wheel: <C>hsl(360, 100%, 50%)</C> is
+          shown as <C>hsl(0, 100%, 50%)</C> and gives <C>#FF0000</C>, and{" "}
+          <C>hsl(0.5turn 100% 50%)</C> is <C>hsl(180, 100%, 50%)</C>. Grays have no hue, so{" "}
+          <C>#808080</C> reports hue 0 and saturation 0%.
+        </P>
+      </Section>
+
+      <Section title="Transparency">
+        <P>
+          When a color has an alpha channel below 1, every CSS output keeps it: HEX gets two
+          extra digits, RGB becomes <C>rgba()</C> and HSL becomes <C>hsla()</C>. HSV has no
+          alpha, so it shows the opaque color. The preview is drawn with the transparency.
+        </P>
+        <Pre label="Input rgb(255 87 51 / 50%)">{`
+HEX  #FF573380
+RGB  rgba(255, 87, 51, 0.5)
+HSL  hsla(11, 100%, 60%, 0.5)
+HSV  hsv(11, 80%, 100%)
+`}</Pre>
+        <P>
+          <C>#FF573380</C> and <C>rgba(255, 87, 51, 0.5)</C> give the same result. Alpha is
+          written as a number from 0 to 1 or a percentage, and <C>transparent</C> becomes{" "}
+          <C>rgba(0, 0, 0, 0)</C>.
         </P>
       </Section>
 
       <Section title="Inputs the converter rejects">
         <P>
-          Anything outside the three formats shows{" "}
-          <strong>Invalid color format. Please use HEX, RGB, or HSL format.</strong> An empty
-          field shows <strong>Please enter a color value</strong>. These common CSS forms are not
-          supported:
+          Input it cannot read shows{" "}
+          <strong>
+            Invalid color. Use HEX (#RGB, #RRGGBB, optionally with alpha), rgb(), rgba(), hsl(),
+            hsla() or a CSS color name.
+          </strong>{" "}
+          An empty field shows <strong>Please enter a color value</strong>. Values outside their
+          range are reported rather than clamped, so a typo does not quietly change the color:
         </P>
         <Table
-          caption="Rejected color inputs and what to enter instead"
-          head={["Input", "Why it fails", "Enter instead"]}
+          caption="Rejected color inputs"
+          head={["Input", "Why it fails"]}
           rows={[
-            [<C key="i">#F53</C>, "Three-digit shorthand", <C key="f">#FF5533</C>],
-            [<C key="i">#FF573380</C>, "Eight-digit HEX with alpha", "The first six digits"],
-            [<C key="i">rgba(255, 0, 0, 0.5)</C>, "Alpha channel", <C key="f">rgb(255, 0, 0)</C>],
-            [<C key="i">rgb(255 87 51)</C>, "Space-separated CSS syntax", <C key="f">rgb(255, 87, 51)</C>],
-            [<C key="i">rgb(300, 0, 0)</C>, "Channel above 255", "Values from 0 to 255"],
-            [<C key="i">hsl(9.5, 100%, 60%)</C>, "Decimal numbers", "Whole numbers"],
-            [<C key="i">red</C>, "Named color", <C key="f">#FF0000</C>],
+            [<C key="i">rgb(300, 0, 0)</C>, "Channel above 255"],
+            [<C key="i">rgba(255, 0, 0, 1.5)</C>, "Alpha above 1"],
+            [<C key="i">hsl(11, 120%, 60%)</C>, "Saturation above 100%"],
+            [<C key="i">#12345</C>, "Five hex digits"],
+            [<C key="i">rgb(1, 2)</C>, "Missing channel"],
           ]}
         />
         <P>
-          Transparency is not part of any output either, so the tool converts opaque colors only.
-          HSV can be read from the results but cannot be typed as input.
+          HSV can be read from the results but cannot be typed as input, because it is not a CSS
+          color function.
         </P>
       </Section>
 
@@ -153,7 +187,7 @@ HSV  hsv(11, 80%, 100%)
     {
       question: "How do I convert HEX to RGB?",
       answer:
-        "Paste the six-digit HEX code, with or without the #, and press Convert. Each pair of hex digits is one channel from 0 to 255, so #FF5733 becomes rgb(255, 87, 51).",
+        "Paste the HEX code, with or without the #, and press Convert. Each pair of hex digits is one channel from 0 to 255, so #FF5733 becomes rgb(255, 87, 51). The short form #F53 is read as #FF5533.",
     },
     {
       question: "What is the difference between HSL and HSV?",
@@ -166,9 +200,9 @@ HSV  hsv(11, 80%, 100%)
         "HSL is rounded to whole numbers, so a little precision is lost. #FF5733 converts to hsl(11, 100%, 60%), and that HSL value converts back to #FF5833. Keep HEX or RGB as the exact value.",
     },
     {
-      question: "Does the color converter support alpha or 3-digit HEX?",
+      question: "Does the color converter support alpha, 3-digit HEX and color names?",
       answer:
-        "No. It accepts six-digit HEX, rgb() and hsl() with whole numbers. Shorthand like #F53, eight-digit HEX, rgba(), hsla(), named colors and the space-separated CSS syntax are rejected as an invalid format.",
+        "Yes. It reads 3, 4, 6 and 8-digit HEX, rgb(), rgba(), hsl() and hsla() in comma or space syntax with decimals, and the 148 CSS color names. A color with alpha is shown as 8-digit HEX, rgba() and hsla(), so #FF573380 becomes rgba(255, 87, 51, 0.5).",
     },
   ],
 };

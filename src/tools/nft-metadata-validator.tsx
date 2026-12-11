@@ -7,19 +7,75 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
 
+type Metadata = Record<string, unknown>;
+
 interface ValidationResult {
   valid: boolean;
   score: number;
   errors: string[];
   warnings: string[];
-  metadata?: any;
+  metadata?: Metadata;
 }
 
-interface MetadataAttribute {
-  trait_type: string;
-  value: string | number;
-  display_type?: string;
+function isRecord(value: unknown): value is Metadata {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+/** The file extension of a URI's last path segment, if it has one (data: URIs have none). */
+function uriExtension(uri: string): string | undefined {
+  if (uri.startsWith("data:")) return undefined;
+  let path: string;
+  try {
+    path = new URL(uri).pathname;
+  } catch {
+    path = uri.split(/[?#]/)[0];
+  }
+  const segment = path.split("/").pop() ?? "";
+  const dot = segment.lastIndexOf(".");
+  return dot > 0 && dot < segment.length - 1 ? segment.slice(dot + 1).toLowerCase() : undefined;
+}
+
+interface MetadataPreview {
+  image?: string;
+  name?: string;
+  description?: string;
+  attributes: { traitType?: string; value: string }[];
+}
+
+const stringOrUndefined = (value: unknown) => (typeof value === "string" ? value : undefined);
+
+/** The string fields the preview shows; anything malformed is left out. */
+function previewOf(metadata: Metadata): MetadataPreview {
+  const attributes = Array.isArray(metadata.attributes) ? metadata.attributes : [];
+  return {
+    image: stringOrUndefined(metadata.image) || stringOrUndefined(metadata.image_data),
+    name: stringOrUndefined(metadata.name),
+    description: stringOrUndefined(metadata.description),
+    attributes: attributes.map((item: unknown) => {
+      const attr = isRecord(item) ? item : {};
+      const traitType = attr.trait_type;
+      return {
+        traitType: traitType === undefined || traitType === null ? undefined : String(traitType),
+        value: String(attr.value),
+      };
+    }),
+  };
+}
+
+const validDisplayTypes =["number", "boost_percentage", "boost_number", "date"];
+const validAnimationExts = ["mp4", "webm", "mp3", "wav", "ogg", "gltf", "glb", "html"];
+const knownFields = [
+  "name",
+  "description",
+  "image",
+  "image_data",
+  "attributes",
+  "external_url",
+  "animation_url",
+  "background_color",
+  "properties",
+  "youtube_url",
+];
 
 export function NftMetadataValidatorTool() {
   const t = useTranslations("toolUI.nft-metadata-validator");
@@ -29,75 +85,96 @@ export function NftMetadataValidatorTool() {
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const validateMetadata = (metadata: any): ValidationResult => {
+  // A field adds its points only when it passes its checks. Advisory warnings
+  // (a long name, an http:// image) keep the points; a malformed value does not.
+  const validateMetadata = (metadata: unknown): ValidationResult => {
     const errors: string[] = [];
     const warnings: string[] = [];
     let score = 0;
 
     // Required fields (ERC-721/ERC-1155)
-    if (!metadata) {
+    if (!isRecord(metadata)) {
       errors.push(t("errorEmptyMetadata"));
       return { valid: false, score: 0, errors, warnings };
     }
 
     // Name (required)
-    if (metadata.name) {
-      score += 20;
-      if (typeof metadata.name !== "string") {
+    const name = metadata.name;
+    if (name) {
+      if (typeof name !== "string") {
         errors.push(t("errorNameString"));
-      } else if (metadata.name.length > 50) {
-        warnings.push(t("warnNameLong"));
+      } else {
+        score += 20;
+        if (name.length > 50) warnings.push(t("warnNameLong"));
       }
     } else {
       errors.push(t("errorNameMissing"));
     }
 
     // Description (required)
-    if (metadata.description) {
-      score += 20;
-      if (typeof metadata.description !== "string") {
+    const description = metadata.description;
+    if (description) {
+      if (typeof description !== "string") {
         errors.push(t("errorDescriptionString"));
-      } else if (metadata.description.length > 1000) {
-        warnings.push(t("warnDescriptionLong"));
+      } else {
+        score += 20;
+        if (description.length > 1000) warnings.push(t("warnDescriptionLong"));
       }
     } else {
       errors.push(t("errorDescriptionMissing"));
     }
 
-    // Image (required)
-    if (metadata.image) {
-      score += 20;
-      if (typeof metadata.image !== "string") {
+    // Image (required): an image URI, or raw SVG in image_data (OpenSea), which
+    // marketplaces use only when image is absent.
+    const image = metadata.image;
+    const imageData = metadata.image_data;
+    let imagePasses = false;
+    if (image) {
+      if (typeof image !== "string") {
         errors.push(t("errorImageString"));
       } else {
         const validProtocols = ["ipfs://", "https://", "http://", "ar://", "data:"];
-        const hasValidProtocol = validProtocols.some((p) => metadata.image.startsWith(p));
-        if (!hasValidProtocol) {
+        if (validProtocols.some((p) => image.startsWith(p))) {
+          imagePasses = true;
+        } else {
           errors.push(t("errorImageProtocol"));
         }
-        if (metadata.image.startsWith("http://")) {
+        if (image.startsWith("http://")) {
           warnings.push(t("warnImageHttp"));
         }
       }
-    } else {
+    }
+    if (imageData) {
+      if (typeof imageData !== "string") {
+        errors.push(t("errorImageDataString"));
+      } else if (!image) {
+        imagePasses = true;
+      }
+    }
+    if (!image && !imageData) {
       errors.push(t("errorImageMissing"));
     }
+    if (imagePasses) score += 20;
 
     // Attributes (optional but recommended)
-    if (metadata.attributes) {
-      if (Array.isArray(metadata.attributes)) {
-        score += 15;
-        metadata.attributes.forEach((attr: any, idx: number) => {
+    const attributes = metadata.attributes;
+    if (attributes) {
+      if (Array.isArray(attributes)) {
+        const before = warnings.length;
+        attributes.forEach((item: unknown, idx: number) => {
+          const attr = isRecord(item) ? item : {};
           if (!attr.trait_type) {
             warnings.push(t("warnAttrTraitType", { idx }));
           }
           if (attr.value === undefined) {
             warnings.push(t("warnAttrValue", { idx }));
           }
-          if (attr.display_type && !["number", "boost_percentage", "boost_number", "date"].includes(attr.display_type)) {
-            warnings.push(t("warnAttrDisplayType", { idx, displayType: attr.display_type }));
+          const displayType = attr.display_type;
+          if (displayType && !validDisplayTypes.includes(String(displayType))) {
+            warnings.push(t("warnAttrDisplayType", { idx, displayType: String(displayType) }));
           }
         });
+        if (warnings.length === before) score += 15;
       } else {
         errors.push(t("errorAttributesArray"));
       }
@@ -106,36 +183,42 @@ export function NftMetadataValidatorTool() {
     }
 
     // External URL (optional)
-    if (metadata.external_url) {
-      score += 10;
-      if (typeof metadata.external_url !== "string") {
+    const externalUrl = metadata.external_url;
+    if (externalUrl) {
+      if (typeof externalUrl !== "string") {
         errors.push(t("errorExternalUrlString"));
-      } else if (!metadata.external_url.startsWith("http")) {
+      } else if (!externalUrl.startsWith("http")) {
         warnings.push(t("warnExternalUrlHttp"));
+      } else {
+        score += 10;
       }
     }
 
-    // Animation URL (optional)
-    if (metadata.animation_url) {
-      score += 10;
-      if (typeof metadata.animation_url !== "string") {
+    // Animation URL (optional). URIs without an extension (ipfs://<cid>, an
+    // extensionless https:// path, data:) are fine: the server's content type decides.
+    const animationUrl = metadata.animation_url;
+    if (animationUrl) {
+      if (typeof animationUrl !== "string") {
         errors.push(t("errorAnimationUrlString"));
       } else {
-        const ext = metadata.animation_url.split(".").pop()?.toLowerCase();
-        const validExts = ["mp4", "webm", "mp3", "wav", "ogg", "gltf", "glb", "html"];
-        if (ext && !validExts.includes(ext)) {
+        const ext = uriExtension(animationUrl);
+        if (ext && !validAnimationExts.includes(ext)) {
           warnings.push(t("warnAnimationExt", { ext }));
+        } else {
+          score += 10;
         }
       }
     }
 
     // Background color (optional)
-    if (metadata.background_color) {
-      score += 5;
-      if (typeof metadata.background_color !== "string") {
+    const backgroundColor = metadata.background_color;
+    if (backgroundColor) {
+      if (typeof backgroundColor !== "string") {
         errors.push(t("errorBackgroundColorString"));
-      } else if (!/^[0-9A-Fa-f]{6}$/.test(metadata.background_color)) {
+      } else if (!/^[0-9A-Fa-f]{6}$/.test(backgroundColor)) {
         warnings.push(t("warnBackgroundColorHex"));
+      } else {
+        score += 5;
       }
     }
 
@@ -145,17 +228,6 @@ export function NftMetadataValidatorTool() {
     }
 
     // Unknown fields
-    const knownFields = [
-      "name",
-      "description",
-      "image",
-      "attributes",
-      "external_url",
-      "animation_url",
-      "background_color",
-      "properties",
-      "youtube_url",
-    ];
     Object.keys(metadata).forEach((key) => {
       if (!knownFields.includes(key)) {
         warnings.push(t("warnUnknownField", { key }));
@@ -176,7 +248,7 @@ export function NftMetadataValidatorTool() {
     setLoading(true);
 
     try {
-      let metadata: any;
+      let metadata: unknown;
 
       if (inputType === "json") {
         // Parse JSON input
@@ -252,6 +324,8 @@ export function NftMetadataValidatorTool() {
     setInputType("json");
     setValidationResult(null);
   };
+
+  const preview = validationResult?.metadata ? previewOf(validationResult.metadata) : null;
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return "text-[var(--color-green-500)]";
@@ -382,52 +456,48 @@ export function NftMetadataValidatorTool() {
           )}
 
           {/* Preview */}
-          {validationResult.metadata && (
+          {preview && (
             <div className="space-y-3">
               <div className="text-sm font-medium">{t("openseaPreview")}</div>
               <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
-                {/* Image */}
-                {validationResult.metadata.image && (
+                {/* Image (the image URI, or the raw SVG of image_data) */}
+                {preview.image && (
                   <div className="mb-3 p-3 bg-[var(--color-gray-100)] rounded-[12px] text-center">
                     <div className="text-xs text-muted-foreground">
-                      {t("imageLabel")} {validationResult.metadata.image.substring(0, 50)}...
+                      {t("imageLabel")} {preview.image.substring(0, 50)}...
                     </div>
                   </div>
                 )}
 
                 {/* Name */}
                 <div className="text-lg font-bold mb-2">
-                  {validationResult.metadata.name || t("unnamedNft")}
+                  {preview.name || t("unnamedNft")}
                 </div>
 
                 {/* Description */}
                 <div className="text-sm text-muted-foreground mb-3">
-                  {validationResult.metadata.description || t("noDescription")}
+                  {preview.description || t("noDescription")}
                 </div>
 
                 {/* Attributes */}
-                {validationResult.metadata.attributes &&
-                  Array.isArray(validationResult.metadata.attributes) &&
-                  validationResult.metadata.attributes.length > 0 && (
-                    <div className="space-y-2">
-                      <div className="text-xs font-medium text-muted-foreground">{t("propertiesLabel")}</div>
-                      <div className="grid grid-cols-2 gap-2">
-                        {validationResult.metadata.attributes.map(
-                          (attr: MetadataAttribute, idx: number) => (
-                            <div
-                              key={idx}
-                              className="p-2 rounded-[12px] bg-[var(--color-gray-100)] border border-border"
-                            >
-                              <div className="text-xs text-blue-400">
-                                {attr.trait_type || t("unnamedTrait")}
-                              </div>
-                              <div className="text-sm font-medium">{String(attr.value)}</div>
-                            </div>
-                          )
-                        )}
-                      </div>
+                {preview.attributes.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="text-xs font-medium text-muted-foreground">{t("propertiesLabel")}</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {preview.attributes.map((attr, idx) => (
+                        <div
+                          key={idx}
+                          className="p-2 rounded-[12px] bg-[var(--color-gray-100)] border border-border"
+                        >
+                          <div className="text-xs text-blue-400">
+                            {attr.traitType || t("unnamedTrait")}
+                          </div>
+                          <div className="text-sm font-medium">{attr.value}</div>
+                        </div>
+                      ))}
                     </div>
-                  )}
+                  </div>
+                )}
               </div>
             </div>
           )}

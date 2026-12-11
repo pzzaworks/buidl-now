@@ -37,7 +37,7 @@ export const guide: ToolGuide = {
         <P>
           Because descriptions are searched as plain text, a short word can match inside a longer
           one: <C>rate</C> finds 429 Too Many Requests, and also 208, whose description contains
-          &quot;enumerated&quot;. The search is not trimmed, so a leading space finds nothing.
+          &quot;enumerated&quot;. Spaces around the query are ignored, so a pasted <C> 404 </C> still finds 404.
         </P>
       </Section>
 
@@ -105,26 +105,26 @@ export const guide: ToolGuide = {
         </List>
       </Section>
 
-      <Section title="Names that differ from RFC 9110">
+      <Section title="Names from RFC 9110">
         <P>
-          The list uses the reason phrases most servers and frameworks still send, which are
-          older than RFC 9110 in a few places. When you search by name, keep these in mind:
+          The reason phrases follow RFC 9110. Two of them were renamed from the phrases many
+          servers and frameworks still send, and the tool shows the old name next to the new one.
+          Both names are searchable, so <C>payload</C> and <C>Content Too Large</C> each find 413:
         </P>
         <Table
-          caption="Reason phrases in the tool vs RFC 9110"
-          head={["Code", "Name in the tool", "Name in RFC 9110"]}
+          caption="Reason phrases renamed in RFC 9110"
+          head={["Code", "Name in RFC 9110", "Older name"]}
           rows={[
-            ["413", "Payload Too Large", "Content Too Large"],
-            ["422", "Unprocessable Entity", "Unprocessable Content"],
-            ["418", "I'm a Teapot", "(Unused), reserved"],
+            ["413", "Content Too Large", "Payload Too Large"],
+            ["422", "Unprocessable Content", "Unprocessable Entity"],
           ]}
         />
         <P>
-          Searching for <C>Content Too Large</C> therefore finds nothing; search <C>413</C>{" "}
-          instead. The reason phrase is informational anyway: clients act on the number, and
-          HTTP/2 and HTTP/3 do not send a phrase at all. Code 306 (unused) is not listed, and
-          neither are vendor codes such as nginx 499 or the Cloudflare 52x range, which are not in
-          the IANA registry.
+          The tool lists 418 as I&apos;m a Teapot, from the April Fools&apos; RFC 2324; RFC 9110
+          marks 418 as (Unused) and reserved. The reason phrase is informational anyway: clients
+          act on the number, and HTTP/2 and HTTP/3 do not send a phrase at all. Code 306 (unused)
+          is not listed, and neither are vendor codes such as nginx 499 or the Cloudflare 52x
+          range, which are not in the IANA registry.
         </P>
       </Section>
 
@@ -186,7 +186,7 @@ console.log(res.status, res.ok); // ok is true for 200-299
     {
       question: "Why can't I find a status code in the list?",
       answer:
-        "The list holds 62 codes from 100 to 511, all taken from the IANA registry. Vendor codes such as nginx 499 or Cloudflare 520 to 527 are not registered and are not included. Also note that the tool uses the names Payload Too Large (413) and Unprocessable Entity (422), so searching for the newer RFC 9110 names finds nothing.",
+        "The list holds 62 codes from 100 to 511, all taken from the IANA registry. Vendor codes such as nginx 499 or Cloudflare 520 to 527 are not registered and are not included. Codes renamed in RFC 9110 can be found by either name: Payload Too Large and Content Too Large both find 413.",
     },
   ],
 };

@@ -7,9 +7,10 @@ import { C, Ext, Item, List, P, Pre, Section, ToolLink } from "@/guides/blocks";
 export const guide: ToolGuide = {
   heading: "CSS formatter and minifier",
   features: [
-    "Format CSS with one declaration per line and 2-space indentation",
-    "Minify CSS by removing comments and unneeded whitespace",
-    "Comments removed in both modes",
+    "Format CSS with Prettier: one declaration per line, nested blocks indented",
+    "Minify CSS by removing comments and the whitespace CSS ignores",
+    "Strings, url() values and meaningful selector spaces kept intact",
+    "Syntax errors reported with line and column when formatting",
     "Copy the result with one click",
     "Runs in your browser",
   ],
@@ -27,25 +28,67 @@ export const guide: ToolGuide = {
 /* nav */ .nav a:hover,.nav a:focus{color:#fff;padding:4px 8px}
 `}</Pre>
         <Pre label="Formatted CSS">{`
-.nav a:hover,.nav a:focus {
-  color:#fff;
-  padding:4px 8px
+/* nav */
+.nav a:hover,
+.nav a:focus {
+  color: #fff;
+  padding: 4px 8px;
+}
+`}</Pre>
+      </Section>
+
+      <Section title="How Format works">
+        <P>
+          Format parses the stylesheet with <Ext href="https://prettier.io/">Prettier</Ext> and
+          prints it again: each selector of a list on its own line, each declaration on its own
+          line with a space after the colon and a closing semicolon, and every level of nesting
+          indented by two more spaces. That includes rules inside <C>@media</C> and{" "}
+          <C>@supports</C>, and native CSS nesting:
+        </P>
+        <Pre label="Formatted CSS">{`
+@media (max-width: 600px) {
+  .card {
+    padding: 8px;
+  }
+  .title {
+    font-size: 18px;
+  }
+}
+`}</Pre>
+        <Pre label="Formatted CSS">{`
+.card {
+  padding: 8px;
+  &:hover {
+    color: red;
+  }
 }
 `}</Pre>
         <P>
-          Format puts the selector and an opening brace on one line, each declaration on its own
-          line indented by two spaces, and the closing brace on a line of its own, with a blank
-          line between rules. It changes line breaks and indentation only: the declarations keep
-          their own spacing, so <C>color:#fff</C> is not rewritten as <C>color: #fff</C>, and a
-          selector list stays on one line.
+          Comments are kept. Strings and <C>url()</C> values are left as written, so a semicolon
+          inside <C>{`content: "a;b"`}</C> or a data URL stays where it is:
+        </P>
+        <Pre label="Formatted CSS">{`
+a::before {
+  content: "a;b";
+}
+.icon {
+  background: url("data:image/svg+xml;utf8,<svg></svg>");
+}
+`}</Pre>
+        <P>
+          Because the stylesheet is parsed, invalid CSS is reported instead of formatted:{" "}
+          <C>{".a { color: red"}</C> shows <C>CssSyntaxError: Unclosed block (1:1)</C>.
         </P>
       </Section>
 
       <Section title="What Minify removes">
         <P>
-          Minify deletes comments, line breaks and indentation, and removes the spaces around{" "}
-          <C>{"{"}</C>, <C>{"}"}</C>, <C>:</C>, <C>;</C> and <C>,</C>. Other runs of whitespace
-          become a single space, so values such as <C>4px 8px</C> keep their separator.
+          Minify reads the stylesheet token by token. It deletes comments, including license
+          comments marked with <C>{"/*!"}</C>, line breaks and indentation, and removes the
+          whitespace around <C>{"{"}</C>, <C>{"}"}</C>, <C>;</C>, <C>,</C>, <C>{">"}</C> and{" "}
+          <C>~</C>, after <C>:</C> and <C>(</C>, and before <C>)</C> and <C>!</C>. Other runs of
+          whitespace become a single space, so values such as <C>4px 8px</C> and the spaces
+          that <C>calc()</C> needs around <C>+</C> and <C>-</C> keep their separator.
         </P>
         <Pre label="CSS Input">{`
 @media (max-width: 600px) { .card { padding: 8px; } .title { font-size: 18px } }
@@ -54,9 +97,18 @@ export const guide: ToolGuide = {
 @media (max-width:600px){.card{padding:8px;}.title{font-size:18px}}
 `}</Pre>
         <P>
-          It does not rewrite values: colors, units, zeros and the last semicolon of a rule stay
-          as written, and duplicate rules are not merged. Build tools such as{" "}
-          <Ext href="https://cssnano.github.io/cssnano/">cssnano</Ext> or{" "}
+          Strings, <C>url()</C> values and escaped characters are copied unchanged. A space
+          before a colon is kept, because in a selector it is the descendant combinator:{" "}
+          <C>.list :first-child</C> (any first child inside <C>.list</C>) is not the same as{" "}
+          <C>.list:first-child</C>.
+        </P>
+        <Pre label="Minified CSS">{`
+.list :first-child{margin:0}.list *:first-child{margin:0}
+`}</Pre>
+        <P>
+          Minify does not check the syntax and does not rewrite values: colors, units, zeros and
+          the last semicolon of a rule stay as written, and duplicate rules are not merged.
+          Build tools such as <Ext href="https://cssnano.github.io/cssnano/">cssnano</Ext> or{" "}
           <Ext href="https://lightningcss.dev/">Lightning CSS</Ext> go further and usually save
           more. Servers compress CSS with gzip or Brotli on top of that, which shrinks repeated
           whitespace well, so minifying matters most for inline styles and size-limited
@@ -64,50 +116,14 @@ export const guide: ToolGuide = {
         </P>
       </Section>
 
-      <Section title="Limitations to check before you copy">
-        <P>
-          The formatter works with text replacements rather than a full CSS parser. It does not
-          validate the stylesheet and never reports an error, and a few constructs come out
-          wrong:
-        </P>
-        <List>
-          <Item>
-            <strong>Nested blocks are not indented.</strong> Rules inside <C>@media</C>,{" "}
-            <C>@supports</C> or native CSS nesting are formatted at the same level as their
-            parent, so the structure is harder to see.
-          </Item>
-          <Item>
-            <strong>Semicolons inside strings and URLs are split in Format mode.</strong> A
-            declaration like <C>{`content: "a;b"`}</C> or a data URL such as{" "}
-            <C>{`url("data:image/svg+xml;utf8,...")`}</C> gets a line break inserted after the{" "}
-            <C>;</C>, which changes the value. Minify leaves those intact.
-          </Item>
-          <Item>
-            <strong>Minify can change some selectors.</strong> Spaces before a colon are removed
-            everywhere, so the selector <C>.list :first-child</C> (any first child inside{" "}
-            <C>.list</C>) becomes <C>.list:first-child</C> (a <C>.list</C> that is itself a first
-            child). Write such selectors with an explicit <C>*</C>, as in{" "}
-            <C>.list *:first-child</C>, before minifying.
-          </Item>
-          <Item>
-            <strong>Comments are always removed</strong>, in both modes, including license
-            comments marked with <C>{"/*!"}</C>.
-          </Item>
-        </List>
-        <P>
-          For production builds, use the formatter or minifier in your toolchain, such as
-          Prettier or the minifier built into your bundler. This page is for quick reads and
-          small snippets.
-        </P>
-      </Section>
-
       <Section title="How CSS whitespace works">
         <P>
           Outside strings, CSS treats any run of spaces, tabs and line breaks the same as a single
-          space, and around braces, colons, semicolons and commas whitespace is optional. That is
-          why both modes can change layout freely without changing meaning. The exception is the
-          descendant combinator: in selectors, a space is itself an operator, as the example
-          above shows. The rules are in{" "}
+          space, and around braces, semicolons and commas whitespace is optional. That is why
+          both modes can change layout freely without changing meaning. The exceptions are the
+          descendant combinator, where a space in a selector is itself an operator, and the{" "}
+          <C>+</C> and <C>-</C> operators in <C>calc()</C>, which need spaces around them. The
+          rules are in{" "}
           <Ext href="https://www.w3.org/TR/css-syntax-3/">CSS Syntax Module Level 3</Ext>.
         </P>
       </Section>
@@ -142,22 +158,22 @@ export const guide: ToolGuide = {
     {
       question: "How do I format CSS online?",
       answer:
-        "Choose Format, paste the CSS and press Format. Each declaration goes on its own line with 2-space indentation, and comments are removed.",
+        "Choose Format, paste the CSS and press Format. Prettier puts each declaration on its own line, indents nested blocks by 2 spaces and keeps comments, strings and url() values as written.",
     },
     {
       question: "How do I minify CSS?",
       answer:
-        "Choose Minify, paste the CSS and press Minify. Comments, line breaks and the spaces around braces, colons, semicolons and commas are removed.",
+        "Choose Minify, paste the CSS and press Minify. Comments, line breaks and the whitespace CSS ignores are removed, while strings, url() values and the space of a descendant selector are kept.",
     },
     {
       question: "Does the formatter validate my CSS?",
       answer:
-        "No. It only rearranges whitespace and never reports errors, so invalid CSS is formatted as it is. Check the result in your browser's developer tools.",
+        "Format does: it parses the stylesheet and shows a syntax error, such as an unclosed block, with its line and column. Minify does not check the syntax.",
     },
     {
       question: "Can minifying break my CSS?",
       answer:
-        "In a few cases. This minifier removes the space before a colon, so a selector like .list :first-child changes meaning. Format mode can also split strings and data URLs that contain a semicolon. Check those parts of the output.",
+        "It is designed not to. It only removes comments and whitespace that CSS ignores, and keeps strings, url() values, the descendant combinator before a pseudo-class and the spaces calc() needs.",
     },
   ],
 };

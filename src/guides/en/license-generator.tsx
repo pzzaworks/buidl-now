@@ -9,7 +9,9 @@ export const guide: ToolGuide = {
   features: [
     "Eight licenses: MIT, Apache 2.0, GPL 3.0, BSD 3-Clause, BSD 2-Clause, ISC, Unlicense and MPL 2.0",
     "Summary of permissions, conditions and limitations for each license",
-    "Year and copyright holder filled into the license text",
+    "Complete, verbatim license texts from gnu.org, mozilla.org, apache.org and GitHub's templates",
+    "Year and copyright holder filled in where each license expects them",
+    "Per-file notice for Apache 2.0, GPL 3.0 and MPL 2.0",
     "Copy the LICENSE text with one click",
     "Runs in your browser",
   ],
@@ -31,7 +33,9 @@ MIT License
 Copyright (c) 2024 Example Labs
 `}</Pre>
         <P>
-          Both fields are inserted exactly as typed, so a range such as <C>2019-2024</C> gives{" "}
+          Every license is the complete text exactly as its publisher distributes it, ending
+          with a newline, so GitHub and license scanners recognise it. Both fields are inserted
+          exactly as typed, so a range such as <C>2019-2024</C> gives{" "}
           <C>Copyright (c) 2019-2024 Example Labs</C>. If you leave the author empty the text says{" "}
           <C>[Author Name]</C>, and an empty year falls back to the current year. Changing the
           license or the fields does not update a text you already generated; press Generate
@@ -71,43 +75,72 @@ Copyright (c) 2024 Example Labs
         </P>
       </Section>
 
-      <Section title="GPL 3.0 and MPL 2.0 output is not the full text">
+      <Section title="Where the year and author go">
         <P>
-          For these two licenses the generated text is a header, a note reading{" "}
-          <C>[Full GPL-3.0 text would go here - abbreviated for space]</C> (or the MPL-2.0
-          equivalent) and the short notice you put at the top of source files. That is not a
-          valid LICENSE file. Both licenses require recipients to get the complete text, so
-          download it from the source instead:
+          The texts come from the publishers:{" "}
+          <Ext href="https://www.gnu.org/licenses/gpl-3.0.txt">gnu.org/licenses/gpl-3.0.txt</Ext>,{" "}
+          <Ext href="https://www.mozilla.org/en-US/MPL/2.0/">mozilla.org/MPL/2.0</Ext>,{" "}
+          <Ext href="https://www.apache.org/licenses/LICENSE-2.0.txt">apache.org/licenses/LICENSE-2.0.txt</Ext>{" "}
+          and, for the short licenses, the templates GitHub uses on{" "}
+          <Ext href="https://choosealicense.com/">choosealicense.com</Ext>. Only the fields
+          those templates mark are filled in; nothing else is changed.
         </P>
         <List>
           <Item>
-            GPL 3.0: the plain text at{" "}
-            <Ext href="https://www.gnu.org/licenses/gpl-3.0.txt">gnu.org/licenses/gpl-3.0.txt</Ext>.
-            The generated notice (&quot;This program is free software...&quot;) is still the right
-            text for the top of each source file.
+            <strong>MIT, ISC, BSD 2-Clause and BSD 3-Clause</strong> have a copyright line near
+            the top, which gets the year and author.
           </Item>
           <Item>
-            MPL 2.0: the text at{" "}
-            <Ext href="https://www.mozilla.org/en-US/MPL/2.0/">mozilla.org/MPL/2.0</Ext>. The
-            generated three-line notice (&quot;This Source Code Form is subject to the
-            terms...&quot;) is Exhibit A, the header MPL expects in each file.
+            <strong>Apache 2.0</strong> is the full text including its appendix, &quot;How to
+            apply the Apache License to your work&quot;. The appendix asks you to replace its{" "}
+            <C>[yyyy]</C> and <C>[name of copyright owner]</C> fields, so they get the year and
+            author, the same as GitHub does.
+          </Item>
+          <Item>
+            <strong>GPL 3.0 and MPL 2.0</strong> must be distributed unchanged, so the year and
+            author are not written into them. They go into the notice below the license text.
+          </Item>
+          <Item>
+            <strong>The Unlicense</strong> has no copyright line at all.
           </Item>
         </List>
         <P>
-          MIT, ISC, both BSD variants, the Unlicense and Apache 2.0 are generated in full. For
-          Apache 2.0, the nine sections of terms are followed by your copyright line and the
-          standard &quot;Licensed under the Apache License, Version 2.0&quot; notice, filled in
-          rather than left as the appendix template.
+          For Apache 2.0, GPL 3.0 and MPL 2.0 a second box, <strong>Notice for the top of each
+          source file</strong>, holds the notice the license itself asks you to put in a comment
+          at the start of every source file. It is copied from the license&apos;s own appendix
+          (Exhibit A for MPL) with your year and name filled in. For GPL 3.0 the first line is
+          still the license&apos;s prompt for a one-line name and description of your program;
+          replace it with your own.
+        </P>
+        <Pre label="GPL 3.0 notice, first lines">{`
+<one line to give the program's name and a brief idea of what it does.>
+Copyright (C) 2024  Example Labs
+
+This program is free software: you can redistribute it and/or modify
+`}</Pre>
+        <Pre label="MPL 2.0 notice">{`
+Copyright 2024 Example Labs
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+`}</Pre>
+        <P>
+          MPL&apos;s Exhibit A has no copyright line of its own but allows &quot;additional
+          accurate notices of copyright ownership&quot;, which is where the first line comes
+          from.
         </P>
       </Section>
 
       <Section title="Details that trip people up">
         <List>
           <Item>
-            <strong>The copyright line differs per license.</strong> MIT writes{" "}
-            <C>Copyright (c) 2024 Example Labs</C>; BSD and ISC add a comma,{" "}
-            <C>Copyright (c) 2024, Example Labs</C>; Apache, GPL and MPL omit the{" "}
-            <C>(c)</C>. Keep whatever form the license uses.
+            <strong>The copyright line differs per license.</strong> MIT and ISC write{" "}
+            <C>Copyright (c) 2024 Example Labs</C>; both BSD variants add a comma,{" "}
+            <C>Copyright (c) 2024, Example Labs</C>; Apache writes{" "}
+            <C>Copyright 2024 Example Labs</C>, and the GPL notice{" "}
+            <C>Copyright (C) 2024  Example Labs</C> with two spaces. Keep whatever form the
+            license uses.
           </Item>
           <Item>
             <strong>The Unlicense ignores the year and author.</strong> It dedicates the work to
@@ -168,7 +201,7 @@ Copyright (c) 2024 Example Labs
     {
       question: "How do I add a license to my project?",
       answer:
-        "Select a license, enter the year and the copyright holder, press Generate License and save the text as LICENSE in the root of your repository. For GPL 3.0 and MPL 2.0, download the full text from gnu.org or mozilla.org, because the generated text is abbreviated.",
+        "Select a license, enter the year and the copyright holder, press Generate License and save the text as LICENSE in the root of your repository. For Apache 2.0, GPL 3.0 and MPL 2.0, also copy the generated notice into a comment at the top of each source file.",
     },
     {
       question: "What is the difference between MIT and Apache 2.0?",

@@ -9,7 +9,7 @@ export const guide: ToolGuide = {
     "URL-friendly slug generated as you type",
     "Dash or underscore separator",
     "Optional lowercase conversion",
-    "Transliteration of accented Latin letters (é to e, ß to ss, ł to l)",
+    "Transliteration of accented Latin letters (é to e, ő to o, İ to I, ß to ss, ł to l)",
     "Punctuation and symbols removed, repeated separators collapsed",
     "Copy the slug with one click",
   ],
@@ -46,8 +46,8 @@ export const guide: ToolGuide = {
         <List ordered>
           <Item>
             Accented letters are transliterated, if that option is on: <C>é</C> to <C>e</C>,{" "}
-            <C>ß</C> to <C>ss</C>, <C>æ</C> to <C>ae</C>, <C>ł</C> to <C>l</C>, <C>ş</C> to{" "}
-            <C>s</C>.
+            <C>ş</C> to <C>s</C>, <C>İ</C> to <C>I</C>, <C>ß</C> to <C>ss</C>, <C>æ</C> to{" "}
+            <C>ae</C>, <C>ł</C> to <C>l</C>. Capitals stay capitals.
           </Item>
           <Item>The text is lowercased, if that option is on.</Item>
           <Item>
@@ -77,18 +77,25 @@ export const guide: ToolGuide = {
 
       <Section title="Accents, other scripts and symbols">
         <P>
-          Transliteration uses a fixed table of 58 lowercase letters (capitals are matched too) from French, German, Spanish,
-          Portuguese, the Nordic languages, Polish, Czech, Slovak and Turkish, plus a few with
-          macrons. Each letter maps to one plain form, so German umlauts lose the dots rather than
-          gaining an <C>e</C>: <C>Ärger über Straße</C> becomes <C>arger-uber-strasse</C>, not{" "}
+          Transliteration first applies Unicode canonical decomposition (
+          <Ext href="https://unicode.org/reports/tr15/">NFD</Ext>), which splits a letter such
+          as <C>é</C>, <C>ő</C> or <C>İ</C> into its base letter and its accent marks, and then
+          drops the marks. That covers every accented Latin letter Unicode can decompose, in
+          any language: <C>Szőlő és bor</C> becomes <C>szolo-es-bor</C>. Letters that have no
+          decomposition come from a small table: <C>æ</C>, <C>œ</C>, <C>ß</C>, <C>ð</C>,{" "}
+          <C>đ</C>, <C>þ</C>, <C>ø</C>, <C>ł</C>, <C>ı</C> and a few rarer ones, so{" "}
+          <C>Đorđe Łódź</C> becomes <C>dorde-lodz</C>. Each letter maps to one plain form, so
+          German umlauts lose the dots rather than gaining an <C>e</C>:{" "}
+          <C>Ärger über Straße</C> becomes <C>arger-uber-strasse</C>, not{" "}
           <C>aerger-ueber-strasse</C>.
         </P>
         <P>A few results that are easy to miss:</P>
         <List>
           <Item>
-            <strong>Letters outside the table are dropped.</strong> The Hungarian <C>ő</C> is not
-            in it, so <C>Szőlő és bor</C> becomes <C>szl-es-bor</C>. Check slugs for languages
-            with less common accents.
+            <strong>Capitals survive transliteration.</strong> With{" "}
+            <strong>Convert to lowercase</strong> off, <C>İstanbul&apos;da Şehir Gezisi</C>{" "}
+            becomes <C>Istanbulda-Sehir-Gezisi</C> and <C>Ærø Øl Straße</C> becomes{" "}
+            <C>Aero-Ol-Strasse</C>.
           </Item>
           <Item>
             <strong>Non-Latin scripts disappear completely.</strong> Cyrillic, Greek, Arabic,
@@ -175,7 +182,7 @@ export const guide: ToolGuide = {
     {
       question: "How are accented characters handled?",
       answer:
-        "With Transliterate special characters on, accented Latin letters are replaced from a built-in table, for example é becomes e, ß becomes ss and ł becomes l. Letters missing from the table, and all non-Latin scripts, are removed.",
+        "With Transliterate special characters on, accents are removed through Unicode decomposition, so é becomes e, ő becomes o and İ becomes I, and letters without a decomposition come from a small table, for example ß becomes ss and ł becomes l. Non-Latin scripts are removed.",
     },
     {
       question: "Why is my slug empty?",

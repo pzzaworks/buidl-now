@@ -5,116 +5,141 @@ import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
+import { extractWords, graphemeCount, graphemes } from "@/lib/text-segmentation";
 
 type CharFrequency = { char: string; count: number; percentage: number };
 
-const EMPTY_STATS = {
+type TextStats = {
+  characters: number;
+  charactersNoSpaces: number;
+  lines: number;
+  paragraphs: number;
+  sentences: number;
+  totalWords: number;
+  uniqueWords: number;
+  avgWordLength: number;
+  longestWord: string;
+  shortestWord: string;
+  avgSentenceLength: number;
+  typeTokenRatio: number;
+  readingTime: number;
+};
+
+const EMPTY_STATS: TextStats = {
   characters: 0,
   charactersNoSpaces: 0,
   lines: 0,
   paragraphs: 0,
+  sentences: 0,
   totalWords: 0,
   uniqueWords: 0,
   avgWordLength: 0,
   longestWord: "",
   shortestWord: "",
   avgSentenceLength: 0,
-  lexicalDensity: 0,
+  typeTokenRatio: 0,
   readingTime: 0,
 };
+
+const sentenceSegmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
+
+// Abbreviations whose period does not end a sentence, even before a capital letter.
+const ABBREVIATION = /(?:^|[\s("'])(?:mr|mrs|ms|dr|prof|sr|jr|st|mt|vs|cf|fig|no|vol|approx|dept|e\.g|i\.e|u\.s|u\.k)\.$/i;
+
+/**
+ * Sentences found by Unicode sentence segmentation, which already keeps decimals
+ * (3.14) and lowercase-led abbreviations (e.g. here) inside a sentence. Segments that
+ * end in a known abbreviation such as Mr. or Dr. are joined to the next one, and
+ * segments without a word (blank lines, stray punctuation) are not counted.
+ */
+export function countSentences(text: string): number {
+  let count = 0;
+  let carry = "";
+  for (const { segment } of sentenceSegmenter.segment(text)) {
+    const sentence = carry + segment;
+    if (ABBREVIATION.test(sentence.trimEnd())) {
+      carry = sentence;
+      continue;
+    }
+    carry = "";
+    if (extractWords(sentence).length > 0) count++;
+  }
+  if (carry && extractWords(carry).length > 0) count++;
+  return count;
+}
+
+export function analyzeText(text: string): { stats: TextStats; charFrequency: CharFrequency[] } {
+  if (!text) {
+    return { stats: EMPTY_STATS, charFrequency: [] };
+  }
+  // NFC so that é typed as e + combining accent counts the same as precomposed é.
+  const normalized = text.normalize("NFC");
+
+  const words = extractWords(normalized).map((word) => word.toLowerCase());
+  const totalWords = words.length;
+  const uniqueWords = new Set(words).size;
+
+  let longestWord = "";
+  let longestLength = 0;
+  let shortestWord = "";
+  let shortestLength = Infinity;
+  let totalLength = 0;
+  for (const word of words) {
+    const length = graphemeCount(word);
+    totalLength += length;
+    if (length > longestLength) {
+      longestWord = word;
+      longestLength = length;
+    }
+    if (length < shortestLength) {
+      shortestWord = word;
+      shortestLength = length;
+    }
+  }
+
+  const sentences = countSentences(normalized);
+
+  // Character frequency: letters and digits, counted as the characters a reader sees.
+  const charMap = new Map<string, number>();
+  let totalChars = 0;
+  for (const char of graphemes(normalized.toLowerCase())) {
+    if (/^[\p{L}\p{N}]/u.test(char)) {
+      charMap.set(char, (charMap.get(char) || 0) + 1);
+      totalChars++;
+    }
+  }
+  const charFrequency = Array.from(charMap.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 15)
+    .map(([char, count]) => ({ char, count, percentage: (count / totalChars) * 100 }));
+
+  return {
+    stats: {
+      characters: graphemeCount(normalized),
+      charactersNoSpaces: graphemeCount(normalized.replace(/\s/g, "")),
+      lines: normalized.split(/\r\n|\r|\n/).length,
+      paragraphs: normalized.split(/(?:\r?\n){2,}/).filter((p) => p.trim()).length,
+      sentences,
+      totalWords,
+      uniqueWords,
+      avgWordLength: totalWords > 0 ? totalLength / totalWords : 0,
+      longestWord,
+      shortestWord,
+      avgSentenceLength: sentences > 0 ? totalWords / sentences : 0,
+      // Unique words / total words: a type-token ratio, not lexical density.
+      typeTokenRatio: totalWords > 0 ? (uniqueWords / totalWords) * 100 : 0,
+      // 200 words per minute
+      readingTime: Math.ceil(totalWords / 200),
+    },
+    charFrequency,
+  };
+}
 
 export function TextAnalyzerTool() {
   const t = useTranslations("toolUI.text-analyzer");
   const [text, setText] = useState("");
   // Derived from the text on every render; syncing it through an effect rendered twice per keystroke.
-  const { stats, charFrequency } = useMemo(() => {
-    if (!text) {
-      return { stats: EMPTY_STATS, charFrequency: [] as CharFrequency[] };
-    }
-
-    // Basic counts
-    const characters = text.length;
-    const charactersNoSpaces = text.replace(/\s/g, "").length;
-    const lines = text.split("\n").length;
-    const paragraphs = text.split(/\n\n+/).filter((p) => p.trim()).length;
-
-    // Extract words
-    const words = text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
-      .split(/\s+/)
-      .filter((word) => word.length > 0);
-
-    const totalWords = words.length;
-    const uniqueWords = new Set(words).size;
-
-    // Reading time (200 words per minute)
-    const readingTime = Math.ceil(totalWords / 200);
-
-    // Average word length
-    const totalLength = words.reduce((sum, word) => sum + word.length, 0);
-    const avgWordLength = totalWords > 0 ? totalLength / totalWords : 0;
-
-    // Longest and shortest words
-    let longestWord = "";
-    let shortestWord = words[0] || "";
-
-    words.forEach((word) => {
-      if (word.length > longestWord.length) {
-        longestWord = word;
-      }
-      if (word.length < shortestWord.length) {
-        shortestWord = word;
-      }
-    });
-
-    // Average sentence length
-    const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 0);
-    const avgSentenceLength = sentences.length > 0 ? totalWords / sentences.length : 0;
-
-    // Lexical density (unique words / total words)
-    const lexicalDensity = totalWords > 0 ? (uniqueWords / totalWords) * 100 : 0;
-
-    const stats = {
-      characters,
-      charactersNoSpaces,
-      lines,
-      paragraphs,
-      totalWords,
-      uniqueWords,
-      avgWordLength,
-      longestWord,
-      shortestWord,
-      avgSentenceLength,
-      lexicalDensity,
-      readingTime,
-    };
-
-    // Character frequency analysis
-    const charMap = new Map<string, number>();
-    const textLower = text.toLowerCase();
-    let totalChars = 0;
-
-    for (const char of textLower) {
-      // Only count letters and numbers
-      if (/[a-z0-9]/.test(char)) {
-        charMap.set(char, (charMap.get(char) || 0) + 1);
-        totalChars++;
-      }
-    }
-
-    // Sort by frequency and calculate percentages
-    const sortedChars = Array.from(charMap.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 15)
-      .map(([char, count]) => ({
-        char,
-        count,
-        percentage: (count / totalChars) * 100,
-      }));
-
-    return { stats, charFrequency: sortedChars };
-  }, [text]);
+  const { stats, charFrequency } = useMemo(() => analyzeText(text), [text]);
 
   return (
     <div className="space-y-6">
@@ -177,7 +202,7 @@ export function TextAnalyzerTool() {
 
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("lexicalDensity")}</div>
-                <div className="text-lg font-mono">{stats.lexicalDensity.toFixed(1)}%</div>
+                <div className="text-lg font-mono">{stats.typeTokenRatio.toFixed(1)}%</div>
               </div>
 
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
@@ -185,7 +210,7 @@ export function TextAnalyzerTool() {
                 <div className="text-lg font-mono truncate">{stats.longestWord || "-"}</div>
                 {stats.longestWord && (
                   <div className="text-xs text-muted-foreground mt-1">
-                    {stats.longestWord.length} {t("charUnitPlural")}
+                    {graphemeCount(stats.longestWord)} {graphemeCount(stats.longestWord) !== 1 ? t("charUnitPlural") : t("charUnitSingular")}
                   </div>
                 )}
               </div>
@@ -195,7 +220,7 @@ export function TextAnalyzerTool() {
                 <div className="text-lg font-mono">{stats.shortestWord || "-"}</div>
                 {stats.shortestWord && (
                   <div className="text-xs text-muted-foreground mt-1">
-                    {stats.shortestWord.length} {stats.shortestWord.length !== 1 ? t("charUnitPlural") : t("charUnitSingular")}
+                    {graphemeCount(stats.shortestWord)} {graphemeCount(stats.shortestWord) !== 1 ? t("charUnitPlural") : t("charUnitSingular")}
                   </div>
                 )}
               </div>
@@ -305,13 +330,13 @@ export const textAnalyzerConfig: ToolConfig = {
             <li>Total and unique words</li>
             <li>Average word length</li>
             <li>Longest and shortest words</li>
-            <li>Lexical density - measures vocabulary richness (unique/total words)</li>
+            <li>Type-token ratio - measures vocabulary variety (unique/total words)</li>
             <li>Average sentence length - readability indicator</li>
             <li>Character frequency distribution - most common letters/numbers</li>
           </ul>
 
-          <h4 className="text-base font-semibold mb-2">Understanding Lexical Density</h4>
-          <p className="text-sm">Lexical density is the ratio of unique words to total words, expressed as a percentage. Higher values (60-80%) indicate more varied vocabulary, while lower values suggest more repetitive text. It&apos;s a useful metric for analyzing writing style and complexity.</p>
+          <h4 className="text-base font-semibold mb-2">Understanding the Type-Token Ratio</h4>
+          <p className="text-sm">The type-token ratio is the number of unique words (types) divided by the total number of words (tokens), expressed as a percentage. Higher values indicate more varied vocabulary, while lower values suggest more repetitive text. The ratio falls as a text gets longer, so compare texts of similar length.</p>
         </>
       ),
     },
@@ -340,12 +365,11 @@ function analyzeText(text: string): TextStatistics {
   const lines = text.split('\\n').length;
   const paragraphs = text.split(/\\n\\n+/).filter((p) => p.trim()).length;
 
-  // Extract words
-  const words = text
-    .toLowerCase()
-    .replace(/[^a-z0-9\\s]/g, ' ')
-    .split(/\\s+/)
-    .filter((word) => word.length > 0);
+  // Extract words with Unicode word segmentation (any script, accents, don't, 3.14)
+  const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
+  const words = Array.from(segmenter.segment(text))
+    .filter((s) => s.isWordLike)
+    .map((s) => s.segment.toLowerCase());
 
   const wordCount = words.length;
 
@@ -356,8 +380,9 @@ function analyzeText(text: string): TextStatistics {
   const totalLength = words.reduce((sum, word) => sum + word.length, 0);
   const averageWordLength = wordCount > 0 ? totalLength / wordCount : 0;
 
-  // Sentence count
-  const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 0).length;
+  // Sentence count (Unicode sentence segmentation keeps 3.14 in one sentence)
+  const sentenceSegmenter = new Intl.Segmenter(undefined, { granularity: 'sentence' });
+  const sentences = Array.from(sentenceSegmenter.segment(text)).filter((s) => s.segment.trim()).length;
 
   return {
     characters,
@@ -392,8 +417,8 @@ console.log(\`Reading time: \${stats.readingTime} minute(s)\`);`,
       url: "https://en.wikipedia.org/wiki/Words_per_minute#Reading_and_comprehension",
     },
     {
-      title: "Lexical Density",
-      url: "https://en.wikipedia.org/wiki/Lexical_density",
+      title: "Type-token ratio",
+      url: "https://en.wikipedia.org/wiki/Lexical_diversity",
     },
   ],
 };

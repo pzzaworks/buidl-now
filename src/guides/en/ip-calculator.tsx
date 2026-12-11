@@ -25,7 +25,7 @@ export const guide: ToolGuide = {
     "First and last usable host, total addresses and usable host count",
     "RFC 3021 handling of /31 and /32",
     "Classful address class (A to E)",
-    "Address type: private, loopback, link-local, multicast, reserved or public",
+    "Address type from the IANA special-purpose registry: private, CGNAT, documentation, loopback, link-local, multicast, reserved, broadcast or public",
     "Binary view of the address and the subnet mask",
   ],
   body: (
@@ -49,8 +49,8 @@ export const guide: ToolGuide = {
             the block and how many of them are usable by hosts.
           </Item>
           <Item>
-            <strong>Address Type</strong>: whether the address you typed is private, loopback,
-            link-local, multicast, reserved or public.
+            <strong>Address Type</strong>: whether the address you typed is public or falls in a
+            special-purpose block such as private, CGNAT, documentation or loopback space.
           </Item>
           <Item>
             <strong>Binary Representation</strong>: the address and the mask written as 32 bits in
@@ -131,30 +131,40 @@ Subnet Mask  11111111.11111111.11111111.00000000
         </P>
         <P>
           <strong>Address Type</strong> looks at the address you entered (not the rest of the
-          block) and checks these ranges:
+          block) and checks it against the{" "}
+          <Ext href="https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml">
+            IANA IPv4 special-purpose address registry
+          </Ext>{" "}
+          and the multicast range:
         </P>
         <Table
           caption="Address types the calculator recognizes"
           head={["Shown as", "Range", "Defined in"]}
           rows={[
+            ["This network", <C key="r">0.0.0.0/8</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc791">RFC 791</Ext>],
             [<>Private (<C>10.0.0.0/8</C>)</>, <C key="r">10.0.0.0 - 10.255.255.255</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918</Ext>],
-            [<>Private (<C>172.16.0.0/12</C>)</>, <C key="r">172.16.0.0 - 172.31.255.255</C>, "RFC 1918"],
-            [<>Private (<C>192.168.0.0/16</C>)</>, <C key="r">192.168.0.0 - 192.168.255.255</C>, "RFC 1918"],
+            ["Shared address space (CGNAT)", <C key="r">100.64.0.0/10</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc6598">RFC 6598</Ext>],
             ["Loopback", <C key="r">127.0.0.0/8</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc1122">RFC 1122</Ext>],
             ["Link-local", <C key="r">169.254.0.0/16</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc3927">RFC 3927</Ext>],
+            [<>Private (<C>172.16.0.0/12</C>)</>, <C key="r">172.16.0.0 - 172.31.255.255</C>, "RFC 1918"],
+            ["IETF protocol assignments", <C key="r">192.0.0.0/24</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc6890">RFC 6890</Ext>],
+            [<>Documentation (<C>192.0.2.0/24</C>)</>, "TEST-NET-1", <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc5737">RFC 5737</Ext>],
+            [<>Private (<C>192.168.0.0/16</C>)</>, <C key="r">192.168.0.0 - 192.168.255.255</C>, "RFC 1918"],
+            ["Benchmarking", <C key="r">198.18.0.0/15</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc2544">RFC 2544</Ext>],
+            [<>Documentation (<C>198.51.100.0/24</C>)</>, "TEST-NET-2", "RFC 5737"],
+            [<>Documentation (<C>203.0.113.0/24</C>)</>, "TEST-NET-3", "RFC 5737"],
             ["Multicast", <C key="r">224.0.0.0 - 239.255.255.255</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc5771">RFC 5771</Ext>],
-            ["Reserved", <C key="r">240.0.0.0 and above</C>, "RFC 1112"],
+            ["Reserved", <C key="r">240.0.0.0 - 255.255.255.254</C>, "RFC 1112"],
+            ["Limited broadcast", <C key="r">255.255.255.255</C>, <Ext key="s" href="https://www.rfc-editor.org/rfc/rfc919">RFC 919</Ext>],
             ["Public", "everything else", ""],
           ]}
         />
         <P>
-          &quot;Public&quot; is simply the fallback. Other special-purpose blocks from the{" "}
-          <Ext href="https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml">
-            IANA IPv4 special-purpose registry
-          </Ext>{" "}
-          are not checked, so the carrier-grade NAT range <C>100.64.0.0/10</C>, the documentation
-          ranges such as <C>192.0.2.0/24</C> and <C>0.0.0.0/8</C> all show as Public even though
-          none of them is routable on the internet.
+          Anything other than Public is not ordinary internet unicast space. For example{" "}
+          <C>100.64.1.1</C> shows as <C>Shared address space (CGNAT)</C>, the range carriers use
+          behind their NAT, <C>192.0.2.10</C> shows as <C>Documentation (192.0.2.0/24)</C> and{" "}
+          <C>0.0.0.0</C> shows as <C>This network</C>. A few small blocks the registry lists as
+          globally reachable, such as the AS112 blocks, are reported as Public.
         </P>
       </Section>
 
@@ -166,8 +176,10 @@ Subnet Mask  11111111.11111111.11111111.00000000
             <C>/64</C> you get <C>CIDR must be between 0 and 32</C> first.
           </Item>
           <Item>
-            The address needs exactly four octets from 0 to 255. <C>192.168.1/24</C> and{" "}
-            <C>192.168.1.300</C> are rejected with the same format error.
+            The address needs exactly four octets from 0 to 255, written with decimal digits
+            only. <C>192.168.1/24</C>, <C>192.168.1.300</C> and <C>192.168.1.1abc</C> are
+            rejected with the same format error. The prefix must be digits too:{" "}
+            <C>10.1.2.3/24abc</C> gives <C>CIDR must be between 0 and 32</C>.
           </Item>
           <Item>
             Leading zeros are read as decimal: <C>010.000.000.001/8</C> is <C>10.0.0.1</C>. Some

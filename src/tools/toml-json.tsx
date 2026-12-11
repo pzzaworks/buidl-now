@@ -5,7 +5,72 @@ import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 import { MdSwapVert } from "react-icons/md";
-import TOML from "@iarna/toml";
+import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
+
+// smol-toml implements TOML 1.0. Integers beyond 2^53 come back as BigInt ("asNeeded"), so they
+// keep every digit instead of being rounded.
+const TOML_OPTIONS = { integersAsBigInt: "asNeeded" } as const;
+
+const PAD = "  ";
+
+// JSON.stringify(value, null, 2) with two additions: a BigInt is written as its exact digits
+// (JSON.stringify throws on it), and a TOML date or time is written with Date#toISOString, which
+// smol-toml's TomlDate overrides to keep the original form (offset, local date, local time).
+// NaN and infinities have no JSON form and become null, as with JSON.stringify.
+function toJson(value: unknown, depth = 0): string {
+  if (typeof value === "bigint") return value.toString();
+  if (value instanceof Date) return JSON.stringify(value.toISOString());
+  const inner = PAD.repeat(depth + 1);
+  const outer = PAD.repeat(depth);
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "[]";
+    return `[\n${value.map((item) => inner + toJson(item, depth + 1)).join(",\n")}\n${outer}]`;
+  }
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value);
+    if (entries.length === 0) return "{}";
+    const lines = entries.map(([key, item]) => `${inner}${JSON.stringify(key)}: ${toJson(item, depth + 1)}`);
+    return `{\n${lines.join(",\n")}\n${outer}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+// JSON.parse rounds integers beyond 2^53. Where the browser passes the source text to the
+// reviver (JSON.parse source text access), such integers are read as BigInt so TOML gets every
+// digit; elsewhere they keep the rounded value JSON.parse gives.
+function parseJson(text: string): unknown {
+  return JSON.parse(text, (_key: string, value: unknown, context?: { source?: string }) =>
+    typeof value === "number" &&
+    !Number.isSafeInteger(value) &&
+    context?.source !== undefined &&
+    /^-?\d+$/.test(context.source)
+      ? BigInt(context.source)
+      : value,
+  );
+}
+
+function formatPath(path: string, key: string | number): string {
+  if (typeof key === "number") return `${path}[${key}]`;
+  const part = /^[A-Za-z0-9_-]+$/.test(key) ? key : JSON.stringify(key);
+  return path ? `${path}.${part}` : part;
+}
+
+// TOML has no null. Returns the path of the first null in the document, or undefined.
+function findNull(value: unknown, path = ""): string | undefined {
+  if (value === null) return path;
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      const found = findNull(value[i], formatPath(path, i));
+      if (found !== undefined) return found;
+    }
+  } else if (typeof value === "object") {
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      const found = findNull(item, formatPath(path, key));
+      if (found !== undefined) return found;
+    }
+  }
+  return undefined;
+}
 
 export function TomlJsonTool() {
   const t = useTranslations("toolUI.toml-json");
@@ -18,7 +83,7 @@ export function TomlJsonTool() {
     setTomlInput(value);
     if (!value) return;
     try {
-      setJsonInput(JSON.stringify(TOML.parse(value), null, 2));
+      setJsonInput(toJson(parseToml(value, TOML_OPTIONS)));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : t("invalidToml"));
@@ -29,7 +94,18 @@ export function TomlJsonTool() {
     setJsonInput(value);
     if (!value) return;
     try {
-      setTomlInput(TOML.stringify(JSON.parse(value) as TOML.JsonMap));
+      const parsed = parseJson(value);
+      // A TOML document is always a table, so only a JSON object can become one.
+      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+        setError(t("notTable"));
+        return;
+      }
+      const nullPath = findNull(parsed);
+      if (nullPath !== undefined) {
+        setError(t("nullValue", { path: nullPath }));
+        return;
+      }
+      setTomlInput(stringifyToml(parsed));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : t("invalidJson"));
@@ -69,7 +145,8 @@ export function TomlJsonTool() {
       {/* Error */}
       {error && (
         <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
-          <div className="text-sm font-medium">{error}</div>
+          {/* TOML errors quote the offending lines with a caret under the column, so keep line breaks and alignment. */}
+          <div className="text-sm font-medium font-mono whitespace-pre-wrap">{error}</div>
         </div>
       )}
 
@@ -141,18 +218,21 @@ export const tomlJsonConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// npm install @iarna/toml
+  codeSnippet: `// npm install smol-toml
 
-import TOML from '@iarna/toml';
+import { parse, stringify } from 'smol-toml';
 
 function tomlToJson(toml: string, pretty: boolean = true): string {
-  const parsed = TOML.parse(toml);
+  // TOML 1.0. By default an integer above 2^53 is rejected, since a JS number cannot hold it
+  // exactly; { integersAsBigInt: 'asNeeded' } returns BigInt, which JSON.stringify cannot write.
+  const parsed = parse(toml);
   return JSON.stringify(parsed, null, pretty ? 2 : 0);
 }
 
 function jsonToToml(json: string): string {
+  // TOML has no null, and a TOML document must be a table (a JSON object).
   const parsed = JSON.parse(json);
-  return TOML.stringify(parsed);
+  return stringify(parsed);
 }
 
 // Example usage
@@ -252,8 +332,8 @@ console.log(tomlToJson(cargoToml));
       url: "https://github.com/toml-lang/toml",
     },
     {
-      title: "@iarna/toml",
-      url: "https://www.npmjs.com/package/@iarna/toml",
+      title: "smol-toml",
+      url: "https://www.npmjs.com/package/smol-toml",
     },
   ],
 };

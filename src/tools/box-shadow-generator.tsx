@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
+import { parseHexColor, toColorInputValue } from "@/lib/hex-color";
 
 interface Shadow {
   id: string;
@@ -18,15 +19,13 @@ interface Shadow {
   inset: boolean;
 }
 
-function hexToRgba(hex: string, opacity: number): string {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  if (result) {
-    const r = parseInt(result[1], 16);
-    const g = parseInt(result[2], 16);
-    const b = parseInt(result[3], 16);
-    return `rgba(${r}, ${g}, ${b}, ${opacity})`;
-  }
-  return `rgba(0, 0, 0, ${opacity})`;
+// The rgba() color of one shadow, or null when its color field is not a valid HEX code.
+// An alpha in the HEX code (#rgba or #rrggbbaa) is multiplied by the Opacity slider.
+function shadowColor(hex: string, opacity: number): string | null {
+  const color = parseHexColor(hex);
+  if (!color) return null;
+  const alpha = Math.round(color.alpha * opacity * 1000) / 1000;
+  return `rgba(${color.r}, ${color.g}, ${color.b}, ${alpha})`;
 }
 
 export function BoxShadowGeneratorTool() {
@@ -55,14 +54,18 @@ export function BoxShadowGeneratorTool() {
   ]);
   const [previewBg, setPreviewBg] = useState("#f5f5f5");
 
+  // Empty while any shadow color is invalid, so no broken CSS is ever offered for copying.
   const generateShadowCSS = (): string => {
-    return shadows
-      .map((shadow) => {
-        const insetStr = shadow.inset ? "inset " : "";
-        const colorWithOpacity = hexToRgba(shadow.color, shadow.opacity);
-        return `${insetStr}${shadow.horizontal}px ${shadow.vertical}px ${shadow.blur}px ${shadow.spread}px ${colorWithOpacity}`;
-      })
-      .join(", ");
+    const layers: string[] = [];
+    for (const shadow of shadows) {
+      const color = shadowColor(shadow.color, shadow.opacity);
+      if (color === null) return "";
+      const insetStr = shadow.inset ? "inset " : "";
+      layers.push(
+        `${insetStr}${shadow.horizontal}px ${shadow.vertical}px ${shadow.blur}px ${shadow.spread}px ${color}`
+      );
+    }
+    return layers.join(", ");
   };
 
   const addShadow = () => {
@@ -134,6 +137,7 @@ export function BoxShadowGeneratorTool() {
   };
 
   const cssCode = generateShadowCSS();
+  const previewBgColor = parseHexColor(previewBg);
 
   return (
     <div className="space-y-6">
@@ -250,16 +254,22 @@ export function BoxShadowGeneratorTool() {
                   <div className="flex items-center gap-2">
                     <input
                       type="color"
-                      value={shadow.color}
+                      value={toColorInputValue(shadow.color)}
                       onChange={(e) => updateShadow(shadow.id, "color", e.target.value)}
                       className="w-10 h-10 rounded-[8px] cursor-pointer border border-[var(--color-gray-200)]"
                     />
                     <Input
                       value={shadow.color}
                       onChange={(e) => updateShadow(shadow.id, "color", e.target.value)}
+                      aria-invalid={parseHexColor(shadow.color) === null}
                       className="font-mono text-sm flex-1"
                     />
                   </div>
+                  {parseHexColor(shadow.color) === null && (
+                    <p role="alert" className="mt-1 text-xs text-[var(--color-red-500)]">
+                      {t("invalidColor")}
+                    </p>
+                  )}
                 </div>
                 <div className="flex-1">
                   <Label className="mb-1 block text-xs">{t("opacity", { value: Math.round(shadow.opacity * 100) })}</Label>
@@ -284,16 +294,22 @@ export function BoxShadowGeneratorTool() {
         <div className="flex items-center gap-2">
           <input
             type="color"
-            value={previewBg}
+            value={toColorInputValue(previewBg)}
             onChange={(e) => setPreviewBg(e.target.value)}
             className="w-10 h-10 rounded-[8px] cursor-pointer border border-[var(--color-gray-200)]"
           />
           <Input
             value={previewBg}
             onChange={(e) => setPreviewBg(e.target.value)}
+            aria-invalid={previewBgColor === null}
             className="font-mono text-sm flex-1"
           />
         </div>
+        {previewBgColor === null && (
+          <p role="alert" className="mt-1 text-xs text-[var(--color-red-500)]">
+            {t("invalidColor")}
+          </p>
+        )}
       </div>
 
       {/* Preview */}
@@ -301,7 +317,7 @@ export function BoxShadowGeneratorTool() {
         <Label className="mb-2 block text-sm">{t("preview")}</Label>
         <div
           className="h-48 w-full rounded-[12px] border border-[var(--color-gray-200)] flex items-center justify-center"
-          style={{ backgroundColor: previewBg }}
+          style={{ backgroundColor: previewBgColor?.css }}
         >
           <div
             className="w-32 h-32 bg-white rounded-[12px]"
@@ -313,7 +329,7 @@ export function BoxShadowGeneratorTool() {
       {/* CSS Output */}
       <Input
         label={t("cssCode")}
-        value={`box-shadow: ${cssCode};`}
+        value={cssCode && `box-shadow: ${cssCode};`}
         readOnly
         showCopy
         className="font-mono text-sm bg-[var(--color-gray-0)]"
@@ -322,7 +338,7 @@ export function BoxShadowGeneratorTool() {
       {/* Tailwind Output */}
       <Input
         label={t("tailwindArbitraryValue")}
-        value={`shadow-[${cssCode.replace(/\s+/g, "_")}]`}
+        value={cssCode && `shadow-[${cssCode.replace(/\s+/g, "_")}]`}
         readOnly
         showCopy
         className="font-mono text-sm bg-[var(--color-gray-0)]"
@@ -392,15 +408,16 @@ interface Shadow {
   inset: boolean;
 }
 
+// Accepts #rgb, #rgba, #rrggbb and #rrggbbaa; an alpha in the code is multiplied by opacity.
 function hexToRgba(hex: string, opacity: number): string {
-  const result = /^#?([a-f\\d]{2})([a-f\\d]{2})([a-f\\d]{2})$/i.exec(hex);
-  if (result) {
-    const r = parseInt(result[1], 16);
-    const g = parseInt(result[2], 16);
-    const b = parseInt(result[3], 16);
-    return \`rgba(\${r}, \${g}, \${b}, \${opacity})\`;
-  }
-  return \`rgba(0, 0, 0, \${opacity})\`;
+  const match = /^#?([a-f\\d]{3}|[a-f\\d]{4}|[a-f\\d]{6}|[a-f\\d]{8})$/i.exec(hex.trim());
+  if (!match) throw new Error(\`Invalid HEX color: \${hex}\`);
+  const digits = match[1].length <= 4
+    ? match[1].split('').map((d) => d + d).join('')
+    : match[1];
+  const channel = (i: number) => parseInt(digits.slice(i * 2, i * 2 + 2), 16);
+  const alpha = digits.length === 8 ? channel(3) / 255 : 1;
+  return \`rgba(\${channel(0)}, \${channel(1)}, \${channel(2)}, \${Math.round(alpha * opacity * 1000) / 1000})\`;
 }
 
 function generateBoxShadow(shadows: Shadow[]): string {

@@ -2,275 +2,44 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { decode as decodeToon, encode as encodeToon } from "@toon-format/toon";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 import { MdSwapVert, MdInfo } from "react-icons/md";
 
-/**
- * Converts JSON to TOON (Token-Oriented Object Notation) format
- */
-function jsonToToon(jsonString: string): string {
-  const obj = JSON.parse(jsonString);
-  return objectToToon(obj, 0);
+// Both directions use the reference implementation of the TOON specification (toon-format,
+// spec 4.4): key order is kept, uniform arrays of objects become `key[N]{a,b}:` tables, arrays of
+// primitives become `key[N]: a,b`, and the decoder runs in strict mode, so declared lengths, row
+// widths and duplicate keys are checked.
+function jsonToToon(json: string): string {
+  const value: unknown = JSON.parse(json);
+  return encodeToon(value);
 }
 
-/**
- * Converts an object to TOON format recursively
- */
-function objectToToon(obj: any, indent: number = 0): string {
-  const indentStr = "  ".repeat(indent);
-
-  if (obj === null) return "null";
-  if (typeof obj === "undefined") return "undefined";
-  if (typeof obj === "boolean") return obj.toString();
-  if (typeof obj === "number") return obj.toString();
-  if (typeof obj === "string") {
-    // Quote if contains special characters or whitespace
-    if (obj.includes(",") || obj.includes("\n") || obj.includes(":") || obj.trim() !== obj || obj === "") {
-      return `"${obj.replace(/"/g, '\\"')}"`;
-    }
-    return obj;
-  }
-
-  if (Array.isArray(obj)) {
-    if (obj.length === 0) return "[]";
-
-    // Check if array is uniform (all objects with same keys)
-    const isUniformArray = obj.every(item =>
-      typeof item === "object" &&
-      item !== null &&
-      !Array.isArray(item)
-    );
-
-    if (isUniformArray && obj.length > 0) {
-      // Get all unique keys from all objects
-      const allKeys = new Set<string>();
-      obj.forEach(item => {
-        Object.keys(item).forEach(key => allKeys.add(key));
-      });
-
-      // Check if all objects have the same keys
-      const keys = Array.from(allKeys);
-      const sameKeys = obj.every(item => {
-        const itemKeys = Object.keys(item).sort();
-        return keys.length === itemKeys.length &&
-               keys.every(key => itemKeys.includes(key));
-      });
-
-      if (sameKeys && keys.length > 0) {
-        // Tabular format
-        const sortedKeys = keys.sort();
-        let result = `[${obj.length}]{${sortedKeys.join(",")}}:\n`;
-
-        obj.forEach(item => {
-          const values = sortedKeys.map(key => {
-            const value = item[key];
-            if (value === null || value === undefined) return "";
-            if (typeof value === "string") {
-              if (value.includes(",") || value.includes("\n") || value.includes(":") || value.trim() !== value || value === "") {
-                return `"${value.replace(/"/g, '\\"')}"`;
-              }
-              return value;
-            }
-            if (typeof value === "object") {
-              return JSON.stringify(value).replace(/"/g, '\\"');
-            }
-            return String(value);
-          });
-          result += `${indentStr} ${values.join(",")}\n`;
-        });
-
-        return result.trimEnd();
-      }
-    }
-
-    // Non-uniform array - list each item
-    let result = "";
-    obj.forEach((item, index) => {
-      const itemStr = objectToToon(item, indent + 1);
-      if (itemStr.includes("\n")) {
-        result += `${indentStr}- \n${indentStr}  ${itemStr.split("\n").join("\n" + indentStr + "  ")}\n`;
-      } else {
-        result += `${indentStr}- ${itemStr}\n`;
-      }
-    });
-    return result.trimEnd();
-  }
-
-  // Regular object
-  if (typeof obj === "object") {
-    const entries = Object.entries(obj);
-    if (entries.length === 0) return "{}";
-
-    let result = "";
-    entries.forEach(([key, value]) => {
-      const valueStr = objectToToon(value, indent + 1);
-
-      if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-        // Nested object
-        result += `${indentStr}${key}:\n${valueStr}\n`;
-      } else if (Array.isArray(value)) {
-        // Array value
-        if (valueStr.includes("\n")) {
-          result += `${indentStr}${key}: ${valueStr.split("\n").map((line, i) =>
-            i === 0 ? line : indentStr + "  " + line
-          ).join("\n")}\n`;
-        } else {
-          result += `${indentStr}${key}: ${valueStr}\n`;
-        }
-      } else {
-        // Primitive value
-        result += `${indentStr}${key}: ${valueStr}\n`;
-      }
-    });
-
-    return result.trimEnd();
-  }
-
-  return String(obj);
+function toonToJson(toon: string): string {
+  return JSON.stringify(decodeToon(toon), null, 2);
 }
 
-/**
- * Converts TOON to JSON format
- */
-// A TOON parse failure the UI shows in the visitor's language. `detail` carries the
-// underlying parser message, if any.
-class ToonParseError extends Error {
-  constructor(readonly detail?: string) {
-    super(detail ?? "Invalid TOON format");
-  }
-}
-
-function toonToJson(toonString: string): string {
-  try {
-    const lines = toonString.trim().split("\n");
-
-    // Check if it's a simple tabular format: [N]{keys}:
-    const tabularMatch = lines[0].match(/^\[(\d+)\]\{([^}]+)\}:$/);
-
-    if (tabularMatch) {
-      // Parse tabular TOON format
-      const count = parseInt(tabularMatch[1]);
-      const keys = tabularMatch[2].split(",").map(k => k.trim());
-      const result: any[] = [];
-
-      // Read the next N lines as data rows
-      for (let i = 1; i <= count && i < lines.length; i++) {
-        const dataLine = lines[i].trim();
-        const values = parseCSVLine(dataLine);
-
-        const obj: any = {};
-        keys.forEach((key, idx) => {
-          if (idx < values.length) {
-            obj[key] = parseValue(values[idx]);
-          }
-        });
-        result.push(obj);
-      }
-
-      return JSON.stringify(result, null, 2);
-    }
-
-    // Check if it's object format: key: [N]{keys}:
-    const objectMatch = lines[0].match(/^(\w+):\s*\[(\d+)\]\{([^}]+)\}:$/);
-
-    if (objectMatch) {
-      const objKey = objectMatch[1];
-      const count = parseInt(objectMatch[2]);
-      const keys = objectMatch[3].split(",").map(k => k.trim());
-      const array: any[] = [];
-
-      // Read the next N lines as data rows
-      for (let i = 1; i <= count && i < lines.length; i++) {
-        const dataLine = lines[i].trim();
-        const values = parseCSVLine(dataLine);
-
-        const obj: any = {};
-        keys.forEach((key, idx) => {
-          if (idx < values.length) {
-            obj[key] = parseValue(values[idx]);
-          }
-        });
-        array.push(obj);
-      }
-
-      const result: any = {};
-      result[objKey] = array;
-      return JSON.stringify(result, null, 2);
-    }
-
-    // If not recognized format, return error
-    throw new ToonParseError();
-  } catch (err) {
-    if (err instanceof ToonParseError) throw err;
-    throw new ToonParseError(err instanceof Error ? err.message : String(err));
-  }
-}
-
-/**
- * Parse a CSV-like line, handling quoted values
- */
-function parseCSVLine(line: string): string[] {
-  const values: string[] = [];
-  let current = "";
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-
-    if (char === '"') {
-      inQuotes = !inQuotes;
-      // Don't include quotes in the value
-    } else if (char === ',' && !inQuotes) {
-      values.push(current.trim());
-      current = "";
-    } else {
-      current += char;
-    }
-  }
-
-  if (current) {
-    values.push(current.trim());
-  }
-
-  return values;
-}
-
-/**
- * Parse a scalar value (string, number, boolean, null)
- */
-function parseValue(value: string): any {
-  const trimmed = value.trim();
-
-  if (trimmed === "null") return null;
-  if (trimmed === "undefined") return undefined;
-  if (trimmed === "true") return true;
-  if (trimmed === "false") return false;
-  if (trimmed === "") return "";
-
-  // Try to parse as number
-  if (!isNaN(Number(trimmed)) && trimmed !== "") {
-    return Number(trimmed);
-  }
-
-  // Return as string
-  return trimmed;
-}
+type Direction = "json-to-toon" | "toon-to-json";
 
 export function JsonToonTool() {
   const t = useTranslations("toolUI.json-toon");
   const [jsonInput, setJsonInput] = useState("");
   const [toonInput, setToonInput] = useState("");
   const [error, setError] = useState("");
+  // Which field is the source: it is shown first, and Swap flips it.
+  const [direction, setDirection] = useState<Direction>("json-to-toon");
   // Each side converts the other inside its change handler; an effect on both inputs rendered
   // every keystroke twice.
 
   const handleJsonChange = (value: string) => {
     setJsonInput(value);
-    if (!value) return;
+    if (!value) {
+      setError("");
+      return;
+    }
     try {
-      const toon = jsonToToon(value);
-      setToonInput(toon);
+      setToonInput(jsonToToon(value));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errorInvalidJson"));
@@ -279,42 +48,61 @@ export function JsonToonTool() {
 
   const handleToonChange = (value: string) => {
     setToonInput(value);
-    if (!value) return;
+    if (!value) {
+      setError("");
+      return;
+    }
     try {
-      const json = toonToJson(value);
-      setJsonInput(json);
+      setJsonInput(toonToJson(value));
       setError("");
     } catch (e) {
       setError(
-        e instanceof ToonParseError
-          ? e.detail
-            ? t("errorParseToon", { detail: e.detail })
-            : t("errorToonFormat")
-          : e instanceof Error
-            ? e.message
-            : t("errorInvalidToon"),
+        e instanceof Error
+          ? t("errorParseToon", { detail: e.message })
+          : t("errorInvalidToon"),
       );
     }
   };
 
+  // Swap turns the current output into the source and converts it again, so the other field is
+  // rebuilt from it instead of receiving the raw text of the wrong format.
   const handleSwap = () => {
-    const tempJson = jsonInput;
-    const tempToon = toonInput;
-    setJsonInput(tempToon);
-    setToonInput(tempJson);
+    if (direction === "json-to-toon") {
+      setDirection("toon-to-json");
+      handleToonChange(toonInput);
+    } else {
+      setDirection("json-to-toon");
+      handleJsonChange(jsonInput);
+    }
   };
+
+  const jsonField = (
+    <Textarea
+      key="json"
+      label="JSON"
+      value={jsonInput}
+      onChange={(e) => handleJsonChange(e.target.value)}
+      placeholder='{"key": "value"}'
+      className="font-mono text-sm"
+      rows={8}
+    />
+  );
+
+  const toonField = (
+    <Textarea
+      key="toon"
+      label="TOON"
+      value={toonInput}
+      onChange={(e) => handleToonChange(e.target.value)}
+      placeholder="key: value"
+      className="font-mono text-sm"
+      rows={8}
+    />
+  );
 
   return (
     <div className="space-y-4">
-      {/* JSON Input */}
-      <Textarea
-        label="JSON"
-        value={jsonInput}
-        onChange={(e) => handleJsonChange(e.target.value)}
-        placeholder='{"key": "value"}'
-        className="font-mono text-sm"
-        rows={8}
-      />
+      {direction === "json-to-toon" ? jsonField : toonField}
 
       {/* Swap Button */}
       <div className="flex justify-center">
@@ -334,15 +122,7 @@ export function JsonToonTool() {
         </div>
       )}
 
-      {/* TOON Input */}
-      <Textarea
-        label="TOON"
-        value={toonInput}
-        onChange={(e) => handleToonChange(e.target.value)}
-        placeholder="key: value"
-        className="font-mono text-sm"
-        rows={8}
-      />
+      {direction === "json-to-toon" ? toonField : jsonField}
 
       {/* Info Box */}
       <div className="p-4 rounded-[12px] border bg-[var(--color-blue-50)] border-[var(--color-blue-500)]/30">
@@ -397,97 +177,52 @@ export const jsonToonConfig: ToolConfig = {
       content: `JSON: [{"id":1,"name":"Alice"},{"id":2,"name":"Bob"}]
 ↓
 TOON: [2]{id,name}:
- 1,Alice
- 2,Bob`,
+  1,Alice
+  2,Bob`,
       type: "code"
     },
     {
       title: "Shopping cart (43% token savings)",
       content: `JSON: {"items":[{"id":"A1","name":"iPhone","price":999},{"id":"A2","name":"MacBook","price":1999}]}
 ↓
-TOON: items: [2]{id,name,price}:
- A1,iPhone,999
- A2,MacBook,1999`,
+TOON: items[2]{id,name,price}:
+  A1,iPhone,999
+  A2,MacBook,1999`,
       type: "code"
     }
   ],
-  codeSnippet: `// TypeScript: Convert JSON to TOON and vice versa
+  codeSnippet: `// npm install @toon-format/toon
+// The reference implementation of the TOON specification.
+
+import { encode, decode } from '@toon-format/toon';
 
 function jsonToToon(jsonString: string): string {
-  const obj = JSON.parse(jsonString);
-
-  // Check if uniform array
-  if (Array.isArray(obj) && obj.length > 0) {
-    const keys = Object.keys(obj[0]);
-    const isUniform = obj.every(item =>
-      Object.keys(item).length === keys.length &&
-      Object.keys(item).every(k => keys.includes(k))
-    );
-
-    if (isUniform) {
-      // Tabular format: [length]{keys}: values
-      let toon = \`[\${obj.length}]{\${keys.join(",")}}:\\n\`;
-      obj.forEach(item => {
-        const values = keys.map(k => {
-          const val = item[k];
-          // Quote if contains comma or whitespace
-          if (typeof val === 'string' && (val.includes(',') || val.trim() !== val)) {
-            return \`"\${val}"\`;
-          }
-          return val;
-        });
-        toon += \`  \${values.join(",")}\\n\`;
-      });
-      return toon.trim();
-    }
-  }
-
-  return jsonString; // Return as-is if not uniform array
+  return encode(JSON.parse(jsonString));
 }
 
 function toonToJson(toonString: string): string {
-  const lines = toonString.split('\\n');
-  const match = lines[0].match(/^\\[(\\d+)\\]\\{([^}]+)\\}:$/);
-
-  if (!match) {
-    return toonString; // Not valid TOON format
-  }
-
-  const keys = match[2].split(',');
-  const array = [];
-
-  for (let i = 1; i < lines.length; i++) {
-    const values = lines[i].trim().split(',');
-    const obj: any = {};
-    keys.forEach((key, idx) => {
-      let val = values[idx];
-      // Remove quotes and parse numbers
-      if (val?.startsWith('"') && val.endsWith('"')) {
-        val = val.slice(1, -1);
-      } else if (!isNaN(Number(val))) {
-        val = Number(val);
-      }
-      obj[key] = val;
-    });
-    array.push(obj);
-  }
-
-  return JSON.stringify(array, null, 2);
+  // Strict by default: declared lengths, row widths and duplicate keys are checked.
+  return JSON.stringify(decode(toonString), null, 2);
 }
 
 // Example usage
-const json = '[{"id":1,"name":"Item","price":99.99}]';
+const json = '{"users":[{"id":1,"name":"Ada"},{"id":2,"name":"Bob"}],"tags":["a","b"]}';
 const toon = jsonToToon(json);
-console.log('TOON:', toon);
-// [1]{id,name,price}:
-//   1,Item,99.99
+console.log(toon);
+// users[2]{id,name}:
+//   1,Ada
+//   2,Bob
+// tags[2]: a,b
 
-const backToJson = toonToJson(toon);
-console.log('JSON:', backToJson);`,
+console.log(toonToJson(toon));`,
   references: [
     {
-      title: "TOON Format Documentation",
-      url: "https://github.com/google/toon"
+      title: "TOON specification",
+      url: "https://github.com/toon-format/spec/blob/main/SPEC.md"
+    },
+    {
+      title: "TOON reference implementation",
+      url: "https://github.com/toon-format/toon"
     }
   ]
 };

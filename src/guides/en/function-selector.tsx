@@ -8,8 +8,10 @@ import { C, Ext, Item, List, P, PageLink, Pre, Section, SubSection, Table, ToolL
 export const guide: ToolGuide = {
   heading: "Solidity Function Selector Calculator",
   features: [
-    "4-byte function selector from a function signature",
+    "4-byte function selector from a signature or a full Solidity declaration",
+    "Shows the canonical signature that was hashed",
     "Updates as you type, with a Convert button to recalculate",
+    "Clear errors for unparseable input and struct names",
     "Works for custom error signatures, which use the same formula",
     "Tuple (struct) and array parameter types",
     "Copy the selector with one click",
@@ -18,19 +20,26 @@ export const guide: ToolGuide = {
     <>
       <Section title="Calculate a function selector">
         <P>
-          Type a function signature such as <C>transfer(address,uint256)</C> into the{" "}
-          <strong>Function</strong> field. The selector appears in the{" "}
-          <strong>Function selector (4 byte encoding)</strong> field as you type, here{" "}
-          <C>0xa9059cbb</C>, with a copy button next to it. <strong>Convert</strong> recalculates
-          the current input and <strong>Reset</strong> clears both fields.
+          Type a function signature such as <C>transfer(address,uint256)</C>, or paste a full
+          declaration such as <C>function transfer(address to, uint256 amount) external returns (bool)</C>,
+          into the <strong>Function</strong> field. As you type, the{" "}
+          <strong>Canonical signature</strong> field shows the exact string that is hashed, here{" "}
+          <C>transfer(address,uint256)</C>, and the{" "}
+          <strong>Function selector (4 byte encoding)</strong> field shows the selector,{" "}
+          <C>0xa9059cbb</C>. Both have a copy button. <strong>Convert</strong> recalculates the
+          current input and <strong>Reset</strong> clears everything.
         </P>
         <P>
-          The output stays empty until the input contains both an opening and a closing
-          parenthesis, so a bare name like <C>transfer</C> gives nothing. Spaces at the start and
-          end are trimmed; everything else is hashed exactly as typed, which matters a lot (see
-          below). The hash is computed in your browser with{" "}
-          <Ext href="https://viem.sh/docs/utilities/keccak256">viem&apos;s keccak256</Ext>; nothing
-          is sent over the network.
+          Input that cannot be parsed shows an error instead of a selector. A bare name like{" "}
+          <C>transfer</C> gives{" "}
+          <em>
+            Not a valid function signature. Use a form like transfer(address,uint256) or function
+            transfer(address to, uint256 amount).
+          </em>{" "}
+          The signature is parsed with{" "}
+          <Ext href="https://viem.sh/docs/abi/parseAbiItem">viem&apos;s parseAbiItem</Ext> and hashed
+          with <Ext href="https://viem.sh/docs/utilities/keccak256">keccak256</Ext> in your browser;
+          nothing is sent over the network.
         </P>
       </Section>
 
@@ -70,47 +79,59 @@ selector = bytes4(keccak256("transfer(address,uint256)"))
         </P>
       </Section>
 
-      <Section title="Write the canonical signature, not the declaration">
+      <Section title="Declarations are turned into the canonical signature">
         <P>
-          The tool does not parse Solidity. It hashes the trimmed text as it is, so a
-          declaration, a parameter name or a single space produces a valid-looking but wrong
-          selector. The field&apos;s own placeholder, <C>function ownerOf(uint256 tokenId)</C>, is a
-          declaration; typed in as is, it does not give the ERC-721 <C>ownerOf</C> selector:
+          Hashing a declaration as raw text gives a valid-looking but wrong selector: the text{" "}
+          <C>function ownerOf(uint256 tokenId)</C>, the field&apos;s own placeholder, hashes to{" "}
+          <C>0xa761a7bb</C>, not the ERC-721 <C>0x6352211e</C>. So the tool parses what you type
+          and rebuilds the canonical signature before hashing it. Every input below gives the
+          correct selector:
         </P>
         <Table
-          caption="Inputs and the selector the tool returns"
-          head={["Input", "Output", "Correct?"]}
+          caption="Inputs, the canonical signature and the selector the tool returns"
+          head={["Input", "Canonical signature", "Selector"]}
           rows={[
-            [<C key="i">function ownerOf(uint256 tokenId)</C>, <C key="o">0xa761a7bb</C>, "No: keyword and parameter name are hashed"],
-            [<C key="i">ownerOf(uint256 tokenId)</C>, <C key="o">0xcdb995c5</C>, "No: parameter name is hashed"],
-            [<C key="i">ownerOf(uint256)</C>, <C key="o">0x6352211e</C>, "Yes"],
-            [<C key="i">transfer(address, uint256)</C>, <C key="o">0x9d61d234</C>, "No: the space is hashed"],
-            [<C key="i">transfer(address,uint)</C>, <C key="o">0x6cb927d8</C>, "No: uint must be written uint256"],
-            [<C key="i">transfer(address,uint256)</C>, <C key="o">0xa9059cbb</C>, "Yes"],
+            [<C key="i">function ownerOf(uint256 tokenId)</C>, <C key="c">ownerOf(uint256)</C>, <C key="o">0x6352211e</C>],
+            [<C key="i">ownerOf(uint256 tokenId)</C>, <C key="c">ownerOf(uint256)</C>, <C key="o">0x6352211e</C>],
+            [<C key="i">transfer(address, uint256)</C>, <C key="c">transfer(address,uint256)</C>, <C key="o">0xa9059cbb</C>],
+            [<C key="i">transfer(address,uint)</C>, <C key="c">transfer(address,uint256)</C>, <C key="o">0xa9059cbb</C>],
+            [<C key="i">function balanceOf(address owner) external view returns (uint256)</C>, <C key="c">balanceOf(address)</C>, <C key="o">0x70a08231</C>],
+            [<C key="i">error InsufficientBalance(uint256 available, uint256 required);</C>, <C key="c">InsufficientBalance(uint256,uint256)</C>, <C key="o">0xcf479181</C>],
           ]}
         />
-        <SubSection title="Rules for the canonical form">
+        <SubSection title="What the parser does and does not do">
           <List>
             <Item>
-              Drop the <C>function</C> keyword, parameter names, <C>memory</C>/<C>calldata</C>,
-              visibility, mutability and <C>returns (...)</C>.
+              It drops the <C>function</C> or <C>error</C> keyword, parameter names,{" "}
+              <C>memory</C>/<C>calldata</C>, <C>payable</C>, visibility, mutability,{" "}
+              <C>returns (...)</C>, spaces and a trailing semicolon. Without a keyword the input
+              is read as a function.
             </Item>
             <Item>
-              No spaces anywhere. Use the full type name: <C>uint256</C> not <C>uint</C>,{" "}
-              <C>int256</C> not <C>int</C>.
+              It expands <C>uint</C> to <C>uint256</C> and <C>int</C> to <C>int256</C>.
             </Item>
             <Item>
-              Write a struct as a tuple of its member types in parentheses. A function taking an
-              array of <C>{"{address target; address token; uint256 amount; bytes data}"}</C>{" "}
-              structs is <C>batch((address,address,uint256,bytes)[])</C>, selector{" "}
-              <C>0xc16ae7a4</C>.
+              Inline tuples work: <C>
+                function batch((address target, address token, uint256 amount, bytes data)[] calldata calls)
+              </C>{" "}
+              becomes <C>batch((address,address,uint256,bytes)[])</C>, selector <C>0xc16ae7a4</C>.
             </Item>
             <Item>
-              Contract and interface types become <C>address</C>, enums become <C>uint8</C>, and
-              user-defined value types become their underlying type.
+              It cannot see your type definitions. A struct written by name, as in{" "}
+              <C>function deposit(Order order)</C>, gives{" "}
+              <em>
+                Unknown type &quot;Order&quot;. Write a struct as a tuple of its member types, such
+                as (address,uint256), and an enum as uint8.
+              </em>{" "}
+              Likewise write contract and interface types as <C>address</C> and user-defined value
+              types as their underlying type.
             </Item>
             <Item>
-              The name is case-sensitive: <C>Transfer(address,uint256)</C> is <C>0x69ca02dd</C>,
+              Events are refused, because their topic is the full 32-byte hash; constructors,{" "}
+              <C>fallback</C> and <C>receive</C> are refused, because they have no selector.
+            </Item>
+            <Item>
+              The name stays case-sensitive: <C>Transfer(address,uint256)</C> is <C>0x69ca02dd</C>,
               not <C>0xa9059cbb</C>.
             </Item>
           </List>
@@ -150,8 +171,8 @@ selector = bytes4(keccak256("transfer(address,uint256)"))
 
       <Section title="Compute a selector in code">
         <P>
-          viem&apos;s <C>toFunctionSelector</C> parses its input first, so unlike this tool it accepts
-          a full declaration and normalises it:
+          viem&apos;s <C>toFunctionSelector</C> also parses its input first, so like this tool it
+          accepts a full function declaration and normalises it:
         </P>
         <Pre label="TypeScript (viem)">{`
 import { toFunctionSelector } from "viem";
@@ -160,8 +181,8 @@ toFunctionSelector("transfer(address,uint256)");          // 0xa9059cbb
 toFunctionSelector("function ownerOf(uint256 tokenId)");  // 0x6352211e
 `}</Pre>
         <P>
-          In ethers v6, <C>id(signature).slice(0, 10)</C> hashes the text like this tool does, so it
-          needs the canonical form. In Solidity, use the <C>.selector</C> member of a function, or
+          In ethers v6, <C>id(signature).slice(0, 10)</C> hashes the text as it is, so it needs the
+          canonical form; copy it from the <strong>Canonical signature</strong> field. In Solidity, use the <C>.selector</C> member of a function, or
           hash the signature string:
         </P>
         <Pre label="Solidity">{`
@@ -188,7 +209,7 @@ bytes memory data = abi.encodeWithSelector(a, to, amount);
     {
       question: "Why does my selector not match the one in the transaction?",
       answer:
-        "The signature you hashed is almost always not canonical. Parameter names, the function keyword, spaces, uint instead of uint256, or a struct written by name instead of as a tuple all change the hash. This tool hashes the text exactly as typed, so enter only the name and the comma-separated types.",
+        "The signature that was hashed is almost always not canonical. Parameter names, the function keyword, spaces or uint instead of uint256 all change the hash when the text is hashed as is. This tool parses the declaration and shows the canonical signature it hashed, so compare that with what your code hashes. A struct must be written as a tuple of its member types, because the tool cannot see its definition.",
     },
     {
       question: "Is the return type part of the function selector?",

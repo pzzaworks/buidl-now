@@ -47,6 +47,25 @@ const PRESETS = [
   { messageId: "presetFirstDayOfMonth", expression: "0 0 1 * *" },
 ];
 
+// Expands one cron field (*, n, a-b, */s, a-b/s, a/s and comma lists of them)
+// into the sorted values it matches, or null when the syntax is not recognised.
+function expandCronField(field: string, min: number, max: number): number[] | null {
+  const values = new Set<number>();
+  for (const part of field.split(",")) {
+    const match = /^(?:\*|(\d+)(?:-(\d+))?)(?:\/(\d+))?$/.exec(part);
+    if (!match) return null;
+    const [, startText, endText, stepText] = match;
+    const step = stepText === undefined ? 1 : Number(stepText);
+    const start = startText === undefined ? min : Number(startText);
+    // "a/s" runs from a to the top of the range, a plain "a" is just a.
+    const end =
+      startText === undefined ? max : endText !== undefined ? Number(endText) : stepText !== undefined ? max : start;
+    if (step < 1 || start < min || end > max || start > end) return null;
+    for (let value = start; value <= end; value += step) values.add(value);
+  }
+  return [...values].sort((a, b) => a - b);
+}
+
 export function CronGeneratorTool() {
   const t = useTranslations("toolUI.cron-generator");
   const locale = useLocale();
@@ -66,6 +85,13 @@ export function CronGeneratorTool() {
     const [min, hr, dom, mon, dow] = fields;
     const desc: string[] = [];
 
+    const formatTime = (hour: number, minute: number) =>
+      new Intl.DateTimeFormat(locale, {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }).format(new Date(Date.UTC(2000, 0, 1, hour, minute)));
+
     // Minute
     if (min === "*") {
       desc.push(t("everyMinute"));
@@ -81,52 +107,71 @@ export function CronGeneratorTool() {
         desc.push(t("everyNHours", { n: Number(hr.slice(2)) }));
       } else {
         const hourNum = parseInt(hr);
-        const minuteNum = /^\d+$/.test(min) ? parseInt(min) : 0;
-        const time = new Intl.DateTimeFormat(locale, {
-          hour: "numeric",
-          minute: "2-digit",
-          timeZone: "UTC",
-        }).format(new Date(Date.UTC(2000, 0, 1, hourNum, minuteNum)));
-        desc.push(t("atTime", { time }));
+        const minutes = expandCronField(min, 0, 59) ?? [0];
+        if (minutes.length > 1) {
+          // Several minutes inside one fixed hour ("*/15 9") run repeatedly within
+          // that hour, so name the first and last run instead of a single time.
+          desc.push(
+            t("fromTimeToTime", {
+              start: formatTime(hourNum, minutes[0]),
+              end: formatTime(hourNum, minutes[minutes.length - 1]),
+            }),
+          );
+        } else {
+          desc.push(t("atTime", { time: formatTime(hourNum, minutes[0]) }));
+        }
       }
     }
 
     // Day of month
+    let dayOfMonthPart: string | null = null;
     if (dom !== "*") {
-      if (dom.startsWith("*/")) {
-        desc.push(t("everyNDays", { n: Number(dom.slice(2)) }));
-      } else {
-        desc.push(t("onDayOfMonth", { day: dom }));
-      }
+      dayOfMonthPart = dom.startsWith("*/")
+        ? t("everyNDays", { n: Number(dom.slice(2)) })
+        : t("onDayOfMonth", { day: dom });
     }
 
     // Month
+    let monthPart: string | null = null;
     if (mon !== "*") {
       const monthNum = parseInt(mon);
       if (/^\d+$/.test(mon) && monthNum >= 1 && monthNum <= 12) {
         const monthName = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
           new Date(Date.UTC(2000, monthNum - 1, 1)),
         );
-        desc.push(t("inMonth", { month: monthName }));
+        monthPart = t("inMonth", { month: monthName });
       } else {
-        desc.push(t("inMonthNumber", { month: mon }));
+        monthPart = t("inMonthNumber", { month: mon });
       }
     }
 
     // Day of week
+    let dayOfWeekPart: string | null = null;
     if (dow !== "*") {
       if (dow === "1-5") {
-        desc.push(t("onWeekdays"));
+        dayOfWeekPart = t("onWeekdays");
       } else if (dow === "0,6") {
-        desc.push(t("onWeekends"));
+        dayOfWeekPart = t("onWeekends");
       } else if (/^\d+$/.test(dow) && Number(dow) >= 0 && Number(dow) <= 6) {
         // 2000-01-02 is a Sunday, so adding the field value maps 0..6 to Sun..Sat.
         const dayName = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(
           new Date(Date.UTC(2000, 0, 2 + Number(dow))),
         );
-        desc.push(t("onDayOfWeek", { day: dayName }));
+        dayOfWeekPart = t("onDayOfWeek", { day: dayName });
       } else {
-        desc.push(t("onDayOfWeekNumber", { day: dow }));
+        dayOfWeekPart = t("onDayOfWeekNumber", { day: dow });
+      }
+    }
+
+    // Vixie cron runs the job when EITHER day field matches once both are
+    // restricted. A field that starts with "*" (such as */2) does not count as
+    // restricted there, so both fields must then match as usual.
+    if (dayOfMonthPart && dayOfWeekPart && !dom.startsWith("*") && !dow.startsWith("*")) {
+      desc.push(t("dayOfMonthOrWeek", { dayOfMonth: dayOfMonthPart, dayOfWeek: dayOfWeekPart }));
+      if (monthPart) desc.push(monthPart);
+    } else {
+      for (const part of [dayOfMonthPart, monthPart, dayOfWeekPart]) {
+        if (part) desc.push(part);
       }
     }
 

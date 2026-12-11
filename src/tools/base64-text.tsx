@@ -7,29 +7,72 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 
+export type Base64DecodeResult =
+  | { ok: true; text: string }
+  | { ok: false; error: "invalidBase64" | "invalidUtf8" };
+
+/** Encodes text as UTF-8 bytes, then writes those bytes as standard Base64. */
+export function encodeBase64Text(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  // Build the byte string in chunks so long inputs do not overflow the call stack.
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+/**
+ * Decodes standard Base64 (whitespace and missing padding allowed) and reads the
+ * bytes as UTF-8. Bytes that are not valid UTF-8 are reported instead of being
+ * shown as replacement characters.
+ */
+export function decodeBase64Text(input: string): Base64DecodeResult {
+  const compact = input.replace(/\s+/g, "");
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(compact) || compact.replace(/=+$/, "").length % 4 === 1) {
+    return { ok: false, error: "invalidBase64" };
+  }
+  let binary: string;
+  try {
+    binary = atob(compact);
+  } catch {
+    return { ok: false, error: "invalidBase64" };
+  }
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  try {
+    return { ok: true, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { ok: false, error: "invalidUtf8" };
+  }
+}
+
 export function Base64TextTool() {
   const t = useTranslations("toolUI.base64-text");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
+  const [error, setError] = useState<"invalidBase64" | "invalidUtf8" | null>(null);
   const [mode, setMode] = useState<"encode" | "decode">("encode");
 
   const handleConvert = () => {
-    try {
-      if (mode === "encode") {
-        const encoded = btoa(input);
-        setOutput(encoded);
-      } else {
-        const decoded = atob(input);
-        setOutput(decoded);
-      }
-    } catch (e) {
+    if (mode === "encode") {
+      setOutput(encodeBase64Text(input));
+      setError(null);
+      return;
+    }
+    const result = decodeBase64Text(input);
+    if (result.ok) {
+      setOutput(result.text);
+      setError(null);
+    } else {
       setOutput("");
+      setError(result.error);
     }
   };
 
   const handleReset = () => {
     setInput("");
     setOutput("");
+    setError(null);
   };
 
   return (
@@ -41,6 +84,7 @@ export function Base64TextTool() {
           onClick={() => {
             setMode("encode");
             setOutput("");
+            setError(null);
           }}
           className="flex-1"
         >
@@ -51,6 +95,7 @@ export function Base64TextTool() {
           onClick={() => {
             setMode("decode");
             setOutput("");
+            setError(null);
           }}
           className="flex-1"
         >
@@ -83,6 +128,15 @@ export function Base64TextTool() {
           </Button>
         </div>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)] text-sm"
+        >
+          {t(error)}
+        </div>
+      )}
 
       {/* Output Section */}
       <Textarea

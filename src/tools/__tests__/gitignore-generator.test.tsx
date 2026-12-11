@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { GitignoreGeneratorTool } from '../gitignore-generator'
+import { GitignoreGeneratorTool, combineTemplates } from '../gitignore-generator'
 
 describe('GitignoreGeneratorTool', () => {
   it('renders without crashing', () => {
@@ -126,5 +126,40 @@ describe('GitignoreGeneratorTool', () => {
     expect(output.value).toContain('node_modules/')
     expect(output.value).toContain('.DS_Store')
     expect(output.value).toContain('.vscode/')
+  })
+})
+
+describe('combineTemplates', () => {
+  it('keeps a template header and drops only the repeated rules', () => {
+    const jetbrains = combineTemplates(['java', 'jetbrains']).split('# JetBrains IDEs\n')[1]
+    expect(jetbrains.split('\n').slice(0, 2)).toEqual(['out/', '.idea_modules/'])
+  })
+
+  it('drops a comment block whose rules were all repeated', () => {
+    expect(combineTemplates(['nodejs', 'nextjs'])).not.toContain('# Debug')
+  })
+
+  it('keeps the header of a template whose rules were all repeated', () => {
+    expect(combineTemplates(['linux', 'linux'])).toBe(combineTemplates(['linux']) + '\n\n# Linux')
+  })
+
+  it('dedupes across a negation that cannot match the same paths', () => {
+    // !gradle-wrapper.jar sits between the two copies of /build.
+    const lines = combineTemplates(['react', 'java', 'nextjs']).split('\n')
+    expect(lines.filter((l) => l === '/build')).toHaveLength(1)
+  })
+
+  it('keeps a repeated rule when a later negation may re-include its paths', () => {
+    const lines = combineTemplates(['vue', 'vscode']).split('\n')
+    expect(lines.filter((l) => l === '.vscode/*')).toHaveLength(2)
+  })
+
+  it('keeps a repeated negation when a rule in between may exclude its paths again', () => {
+    const lines = combineTemplates(['vue', 'vscode']).split('\n')
+    expect(lines.filter((l) => l === '!.vscode/extensions.json')).toHaveLength(2)
+  })
+
+  it('returns an empty string for no templates', () => {
+    expect(combineTemplates([])).toBe('')
   })
 })

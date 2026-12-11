@@ -40,13 +40,34 @@ describe('box shadow generator guide examples', () => {
     expect(screen.queryByRole('button', { name: 'Add Shadow' })).not.toBeInTheDocument()
   })
 
-  it('reads only 6-digit hex colors; anything else becomes black', () => {
+  it('reads every CSS HEX form and multiplies a HEX alpha by the opacity', () => {
     render(<BoxShadowGeneratorTool />)
     fireEvent.click(screen.getByRole('button', { name: 'Outline' }))
     const colorText = screen.getAllByDisplayValue('#3b82f6').find((el) => (el as HTMLInputElement).type !== 'color')!
+    const picker = document.querySelector<HTMLInputElement>('input[type="color"]')!
     fireEvent.change(colorText, { target: { value: '#f00' } })
-    expect(css()).toBe('box-shadow: 0px 0px 0px 3px rgba(0, 0, 0, 0.5);')
+    expect(css()).toBe('box-shadow: 0px 0px 0px 3px rgba(255, 0, 0, 0.5);')
+    expect(picker.value).toBe('#ff0000')
     fireEvent.change(colorText, { target: { value: 'ff0000' } })
     expect(css()).toBe('box-shadow: 0px 0px 0px 3px rgba(255, 0, 0, 0.5);')
+    fireEvent.change(colorText, { target: { value: '#ff000080' } })
+    expect(css()).toBe('box-shadow: 0px 0px 0px 3px rgba(255, 0, 0, 0.251);')
+    fireEvent.change(colorText, { target: { value: '#f008' } })
+    expect(css()).toBe('box-shadow: 0px 0px 0px 3px rgba(255, 0, 0, 0.267);')
+  })
+
+  it('an invalid color shows an error and empties the outputs', () => {
+    render(<BoxShadowGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Outline' }))
+    const colorText = screen.getAllByDisplayValue('#3b82f6').find((el) => (el as HTMLInputElement).type !== 'color')!
+    for (const value of ['red', '#ff00f', 'rgb(255, 0, 0)']) {
+      fireEvent.change(colorText, { target: { value } })
+      expect(screen.getByRole('alert')).toHaveTextContent('Enter a HEX color: #rgb, #rgba, #rrggbb or #rrggbbaa.')
+      expect(screen.queryByDisplayValue(/^box-shadow:/)).not.toBeInTheDocument()
+      expect(screen.queryByDisplayValue(/^shadow-\[/)).not.toBeInTheDocument()
+    }
+    fireEvent.change(colorText, { target: { value: '#3b82f6' } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(css()).toBe('box-shadow: 0px 0px 0px 3px rgba(59, 130, 246, 0.5);')
   })
 })

@@ -2,8 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { FoundryCheatcodeGeneratorTool } from '../foundry-cheatcode-generator'
 
-// Every generated line quoted in src/guides/en/foundry-cheatcode-generator.tsx,
-// including the lines the guide flags as not valid Solidity.
+// Every generated line and message quoted in src/guides/en/foundry-cheatcode-generator.tsx.
 
 function select(name: string) {
   const label = screen
@@ -52,7 +51,7 @@ describe('Foundry cheatcode generator guide examples', () => {
   it('pastes typed values as written', () => {
     render(<FoundryCheatcodeGeneratorTool />)
     select('vm.prank')
-    fill('sender (address)', 'alice')
+    fill('msgSender (address)', 'alice')
     expect(generate()).toBe('vm.prank(alice);')
   })
 
@@ -60,14 +59,19 @@ describe('Foundry cheatcode generator guide examples', () => {
     render(<FoundryCheatcodeGeneratorTool />)
     select('vm.deal')
     fill('account (address)', 'alice')
-    fill('amount (uint256)', '100 ether')
+    fill('newBalance (uint256)', '100 ether')
     expect(generate()).toBe('vm.deal(alice, 100 ether);')
   })
 
-  it('falls back to the placeholder for empty fields', () => {
+  it('reports empty fields instead of filling them with placeholders', () => {
     render(<FoundryCheatcodeGeneratorTool />)
     select('vm.deal')
-    expect(generate()).toBe('vm.deal(0x..., 1000000000000000000);')
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Code' }))
+    expect(screen.getByRole('alert').textContent).toBe('Fill in every parameter: account, newBalance')
+    expect(screen.queryByText('Generated Code', { exact: true })).not.toBeInTheDocument()
+    fill('account (address)', 'alice')
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Code' }))
+    expect(screen.getByRole('alert').textContent).toBe('Fill in every parameter: newBalance')
   })
 
   it('generates a call with no arguments', () => {
@@ -76,44 +80,76 @@ describe('Foundry cheatcode generator guide examples', () => {
     expect(generate()).toBe('vm.stopPrank();')
   })
 
-  it('generates vm.warp and vm.roll from the placeholders', () => {
+  it('checksums hex addresses and rejects malformed ones', () => {
     render(<FoundryCheatcodeGeneratorTool />)
-    select('vm.warp')
-    expect(generate()).toBe('vm.warp(1640000000);')
-    select('vm.roll')
-    expect(generate()).toBe('vm.roll(15000000);')
+    select('vm.prank')
+    fill('msgSender (address)', '0x' + 'ab'.repeat(20))
+    expect(generate()).toBe('vm.prank(0xABaBaBaBABabABabAbAbABAbABabababaBaBABaB);')
+    fill('msgSender (address)', '0x' + 'AB'.repeat(20))
+    expect(generate()).toBe('vm.prank(0xABaBaBaBABabABabAbAbABAbABabababaBaBABaB);')
+    fill('msgSender (address)', '0x1234')
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Code' }))
+    expect(screen.getByRole('alert').textContent).toBe(
+      'msgSender must be a 20-byte address (0x followed by 40 hex digits) or a Solidity expression such as alice or address(token).',
+    )
+    fill('msgSender (address)', '0xAb' + 'ab'.repeat(19))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Code' }))
+    expect(screen.getByRole('alert').textContent).toBe(
+      'msgSender has mixed-case letters that do not match its EIP-55 checksum. Check the address for typos, or enter it in lowercase.',
+    )
   })
 
-  it('builds broken lines for the two variant entries', () => {
+  it('writes 0x hex for bytes parameters as a hex literal', () => {
     render(<FoundryCheatcodeGeneratorTool />)
-    select('vm.pranks with origin')
-    expect(syntaxBox()).toBe('vm.prank(address sender, address origin)')
-    fill('sender (address)', 'alice')
-    fill('origin (address)', 'bob')
-    expect(generate()).toBe('vm.pranks with origin(alice, bob);')
+    select('vm.mockCall')
+    fill('callee (address)', 'address(token)')
+    fill('data (bytes)', '0x70A08231')
+    fill('returnData (bytes)', 'abi.encode(1000)')
+    expect(generate()).toBe('vm.mockCall(address(token), hex"70a08231", abi.encode(1000));')
+    fill('data (bytes)', '0x123')
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Code' }))
+    expect(screen.getByRole('alert').textContent).toBe('data must have an even number of hex digits after 0x.')
+  })
+
+  it('generates the overloads behind the two variant entries', () => {
+    render(<FoundryCheatcodeGeneratorTool />)
+    select('vm.prank with origin')
+    expect(syntaxBox()).toBe('vm.prank(address msgSender, address txOrigin)')
+    fill('msgSender (address)', 'alice')
+    fill('txOrigin (address)', 'bob')
+    expect(generate()).toBe('vm.prank(alice, bob);')
 
     select('vm.mockCall with value')
-    expect(syntaxBox()).toBe('vm.mockCall(address, uint256, bytes, bytes)')
-    expect(generate()).toBe('vm.mockCall with value(0x..., 1000000000000000000, 0x..., 0x...);')
+    expect(syntaxBox()).toBe(
+      'vm.mockCall(address callee, uint256 msgValue, bytes calldata data, bytes calldata returnData)',
+    )
+    fill('callee (address)', 'address(vault)')
+    fill('msgValue (uint256)', '1 ether')
+    fill('data (bytes)', 'abi.encodeCall(vault.deposit, ())')
+    fill('returnData (bytes)', 'abi.encode(true)')
+    expect(generate()).toBe('vm.mockCall(address(vault), 1 ether, abi.encodeCall(vault.deposit, ()), abi.encode(true));')
   })
 
-  it('prefixes the forge-std helpers skip, rewind and hoax with vm.', () => {
+  it('calls the forge-std helpers skip, rewind and hoax without vm.', () => {
     render(<FoundryCheatcodeGeneratorTool />)
-    select('vm.skip')
-    expect(syntaxBox()).toBe('skip(uint256)')
-    expect(generate()).toBe('vm.skip(86400);')
-    select('vm.rewind')
-    expect(generate()).toBe('vm.rewind(3600);')
-    select('vm.hoax')
-    expect(syntaxBox()).toBe('vm.hoax(address, uint256)')
-    fill('account (address)', 'alice')
-    fill('amount (uint256)', '10 ether')
-    expect(generate()).toBe('vm.hoax(alice, 10 ether);')
+    select('skip')
+    expect(syntaxBox()).toBe('skip(uint256 time)')
+    fill('time (uint256)', '1 days')
+    expect(generate()).toBe('skip(1 days);')
+    select('rewind')
+    expect(syntaxBox()).toBe('rewind(uint256 time)')
+    fill('time (uint256)', '3600')
+    expect(generate()).toBe('rewind(3600);')
+    select('hoax')
+    expect(syntaxBox()).toBe('hoax(address msgSender, uint256 give)')
+    fill('msgSender (address)', 'alice')
+    fill('give (uint256)', '10 ether')
+    expect(generate()).toBe('hoax(alice, 10 ether);')
   })
 
   it('shows the example usage block of the selected entry', () => {
     render(<FoundryCheatcodeGeneratorTool />)
-    select('vm.skip')
+    select('skip')
     const example = screen.getByText('Example Usage', { exact: true }).parentElement?.parentElement
     expect(within(example as HTMLElement).getByText(/skip\(1 days\);/)).toBeInTheDocument()
   })

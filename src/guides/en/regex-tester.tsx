@@ -20,9 +20,8 @@ export const guide: ToolGuide = {
         <P>
           Type a pattern into <strong>Regular Expression Pattern</strong> without the surrounding
           slashes, set the <strong>Flags</strong> (it starts with <C>g</C>) and paste your text
-          into <strong>Test String</strong>. The results refresh each time you release a key in
-          one of the three fields. If you paste with the mouse, press any key, such as an arrow
-          key, to run the test.
+          into <strong>Test String</strong>. The results refresh as soon as any of the three
+          fields changes, whether you type, paste or delete.
         </P>
         <P>
           Under <strong>Matches</strong> you get the count and one entry per match: the matched
@@ -129,19 +128,26 @@ Match 2: "bob@test.com" (Position: 19) [Groups: $1="bob", $2="test"]
             names are not shown.
           </Item>
           <Item>
-            <strong>Groups that did not take part</strong> are shown as the text{" "}
-            <C>undefined</C>: <C>(a)(b)?</C> on <C>a</C> gives{" "}
-            <C>$1=&quot;a&quot;, $2=&quot;undefined&quot;</C>. That is not a literal match of the
-            word.
+            <strong>Groups that did not take part</strong> are marked <C>(not matched)</C>:{" "}
+            <C>(a)(b)?</C> on <C>a ab</C> gives <C>$1=&quot;a&quot;, $2 (not matched)</C> for the
+            first match and <C>$1=&quot;a&quot;, $2=&quot;b&quot;</C> for the second. A group that
+            matched an empty string shows as <C>&quot;&quot;</C>, so the two cases stay apart.
           </Item>
           <Item>
             <strong>Escape once.</strong> Type the pattern as you would between slashes:{" "}
             <C>\d+</C>, not the doubled <C>\\d+</C> you need inside a string in source code.
           </Item>
           <Item>
-            <strong>Avoid patterns that can match nothing</strong> with the <C>g</C> flag, such as{" "}
-            <C>a*</C> or a lone <C>^</C>. They can leave the tool stuck on an empty match at the
-            same position.
+            <strong>Empty matches are listed.</strong> Patterns that can match nothing, such as{" "}
+            <C>a*</C> or <C>^</C>, also match the empty string between characters. The tool moves
+            one character on after each empty match, as <C>String.prototype.matchAll</C> does, so{" "}
+            <C>a*</C> on <C>baac</C> gives 4 matches: <C>&quot;&quot;</C> at 0, <C>&quot;aa&quot;</C>{" "}
+            at 1, <C>&quot;&quot;</C> at 3 and <C>&quot;&quot;</C> at 4. With <C>u</C> or <C>v</C> it
+            moves by a whole code point, so an emoji is never split.
+          </Item>
+          <Item>
+            <strong>Long results are capped.</strong> The count covers every match, but only the
+            first 1,000 are listed and copied, with a note saying so.
           </Item>
         </List>
       </Section>

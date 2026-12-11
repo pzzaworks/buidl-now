@@ -1,7 +1,7 @@
 import type { ToolGuide } from "@/guides/types";
 import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
 
-// The character sets, limits and bit counts below are asserted in
+// The character sets, limits, messages and bit counts below are asserted in
 // src/tools/__tests__/random-string-generator-guide.test.tsx.
 
 export const guide: ToolGuide = {
@@ -24,9 +24,12 @@ export const guide: ToolGuide = {
           button copies them all.
         </P>
         <P>
-          The length starts at 32. A length above 512 becomes 512, a negative one becomes 1, and
-          0 or an empty field falls back to 32. The count is capped at 100, and 0 or empty gives
-          one string.
+          The length starts at 32. Both fields take whole numbers only: a length of 0, an empty
+          field or a value above 512 shows{" "}
+          <strong>Length must be a whole number from 1 to 512.</strong> under the field, and the
+          count shows <strong>Number of strings must be a whole number from 1 to 100.</strong>{" "}
+          the same way. While a field is invalid, pressing the button generates nothing and
+          clears any earlier output.
         </P>
       </Section>
 
@@ -98,7 +101,9 @@ export const guide: ToolGuide = {
           </Item>
           <Item>
             <strong>Empty Custom set.</strong> With every box unticked there is nothing to draw
-            from, so a single string comes out empty and is not shown. Tick at least one box.
+            from, so the tool shows{" "}
+            <strong>Select at least one character set to generate a string.</strong> and
+            generates nothing until you tick a box.
           </Item>
           <Item>
             <strong>Not unique by construction.</strong> Random strings are unique only in

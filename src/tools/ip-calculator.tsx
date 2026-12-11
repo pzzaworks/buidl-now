@@ -24,9 +24,20 @@ interface SubnetInfo {
   binaryIpAddress: string;
 }
 
-function ipToNumber(ip: string): number {
-  const parts = ip.split(".").map(Number);
-  return (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
+// Parses a dotted IPv4 address into an unsigned 32-bit number. Each octet must be
+// 1 to 3 decimal digits with a value from 0 to 255, so "192.168.1.1abc", "1.2.3"
+// and "1.2.3.-4" are rejected. Leading zeros are read as decimal.
+function parseIp(ip: string): number | null {
+  const parts = ip.split(".");
+  if (parts.length !== 4) return null;
+  let value = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const octet = Number(part);
+    if (octet > 255) return null;
+    value = value * 256 + octet;
+  }
+  return value;
 }
 
 function numberToIp(num: number): string {
@@ -38,10 +49,10 @@ function numberToIp(num: number): string {
   ].join(".");
 }
 
-function ipToBinary(ip: string): string {
-  return ip
+function ipToBinary(num: number): string {
+  return numberToIp(num)
     .split(".")
-    .map((octet) => parseInt(octet).toString(2).padStart(8, "0"))
+    .map((octet) => Number(octet).toString(2).padStart(8, "0"))
     .join(".");
 }
 
@@ -53,42 +64,83 @@ function getIpClass(firstOctet: number): string {
   return "E (Reserved)";
 }
 
-// The kind of address; the UI turns it into a translated label.
+// The kind of address; the UI turns it into a translated label. Kinds with a range
+// cover more than one block and show which one matched.
 type IpType =
-  | { kind: "private"; range: string }
-  | { kind: "loopback" | "linkLocal" | "multicast" | "reserved" | "public" };
+  | { kind: "private" | "documentation"; range: string }
+  | {
+      kind:
+        | "thisNetwork"
+        | "loopback"
+        | "linkLocal"
+        | "sharedAddressSpace"
+        | "ietfProtocol"
+        | "benchmarking"
+        | "multicast"
+        | "broadcast"
+        | "reserved"
+        | "public";
+    };
 
-function getIpType(ip: string): IpType {
-  const parts = ip.split(".").map(Number);
+type IpTypeKind = IpType["kind"];
 
-  // Check for private ranges
-  if (parts[0] === 10) return { kind: "private", range: "10.0.0.0/8" };
-  if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return { kind: "private", range: "172.16.0.0/12" };
-  if (parts[0] === 192 && parts[1] === 168) return { kind: "private", range: "192.168.0.0/16" };
-  if (parts[0] === 127) return { kind: "loopback" };
-  if (parts[0] === 169 && parts[1] === 254) return { kind: "linkLocal" };
-  if (parts[0] >= 224 && parts[0] <= 239) return { kind: "multicast" };
-  if (parts[0] >= 240) return { kind: "reserved" };
+// Special-purpose blocks from the IANA IPv4 Special-Purpose Address Registry
+// (RFC 6890), plus multicast (RFC 5771). Order matters: 255.255.255.255/32 sits
+// inside 240.0.0.0/4 and must be matched first.
+const SPECIAL_BLOCKS: { range: string; kind: IpTypeKind }[] = [
+  { range: "0.0.0.0/8", kind: "thisNetwork" }, // RFC 791
+  { range: "10.0.0.0/8", kind: "private" }, // RFC 1918
+  { range: "100.64.0.0/10", kind: "sharedAddressSpace" }, // RFC 6598, carrier-grade NAT
+  { range: "127.0.0.0/8", kind: "loopback" }, // RFC 1122
+  { range: "169.254.0.0/16", kind: "linkLocal" }, // RFC 3927
+  { range: "172.16.0.0/12", kind: "private" }, // RFC 1918
+  { range: "192.0.0.0/24", kind: "ietfProtocol" }, // RFC 6890
+  { range: "192.0.2.0/24", kind: "documentation" }, // RFC 5737, TEST-NET-1
+  { range: "192.168.0.0/16", kind: "private" }, // RFC 1918
+  { range: "198.18.0.0/15", kind: "benchmarking" }, // RFC 2544
+  { range: "198.51.100.0/24", kind: "documentation" }, // RFC 5737, TEST-NET-2
+  { range: "203.0.113.0/24", kind: "documentation" }, // RFC 5737, TEST-NET-3
+  { range: "224.0.0.0/4", kind: "multicast" }, // RFC 5771
+  { range: "255.255.255.255/32", kind: "broadcast" }, // RFC 919, limited broadcast
+  { range: "240.0.0.0/4", kind: "reserved" }, // RFC 1112
+];
 
-  return { kind: "public" };
+// A prefix length is 1 or 2 decimal digits from 0 to 32; "24abc" is rejected.
+function parsePrefix(text: string): number | null {
+  const trimmed = text.trim();
+  if (!/^\d{1,2}$/.test(trimmed)) return null;
+  const prefix = Number(trimmed);
+  return prefix <= 32 ? prefix : null;
+}
+
+// `x << 32` is `x << 0` in JavaScript, so /0 needs its own case.
+function prefixToMask(prefix: number): number {
+  return prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+}
+
+function inBlock(ip: number, range: string): boolean {
+  const [network, prefix] = range.split("/");
+  const mask = prefixToMask(Number(prefix));
+  return ((ip & mask) >>> 0) === parseIp(network);
+}
+
+function getIpType(ip: number): IpType {
+  const block = SPECIAL_BLOCKS.find(({ range }) => inBlock(ip, range));
+  if (!block) return { kind: "public" };
+  if (block.kind === "private" || block.kind === "documentation") {
+    return { kind: block.kind, range: block.range };
+  }
+  return { kind: block.kind };
 }
 
 function calculateSubnet(ipAddress: string, cidr: number): SubnetInfo | null {
-  // Validate IP
-  const ipParts = ipAddress.split(".");
-  if (ipParts.length !== 4) return null;
-
-  for (const part of ipParts) {
-    const num = parseInt(part);
-    if (isNaN(num) || num < 0 || num > 255) return null;
-  }
+  const ipNum = parseIp(ipAddress);
+  if (ipNum === null) return null;
 
   if (cidr < 0 || cidr > 32) return null;
 
-  const ipNum = ipToNumber(ipAddress);
-
   // Calculate subnet mask
-  const subnetMaskNum = cidr === 0 ? 0 : (~0 << (32 - cidr)) >>> 0;
+  const subnetMaskNum = prefixToMask(cidr);
   const wildcardMaskNum = ~subnetMaskNum >>> 0;
 
   // Calculate network and broadcast addresses
@@ -113,21 +165,31 @@ function calculateSubnet(ipAddress: string, cidr: number): SubnetInfo | null {
     lastHost: numberToIp(lastHostNum),
     totalHosts,
     usableHosts,
-    ipClass: getIpClass(parseInt(ipParts[0])),
-    ipType: getIpType(ipAddress),
-    binarySubnetMask: ipToBinary(numberToIp(subnetMaskNum)),
-    binaryIpAddress: ipToBinary(ipAddress),
+    ipClass: getIpClass(ipNum >>> 24),
+    ipType: getIpType(ipNum),
+    binarySubnetMask: ipToBinary(subnetMaskNum),
+    binaryIpAddress: ipToBinary(ipNum),
   };
 }
 
 export function IpCalculatorTool() {
   const t = useTranslations("toolUI.ip-calculator");
-  const ipTypeLabels: Record<Exclude<IpType["kind"], "private">, string> = {
+  const ipTypeLabels: Record<Exclude<IpTypeKind, "private" | "documentation">, string> = {
+    thisNetwork: t("ipTypeThisNetwork"),
     loopback: t("ipTypeLoopback"),
     linkLocal: t("ipTypeLinkLocal"),
+    sharedAddressSpace: t("ipTypeSharedAddressSpace"),
+    ietfProtocol: t("ipTypeIetfProtocol"),
+    benchmarking: t("ipTypeBenchmarking"),
     multicast: t("ipTypeMulticast"),
+    broadcast: t("ipTypeBroadcast"),
     reserved: t("ipTypeReserved"),
     public: t("ipTypePublic"),
+  };
+  const ipTypeLabel = (type: IpType): string => {
+    if (type.kind === "private") return t("ipTypePrivate", { range: type.range });
+    if (type.kind === "documentation") return t("ipTypeDocumentation", { range: type.range });
+    return ipTypeLabels[type.kind];
   };
   const [ipInput, setIpInput] = useState("");
   const [cidrInput, setCidrInput] = useState("");
@@ -138,23 +200,20 @@ export function IpCalculatorTool() {
     setError("");
     setResult(null);
 
-    if (!ipInput) {
+    const input = ipInput.trim();
+    if (!input) {
       setError(t("errEnterIp"));
       return;
     }
 
-    // Parse CIDR from input or separate field
-    let ip = ipInput.trim();
-    let cidr = cidrInput ? parseInt(cidrInput) : 24;
-
-    // Check if CIDR is included in IP input
-    if (ip.includes("/")) {
-      const parts = ip.split("/");
-      ip = parts[0];
-      cidr = parseInt(parts[1]);
+    // A prefix written after the slash wins over the CIDR field, which defaults to 24.
+    const [ip, prefixText, ...extra] = input.split("/");
+    if (extra.length > 0) {
+      setError(t("errInvalidIp"));
+      return;
     }
-
-    if (isNaN(cidr) || cidr < 0 || cidr > 32) {
+    const cidr = parsePrefix(prefixText ?? (cidrInput.trim() || "24"));
+    if (cidr === null) {
       setError(t("errCidrRange"));
       return;
     }
@@ -286,9 +345,7 @@ export function IpCalculatorTool() {
             <h3 className="text-sm font-semibold mb-3">{t("addressType")}</h3>
             <div className="text-sm">
               <span className="px-2 py-1 rounded bg-[var(--color-gray-100)] font-mono">
-                {result.ipType.kind === "private"
-                  ? t("ipTypePrivate", { range: result.ipType.range })
-                  : ipTypeLabels[result.ipType.kind]}
+                {ipTypeLabel(result.ipType)}
               </span>
             </div>
           </div>
@@ -384,9 +441,9 @@ interface SubnetInfo {
   usableHosts: number;
 }
 
+// Multiplying keeps the result unsigned; parts[0] << 24 turns negative from 128.0.0.0 up.
 function ipToNumber(ip: string): number {
-  const parts = ip.split('.').map(Number);
-  return (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
+  return ip.split('.').map(Number).reduce((value, octet) => value * 256 + octet, 0);
 }
 
 function numberToIp(num: number): string {

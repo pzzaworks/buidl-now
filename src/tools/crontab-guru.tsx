@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { CronExpressionParser } from "cron-parser";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -11,21 +12,80 @@ import { describeCron, parseCron, type CronDescriptionTranslator } from "@/lib/c
 // The standard crontab macros (vixie cron); @reboot has no schedule to show.
 const MACRO = /^@(yearly|annually|monthly|weekly|daily|hourly)$/i;
 
+// A day field that allows every day: "*", or "?" (a cron-parser extension).
+const ANY_DAY = /^[*?]$/;
+// Days a "both fields must match" schedule may skip before giving up: one
+// 28-year calendar cycle, after which every date/weekday pairing has occurred.
+const MAX_SKIPPED_DAYS = 28 * 366;
+
+/**
+ * How cron combines the two day fields when both are set:
+ * - "either": a day runs when the day of month or the day of week matches.
+ * - "both": a day runs only when both match, because one field starts with `*`.
+ */
+export type CrontabDayRule = "either" | "both";
+
 export interface CrontabResult {
   /** Plain-language description (see describeCron). */
   description: string;
-  /** The five fields as cron-parser normalized them (names to numbers, macros expanded). */
+  /**
+   * The five fields as they take effect: names turned into numbers, macros
+   * expanded, and a day field that no longer restricts anything shown as `*`.
+   */
   fields: [string, string, string, string, string];
   /** The next runs as ISO 8601 UTC strings. */
   runs: string[];
+  /** Set when both day fields were given, so the user can see how they combine. */
+  dayRule: CrontabDayRule | null;
 }
 
 export class CrontabFieldCountError extends Error {}
 
 /**
- * Parses a crontab schedule: exactly five fields or a standard macro. The
- * parsing, the run times and the description are the Cron Expression Parser's
- * (cron-parser), evaluated in the runtime's local time zone and listed in UTC.
+ * Lists runs of a schedule whose day of month and day of week must both match.
+ * cron-parser only knows the "either" rule, so the schedule is evaluated with
+ * the day-of-month field alone and days with another weekday are skipped.
+ */
+function takeRunsOnBothDays(
+  minute: string,
+  hour: string,
+  dayOfMonth: string,
+  month: string,
+  dayOfWeek: string,
+  count: number,
+): string[] {
+  const weekdays = new Set(
+    CronExpressionParser.parse(`0 0 * * ${dayOfWeek}`)
+      // 7 is Sunday like 0; "L" cannot occur here, as L and # skip this path.
+      .fields.dayOfWeek.values.flatMap((day) => (day === "L" ? [] : [day % 7])),
+  );
+  const expression = `${minute} ${hour} ${dayOfMonth} ${month} *`;
+  const runs: string[] = [];
+  let interval = CronExpressionParser.parse(expression);
+  let skipped = 0;
+  while (runs.length < count && skipped < MAX_SKIPPED_DAYS) {
+    const run = interval.next().toDate();
+    if (weekdays.has(run.getDay())) {
+      runs.push(run.toISOString());
+      continue;
+    }
+    // Restart just before the next local midnight instead of walking through
+    // every remaining run of a day that cannot match.
+    skipped += 1;
+    const nextDay = new Date(run.getFullYear(), run.getMonth(), run.getDate() + 1);
+    interval = CronExpressionParser.parse(expression, { currentDate: new Date(nextDay.getTime() - 1000) });
+  }
+  return runs;
+}
+
+/**
+ * Parses a crontab schedule: exactly five fields or a standard macro. Parsing
+ * and run times come from cron-parser, evaluated in the runtime's local time
+ * zone and listed in UTC, with the day fields combined the way Vixie cron and
+ * cronie do it (crontab(5)): when both are set, a day runs if either matches,
+ * unless one of them starts with `*` (such as `*\/2`), in which case both must.
+ * cron-parser treats only a bare `*` as unrestricted, so the fields are
+ * rewritten to an equivalent schedule before it sees them.
  */
 export function parseCrontab(
   expression: string,
@@ -34,16 +94,52 @@ export function parseCrontab(
   locale: string,
 ): CrontabResult {
   const trimmed = expression.trim();
-  if (!MACRO.test(trimmed) && trimmed.split(/\s+/).length !== 5) {
+  const isMacro = MACRO.test(trimmed);
+  if (!isMacro && trimmed.split(/\s+/).length !== 5) {
     throw new CrontabFieldCountError();
   }
-  const parsed = parseCron(trimmed.toLowerCase().startsWith("@") ? trimmed.toLowerCase() : trimmed, count);
+  const source = isMacro ? trimmed.toLowerCase() : trimmed;
+  // Validates the expression and normalizes it (names to numbers, full ranges to *).
+  const { normalized } = parseCron(source, 1);
   // cron-parser normalizes to six fields with seconds first; crontab has no seconds field.
-  const [, minute, hour, dayOfMonth, month, dayOfWeek] = parsed.normalized.split(" ");
+  const [, minute, hour, dayOfMonth, month, dayOfWeek] = normalized.split(" ");
+  // The macros never set both day fields, so their normalized form is enough.
+  const [, , rawDayOfMonth, , rawDayOfWeek] = isMacro ? normalized.split(" ").slice(1) : source.split(/\s+/);
+
+  let days: [string, string] = [dayOfMonth, dayOfWeek];
+  let dayRule: CrontabDayRule | null = null;
+  let bothMustMatch = false;
+  const extension = /[L#]/.test(dayOfMonth + dayOfWeek);
+  if (!ANY_DAY.test(rawDayOfMonth) && !ANY_DAY.test(rawDayOfWeek)) {
+    const startsWithStar = rawDayOfMonth.startsWith("*") || rawDayOfWeek.startsWith("*");
+    dayRule = startsWithStar && !extension ? "both" : "either";
+    // L and # are cron-parser extensions that real crontabs lack; leave them to cron-parser.
+    if (!extension) {
+      const domAny = ANY_DAY.test(dayOfMonth);
+      const dowAny = ANY_DAY.test(dayOfWeek);
+      if (dayRule === "either" && (domAny || dowAny)) {
+        // One field already matches every day, so either-or runs every day.
+        days = ["*", "*"];
+      } else if (dayRule === "both" && (domAny || dowAny)) {
+        // A field that matches every day adds nothing to both-must-match.
+        days = [domAny ? "*" : dayOfMonth, dowAny ? "*" : dayOfWeek];
+      } else {
+        bothMustMatch = dayRule === "both";
+      }
+    }
+  }
+
+  const [effectiveDayOfMonth, effectiveDayOfWeek] = days;
+  const fields: CrontabResult["fields"] = [minute, hour, effectiveDayOfMonth, month, effectiveDayOfWeek];
+  const runs = bothMustMatch
+    ? takeRunsOnBothDays(minute, hour, effectiveDayOfMonth, month, effectiveDayOfWeek, count)
+    : parseCron(fields.join(" "), count).runs;
   return {
-    description: describeCron(parsed.normalized, t, locale),
-    fields: [minute, hour, dayOfMonth, month, dayOfWeek],
-    runs: parsed.runs,
+    // describeCron gives the neutral fallback whenever both day fields are still set.
+    description: describeCron(`0 ${fields.join(" ")}`, t, locale),
+    fields,
+    runs,
+    dayRule,
   };
 }
 
@@ -149,6 +245,11 @@ export function CrontabGuruTool() {
           {/* Description */}
           <div className="p-4 bg-[var(--color-green-50)] border border-green-500/30 rounded-[12px]">
             <div className="text-sm font-semibold text-[var(--color-green-500)]">{parsed.description}</div>
+            {parsed.dayRule && (
+              <div className="text-xs text-muted-foreground mt-2">
+                {parsed.dayRule === "both" ? t("dayRuleBoth") : t("dayRuleEither")}
+              </div>
+            )}
           </div>
 
           {/* Fields Breakdown */}

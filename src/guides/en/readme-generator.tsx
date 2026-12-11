@@ -119,14 +119,15 @@ MIT
           from the license name:
         </P>
         <Pre label="Apache 2.0 selected">{`
-[![License](https://img.shields.io/badge/license-Apache-2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 `}</Pre>
         <P>
-          Shields reads the path as <C>label-message-color</C> separated by single hyphens and
-          expects a literal hyphen to be written as <C>--</C>. With MIT, ISC or Unlicense the
-          badge works as generated. With Apache 2.0, GPL 3.0 or BSD 3-Clause the extra hyphens
-          break it and Shields returns a &quot;badge not found&quot; image. Double the hyphens in
-          the license part by hand, for example <C>license-Apache--2.0-blue</C>.
+          Shields reads the path as <C>label-message-color</C> separated by single hyphens, so a
+          hyphen inside the license name has to be written as <C>--</C> (and an underscore as{" "}
+          <C>__</C>). The generator does that for you: <C>Apache-2.0</C> becomes{" "}
+          <C>Apache--2.0</C> and <C>BSD-3-Clause</C> becomes <C>BSD--3--Clause</C>, and the
+          badge still reads &quot;license: Apache-2.0&quot;. MIT, ISC and Unlicense have no
+          hyphen and are used as they are.
         </P>
       </Section>
 
@@ -178,9 +179,9 @@ MIT
         "Minimal gives installation, usage and license only. Standard adds features, contributing and author sections. Detailed adds a badge, table of contents, prerequisites, configuration, API reference and testing, with placeholder text you need to replace.",
     },
     {
-      question: "Why is the license badge broken in my README?",
+      question: "Why does the badge URL contain Apache--2.0?",
       answer:
-        "Shields.io separates the badge label, message and color with single hyphens, so license names that contain a hyphen, such as Apache-2.0, GPL-3.0 and BSD-3-Clause, break the URL. Write each hyphen inside the license name as two hyphens, for example license-Apache--2.0-blue.",
+        "Shields.io separates the badge label, message and color with single hyphens, so a hyphen inside the license name must be doubled. The generator writes Apache-2.0 as Apache--2.0, GPL-3.0 as GPL--3.0 and BSD-3-Clause as BSD--3--Clause, and the badge shows the name with single hyphens.",
     },
     {
       question: "Does the README generator also create the LICENSE file?",

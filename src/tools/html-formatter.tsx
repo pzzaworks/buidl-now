@@ -1,12 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdClose } from "react-icons/md";
+import { formatWithPrettier, prettierErrorMessage } from "@/lib/prettier";
+import { minifyHtml } from "@/lib/html-minify";
+
+/**
+ * Formats HTML with Prettier. It parses the markup, so inline elements, <pre> content
+ * and the code inside <script> and <style> are handled by their own rules, and
+ * malformed markup is reported as an error.
+ */
+export function formatHtml(html: string): Promise<string> {
+  return formatWithPrettier(html, "html");
+}
 
 export function HtmlFormatterTool() {
   const t = useTranslations("toolUI.html-formatter");
@@ -14,140 +25,38 @@ export function HtmlFormatterTool() {
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [mode, setMode] = useState<"format" | "minify">("format");
+  // Formatting is asynchronous; a newer run, a mode switch or Reset makes older results stale.
+  const runId = useRef(0);
 
-  const formatHtml = (html: string): string => {
-    if (!html.trim()) return "";
-
-    const indentStr = "  ";
-    let indentLevel = 0;
-    const result: string[] = [];
-
-    // Self-closing and void elements
-    const voidElements = new Set([
-      "area",
-      "base",
-      "br",
-      "col",
-      "embed",
-      "hr",
-      "img",
-      "input",
-      "link",
-      "meta",
-      "param",
-      "source",
-      "track",
-      "wbr",
-    ]);
-
-    // Inline elements that shouldn't cause line breaks
-    const inlineElements = new Set([
-      "a",
-      "abbr",
-      "b",
-      "bdo",
-      "br",
-      "cite",
-      "code",
-      "dfn",
-      "em",
-      "i",
-      "kbd",
-      "mark",
-      "q",
-      "s",
-      "samp",
-      "small",
-      "span",
-      "strong",
-      "sub",
-      "sup",
-      "time",
-      "u",
-      "var",
-    ]);
-
-    // Normalize whitespace first
-    let normalized = html.replace(/\s+/g, " ").trim();
-
-    // Split by tags while keeping the tags
-    const parts = normalized.split(/(<[^>]+>)/g).filter((p) => p.trim());
-
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i].trim();
-      if (!part) continue;
-
-      if (part.startsWith("</")) {
-        // Closing tag
-        indentLevel = Math.max(0, indentLevel - 1);
-        result.push(indentStr.repeat(indentLevel) + part);
-      } else if (part.startsWith("<")) {
-        // Opening or self-closing tag
-        const tagMatch = part.match(/<\/?([a-zA-Z][a-zA-Z0-9]*)/);
-        const tagName = tagMatch ? tagMatch[1].toLowerCase() : "";
-        const isSelfClosing = part.endsWith("/>") || voidElements.has(tagName);
-        const isInline = inlineElements.has(tagName);
-
-        result.push(indentStr.repeat(indentLevel) + part);
-
-        if (!isSelfClosing && !part.startsWith("<!") && !part.startsWith("<?") && !isInline) {
-          indentLevel++;
-        }
-      } else {
-        // Text content
-        if (part.trim()) {
-          result.push(indentStr.repeat(indentLevel) + part.trim());
-        }
-      }
-    }
-
-    return result.join("\n");
+  const clearResult = () => {
+    runId.current++;
+    setOutput("");
+    setError("");
   };
 
-  const minifyHtml = (html: string): string => {
-    if (!html.trim()) return "";
-
-    let minified = html;
-
-    // Remove HTML comments
-    minified = minified.replace(/<!--[\s\S]*?-->/g, "");
-
-    // Remove whitespace between tags
-    minified = minified.replace(/>\s+</g, "><");
-
-    // Remove leading/trailing whitespace
-    minified = minified.replace(/^\s+|\s+$/gm, "");
-
-    // Collapse multiple spaces to single space
-    minified = minified.replace(/\s+/g, " ");
-
-    return minified.trim();
-  };
-
-  const handleConvert = () => {
-    if (!input) {
+  const handleConvert = async () => {
+    const id = ++runId.current;
+    if (!input.trim()) {
       setOutput("");
       setError("");
       return;
     }
 
     try {
-      if (mode === "format") {
-        setOutput(formatHtml(input));
-      } else {
-        setOutput(minifyHtml(input));
-      }
+      const result = mode === "format" ? await formatHtml(input) : minifyHtml(input);
+      if (id !== runId.current) return;
+      setOutput(result);
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("failedToProcess"));
+      if (id !== runId.current) return;
+      setError(prettierErrorMessage(e) ?? t("failedToProcess"));
       setOutput("");
     }
   };
 
   const handleReset = () => {
     setInput("");
-    setOutput("");
-    setError("");
+    clearResult();
   };
 
   return (
@@ -158,7 +67,7 @@ export function HtmlFormatterTool() {
           variant={mode === "format" ? "primary" : "secondary"}
           onClick={() => {
             setMode("format");
-            setOutput("");
+            clearResult();
           }}
           className="flex-1"
         >
@@ -168,7 +77,7 @@ export function HtmlFormatterTool() {
           variant={mode === "minify" ? "primary" : "secondary"}
           onClick={() => {
             setMode("minify");
-            setOutput("");
+            clearResult();
           }}
           className="flex-1"
         >
@@ -200,9 +109,10 @@ export function HtmlFormatterTool() {
 
       {/* Error Display */}
       {error && (
-        <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
-          <div className="text-sm font-medium flex items-center gap-1">
-            <MdClose className="w-4 h-4" /> {error}
+        <div role="alert" className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
+          <div className="text-sm font-medium flex items-start gap-1 break-words">
+            <MdClose className="w-4 h-4 mt-0.5 shrink-0" />
+            <span className="min-w-0">{error}</span>
           </div>
         </div>
       )}
@@ -239,9 +149,11 @@ export const htmlFormatterConfig: ToolConfig = {
       content: (
         <>
           <p className="text-sm mb-4">
-            Formatting parses HTML tags and adds proper indentation based on nesting level.
-            Self-closing and void elements like &lt;img&gt; and &lt;br&gt; are handled
-            appropriately. Minification strips comments and collapses whitespace.
+            Formatting parses the markup with Prettier and indents it by nesting level. Inline
+            elements such as &lt;a&gt; and &lt;strong&gt; stay inside their line of text,
+            &lt;pre&gt; content keeps its exact whitespace, and the code inside &lt;script&gt; and
+            &lt;style&gt; is formatted as JavaScript and CSS. Minification removes comments and
+            the whitespace a browser does not render, keeping one space between inline elements.
           </p>
 
           <h4 className="text-base font-semibold mb-2">Format vs Minify</h4>
@@ -250,14 +162,14 @@ export const htmlFormatterConfig: ToolConfig = {
               <strong>Format:</strong> Adds indentation and line breaks for readability
             </li>
             <li>
-              <strong>Minify:</strong> Removes all unnecessary characters to reduce file size
+              <strong>Minify:</strong> Removes comments and unrendered whitespace to reduce file size
             </li>
           </ul>
 
           <h4 className="text-base font-semibold mb-2">Void Elements</h4>
           <p className="text-sm">
-            Elements like &lt;img&gt;, &lt;br&gt;, &lt;hr&gt;, &lt;input&gt;, and &lt;meta&gt; are
-            self-closing and don&apos;t increase indentation level.
+            Elements like &lt;img&gt;, &lt;br&gt;, &lt;hr&gt;, &lt;input&gt;, and &lt;meta&gt; have
+            no closing tag and don&apos;t increase the indentation level.
           </p>
         </>
       ),
@@ -281,66 +193,87 @@ export const htmlFormatterConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// Simple HTML formatter
+  codeSnippet: `// npm install prettier
 
-function formatHtml(html: string): string {
-  if (!html.trim()) return '';
+import { format } from 'prettier/standalone';
+import * as htmlPlugin from 'prettier/plugins/html';
+import * as babelPlugin from 'prettier/plugins/babel';
+import * as estreePlugin from 'prettier/plugins/estree';
+import * as postcssPlugin from 'prettier/plugins/postcss';
 
-  const indentStr = '  ';
-  let indentLevel = 0;
-  const result: string[] = [];
+async function formatHtml(html: string): Promise<string> {
+  // The babel, estree and postcss plugins format <script> and <style> contents.
+  return format(html, {
+    parser: 'html',
+    plugins: [htmlPlugin, babelPlugin, estreePlugin, postcssPlugin],
+  });
+}
 
-  const voidElements = new Set([
-    'area', 'base', 'br', 'col', 'embed', 'hr',
-    'img', 'input', 'link', 'meta', 'param',
-    'source', 'track', 'wbr'
-  ]);
+// Minify: drop comments and only the whitespace a browser would not render.
+const RAW = new Set(['script', 'style', 'textarea', 'title']);
+const BLOCK = new Set(['html', 'head', 'body', 'div', 'p', 'ul', 'ol', 'li', 'main',
+  'section', 'article', 'header', 'footer', 'nav', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'table', 'tr', 'td', 'th', 'pre', 'form', 'hr']);
+// A comment, a declaration, a tag (quoted attribute values may contain '>') or text.
+const TOKEN = /<!--[\\s\\S]*?(?:-->|$)|<[!?][^>]*>?|<\\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^>"'])*>?|[^<]+|</y;
 
-  // Normalize whitespace
-  let normalized = html.replace(/\\s+/g, ' ').trim();
+type Token = { text: string; tag?: string; block?: boolean };
 
-  // Split by tags
-  const parts = normalized.split(/(<[^>]+>)/g).filter(p => p.trim());
-
-  for (const part of parts) {
-    const trimmed = part.trim();
-    if (!trimmed) continue;
-
-    if (trimmed.startsWith('</')) {
-      // Closing tag
-      indentLevel = Math.max(0, indentLevel - 1);
-      result.push(indentStr.repeat(indentLevel) + trimmed);
-    } else if (trimmed.startsWith('<')) {
-      // Opening tag
-      const tagMatch = trimmed.match(/<\\/?([a-zA-Z][a-zA-Z0-9]*)/);
-      const tagName = tagMatch ? tagMatch[1].toLowerCase() : '';
-      const isSelfClosing = trimmed.endsWith('/>') || voidElements.has(tagName);
-
-      result.push(indentStr.repeat(indentLevel) + trimmed);
-
-      if (!isSelfClosing && !trimmed.startsWith('<!')) {
-        indentLevel++;
-      }
-    } else {
-      // Text content
-      result.push(indentStr.repeat(indentLevel) + trimmed);
+function minifyHtml(html: string): string {
+  const tokens: Token[] = [];
+  let i = 0;
+  while (i < html.length) {
+    TOKEN.lastIndex = i;
+    const part = TOKEN.exec(html)![0];
+    i += part.length;
+    if (part.startsWith('<!--')) continue;
+    const name = /^<\\/?([a-zA-Z][^\\s/>]*)/.exec(part)?.[1].toLowerCase();
+    const tag = name ?? (/^<[!?]/.test(part) ? '!' : undefined);
+    tokens.push({ text: part, tag, block: tag === '!' || BLOCK.has(name ?? '') });
+    if (name && !part.startsWith('</') && RAW.has(name)) {
+      // Script, style, textarea and title bodies are copied as they are.
+      const close = html.toLowerCase().indexOf(\`</\${name}\`, i);
+      const end = close === -1 ? html.length : close;
+      tokens.push({ text: html.slice(i, end), tag: 'raw' });
+      i = end;
     }
   }
 
-  return result.join('\\n');
+  let out = '';
+  let pre = 0;
+  tokens.forEach((token, index) => {
+    if (token.tag === 'pre') pre += token.text.startsWith('</') ? -1 : 1;
+    if (token.tag || pre > 0) {
+      out += token.text;
+      return;
+    }
+    // Text: collapse whitespace runs, and drop them next to block-level tags.
+    const prev = tokens[index - 1];
+    const next = tokens[index + 1];
+    let text = token.text.replace(/[ \\t\\n\\r\\f]+/g, ' ');
+    if (!prev || prev.block) text = text.trimStart();
+    if (!next || next.block) text = text.trimEnd();
+    out += text;
+  });
+  return out;
 }
 
-function minifyHtml(html: string): string {
-  return html
-    .replace(/<!--[\\s\\S]*?-->/g, '') // Remove comments
-    .replace(/>\\s+</g, '><')          // Remove whitespace between tags
-    .replace(/\\s+/g, ' ')             // Collapse spaces
-    .trim();
-}
+// Example usage
+const html = '<!-- nav -->\\n<p>\\n  <b>Bold</b> <i>italic</i>\\n</p>\\n<pre>a\\n   b</pre>';
 
-// Example
-const html = '<div><p>Hello</p></div>';
-console.log(formatHtml(html));`,
+console.log(await formatHtml(html));
+// <!-- nav -->
+// <p><b>Bold</b> <i>italic</i></p>
+// <pre>
+// a
+//    b</pre>
+
+console.log(minifyHtml(html));
+// <p><b>Bold</b> <i>italic</i></p><pre>a
+//    b</pre>
+
+console.log(minifyHtml('<script>if (a<b) go()</script>\\n<p>x</p>'));
+// <script>if (a<b) go()</script><p>x</p>`,
   references: [
     {
       title: "MDN: HTML Elements Reference",

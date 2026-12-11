@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,34 @@ const NUMBERS = "0123456789";
 const SYMBOLS = "!@#$%^&*()_+-=[]{}|;:,.<>?";
 const HEX_CHARS = "0123456789abcdef";
 
+const LENGTH_RANGE = { min: 1, max: 512 } as const;
+const COUNT_RANGE = { min: 1, max: 100 } as const;
+
 type CharacterType = "alphanumeric" | "hex" | "numeric" | "custom";
+
+/**
+ * Parses a number field strictly: only a whole number inside [min, max] is
+ * accepted, so 0, an empty field or a decimal is reported instead of being
+ * replaced by a default.
+ */
+function parseWholeNumber(value: string, min: number, max: number): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return parsed >= min && parsed <= max ? parsed : null;
+}
+
+function FieldError({ id, message }: { id: string; message: string }) {
+  return (
+    <div id={id} role="alert" className="text-xs text-[var(--color-red-500)] mt-1">
+      {message}
+    </div>
+  );
+}
 
 export function RandomStringGeneratorTool() {
   const t = useTranslations("toolUI.random-string-generator");
+  const idPrefix = useId();
   const [randomString, setRandomString] = useState("");
   const [length, setLength] = useState("32");
   const [count, setCount] = useState("1");
@@ -32,45 +56,45 @@ export function RandomStringGeneratorTool() {
   const [includeNumbers, setIncludeNumbers] = useState(true);
   const [includeSymbols, setIncludeSymbols] = useState(false);
 
-  const generateString = (len: number): string => {
-    let chars = "";
-
+  const characterSet = (() => {
     switch (characterType) {
       case "hex":
-        chars = HEX_CHARS;
-        break;
+        return HEX_CHARS;
       case "numeric":
-        chars = NUMBERS;
-        break;
+        return NUMBERS;
       case "alphanumeric":
-        chars = LOWERCASE + UPPERCASE + NUMBERS;
-        break;
+        return LOWERCASE + UPPERCASE + NUMBERS;
       case "custom":
-        if (includeLowercase) chars += LOWERCASE;
-        if (includeUppercase) chars += UPPERCASE;
-        if (includeNumbers) chars += NUMBERS;
-        if (includeSymbols) chars += SYMBOLS;
-        break;
+        return (
+          (includeLowercase ? LOWERCASE : "") +
+          (includeUppercase ? UPPERCASE : "") +
+          (includeNumbers ? NUMBERS : "") +
+          (includeSymbols ? SYMBOLS : "")
+        );
     }
+  })();
 
-    if (chars.length === 0) {
-      return "";
-    }
-
-    return secureRandomString(chars, len);
-  };
+  const parsedLength = parseWholeNumber(length, LENGTH_RANGE.min, LENGTH_RANGE.max);
+  const parsedCount = parseWholeNumber(count, COUNT_RANGE.min, COUNT_RANGE.max);
+  const lengthErrorId = `${idPrefix}-length-error`;
+  const countErrorId = `${idPrefix}-count-error`;
 
   const handleGenerate = () => {
-    const len = Math.min(Math.max(parseInt(length) || 32, 1), 512);
-    const num = Math.min(Math.max(parseInt(count) || 1, 1), 100);
+    // An invalid field or an empty Custom set produces nothing; the matching
+    // message is already shown next to the control.
+    if (parsedLength === null || parsedCount === null || characterSet.length === 0) {
+      setRandomString("");
+      setRandomStrings([]);
+      return;
+    }
 
-    if (num === 1) {
-      const newString = generateString(len);
-      setRandomString(newString);
+    if (parsedCount === 1) {
+      setRandomString(secureRandomString(characterSet, parsedLength));
       setRandomStrings([]);
     } else {
-      const newStrings = Array.from({ length: num }, () => generateString(len));
-      setRandomStrings(newStrings);
+      setRandomStrings(
+        Array.from({ length: parsedCount }, () => secureRandomString(characterSet, parsedLength)),
+      );
       setRandomString("");
     }
   };
@@ -136,6 +160,9 @@ export function RandomStringGeneratorTool() {
             onChange={(e) => setIncludeSymbols(e.target.checked)}
             label={t("symbols")}
           />
+          {characterSet.length === 0 && (
+            <FieldError id={`${idPrefix}-charset-error`} message={t("noCharacterSetError")} />
+          )}
         </div>
       )}
 
@@ -144,12 +171,20 @@ export function RandomStringGeneratorTool() {
         <Label className="mb-2 block text-sm">{t("length")}</Label>
         <Input
           type="number"
-          min="1"
-          max="512"
+          min={LENGTH_RANGE.min}
+          max={LENGTH_RANGE.max}
           value={length}
           onChange={(e) => setLength(e.target.value)}
           placeholder="32"
+          aria-invalid={parsedLength === null}
+          aria-describedby={parsedLength === null ? lengthErrorId : undefined}
         />
+        {parsedLength === null && (
+          <FieldError
+            id={lengthErrorId}
+            message={t("lengthError", { min: LENGTH_RANGE.min, max: LENGTH_RANGE.max })}
+          />
+        )}
       </div>
 
       {/* Count Input */}
@@ -157,17 +192,25 @@ export function RandomStringGeneratorTool() {
         <Label className="mb-2 block text-sm">{t("numberOfStrings")}</Label>
         <Input
           type="number"
-          min="1"
-          max="100"
+          min={COUNT_RANGE.min}
+          max={COUNT_RANGE.max}
           value={count}
           onChange={(e) => setCount(e.target.value)}
           placeholder="1"
+          aria-invalid={parsedCount === null}
+          aria-describedby={parsedCount === null ? countErrorId : undefined}
         />
+        {parsedCount === null && (
+          <FieldError
+            id={countErrorId}
+            message={t("countError", { min: COUNT_RANGE.min, max: COUNT_RANGE.max })}
+          />
+        )}
       </div>
 
       {/* Generate Button */}
       <Button onClick={handleGenerate} variant="primary" className="w-full">
-        {parseInt(count) > 1 ? t("generateStrings") : t("generateString")}
+        {parsedCount !== null && parsedCount > 1 ? t("generateStrings") : t("generateString")}
       </Button>
 
       {/* Single String Output */}
@@ -229,7 +272,7 @@ export const randomStringGeneratorConfig: ToolConfig = {
   examples: [
     {
       title: "Alphanumeric (32 chars)",
-      content: "Kx9mP2nQ8rT4vY6zB3cD5fG7hJ1k",
+      content: "Kx9mP2nQ8rT4vY6zB3cD5fG7hJ1kL3wS",
       type: "text",
     },
     {
@@ -239,7 +282,7 @@ export const randomStringGeneratorConfig: ToolConfig = {
     },
     {
       title: "API Key (40 chars)",
-      content: "api_key_Kx9mP2nQ8rT4vY6zB3cD5fG7hJ1k4L",
+      content: "api_key_Kx9mP2nQ8rT4vY6zB3cD5fG7hJ1kL3wS",
       type: "text",
     },
   ],

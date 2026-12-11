@@ -1,230 +1,98 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { GraphqlFormatterTool } from '../graphql-formatter'
 
+function outputArea(): HTMLTextAreaElement | null {
+  return document.querySelector('textarea[readonly]')
+}
+
+async function format(query: string): Promise<{ output?: string; error?: string }> {
+  cleanup()
+  render(<GraphqlFormatterTool />)
+  fireEvent.change(screen.getByPlaceholderText(/query \{ user/), { target: { value: query } })
+  fireEvent.click(screen.getByRole('button', { name: 'Format GraphQL' }))
+  await waitFor(() => expect(outputArea() ?? screen.queryByRole('alert')).toBeTruthy(), { timeout: 10000 })
+  return { output: outputArea()?.value, error: screen.queryByRole('alert')?.textContent ?? undefined }
+}
+
 describe('GraphqlFormatterTool', () => {
-  it('renders without crashing', () => {
+  it('renders the input, buttons and placeholder', () => {
     render(<GraphqlFormatterTool />)
     expect(screen.getByText('GraphQL Query / Schema')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Format GraphQL' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
-  })
-
-  it('displays placeholder text', () => {
-    render(<GraphqlFormatterTool />)
     expect(screen.getByPlaceholderText(/query \{ user/)).toBeInTheDocument()
   })
 
-  it('formats minified GraphQL query', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'query { user(id: 1) { name email } }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
+  it('formats a nested query', async () => {
+    const { output } = await format('query { user(id: 1) { name email posts { title } } }')
+    expect(output).toBe(
+      ['query {', '  user(id: 1) {', '    name', '    email', '    posts {', '      title', '    }', '  }', '}'].join('\n'),
+    )
     expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
   })
 
-  it('shows formatted output with indentation', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'query { user { name } }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    const textareas = screen.getAllByRole('textbox')
-    const outputTextarea = textareas.find(t => t.hasAttribute('readonly')) as HTMLTextAreaElement
-    expect(outputTextarea?.value).toContain('\n')
-    expect(outputTextarea?.value).toContain('  ')
+  it('prints a single space before an opening brace', async () => {
+    const { output } = await format('query {\n  user(id: 1) {\n    name\n    email\n  }\n}')
+    expect(output).toBe(['query {', '  user(id: 1) {', '    name', '    email', '  }', '}'].join('\n'))
+    expect(output).not.toContain('  {')
   })
 
-  it('formats nested queries', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'query { user { posts { title comments { text author { name } } } } }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    const textareas = screen.getAllByRole('textbox')
-    const outputTextarea = textareas.find(t => t.hasAttribute('readonly')) as HTMLTextAreaElement
-    // Should have multiple indentation levels
-    const lines = outputTextarea?.value.split('\n')
-    expect(lines.length).toBeGreaterThan(5)
+  it('leaves colons and commas inside strings alone', async () => {
+    const { output } = await format('mutation { visit(url: "https://example.com", note: "a: b, c") { id } }')
+    expect(output).toBe(
+      ['mutation {', '  visit(url: "https://example.com", note: "a: b, c") {', '    id', '  }', '}'].join('\n'),
+    )
   })
 
-  it('formats mutations', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'mutation { createUser(name: "John", email: "john@example.com") { id name } }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
-    const textareas = screen.getAllByRole('textbox')
-    const outputTextarea = textareas.find(t => t.hasAttribute('readonly')) as HTMLTextAreaElement
-    expect(outputTextarea?.value).toContain('mutation')
+  it('keeps comments on their own lines without swallowing code', async () => {
+    const { output } = await format('# get user\nquery { user { id } # the id\n name }')
+    expect(output).toBe(['# get user', 'query {', '  user {', '    id', '  } # the id', '  name', '}'].join('\n'))
   })
 
-  it('formats type definitions', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'type User { id: ID! name: String! email: String posts: [Post!]! }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
+  it('formats fragments, subscriptions and schema definitions', async () => {
+    expect((await format('fragment F on User { id name } query { me { ...F } }')).output).toBe(
+      ['fragment F on User {', '  id', '  name', '}', 'query {', '  me {', '    ...F', '  }', '}'].join('\n'),
+    )
+    expect((await format('subscription { onMessage { id text } }')).output).toBe(
+      ['subscription {', '  onMessage {', '    id', '    text', '  }', '}'].join('\n'),
+    )
+    expect(
+      (await format('enum Role { ADMIN USER } input NewUser { name: String! role: Role = USER } interface Node { id: ID! }')).output,
+    ).toBe(
+      [
+        'enum Role {',
+        '  ADMIN',
+        '  USER',
+        '}',
+        'input NewUser {',
+        '  name: String!',
+        '  role: Role = USER',
+        '}',
+        'interface Node {',
+        '  id: ID!',
+        '}',
+      ].join('\n'),
+    )
   })
 
-  it('handles query with arguments', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'query { user(id: 123, status: ACTIVE) { name age } }' }
+  it('reports invalid input instead of formatting it', async () => {
+    expect(await format('query { user {')).toEqual({
+      output: undefined,
+      error: 'Syntax Error: Expected Name, found <EOF>. (1:15)',
     })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    const textareas = screen.getAllByRole('textbox')
-    const outputTextarea = textareas.find(t => t.hasAttribute('readonly')) as HTMLTextAreaElement
-    expect(outputTextarea?.value).toContain('id:')
+    expect((await format('query { user(id: 1) { name } } }')).error).toBe('Syntax Error: Unexpected "}". (1:32)')
   })
 
-  it('handles fragments', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
+  it('clears the result on reset and ignores empty input', async () => {
+    await format('query { me { id } }')
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    expect((screen.getByPlaceholderText(/query \{ user/) as HTMLTextAreaElement).value).toBe('')
+    expect(outputArea()).toBeNull()
 
-    fireEvent.change(textarea, {
-      target: { value: 'fragment UserFields on User { id name email }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
-  })
-
-  it('handles subscriptions', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'subscription { messageAdded { id content sender { name } } }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
-    const textareas = screen.getAllByRole('textbox')
-    const outputTextarea = textareas.find(t => t.hasAttribute('readonly')) as HTMLTextAreaElement
-    expect(outputTextarea?.value).toContain('subscription')
-  })
-
-  it('resets all fields when reset button is clicked', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/) as HTMLTextAreaElement
-
-    fireEvent.change(textarea, {
-      target: { value: 'query { user { name } }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
-
-    const resetButton = screen.getByRole('button', { name: 'Reset' })
-    fireEvent.click(resetButton)
-
-    expect(textarea.value).toBe('')
-    expect(screen.queryByText('Formatted GraphQL')).not.toBeInTheDocument()
-  })
-
-  it('handles empty input gracefully', () => {
-    render(<GraphqlFormatterTool />)
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    // Should not show output for empty input
-    expect(screen.queryByText('Formatted GraphQL')).not.toBeInTheDocument()
-  })
-
-  it('handles input types', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'input CreateUserInput { name: String! email: String! password: String! }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
-  })
-
-  it('handles enum types', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'enum Status { ACTIVE INACTIVE PENDING }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
-  })
-
-  it('handles interface definitions', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: 'interface Node { id: ID! }' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    expect(screen.getByText('Formatted GraphQL')).toBeInTheDocument()
-  })
-
-  it('handles whitespace-only input', () => {
-    render(<GraphqlFormatterTool />)
-    const textarea = screen.getByPlaceholderText(/query \{ user/)
-
-    fireEvent.change(textarea, {
-      target: { value: '   \n   \n   ' }
-    })
-
-    const formatButton = screen.getByRole('button', { name: 'Format GraphQL' })
-    fireEvent.click(formatButton)
-
-    // Should not show output for whitespace-only input
-    expect(screen.queryByText('Formatted GraphQL')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByPlaceholderText(/query \{ user/), { target: { value: '   ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Format GraphQL' }))
+    expect(outputArea()).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

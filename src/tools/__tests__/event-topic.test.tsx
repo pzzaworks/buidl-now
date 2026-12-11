@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { keccak256, stringToBytes } from 'viem'
 import { EventTopicTool } from '../event-topic'
 
 describe('EventTopicTool', () => {
@@ -100,5 +101,27 @@ describe('EventTopicTool', () => {
       (el) => el.getAttribute('readonly') !== null
     )
     expect(outputInputs.some((el) => el.getAttribute('value')?.startsWith('0x'))).toBe(true)
+  })
+})
+
+describe('EventTopicTool canonicalisation', () => {
+  it.each([
+    ['event Swap(address indexed sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, address indexed to)', 'Swap(address,uint256,uint256,uint256,uint256,address)'],
+    ['  Paused ( address account ) ; ', 'Paused(address)'],
+    ['event Batch(uint256[ 3 ] ids, (bytes32,int)[] items)', 'Batch(uint256[3],(bytes32,int256)[])'],
+  ])('hashes the canonical form of %s', (input, canonical) => {
+    render(<EventTopicTool />)
+    fireEvent.change(screen.getByPlaceholderText('Transfer(address,address,uint256)'), { target: { value: input } })
+    expect(screen.getByDisplayValue(canonical)).toBeInTheDocument()
+    expect(screen.getByDisplayValue(keccak256(stringToBytes(canonical)))).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('matches the Uniswap V2 Swap topic', () => {
+    render(<EventTopicTool />)
+    fireEvent.change(screen.getByPlaceholderText('Transfer(address,address,uint256)'), {
+      target: { value: 'Swap(address,uint256,uint256,uint256,uint256,address)' },
+    })
+    expect(screen.getByDisplayValue('0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822')).toBeInTheDocument()
   })
 })

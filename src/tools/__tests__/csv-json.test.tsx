@@ -119,17 +119,29 @@ describe('CsvJsonTool', () => {
     expect(swapButton).toBeInTheDocument()
   })
 
-  it('swaps content on swap button click', () => {
+  it('swaps the direction on swap button click and keeps both fields converted', () => {
     render(<CsvJsonTool />)
     const csvTextarea = screen.getByPlaceholderText(/name,age,city/) as HTMLTextAreaElement
-    const jsonTextarea = screen.getByPlaceholderText(/\[{"name":"John"/) as HTMLTextAreaElement
 
     fireEvent.change(csvTextarea, { target: { value: 'name,age\nJohn,30' } })
-    const originalJson = jsonTextarea.value
-
     fireEvent.click(screen.getByTitle('Swap'))
 
-    expect(csvTextarea.value).toBe(originalJson)
+    // JSON is now the source on top and the CSV below is converted from it
+    const [top, bottom] = Array.from(document.querySelectorAll('textarea'))
+    expect(top).toHaveAttribute('placeholder', '[{"name":"John","age":"30","city":"New York"}]')
+    expect(top.value).toBe(JSON.stringify([{ name: 'John', age: '30' }], null, 2))
+    expect(bottom.value).toBe('name,age\nJohn,30')
+
+    // Changing the delimiter reconverts from the JSON on top
+    fireEvent.click(screen.getByRole('button', { name: 'Semicolon (;)' }))
+    expect((document.querySelectorAll('textarea')[1] as HTMLTextAreaElement).value).toBe('name;age\nJohn;30')
+  })
+
+  it('handles CRLF line endings', () => {
+    render(<CsvJsonTool />)
+    fireEvent.change(screen.getByPlaceholderText(/name,age,city/), { target: { value: 'a,b\r\n1,2\r\n' } })
+    const jsonTextarea = screen.getByPlaceholderText(/\[{"name":"John"/) as HTMLTextAreaElement
+    expect(JSON.parse(jsonTextarea.value)).toEqual([{ a: '1', b: '2' }])
   })
 
   it('handles escaped quotes in CSV', () => {

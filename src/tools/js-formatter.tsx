@@ -1,12 +1,57 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
-import { MdCheck, MdClose } from "react-icons/md";
+import { MdClose } from "react-icons/md";
+import { formatWithPrettier, prettierErrorMessage } from "@/lib/prettier";
+
+/**
+ * Formats JavaScript or TypeScript with Prettier. The TypeScript parser also reads
+ * plain JavaScript and JSX; Babel is the fallback for syntax only it knows, such as
+ * Flow annotations. When both fail, the TypeScript parser's error is reported.
+ */
+export async function formatJs(code: string): Promise<string> {
+  try {
+    return await formatWithPrettier(code, "typescript");
+  } catch (typescriptError) {
+    try {
+      return await formatWithPrettier(code, "babel");
+    } catch {
+      throw typescriptError;
+    }
+  }
+}
+
+/**
+ * Minifies JavaScript with Terser's default, safe settings: comments and whitespace
+ * are removed, local names are shortened and simple expressions are compressed.
+ * Top-level names are kept, so the result can still be used from other scripts.
+ *
+ * Terser is pinned to 5.49: 5.50 added experimental TypeScript stripping, and with it
+ * switched off the parser loops forever on input such as `type X`; switched on, it
+ * misreads valid JavaScript such as `a < b > (c)` as a generic call. TypeScript is
+ * therefore rejected here with a syntax error.
+ */
+export async function minifyJs(code: string): Promise<string> {
+  const { minify } = await import("terser");
+  try {
+    const result = await minify(code);
+    return result.code ?? "";
+  } catch (error) {
+    // Terser's parse errors carry a 1-based line and a 0-based column.
+    if (error instanceof Error && "line" in error && "col" in error) {
+      const { line, col } = error;
+      if (typeof line === "number" && typeof col === "number") {
+        throw new Error(`${error.message} (${line}:${col + 1})`);
+      }
+    }
+    throw error;
+  }
+}
 
 export function JsFormatterTool() {
   const t = useTranslations("toolUI.js-formatter");
@@ -14,104 +59,38 @@ export function JsFormatterTool() {
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [mode, setMode] = useState<"format" | "minify">("format");
+  // Formatting is asynchronous; a newer run, a mode switch or Reset makes older results stale.
+  const runId = useRef(0);
 
-  const formatJs = (code: string): string => {
-    if (!code.trim()) return "";
-
-    let formatted = code;
-    let indentLevel = 0;
-    const indentStr = "  ";
-
-    // Remove extra whitespace
-    formatted = formatted.replace(/\s+/g, " ");
-
-    // Add newlines after opening braces
-    formatted = formatted.replace(/\{/g, " {\n");
-
-    // Add newlines before closing braces
-    formatted = formatted.replace(/\}/g, "\n}");
-
-    // Add newlines after semicolons (but not in for loops)
-    formatted = formatted.replace(/;(?![^(]*\))/g, ";\n");
-
-    // Add newlines after commas in object/array literals
-    formatted = formatted.replace(/,\s*(?=[^)]*[}\]])/g, ",\n");
-
-    // Process lines and add indentation
-    const lines = formatted.split("\n");
-    const indentedLines: string[] = [];
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-
-      // Decrease indent for closing braces/brackets
-      if (trimmed.startsWith("}") || trimmed.startsWith("]") || trimmed.startsWith(")")) {
-        indentLevel = Math.max(0, indentLevel - 1);
-      }
-
-      indentedLines.push(indentStr.repeat(indentLevel) + trimmed);
-
-      // Increase indent after opening braces/brackets
-      if (trimmed.endsWith("{") || trimmed.endsWith("[") || trimmed.endsWith("(")) {
-        indentLevel++;
-      }
-    }
-
-    return indentedLines.join("\n");
+  const clearResult = () => {
+    runId.current++;
+    setOutput("");
+    setError("");
   };
 
-  const minifyJs = (code: string): string => {
-    if (!code.trim()) return "";
-
-    let minified = code;
-
-    // Remove single-line comments
-    minified = minified.replace(/\/\/.*$/gm, "");
-
-    // Remove multi-line comments
-    minified = minified.replace(/\/\*[\s\S]*?\*\//g, "");
-
-    // Remove newlines and extra spaces
-    minified = minified.replace(/\s+/g, " ");
-
-    // Remove spaces around operators (be careful with strings)
-    minified = minified.replace(/\s*([{}:;,=+\-*/<>!&|?()])\s*/g, "$1");
-
-    // Add space after keywords
-    const keywords = ["if", "else", "for", "while", "do", "switch", "case", "return", "function", "const", "let", "var", "class", "import", "export", "from", "async", "await", "try", "catch", "finally", "throw", "new", "typeof", "instanceof"];
-    keywords.forEach((kw) => {
-      const regex = new RegExp(`\\b${kw}\\b([^\\s])`, "g");
-      minified = minified.replace(regex, `${kw} $1`);
-    });
-
-    return minified.trim();
-  };
-
-  const handleConvert = () => {
-    if (!input) {
+  const handleConvert = async () => {
+    const id = ++runId.current;
+    if (!input.trim()) {
       setOutput("");
       setError("");
       return;
     }
 
     try {
-      if (mode === "format") {
-        setOutput(formatJs(input));
-      } else {
-        setOutput(minifyJs(input));
-      }
+      const result = mode === "format" ? await formatJs(input) : await minifyJs(input);
+      if (id !== runId.current) return;
+      setOutput(result);
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("failedToProcess"));
+      if (id !== runId.current) return;
+      setError(prettierErrorMessage(e) ?? t("failedToProcess"));
       setOutput("");
     }
   };
 
   const handleReset = () => {
     setInput("");
-    setOutput("");
-    setError("");
+    clearResult();
   };
 
   return (
@@ -122,7 +101,7 @@ export function JsFormatterTool() {
           variant={mode === "format" ? "primary" : "secondary"}
           onClick={() => {
             setMode("format");
-            setOutput("");
+            clearResult();
           }}
           className="flex-1"
         >
@@ -132,7 +111,7 @@ export function JsFormatterTool() {
           variant={mode === "minify" ? "primary" : "secondary"}
           onClick={() => {
             setMode("minify");
-            setOutput("");
+            clearResult();
           }}
           className="flex-1"
         >
@@ -164,9 +143,10 @@ export function JsFormatterTool() {
 
       {/* Error Display */}
       {error && (
-        <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
-          <div className="text-sm font-medium flex items-center gap-1">
-            <MdClose className="w-4 h-4" /> {error}
+        <div role="alert" className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
+          <div className="text-sm font-medium flex items-start gap-1 break-words">
+            <MdClose className="w-4 h-4 mt-0.5 shrink-0" />
+            <span className="min-w-0">{error}</span>
           </div>
         </div>
       )}
@@ -203,18 +183,22 @@ export const jsFormatterConfig: ToolConfig = {
       content: (
         <>
           <p className="text-sm mb-4">
-            Formatting parses your code and restructures it with consistent indentation and line
-            breaks. Minification removes comments, whitespace, and newlines to create the smallest
-            possible file while maintaining functionality.
+            Formatting parses your code with Prettier and prints it again in Prettier&apos;s
+            default style. Minification parses it with Terser, which removes comments and
+            whitespace, shortens local variable names and compresses simple expressions. Both
+            read strings, template literals, regular expressions and semicolon-free code
+            correctly, and both report syntax errors with their line and column.
           </p>
 
           <h4 className="text-base font-semibold mb-2">Format vs Minify</h4>
           <ul className="list-disc list-inside space-y-1 mb-4">
             <li>
-              <strong>Format:</strong> Makes code readable with proper indentation and spacing
+              <strong>Format:</strong> Makes JavaScript, TypeScript or JSX readable with consistent
+              indentation and spacing
             </li>
             <li>
-              <strong>Minify:</strong> Removes all unnecessary characters for production deployment
+              <strong>Minify:</strong> Produces the smallest equivalent JavaScript for production
+              deployment
             </li>
           </ul>
 
@@ -246,81 +230,46 @@ export const jsFormatterConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// Simple JavaScript/TypeScript formatter
+  codeSnippet: `// npm install prettier terser
 
-function formatJs(code: string): string {
-  if (!code.trim()) return '';
+import { format } from 'prettier/standalone';
+import * as typescriptPlugin from 'prettier/plugins/typescript';
+import * as estreePlugin from 'prettier/plugins/estree';
+import { minify } from 'terser';
 
-  let formatted = code;
-  let indentLevel = 0;
-  const indentStr = '  ';
-
-  // Remove extra whitespace
-  formatted = formatted.replace(/\\s+/g, ' ');
-
-  // Add newlines after opening braces
-  formatted = formatted.replace(/\\{/g, ' {\\n');
-
-  // Add newlines before closing braces
-  formatted = formatted.replace(/\\}/g, '\\n}');
-
-  // Add newlines after semicolons
-  formatted = formatted.replace(/;(?![^(]*\\))/g, ';\\n');
-
-  // Process lines and add indentation
-  const lines = formatted.split('\\n');
-  const indentedLines: string[] = [];
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-
-    if (trimmed.startsWith('}')) {
-      indentLevel = Math.max(0, indentLevel - 1);
-    }
-
-    indentedLines.push(indentStr.repeat(indentLevel) + trimmed);
-
-    if (trimmed.endsWith('{')) {
-      indentLevel++;
-    }
-  }
-
-  return indentedLines.join('\\n');
+async function formatJs(code: string): Promise<string> {
+  // The TypeScript parser also reads plain JavaScript and JSX.
+  return format(code, {
+    parser: 'typescript',
+    plugins: [typescriptPlugin, estreePlugin],
+  });
 }
 
-function minifyJs(code: string): string {
-  if (!code.trim()) return '';
-
-  let minified = code;
-
-  // Remove comments
-  minified = minified.replace(/\\/\\/.*$/gm, '');
-  minified = minified.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '');
-
-  // Remove whitespace
-  minified = minified.replace(/\\s+/g, ' ');
-  minified = minified.replace(/\\s*([{}:;,=+\\-*/<>!&|?()])\\s*/g, '$1');
-
-  return minified.trim();
+async function minifyJs(code: string): Promise<string> {
+  // Default options: remove comments and whitespace, shorten local names,
+  // compress simple expressions, keep top-level names.
+  const result = await minify(code);
+  return result.code ?? '';
 }
 
 // Example usage
 const code = 'function greet(name){return "Hello, "+name+"!";}';
 
-console.log('Formatted:');
-console.log(formatJs(code));
+console.log(await formatJs(code));
+// function greet(name) {
+//   return "Hello, " + name + "!";
+// }
 
-console.log('\\nMinified:');
-console.log(minifyJs(code));`,
+console.log(await minifyJs(code));
+// function greet(e){return"Hello, "+e+"!"}`,
   references: [
     {
       title: "Prettier - Code Formatter",
       url: "https://prettier.io/",
     },
     {
-      title: "ESLint - JavaScript Linter",
-      url: "https://eslint.org/",
+      title: "Terser - JavaScript minifier",
+      url: "https://terser.org/",
     },
     {
       title: "MDN: JavaScript Guide",

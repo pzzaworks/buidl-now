@@ -14,8 +14,6 @@ interface DiffResult {
   differences: DiffSegment[];
   metadata1?: string;
   metadata2?: string;
-  constructorArgs1?: string;
-  constructorArgs2?: string;
 }
 
 interface DiffSegment {
@@ -23,6 +21,38 @@ interface DiffSegment {
   bytecode1: string;
   bytecode2: string;
   position: number;
+}
+
+/**
+ * Splits Solidity's CBOR metadata trailer off a hex bytecode (no 0x, lowercase).
+ * Solidity appends `<CBOR map><length: 2 bytes, big-endian>`, so the length is
+ * read from the last 2 bytes and length + 2 bytes are removed. The split is only
+ * made when the trailer fits in the input and starts like Solidity's CBOR map:
+ * a map header 0xa1-0xa5 followed by a text-string key (0x61-0x77, e.g. "ipfs",
+ * "bzzr0" or "solc"). Anything else is returned unchanged as code.
+ */
+export function splitSolidityMetadata(bytecode: string): { code: string; metadata: string } {
+  const none = { code: bytecode, metadata: "" };
+  if (bytecode.length < 4 || bytecode.length % 2 !== 0) return none;
+
+  const lengthHex = bytecode.slice(-4);
+  if (!/^[0-9a-f]{4}$/.test(lengthHex)) return none;
+  const cborLength = parseInt(lengthHex, 16);
+  const trailerHexLength = (cborLength + 2) * 2;
+  if (cborLength < 2 || trailerHexLength > bytecode.length) return none;
+
+  const metadata = bytecode.slice(-trailerHexLength, -4);
+  const mapHeader = parseInt(metadata.slice(0, 2), 16);
+  const firstKey = parseInt(metadata.slice(2, 4), 16);
+  const looksLikeSolidityMap =
+    /^[0-9a-f]+$/.test(metadata) &&
+    mapHeader >= 0xa1 &&
+    mapHeader <= 0xa5 &&
+    firstKey >= 0x61 &&
+    firstKey <= 0x77;
+  if (!looksLikeSolidityMap) return none;
+
+  return { code: bytecode.slice(0, -trailerHexLength), metadata };
 }
 
 export function BytecodeDifferTool() {
@@ -42,33 +72,12 @@ export function BytecodeDifferTool() {
     return cleaned;
   };
 
-  const extractMetadata = (bytecode: string): { code: string; metadata: string; constructorArgs: string } => {
-    // CBOR-encoded metadata starts with 0xa264/0xa165 and ends with 0x0033
-    // Solidity appends metadata at the end: <bytecode><metadata><length (2 bytes)>
-    const metadataPattern = /a264.*?0033$/;
-    const match = bytecode.match(metadataPattern);
-
-    if (match) {
-      const metadataWithLength = match[0];
-      const metadata = metadataWithLength.slice(0, -4);
-      const lengthHex = metadataWithLength.slice(-4);
-      const code = bytecode.slice(0, -metadataWithLength.length);
-
-      // Try to detect constructor arguments after metadata
-      const constructorArgs = "";
-
-      return { code, metadata, constructorArgs };
-    }
-
-    return { code: bytecode, metadata: "", constructorArgs: "" };
-  };
-
   const calculateDiff = (bc1: string, bc2: string): DiffResult => {
     const normalized1 = normalizeHex(bc1);
     const normalized2 = normalizeHex(bc2);
 
-    const { code: code1, metadata: metadata1, constructorArgs: constructorArgs1 } = extractMetadata(normalized1);
-    const { code: code2, metadata: metadata2, constructorArgs: constructorArgs2 } = extractMetadata(normalized2);
+    const { code: code1, metadata: metadata1 } = splitSolidityMetadata(normalized1);
+    const { code: code2, metadata: metadata2 } = splitSolidityMetadata(normalized2);
 
     const minLength = Math.min(code1.length, code2.length);
     const maxLength = Math.max(code1.length, code2.length);
@@ -123,8 +132,6 @@ export function BytecodeDifferTool() {
       differences,
       metadata1: metadata1 || undefined,
       metadata2: metadata2 || undefined,
-      constructorArgs1: constructorArgs1 || undefined,
-      constructorArgs2: constructorArgs2 || undefined,
     };
   };
 
@@ -519,38 +526,45 @@ function compareBytecode(bytecode1: string, bytecode2: string): DiffResult {
   };
 }
 
-// Extract metadata from bytecode (CBOR-encoded)
+// Split off Solidity's metadata trailer: <CBOR map><CBOR length, 2 bytes>
 function extractMetadata(bytecode: string): {
   code: string;
   metadata: string;
 } {
-  const clean = bytecode.replace(/^0x/, '');
+  const clean = bytecode.replace(/^0x/, '').toLowerCase();
+  if (clean.length < 4) return { code: clean, metadata: '' };
 
-  // Solidity metadata pattern: a264...0033 at the end
-  const metadataPattern = /a264.*?0033$/;
-  const match = clean.match(metadataPattern);
+  // The last 2 bytes are the big-endian length of the CBOR blob before them
+  const cborLength = parseInt(clean.slice(-4), 16);
+  const trailerHexLength = (cborLength + 2) * 2;
+  if (trailerHexLength > clean.length) return { code: clean, metadata: '' };
 
-  if (match) {
-    const metadata = match[0];
-    const code = clean.slice(0, -metadata.length);
-    return { code, metadata };
-  }
+  const metadata = clean.slice(-trailerHexLength, -4);
+  // Solidity's metadata is a CBOR map (0xa1-0xa5) with text keys ("ipfs", "solc")
+  const mapHeader = parseInt(metadata.slice(0, 2), 16);
+  if (mapHeader < 0xa1 || mapHeader > 0xa5) return { code: clean, metadata: '' };
 
-  return { code: clean, metadata: '' };
+  return { code: clean.slice(0, -trailerHexLength), metadata };
 }
 
 // Example usage
-const bytecode1 = '0x608060405234801561001057600080fd5b50...a264...0033';
-const bytecode2 = '0x608060405234801561001057600080fd5b50...a265...0033';
+const trailer = (hash: string) =>
+  'a2646970667358221220' + hash + '64736f6c634300081c0033';
+const code = '6080604052348015600e575f80fd5b50602a5f5500';
+const bytecode1 = '0x' + code + trailer('11'.repeat(32));
+const bytecode2 = '0x' + code + trailer('22'.repeat(32));
 
-const result = compareBytecode(bytecode1, bytecode2);
-console.log('Similarity:', result.similarity + '%');
+const result = compareBytecode(
+  extractMetadata(bytecode1).code,
+  extractMetadata(bytecode2).code
+);
+console.log('Similarity:', result.similarity + '%'); // 100%
 console.log('Matching bytes:', result.matchingBytes);
 console.log('Different bytes:', result.differences);
 
 // Extract metadata
-const { code, metadata } = extractMetadata(bytecode1);
-console.log('Code length:', code.length / 2, 'bytes');
+const { code: runtime, metadata } = extractMetadata(bytecode1);
+console.log('Code length:', runtime.length / 2, 'bytes');
 console.log('Metadata:', metadata);`,
   references: [
     {

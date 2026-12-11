@@ -1,89 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdClose } from "react-icons/md";
+import { formatWithPrettier, prettierErrorMessage } from "@/lib/prettier";
+
+/**
+ * Formats a GraphQL document (operations, fragments or schema definitions) with
+ * Prettier's GraphQL printer. The document is parsed first, so strings and comments
+ * are kept as written and invalid input is rejected with a syntax error.
+ */
+export function formatGraphql(query: string): Promise<string> {
+  return formatWithPrettier(query, "graphql");
+}
 
 export function GraphqlFormatterTool() {
   const t = useTranslations("toolUI.graphql-formatter");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
+  // Formatting is asynchronous; a newer run or Reset makes older results stale.
+  const runId = useRef(0);
 
-  const formatGraphql = (query: string): string => {
-    if (!query.trim()) return "";
-
-    const indentStr = "  ";
-    let indentLevel = 0;
-    const result: string[] = [];
-
-    // Normalize whitespace
-    let normalized = query.replace(/\s+/g, " ").trim();
-
-    // Add newlines after opening braces
-    normalized = normalized.replace(/\{/g, " {\n");
-
-    // Add newlines before closing braces
-    normalized = normalized.replace(/\}/g, "\n}");
-
-    // Add newlines after commas (for arguments and fields)
-    normalized = normalized.replace(/,\s*/g, "\n");
-
-    // Process lines
-    const lines = normalized.split("\n");
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-
-      // Handle closing braces - decrease indent first
-      if (trimmed.startsWith("}")) {
-        indentLevel = Math.max(0, indentLevel - 1);
-      }
-
-      // Add the line with current indentation
-      result.push(indentStr.repeat(indentLevel) + trimmed);
-
-      // Increase indent after opening brace
-      if (trimmed.endsWith("{")) {
-        indentLevel++;
-      }
-    }
-
-    // Clean up the result
-    let formatted = result.join("\n");
-
-    // Fix spacing around parentheses
-    formatted = formatted.replace(/\(\s+/g, "(");
-    formatted = formatted.replace(/\s+\)/g, ")");
-
-    // Fix spacing around colons (for arguments)
-    formatted = formatted.replace(/\s*:\s*/g, ": ");
-
-    return formatted;
-  };
-
-  const handleFormat = () => {
-    if (!input) {
+  const handleFormat = async () => {
+    const id = ++runId.current;
+    if (!input.trim()) {
       setOutput("");
       setError("");
       return;
     }
 
     try {
-      setOutput(formatGraphql(input));
+      const result = await formatGraphql(input);
+      if (id !== runId.current) return;
+      setOutput(result);
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("failedToFormat"));
+      if (id !== runId.current) return;
+      setError(prettierErrorMessage(e) ?? t("failedToFormat"));
       setOutput("");
     }
   };
 
   const handleReset = () => {
+    runId.current++;
     setInput("");
     setOutput("");
     setError("");
@@ -111,9 +75,10 @@ export function GraphqlFormatterTool() {
 
       {/* Error Display */}
       {error && (
-        <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
-          <div className="text-sm font-medium flex items-center gap-1">
-            <MdClose className="w-4 h-4" /> {error}
+        <div role="alert" className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
+          <div className="text-sm font-medium flex items-start gap-1 break-words">
+            <MdClose className="w-4 h-4 mt-0.5 shrink-0" />
+            <span className="min-w-0">{error}</span>
           </div>
         </div>
       )}
@@ -150,8 +115,11 @@ export const graphqlFormatterConfig: ToolConfig = {
       content: (
         <>
           <p className="text-sm mb-4">
-            This tool formats GraphQL queries and schemas by adding proper indentation based on
-            nesting level. It handles queries, mutations, subscriptions, and type definitions.
+            This tool parses GraphQL queries and schemas and prints them again with
+            Prettier&apos;s GraphQL printer, one field per line and two spaces per nesting level.
+            Strings and comments are kept as written, and invalid documents are reported with
+            the line and column of the syntax error. It handles queries, mutations,
+            subscriptions, fragments and type definitions.
           </p>
 
           <h4 className="text-base font-semibold mb-2">GraphQL Operations</h4>
@@ -203,52 +171,20 @@ export const graphqlFormatterConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// Simple GraphQL formatter
+  codeSnippet: `// npm install prettier
 
-function formatGraphql(query: string): string {
-  if (!query.trim()) return '';
+import { format } from 'prettier/standalone';
+import * as graphqlPlugin from 'prettier/plugins/graphql';
 
-  const indentStr = '  ';
-  let indentLevel = 0;
-  const result: string[] = [];
-
-  // Normalize whitespace
-  let normalized = query.replace(/\\s+/g, ' ').trim();
-
-  // Add newlines after opening braces
-  normalized = normalized.replace(/\\{/g, ' {\\n');
-
-  // Add newlines before closing braces
-  normalized = normalized.replace(/\\}/g, '\\n}');
-
-  // Process lines
-  const lines = normalized.split('\\n');
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-
-    // Decrease indent for closing braces
-    if (trimmed.startsWith('}')) {
-      indentLevel = Math.max(0, indentLevel - 1);
-    }
-
-    result.push(indentStr.repeat(indentLevel) + trimmed);
-
-    // Increase indent after opening brace
-    if (trimmed.endsWith('{')) {
-      indentLevel++;
-    }
-  }
-
-  return result.join('\\n');
+async function formatGraphql(query: string): Promise<string> {
+  // Throws a syntax error with line and column for invalid documents.
+  return format(query, { parser: 'graphql', plugins: [graphqlPlugin] });
 }
 
 // Example usage
 const query = 'query { user(id: 1) { name email posts { title } } }';
 
-console.log('Formatted GraphQL:');
-console.log(formatGraphql(query));
+console.log(await formatGraphql(query));
 
 // Output:
 // query {

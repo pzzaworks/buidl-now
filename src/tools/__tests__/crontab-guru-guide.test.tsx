@@ -69,4 +69,48 @@ describe('Crontab Guru guide examples', () => {
       'A crontab schedule has exactly 5 fields (minute hour day-of-month month day-of-week) or is a macro such as @daily.',
     )
   })
+
+  it.each([
+    ['0 0 1-7 * 1', 'either', '0 0 1-7 * 1', 'Runs according to schedule'],
+    ['0 0 1-31 * 1', 'either', '0 0 * * *', 'At midnight every day'],
+    ['0 0 13 * 0-6', 'either', '0 0 * * *', 'At midnight every day'],
+    ['0 0 */2 * 1', 'both', '0 0 */2 * 1', 'Runs according to schedule'],
+    ['0 0 */1 * 1', 'both', '0 0 * * 1', 'at minute 0, at hour 0, on Monday'],
+    ['0 0 ? * 1', null, '0 0 ? * 1', 'at minute 0, at hour 0, on Monday'],
+    ['@weekly', null, '0 0 * * 0', 'at minute 0, at hour 0, on Sunday'],
+  ])('combines the day fields of %s as in Vixie cron', (expression, dayRule, fields, description) => {
+    const result = parseCrontab(expression, 1, translate, 'en')
+    expect(result.dayRule).toBe(dayRule)
+    expect(result.fields.join(' ')).toBe(fields)
+    expect(result.description).toBe(description)
+  })
+
+  it('has the day rule notes', () => {
+    expect(t('dayRuleEither')).toBe(
+      'Both day fields are set, so cron runs on any day that matches the day of month or the day of week.',
+    )
+    expect(t('dayRuleBoth')).toBe(
+      'One day field starts with *, so cron runs only on days that match both the day of month and the day of week.',
+    )
+  })
+
+  // Local dates, as the schedule is evaluated in the runtime's time zone.
+  const localDays = (runs: string[]) =>
+    runs.map((run) => {
+      const date = new Date(run)
+      return `${date.getMonth() + 1}/${date.getDate()} ${date.getDay()}`
+    })
+
+  it('runs a */2 day of month with a weekday only when both match', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 0, 1, 12))
+    expect(localDays(crontab('0 0 */2 * 1').runs)).toEqual(['1/5 1', '1/19 1', '2/9 1', '2/23 1', '3/9 1'])
+  })
+
+  it('runs a plain day of month with a weekday when either matches', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 0, 1, 12))
+    expect(localDays(crontab('0 0 1-7 * 1').runs)).toEqual(['1/2 5', '1/3 6', '1/4 0', '1/5 1', '1/6 2'])
+    expect(localDays(crontab('0 0 1-31 * 1').runs)).toEqual(['1/2 5', '1/3 6', '1/4 0', '1/5 1', '1/6 2'])
+  })
 })

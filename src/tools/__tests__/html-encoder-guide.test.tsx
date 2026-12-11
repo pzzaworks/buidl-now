@@ -38,7 +38,11 @@ describe('html-encoder guide examples', () => {
     )
   })
 
-  it('fully unescapes double-encoded text', () => {
-    expect(decode('&amp;lt;b&amp;gt;')).toBe('<b>')
+  it('decodes each entity exactly once', () => {
+    expect(decode('&amp;lt;b&amp;gt;')).toBe('&lt;b&gt;')
+    expect(decode('&lt;b&gt;')).toBe('<b>')
+    expect(decode('&amp;amp;')).toBe('&amp;')
+    expect(decode(encode('&lt;b&gt;'))).toBe('&lt;b&gt;')
+    expect(encode('&lt;b&gt;')).toBe('&amp;lt;b&amp;gt;')
   })
 })

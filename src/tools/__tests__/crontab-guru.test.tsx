@@ -12,7 +12,7 @@ function parse(expression: string) {
 function description(): string {
   const breakdown = screen.getByText('Field Breakdown')
   const results = breakdown.closest('.space-y-4')
-  return results?.firstElementChild?.textContent ?? ''
+  return results?.firstElementChild?.firstElementChild?.textContent ?? ''
 }
 
 describe('CrontabGuruTool', () => {
@@ -74,6 +74,21 @@ describe('CrontabGuruTool', () => {
     render(<CrontabGuruTool />)
     parse('0 0 1 * 1')
     expect(description()).toBe('Runs according to schedule')
+    expect(screen.getByText(/so cron runs on any day that matches the day of month or the day of week/)).toBeInTheDocument()
+  })
+
+  it('notes when a day field starting with * makes both fields required', () => {
+    render(<CrontabGuruTool />)
+    parse('0 0 */2 * 1')
+    expect(screen.getByText(/runs only on days that match both the day of month and the day of week/)).toBeInTheDocument()
+    // Odd-day Mondays after 2024-01-15 12:00 UTC: the 29th at local midnight comes first.
+    expect(screen.getByText(new Date(2024, 0, 29).toISOString())).toBeInTheDocument()
+  })
+
+  it('shows no day note when only one day field is set', () => {
+    render(<CrontabGuruTool />)
+    parse('0 0 * * 1')
+    expect(screen.queryByText(/day of month and the day of week|day of month or the day of week/)).toBeNull()
   })
 
   it('shows the normalized fields', () => {

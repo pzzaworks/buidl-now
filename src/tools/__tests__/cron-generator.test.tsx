@@ -230,6 +230,40 @@ describe('CronGeneratorTool', () => {
     expect(screen.getAllByText(/Sunday/i).length).toBeGreaterThanOrEqual(1)
   })
 
+  it('describes a minute step inside a fixed hour as a window, not a single time', () => {
+    render(<CronGeneratorTool />)
+
+    const [minuteSelect, hourSelect] = screen.getAllByRole('combobox')
+    fireEvent.change(minuteSelect, { target: { value: '*/10' } })
+    fireEvent.change(hourSelect, { target: { value: '17' } })
+
+    expect(screen.getAllByDisplayValue('*/10 17 * * *').length).toBeGreaterThanOrEqual(1)
+    const description = screen.getByText(/^Every 10 minutes, from 5:00/)
+    expect(description.textContent?.replace(/ /g, ' ')).toBe('Every 10 minutes, from 5:00 PM to 5:50 PM')
+  })
+
+  it('keeps a single time when minute and hour are both fixed', () => {
+    render(<CronGeneratorTool />)
+
+    const [minuteSelect, hourSelect] = screen.getAllByRole('combobox')
+    fireEvent.change(minuteSelect, { target: { value: '45' } })
+    fireEvent.change(hourSelect, { target: { value: '17' } })
+
+    const description = screen.getByText(/^At minute 45, at 5:45/)
+    expect(description.textContent?.replace(/ /g, ' ')).toBe('At minute 45, at 5:45 PM')
+  })
+
+  it('describes day of month plus day of week as either day (Vixie cron OR rule)', () => {
+    render(<CronGeneratorTool />)
+
+    const selects = screen.getAllByRole('combobox')
+    fireEvent.change(selects[2], { target: { value: '1' } })
+    fireEvent.change(selects[4], { target: { value: '0,6' } })
+
+    expect(screen.getAllByDisplayValue('* * 1 * 0,6').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByText('Every minute, on day 1 of the month or on weekends')).toBeInTheDocument()
+  })
+
   it('displays input with copy functionality', () => {
     render(<CronGeneratorTool />)
     expect(screen.getByText('Cron Expression')).toBeInTheDocument()

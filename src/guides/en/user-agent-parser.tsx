@@ -4,11 +4,16 @@ import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/b
 // Every parse result below is asserted in src/tools/__tests__/user-agent-parser-guide.test.tsx.
 
 const exampleRows = [
-  ["Chrome 120 on Windows", "Chrome 120.0.0.0", "Windows 10/11", "Desktop", "WebKit 537.36"],
-  ["Edge 120 on Windows", "Microsoft Edge 120.0.2210.91", "Windows 10/11", "Desktop", "WebKit 537.36"],
+  ["Chrome 120 on Windows", "Chrome 120.0.0.0", "Windows 10/11", "Desktop", "Blink 120.0.0.0"],
+  ["Edge 120 on Windows", "Microsoft Edge 120.0.2210.91", "Windows 10/11", "Desktop", "Blink 120.0.0.0"],
+  ["Opera 106 on Windows", "Opera 106.0.0.0", "Windows 10/11", "Desktop", "Blink 120.0.0.0"],
   ["Safari 17 on a Mac", "Safari 17.2", "macOS 10.15.7", "Desktop", "WebKit 605.1"],
   ["Firefox 121 on Ubuntu", "Firefox 121.0", "Ubuntu", "Desktop", "Gecko 121.0"],
-  ["Chrome on a Samsung Galaxy S9", "Chrome 74.0.3729.157", "Android 9", "Mobile, Samsung, SM-G960F", "WebKit 537.36"],
+  ["Safari on an iPhone", "Safari 17.0", "iOS 17.0", "Mobile, Apple, iPhone", "WebKit 605.1"],
+  ["Safari on an iPad", "Safari 17.2", "iOS 17.2", "Tablet, Apple, iPad", "WebKit 605.1"],
+  ["Chrome on an iPhone", "Chrome 120.0.6099.119", "iOS 17.2", "Mobile, Apple, iPhone", "WebKit 605.1"],
+  ["Chrome on a Samsung Galaxy S9", "Chrome 74.0.3729.157", "Android 9", "Mobile, Samsung, SM-G960F", "Blink 74.0.3729.157"],
+  ["Chrome on an Android tablet", "Chrome 120.0.0.0", "Android 13", "Tablet", "Blink 120.0.0.0"],
   ["Internet Explorer 11", "Internet Explorer 11.0", "Windows 7", "Desktop", "Trident 7.0"],
   [<C key="c">curl/8.4.0</C>, "Unknown", "Unknown", "Desktop", "Unknown"],
 ];
@@ -19,7 +24,7 @@ export const guide: ToolGuide = {
     "Browser name and version: Chrome, Edge, Firefox, Safari, Opera and Internet Explorer",
     "Operating system and version: Windows, macOS, Android, iOS, Linux distributions and Chrome OS",
     "Device type (desktop, mobile, tablet, smart TV), with vendor and model where the string has them",
-    "Rendering engine and version: WebKit, Gecko, Trident and Presto",
+    "Rendering engine and version: Blink, WebKit, Gecko, Trident and Presto",
     "One-click parse of your own browser's User-Agent",
     "Example strings to try",
   ],
@@ -67,9 +72,9 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)
 `}</Pre>
         <P>
           Chrome mentions WebKit, KHTML, Gecko and Safari here, but only <C>Chrome/120.0.0.0</C>{" "}
-          names the actual browser. That is why parsers check tokens in a fixed order: Edge strings
-          also contain a Chrome token and Chrome strings a Safari token, so Edge is checked before
-          Chrome and Chrome before Safari.
+          names the actual browser. That is why parsers check tokens in a fixed order: Edge and
+          Opera strings also contain a Chrome token and Chrome strings a Safari token, so Edge and
+          Opera are checked before Chrome and Chrome before Safari.
         </P>
         <Table
           caption="Parse results for common User-Agent strings"
@@ -81,10 +86,11 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)
       <Section title="How the parser decides">
         <List>
           <Item>
-            <strong>Browser</strong>: checked in the order <C>Firefox/</C>, <C>Edg/</C>,{" "}
-            <C>Chrome/</C>, <C>Safari/</C> (where the version comes from <C>Version/</C>),{" "}
-            <C>OPR/</C> or <C>Opera/</C>, then <C>MSIE</C> or <C>Trident/</C>. The first match
-            wins.
+            <strong>Browser</strong>: checked in the order <C>Firefox/</C> or <C>FxiOS/</C>,{" "}
+            <C>Edg/</C> (also <C>EdgA/</C> and <C>EdgiOS/</C>), <C>OPR/</C> or <C>Opera/</C>,{" "}
+            <C>CriOS/</C> or <C>Chrome/</C>, <C>Safari/</C> (where the version comes from{" "}
+            <C>Version/</C>), then <C>MSIE</C> or <C>Trident/</C>. The first match wins, so Opera
+            is reported as Opera with its <C>OPR/</C> version, not as Chrome.
           </Item>
           <Item>
             <strong>Windows</strong>: the NT version maps to a release. <C>Windows NT 10.0</C> is
@@ -92,21 +98,30 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)
             is 7.
           </Item>
           <Item>
+            <strong>Apple mobile devices</strong>: a string with <C>iPhone</C>, <C>iPad</C> or{" "}
+            <C>iPod</C> is iOS, with the version taken from <C>OS 17_2</C> as 17.2. These strings
+            also contain <C>like Mac OS X</C>, so they are checked before macOS.
+          </Item>
+          <Item>
             <strong>Other systems</strong>: <C>Mac OS X 10_15_7</C> becomes macOS 10.15.7, the
             Android version is read after <C>Android</C>, and Linux strings that mention Ubuntu,
             Fedora or Debian show that distribution. <C>CrOS</C> is Chrome OS.
           </Item>
           <Item>
-            <strong>Device</strong>: a string with <C>Mobile</C>, or with <C>Android</C> but not{" "}
-            <C>Tablet</C>, is Mobile. <C>iPad</C> or <C>Tablet</C> without those is Tablet, and{" "}
-            <C>TV</C> is Smart TV. Everything else is Desktop. For Android the model is the text
-            before <C>Build/</C>, and models starting with <C>SM-</C> or containing Pixel, Xiaomi
-            or Redmi get Samsung, Google or Xiaomi as the vendor.
+            <strong>Device</strong>: <C>iPad</C> is Tablet, <C>iPhone</C> and <C>iPod</C> are
+            Mobile, all with Apple as the vendor. <C>TV</C> is Smart TV. An <C>Android</C> string
+            is Mobile when it contains <C>Mobile</C> and Tablet when it does not, which is how
+            Android browsers tell the two apart. Other strings with <C>Mobile</C> are Mobile, with{" "}
+            <C>Tablet</C> Tablet, and everything else is Desktop. For Android the model is the
+            text before <C>Build/</C>, and models starting with <C>SM-</C> or containing Pixel,
+            Xiaomi or Redmi get Samsung, Google or Xiaomi as the vendor.
           </Item>
           <Item>
-            <strong>Engine</strong>: <C>Gecko/</C> is Gecko with the <C>rv:</C> version,{" "}
-            <C>AppleWebKit/</C> is WebKit, plus Trident and Presto for old Internet Explorer and
-            Opera.
+            <strong>Engine</strong>: every browser on iPhone, iPad and iPod is WebKit, because
+            Apple requires it. Elsewhere <C>Gecko/</C> is Gecko with the <C>rv:</C> version, a{" "}
+            <C>Chrome/</C> token means Blink (Chrome, Edge, Opera and other Chromium browsers) with
+            the Chromium version, and any other <C>AppleWebKit/</C> string, such as Safari on a
+            Mac, is WebKit. Trident and Presto cover old Internet Explorer and Opera.
           </Item>
         </List>
       </Section>
@@ -119,22 +134,18 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)
         </P>
         <List>
           <Item>
-            Chrome, Edge and Opera use the Blink engine, but their strings still say{" "}
-            <C>AppleWebKit/537.36</C>, so the engine shows as WebKit.
+            Safari on iPadOS sends a desktop Mac string by default, which no parser can tell apart
+            from a Mac, so it shows as macOS and Desktop. Only strings that say <C>iPad</C> are
+            reported as an iPad.
           </Item>
           <Item>
-            Current Opera adds <C>OPR/</C> after the Chrome token and is reported as Chrome, since
-            the Chrome check comes first.
+            Android tablets are recognized by the missing <C>Mobile</C> token, so an Android app
+            or browser that leaves the token out on a phone is reported as Tablet.
           </Item>
           <Item>
-            iPhone and iPad strings contain <C>like Mac OS X</C>, which the macOS check matches
-            first, so the operating system shows as macOS. The device box still says Mobile,
-            Apple, iPhone for an iPhone. Safari on iPadOS also sends a desktop Mac string by
-            default, which no parser can tell apart from a Mac.
-          </Item>
-          <Item>
-            Android tablets usually omit <C>Mobile</C> but rarely say <C>Tablet</C>, so they come
-            out as Mobile.
+            Chromium browsers other than Edge and Opera are reported as Chrome: Samsung Internet
+            shows as Chrome with the Chromium version, and Brave and Vivaldi send a plain Chrome
+            string on purpose.
           </Item>
           <Item>
             Bots and command-line clients such as <C>curl/8.4.0</C> or Googlebot are not
@@ -190,9 +201,9 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)
         "Windows 11 browsers still send Windows NT 10.0 in the User-Agent string, the same as Windows 10, so the string cannot tell them apart. Chromium browsers expose the real version through the Sec-CH-UA-Platform-Version client hint.",
     },
     {
-      question: "Why does Chrome show WebKit as the rendering engine?",
+      question: "Why does Chrome show Blink when its string says AppleWebKit?",
       answer:
-        "Chrome's engine is Blink, a fork of WebKit, but its User-Agent string still contains AppleWebKit/537.36 for compatibility. The parser reads that token, so Chrome, Edge and Opera all show WebKit.",
+        "Chrome's engine is Blink, a fork of WebKit, but its User-Agent string still contains AppleWebKit/537.36 for compatibility. The parser treats a Chrome/ token as Blink, so Chrome, Edge and Opera show Blink with the Chromium version. On an iPhone or iPad every browser, Chrome included, must use WebKit, so those show WebKit.",
     },
     {
       question: "Is the User-Agent I paste sent to a server?",

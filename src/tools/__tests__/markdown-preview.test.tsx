@@ -255,4 +255,38 @@ describe('MarkdownPreviewTool', () => {
     expect(container.querySelector('script')).toBeNull()
     expect(container.querySelector('[onerror]')).toBeNull()
   })
+
+  // Regression: "- [ ] task" rendered as a list item with the literal text "[ ] task".
+  it('renders GFM task list items as disabled checkboxes', () => {
+    const { container } = render(<MarkdownPreviewTool />)
+    fireEvent.change(screen.getByPlaceholderText(/# Hello World/), {
+      target: { value: '- [ ] open\n- [x] done\n- [X] also done\n- plain' },
+    })
+
+    const boxes = container.querySelectorAll<HTMLInputElement>('.markdown-content input[type="checkbox"]')
+    expect([...boxes].map((box) => box.checked)).toEqual([false, true, true])
+    expect([...boxes].every((box) => box.disabled)).toBe(true)
+    expect(container.querySelector('.markdown-content ul')?.className).toBe('contains-task-list')
+    const items = container.querySelectorAll('.markdown-content li')
+    expect(items[0].className).toBe('task-list-item')
+    expect(items[0].textContent).toBe(' open')
+    expect(items[3].className).toBe('')
+  })
+
+  it('only treats a bracket pair at the start of a list item followed by a space as a task', () => {
+    const { container } = render(<MarkdownPreviewTool />)
+    fireEvent.change(screen.getByPlaceholderText(/# Hello World/), {
+      target: { value: 'Not a list [ ] item\n\n- [ ]x\n- [ ]\n- text [x] later' },
+    })
+    expect(container.querySelector('.markdown-content input')).toBeNull()
+  })
+
+  it('marks nested and loose task lists', () => {
+    const { container } = render(<MarkdownPreviewTool />)
+    fireEvent.change(screen.getByPlaceholderText(/# Hello World/), {
+      target: { value: '- [ ] parent\n  - [x] child\n\n1. [ ] loose\n\n2. [x] ordered' },
+    })
+    expect(container.querySelectorAll('.contains-task-list')).toHaveLength(3)
+    expect(container.querySelectorAll('.task-list-item input:checked')).toHaveLength(2)
+  })
 })

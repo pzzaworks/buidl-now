@@ -1753,7 +1753,7 @@
       "story": [
         {
           "title": "Block Time이란?",
-          "body": "Block time은 새로운 블록이 블록체인에 추가되는 데 걸리는 평균 시간입니다. 체인마다 block time이 다릅니다: Ethereum(~12s), Polygon(~2s), BSC(~3s), Arbitrum(~0.25s), Optimism(~2s)."
+          "body": "Block time은 새로운 블록이 블록체인에 추가되는 데 걸리는 평균 시간입니다. 체인마다 block time이 다릅니다: Ethereum(~12s), Polygon(~1.5s), BSC(~0.45s), Arbitrum(~0.25s), Optimism(~2s)."
         },
         {
           "title": "어떻게 작동하나요?",
@@ -2077,7 +2077,12 @@
       "functionLabel": "함수",
       "convert": "변환",
       "reset": "초기화",
-      "outputLabel": "함수 셀렉터 (4바이트 인코딩)"
+      "outputLabel": "함수 셀렉터 (4바이트 인코딩)",
+      "canonicalLabel": "정규 시그니처",
+      "errorInvalid": "올바른 함수 시그니처가 아닙니다. transfer(address,uint256) 또는 function transfer(address to, uint256 amount) 형식으로 입력하세요.",
+      "errorUnknownType": "알 수 없는 타입 \"{type}\"입니다. 구조체는 (address,uint256)처럼 멤버 타입의 튜플로, enum은 uint8로 작성하세요.",
+      "errorEvent": "이벤트에는 4바이트 셀렉터가 없습니다. topic0은 32바이트 해시 전체입니다. 이벤트 토픽 계산기를 사용하세요.",
+      "errorNoSelector": "셀렉터는 함수와 커스텀 에러에만 있습니다."
     },
     "abi-encoder": {
       "encodeHeading": "ABI 파라미터 인코딩",
@@ -2091,7 +2096,10 @@
       "encodedDataInputLabel": "인코딩된 데이터 (hex)",
       "decode": "디코딩",
       "decodingFailed": "디코딩 실패",
-      "decodedValuesLabel": "디코딩된 값"
+      "decodedValuesLabel": "디코딩된 값",
+      "valuesNotArray": "값은 타입마다 항목이 하나씩 있는 JSON 배열이어야 합니다. 예: [\"0x...\", 1]",
+      "invalidJson": "값이 올바른 JSON이 아닙니다({position}번째 문자에서 문제 발생). 문자열과 주소에는 큰따옴표가 필요합니다.",
+      "invalidNumber": "{value}은(는) ABI 정수 타입에 들어가는 정수가 아닙니다."
     },
     "access-control-visualizer": {
       "errorAddressRpc": "컨트랙트 주소와 RPC URL을 입력하세요",
@@ -2146,7 +2154,9 @@
       "alreadyChecksum": "이미 올바른 체크섬 형식입니다 (EIP-55)",
       "converted": "체크섬 형식으로 변환됨 (EIP-55)",
       "invalidAddress": "유효하지 않은 Ethereum 주소",
-      "resultLabel": "체크섬 주소 (EIP-55)"
+      "resultLabel": "체크섬 주소 (EIP-55)",
+      "checksumMismatch": "잘못된 체크섬: 대소문자가 EIP-55와 일치하지 않습니다",
+      "checksumMismatchHint": "대소문자가 섞인 이 주소의 체크섬이 잘못되어 오타가 있을 수 있습니다. 입력한 문자의 EIP-55 형식을 아래에 표시합니다. 사용하기 전에 원래 출처에서 주소를 확인하세요."
     },
     "ascii-art": {
       "textInputLabel": "텍스트 입력",
@@ -2184,7 +2194,9 @@
       "reset": "초기화",
       "text": "텍스트",
       "encodePlaceholder": "인코딩할 텍스트를 입력하세요...",
-      "decodePlaceholder": "디코딩할 Base64를 입력하세요..."
+      "decodePlaceholder": "디코딩할 Base64를 입력하세요...",
+      "invalidBase64": "잘못된 Base64입니다. A-Z, a-z, 0-9, +, /만 사용하고 끝에 = 패딩은 선택 사항입니다.",
+      "invalidUtf8": "이 Base64를 디코딩한 바이트가 유효한 UTF-8 텍스트가 아닙니다. 이미지나 다른 바이너리 데이터일 수 있습니다."
     },
     "binary-text": {
       "encode": "인코딩",
@@ -2212,7 +2224,7 @@
       "timestampToBlock": "타임스탬프 → 블록",
       "timestampToBlockDesc": "날짜/시간을 블록 번호로 변환",
       "referencePointTitle": "기준점 (선택 사항 - 정확도 향상)",
-      "referencePointDesc": "더 정확한 계산을 위해 알려진 블록 번호와 타임스탬프를 입력하세요. 없으면 추정치가 대략적일 수 있습니다.",
+      "referencePointDesc": "가장 정확한 결과를 위해 목표에 가까운 알려진 블록 번호와 그 타임스탬프를 입력하세요. 둘 다 비워 두면 선택한 체인의 최근 내장 블록을 사용합니다.",
       "referenceBlock": "기준 블록",
       "referenceTimestamp": "기준 타임스탬프",
       "useNow": "현재 시각 사용",
@@ -2231,12 +2243,14 @@
       "isoPrefix": "ISO:",
       "blocksPerDay": "하루당 블록 수",
       "blockTime": "블록 타임",
-      "estimateNote": "참고: 이것은 추정치입니다. 정확한 결과를 위해 기준 블록과 타임스탬프를 입력하세요.",
+      "estimateNote": "참고: 내장된 {chain} 기준(블록 {block}, 타임스탬프 {timestamp})으로 추정한 값입니다. 더 정확한 결과를 위해 목표에 가까운 기준을 직접 입력하세요.",
       "howItWorksTitle": "작동 원리:",
       "howItWorksBody": "블록 타임은 체인마다 다릅니다. 이 도구는 평균 블록 타임을 기반으로 타임스탬프를 계산합니다. 최고의 정확도를 위해 기준점(알려진 블록 번호와 그 타임스탬프)을 입력하세요.",
       "blockTimesTitle": "블록 타임:",
       "examplePlaceholder": "예: {value}",
-      "blockTimeValue": "약 {seconds}초/블록"
+      "blockTimeValue": "약 {seconds}초/블록",
+      "errIncompleteReference": "기준 블록과 기준 타임스탬프를 모두 입력하거나, 둘 다 비워 두고 내장 기준을 사용하세요.",
+      "errBeforeFirstBlock": "해당 시각은 체인의 첫 블록보다 이전입니다."
     },
     "border-radius-generator": {
       "unit": "단위",
@@ -2275,7 +2289,8 @@
       "previewBackground": "미리보기 배경",
       "preview": "미리보기",
       "cssCode": "CSS 코드",
-      "tailwindArbitraryValue": "Tailwind 임의 값"
+      "tailwindArbitraryValue": "Tailwind 임의 값",
+      "invalidColor": "HEX 색상을 입력하세요: #rgb, #rgba, #rrggbb 또는 #rrggbbaa."
     },
     "bytecode-differ": {
       "inputMode": "입력 모드",
@@ -2322,9 +2337,9 @@
       "groupLabel": "그룹",
       "otherLabel": "기타 (World)",
       "numericLabel": "숫자 (Octal)",
-      "numericHelp": "3자리 숫자 (0-7)를 입력하세요, 예: 755, 644, 777",
+      "numericHelp": "3자리 또는 4자리 숫자 (0-7)를 입력하세요, 예: 755, 644, 4755, 1777",
       "symbolicLabel": "심볼릭",
-      "symbolicHelp": "r (읽기), w (쓰기), x (실행), - (없음)을 사용하세요",
+      "symbolicHelp": "r (읽기), w (쓰기), x (실행), - (없음)을 사용하세요. setuid와 setgid는 s 또는 S, 스티키는 t 또는 T",
       "command": "명령어",
       "commonPresets": "일반 프리셋",
       "resetDefault": "기본값으로 초기화",
@@ -2334,7 +2349,13 @@
       "colSymbolic": "심볼릭",
       "roleOwner": "소유자",
       "roleGroup": "그룹",
-      "roleOther": "기타"
+      "roleOther": "기타",
+      "specialLabel": "특수 비트",
+      "setuid": "Setuid",
+      "setgid": "Setgid",
+      "sticky": "스티키",
+      "numericError": "잘못된 모드입니다. 755나 4755처럼 3자리 또는 4자리 8진수 (0-7)를 입력하세요.",
+      "symbolicError": "잘못된 권한입니다. rwxr-xr-x처럼 9자를 입력하세요. 각 위치에는 해당 문자 (r, w, x) 또는 -만 쓸 수 있고, 소유자와 그룹의 실행 위치에는 s 또는 S, 마지막 위치에는 t 또는 T도 쓸 수 있습니다."
     },
     "cidr-calculator": {
       "errInvalidCidr": "유효하지 않은 CIDR 표기법입니다. 형식: x.x.x.x/prefix",
@@ -2352,7 +2373,6 @@
       "rangeToCidrTitle": "IP 범위에서 CIDR로",
       "convertToCidr": "CIDR로 변환",
       "cidrBlocks": "CIDR 블록",
-      "addresses": "주소",
       "splitTitle": "CIDR을 더 작은 서브넷으로 분할",
       "cidrToSplitLabel": "분할할 CIDR",
       "newPrefixLabel": "새 프리픽스",
@@ -2363,11 +2383,17 @@
       "quickReference": "빠른 참조",
       "note31": "* /31은 지점 간 링크에 사용됩니다 (RFC 3021)",
       "hostCount": "{count, plural, other {호스트 #개}}",
-      "hostCountMillions": "호스트 {value}M개"
+      "hostCountMillions": "호스트 {value}M개",
+      "addressCount": "{count, plural, other {주소 #개}}",
+      "showingSubnets": "전체 {total, number}개 중 {from, number}번부터 {to, number}번까지 표시",
+      "previousPage": "이전",
+      "nextPage": "다음",
+      "pageLabel": "페이지",
+      "pageOf": "/ {pages, number}"
     },
     "color-converter": {
       "errorEmpty": "색상 값을 입력하세요",
-      "errorInvalid": "유효하지 않은 색상 형식입니다. HEX, RGB 또는 HSL 형식을 사용하세요.",
+      "errorInvalid": "잘못된 색상입니다. HEX(#RGB, #RRGGBB, 알파 포함 가능), rgb(), rgba(), hsl(), hsla() 또는 CSS 색상 이름을 사용하세요.",
       "inputLabel": "색상 입력",
       "convert": "변환",
       "reset": "초기화",
@@ -2384,22 +2410,16 @@
       "generatedPalette": "생성된 팔레트",
       "copyAllHexCodes": "모든 Hex 코드 복사",
       "copied": "복사됨!",
-      "copyToClipboard": "클립보드에 복사"
+      "copyToClipboard": "클립보드에 복사",
+      "countError": "{min}에서 {max} 사이의 정수를 입력하세요."
     },
     "contract-size-calculator": {
       "errorNoBytecode": "컨트랙트 바이트코드를 입력하세요",
-      "errorNoSolidity": "Solidity 코드를 입력하세요",
-      "estimationWarning": "⚠️ 이것은 대략적인 추정치입니다. 정확한 바이트코드 크기를 얻으려면 컨트랙트를 컴파일하세요.",
       "errorInvalidHex": "바이트코드는 유효한 16진수여야 합니다",
-      "errorCalculationFailed": "계산 실패",
       "statusSafe": "컨트랙트 크기가 안전 범위 내에 있습니다",
       "statusWarning": "컨트랙트가 크기 제한에 근접하고 있습니다 - 최적화를 고려하세요",
-      "statusDanger": "컨트랙트가 24KB 제한을 초과했거나 매우 근접했습니다!",
-      "tabBytecode": "바이트코드",
-      "tabSolidity": "Solidity 코드",
+      "statusDanger": "컨트랙트가 24KB 제한을 초과하여 배포에 실패합니다!",
       "bytecodeLabel": "컨트랙트 바이트코드 (Hex)",
-      "solidityLabel": "Solidity 소스 코드 (추정)",
-      "solidityNote": "참고: 이것은 대략적인 추정치를 제공합니다. 정확한 크기를 위해 컴파일하여 바이트코드를 사용하세요.",
       "calculateButton": "크기 계산",
       "reset": "초기화",
       "sizeLimitProgress": "크기 제한 진행률",
@@ -2428,7 +2448,8 @@
       "hardhatConfigLabel": "최적화를 위한 Hardhat 설정",
       "customErrorsLabel": "예시: 커스텀 에러 사용 (공간 절약)",
       "sizeSummary": "{bytes}바이트 ({kilobytes} KB)",
-      "byteValue": "{bytes}바이트"
+      "byteValue": "{bytes}바이트",
+      "errorOddLength": "바이트코드의 16진수 자릿수가 홀수입니다. 1바이트는 16진수 두 자리이므로 바이트코드 일부가 누락되었을 수 있습니다."
     },
     "contract-storage-slot": {
       "calcFailed": "계산 실패",
@@ -2558,7 +2579,9 @@
       "onWeekends": "주말에",
       "onDayOfWeek": "{day}에",
       "onDayOfWeekNumber": "주 {day}일째에",
-      "dayOfWeekRange": "0-6, 일-토"
+      "dayOfWeekRange": "0-6, 일-토",
+      "fromTimeToTime": "{start}부터 {end}까지",
+      "dayOfMonthOrWeek": "{dayOfMonth} 또는 {dayOfWeek}"
     },
     "cron-parser": {
       "errorEmpty": "Cron 표현식을 입력하세요",
@@ -2638,7 +2661,9 @@
       "errorFieldCount": "crontab 일정은 정확히 5개 필드(분 시 일 월 요일)로 구성되거나 @daily 같은 매크로여야 합니다.",
       "errorInvalid": "유효하지 않은 Cron 표현식",
       "fullerToolText": "더 많은 실행 시각, 초 필드, 전체 필드 참조가 필요하신가요?",
-      "fullerToolLink": "CRON 표현식 파서 열기"
+      "fullerToolLink": "CRON 표현식 파서 열기",
+      "dayRuleEither": "두 날짜 필드가 모두 지정되어 있어 cron은 일 또는 요일 중 하나라도 일치하는 날에 실행됩니다.",
+      "dayRuleBoth": "날짜 필드 하나가 *로 시작하므로 cron은 일과 요일이 모두 일치하는 날에만 실행됩니다."
     },
     "css-formatter": {
       "format": "포맷",
@@ -2648,7 +2673,8 @@
       "minifyPlaceholder": "압축할 CSS를 입력하세요...",
       "reset": "초기화",
       "formattedLabel": "포맷된 CSS",
-      "minifiedLabel": "압축된 CSS"
+      "minifiedLabel": "압축된 CSS",
+      "failedToProcess": "CSS 처리 실패"
     },
     "csv-json": {
       "errorInvalidCsv": "유효하지 않은 CSV",
@@ -2663,7 +2689,8 @@
       "swap": "교체",
       "errorCsvEmpty": "CSV 입력이 비어 있습니다",
       "errorJsonNotArray": "JSON은 객체 배열이어야 합니다",
-      "errorJsonArrayEmpty": "JSON 배열이 비어 있습니다"
+      "errorJsonArrayEmpty": "JSON 배열이 비어 있습니다",
+      "errorUnclosedQuote": "닫히지 않은 따옴표: {line}번째 줄에서 시작하는 따옴표 필드가 끝나지 않습니다"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "슬롯 {slot}에서 스토리지 충돌: {proxyName} (프록시)가 {implName} (구현체)와 충돌합니다",
@@ -2698,7 +2725,8 @@
       "implementationContract": "구현체 컨트랙트",
       "noStorage": "스토리지 변수 없음",
       "slotDetails": "타입: {type} | 오프셋: {offset} | 크기: {size}",
-      "recommendations": "권장 사항"
+      "recommendations": "권장 사항",
+      "unsupportedDeclarations": "배치하지 못함: {names}. 여기서는 크기를 알 수 없으므로 그 뒤의 슬롯이 틀릴 수 있습니다."
     },
     "diff-viewer": {
       "originalLabel": "원본 텍스트",
@@ -2723,8 +2751,6 @@
       "parityEven": "0 (짝수)",
       "parityOdd": "1 (홀수)",
       "parityChainId": "{parity} (Chain ID: {chainId})",
-      "vNotPresent": "없음 (64바이트 서명)",
-      "parityNotPresent": "없음 (65바이트 서명 필요)",
       "parseFailed": "파싱 실패",
       "signatureLabel": "서명 (hex 문자열)",
       "parse": "파싱",
@@ -2743,9 +2769,19 @@
       "aboutV": "공개 키 복구를 돕는 복구 ID (1바이트, 선택 사항)",
       "commonVValues": "일반적인 v 값:",
       "vLegacy": "27 또는 28: 레거시 Ethereum 서명",
-      "vCompact": "0 또는 1: 최신 EIP-2098 컴팩트 서명",
       "vChainId": "35+: chain ID가 포함된 EIP-155 서명",
-      "signaturePlaceholder": "0xabcdef...1b (65바이트는 hex 130자, 64바이트는 128자)"
+      "signaturePlaceholder": "0xabcdef...1b (65바이트는 hex 130자, 64바이트는 128자)",
+      "parityUnknown": "알 수 없음 (잘못된 v)",
+      "invalidVWarning": "v = {v}은(는) 올바른 복구 값이 아닙니다. 27 또는 28, 0 또는 1, 혹은 35 이상의 EIP-155 값(chainId × 2 + 35 + Y 패리티)이어야 합니다.",
+      "rangeWarning": "r과 s는 모두 1과 n - 1(secp256k1 그룹 위수) 사이여야 합니다. 올바른 서명이 아닙니다.",
+      "highSWarning": "높은 s: s가 n/2보다 큽니다. EIP-2는 트랜잭션에서 이 형식을 거부하며, OpenZeppelin의 ECDSA 같은 라이브러리도 거부합니다. low-s 쌍(n - s와 반대 Y 패리티)으로도 같은 서명자가 복구됩니다.",
+      "lowSLabel": "정규화된 low-s 서명",
+      "descLowS": "s를 n - s로 바꾸고 Y 패리티를 뒤집은 같은 서명(입력과 같은 형식)",
+      "compactNote": "64바이트 EIP-2098 압축 서명으로 디코딩했습니다. 뒤쪽 32바이트는 yParityAndS = {yParityAndS}이며, 최상위 비트가 Y 패리티이고 나머지 비트가 s입니다.",
+      "descSCompact": "최상위 비트를 지운 yParityAndS",
+      "descVCompact": "압축 서명에는 저장되지 않음: 27 + yParityAndS 최상위 비트의 Y 패리티",
+      "vRawParity": "0 또는 1: 원시 Y 패리티(recovery id), 타입 트랜잭션에서 사용",
+      "aboutCompact": "64바이트 서명은 EIP-2098 압축 형식입니다. r 뒤에 yParityAndS가 오며, 두 번째 워드의 최상위 비트가 Y 패리티입니다."
     },
     "eip712-hasher": {
       "allFieldsRequired": "모든 필드가 필수입니다",
@@ -2783,7 +2819,9 @@
       "liveDataLabel": "실시간 데이터:",
       "liveDataDesc": "이 도구는 Ethereum 메인넷에서 ENS Registry와 Resolver 컨트랙트를 직접 조회합니다. 안정성을 위해 3개 공용 RPC에 걸쳐 자동 폴백을 사용합니다.",
       "tipLabel": "팁:",
-      "tipDesc": "안정적인 가동과 속도 제한 없이 사용하려면 고급 설정에서 자체 RPC URL을 추가하세요 (API 키가 포함된 Infura, Alchemy, Ankr)."
+      "tipDesc": "안정적인 가동과 속도 제한 없이 사용하려면 고급 설정에서 자체 RPC URL을 추가하세요 (API 키가 포함된 Infura, Alchemy, Ankr).",
+      "errInvalidName": "잘못된 ENS 이름입니다. ENSIP-15 정규화에 실패했습니다: {reason}",
+      "errTooLong": "ENS 이름이 너무 깁니다 (최대 253자)"
     },
     "epoch-converter": {
       "invalid": "유효하지 않음",
@@ -2851,16 +2889,28 @@
       "escape": "Escape",
       "unescape": "Unescape",
       "reset": "초기화",
-      "output": "출력"
+      "output": "출력",
+      "modeJson": "JSON 문자열",
+      "modeJs": "JavaScript 문자열",
+      "modeJsonHint": "JSON 문자열 값용: 백슬래시, 큰따옴표, 제어 문자를 이스케이프합니다. 작은따옴표와 그 밖의 문자는 그대로 둡니다.",
+      "modeJsHint": "작은따옴표나 큰따옴표로 감싼 JavaScript 문자열 리터럴용: 백슬래시, 두 종류의 따옴표, 제어 문자를 이스케이프합니다.",
+      "invalidEscape": "{position}번째 위치의 이스케이프 시퀀스 {sequence}가 잘못되었습니다."
     },
     "eth-unit-converter": {
-      "reset": "초기화"
+      "reset": "초기화",
+      "invalidNumber": "숫자와 소수점 하나까지만 사용한 0 이상의 십진수를 입력하세요.",
+      "invalidWei": "Wei는 숫자만 사용한 0 이상의 정수여야 합니다.",
+      "tooManyDecimals": "소수 자릿수가 너무 많습니다. {unit}은(는) 최대 {max}자리입니다. 더 작은 금액은 wei로 표현할 수 없습니다."
     },
     "event-topic": {
       "eventSignatureLabel": "이벤트 시그니처",
       "calculate": "계산",
       "reset": "초기화",
-      "outputLabel": "이벤트 토픽 (Topic0 - 32바이트)"
+      "outputLabel": "이벤트 토픽 (Topic0 - 32바이트)",
+      "canonicalLabel": "정규 시그니처",
+      "errorInvalid": "올바른 이벤트 시그니처가 아닙니다. Transfer(address,address,uint256) 또는 event Transfer(address indexed from, address indexed to, uint256 value) 형식으로 입력하세요.",
+      "errorUnknownType": "알 수 없는 타입 \"{type}\"입니다. 구조체는 (address,uint256)처럼 멤버 타입의 튜플로, enum은 uint8로 작성하세요.",
+      "errorNotEvent": "토픽은 이벤트에만 있습니다. 함수나 커스텀 에러에는 함수 셀렉터 도구를 사용하세요."
     },
     "favicon-generator": {
       "textOrEmoji": "텍스트 또는 이모지",
@@ -2924,7 +2974,7 @@
       "exampleUsage": "사용 예시",
       "resetAll": "전체 초기화",
       "infoBoxTitle": "Foundry 치트코드:",
-      "infoBoxText": "EVM 상태를 조작하는 특수 테스트 함수입니다. Foundry 테스트에서 이를 사용하여 시간을 제어하고, 계정을 가장하고, 호출을 목킹하는 등의 작업을 하세요. 모든 치트코드는 다음 접두사가 붙습니다",
+      "infoBoxText": "EVM 상태를 조작하는 특수 테스트 함수입니다. Foundry 테스트에서 이를 사용하여 시간을 제어하고, 계정을 가장하고, 호출을 목킹하는 등의 작업을 하세요. forge-std 헬퍼인 skip, rewind, hoax는 Test에서 상속되며 접두사 없이 호출합니다. 치트코드에는 다음 접두사가 붙습니다",
       "cheatcodeDescriptions": {
         "prank": "다음 호출에 한해서만 msg.sender를 설정합니다",
         "startPrank": "stopPrank 전까지 이후의 모든 호출에 msg.sender를 설정합니다",
@@ -2964,7 +3014,11 @@
         "ethValue": "ETH 값",
         "expectedCallTarget": "예상 호출 대상",
         "expectedCallData": "예상 호출 데이터"
-      }
+      },
+      "errMissingParams": "모든 매개변수를 입력하세요: {params}",
+      "errInvalidAddress": "{param}은(는) 20바이트 주소(0x 뒤에 16진수 40자리)이거나 alice, address(token) 같은 Solidity 표현식이어야 합니다.",
+      "errBadChecksum": "{param}의 대소문자가 EIP-55 체크섬과 일치하지 않습니다. 주소에 오타가 없는지 확인하거나 소문자로 입력하세요.",
+      "errInvalidHex": "{param}은(는) 0x 뒤의 16진수 자릿수가 짝수여야 합니다."
     },
     "gas-estimator": {
       "presetLow": "낮음",
@@ -3017,7 +3071,8 @@
       "gradientPreview": "그라디언트 미리보기",
       "cssCode": "CSS 코드",
       "cssPropertyValue": "CSS 속성 값",
-      "backgroundImage": "배경 이미지"
+      "backgroundImage": "배경 이미지",
+      "invalidColor": "HEX 색상을 입력하세요: #rgb, #rgba, #rrggbb 또는 #rrggbbaa."
     },
     "graphql-formatter": {
       "inputLabel": "GraphQL 쿼리 / 스키마",
@@ -3044,7 +3099,10 @@
       "decodeButton": "텍스트로 디코딩",
       "reset": "초기화",
       "hexOutputLabel": "Hex 출력",
-      "textOutputLabel": "텍스트 출력"
+      "textOutputLabel": "텍스트 출력",
+      "invalidHex": "잘못된 16진수입니다. 0-9와 a-f 숫자만 사용하세요. 공백과 앞의 0x는 선택 사항입니다.",
+      "oddLength": "16진수 자릿수는 짝수여야 합니다. 바이트 하나는 두 자리로 표기됩니다.",
+      "invalidUtf8": "이 16진수를 디코딩한 바이트가 유효한 UTF-8 텍스트가 아닙니다."
     },
     "html-encoder": {
       "plainTextLabel": "일반 텍스트",
@@ -3143,7 +3201,8 @@
       "category2xx": "2xx 성공",
       "category3xx": "3xx 리다이렉션",
       "category4xx": "4xx 클라이언트 오류",
-      "category5xx": "5xx 서버 오류"
+      "category5xx": "5xx 서버 오류",
+      "formerly": "이전 명칭 {name}"
     },
     "image-base64": {
       "errorInvalidImage": "유효한 이미지 파일을 선택하세요",
@@ -3156,7 +3215,7 @@
       "originalSize": "원본 크기",
       "encodedSize": "인코딩된 크기",
       "base64DataUrl": "Base64 Data URL",
-      "sizeWarning": "참고: Base64 인코딩은 파일 크기를 약 33% 증가시킵니다. 큰 이미지의 경우 직접 파일 참조 사용을 고려하세요.",
+      "sizeWarning": "참고: 데이터 URL이 원본 파일보다 {percent}% 큽니다. Base64는 모든 파일의 크기를 약 33% 늘리므로, 큰 이미지는 파일을 직접 참조하는 방식을 고려하세요.",
       "reset": "초기화",
       "bytesUnit": "바이트"
     },
@@ -3173,7 +3232,9 @@
       "dominantColors": "주요 색상",
       "copied": "복사됨!",
       "copyToClipboard": "클립보드에 복사",
-      "reset": "초기화"
+      "reset": "초기화",
+      "errorCanvas": "브라우저가 이미지 픽셀을 읽지 못했습니다. 다시 시도하거나 다른 브라우저를 사용하세요.",
+      "errorNoVisiblePixels": "이미지에 보이는 픽셀이 없습니다. 전체 또는 거의 전체가 투명합니다."
     },
     "ip-calculator": {
       "errEnterIp": "IP 주소를 입력하세요",
@@ -3205,7 +3266,13 @@
       "ipTypeMulticast": "멀티캐스트",
       "ipTypeReserved": "예약됨",
       "ipTypePublic": "공인",
-      "ipPlaceholder": "192.168.1.100 또는 192.168.1.100/24"
+      "ipPlaceholder": "192.168.1.100 또는 192.168.1.100/24",
+      "ipTypeThisNetwork": "이 네트워크",
+      "ipTypeSharedAddressSpace": "공유 주소 공간 (CGNAT)",
+      "ipTypeIetfProtocol": "IETF 프로토콜 할당",
+      "ipTypeDocumentation": "문서용 ({range})",
+      "ipTypeBenchmarking": "벤치마크용",
+      "ipTypeBroadcast": "제한된 브로드캐스트"
     },
     "js-formatter": {
       "format": "포맷",
@@ -3242,7 +3309,8 @@
       "reset": "초기화",
       "matchesFound": "{count, plural, one {#개 일치} other {#개 일치}} 발견",
       "extractedValues": "추출된 값",
-      "pathPlaceholder": "$.store.books[0].title 또는 store.books[*].price"
+      "pathPlaceholder": "$.store.books[0].title 또는 store.books[*].price",
+      "pathError": "잘못된 경로 표현식: {detail}"
     },
     "json-to-table": {
       "errorNotArray": "입력은 JSON 배열이어야 합니다",
@@ -3262,13 +3330,13 @@
       "aboutTabular": "표 형식 배열: 키를 한 번만 선언하고 데이터를 행으로 스트리밍",
       "aboutIndentation": "들여쓰기 기반: YAML처럼 중괄호 대신 공백을 사용",
       "aboutMinimal": "최소 구문: 중복 구두점 제거",
-      "errorToonFormat": "유효하지 않은 TOON 형식",
       "errorParseToon": "TOON 파싱 실패: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "유효하지 않은 JSON",
       "errorInvalidYaml": "유효하지 않은 YAML",
-      "swap": "교체"
+      "swap": "교체",
+      "errorAt": "{line}행 {column}열: {reason}"
     },
     "jwt-decoder": {
       "invalidBase64": "잘못된 base64 인코딩",
@@ -3300,7 +3368,9 @@
       "textPlaceholder": "해시할 텍스트를 입력하세요...",
       "hash": "해시",
       "reset": "초기화",
-      "outputLabel": "Keccak-256 Hash"
+      "outputLabel": "Keccak-256 Hash",
+      "errorInvalidHex": "잘못된 16진수입니다. 0-9와 a-f 숫자만 사용하고, 0x 접두사는 선택이며 공백은 넣지 마세요. 문자열로 해시하려면 Text 모드로 전환하세요.",
+      "errorOddLength": "잘못된 16진수입니다. 자릿수가 홀수라서 온전한 바이트가 되지 않습니다. 의도한 값이라면 앞에 0을 붙이세요."
     },
     "license-generator": {
       "selectLicense": "라이선스 선택",
@@ -3336,7 +3406,8 @@
       "descBsd2": "BSD 2-Clause와 BSD 3-Clause 두 가지 변형이 있는 허용형 라이선스입니다. 둘 다 소프트웨어 재배포 방식에 대한 요구 사항이 매우 적습니다.",
       "descIsc": "적절한 출처 표시만 하면 보증 없이 코드로 무엇이든 할 수 있게 허용하는 허용형 라이선스입니다. ISC 라이선스는 BSD 2-Clause 및 MIT 라이선스와 기능적으로 동일합니다.",
       "descUnlicense": "어떠한 조건도 없이 저작물을 퍼블릭 도메인에 헌정하는 라이선스입니다. 이 라이선스가 적용된 저작물, 수정본 및 이를 포함한 더 큰 저작물은 다른 조건으로, 소스 코드 없이 배포할 수 있습니다.",
-      "descMpl2": "이 약한 카피레프트 라이선스는 라이선스가 적용된 파일과 그 파일의 수정본 소스 코드를 동일한 라이선스로 공개하는 것을 허가 조건으로 합니다."
+      "descMpl2": "이 약한 카피레프트 라이선스는 라이선스가 적용된 파일과 그 파일의 수정본 소스 코드를 동일한 라이선스로 공개하는 것을 허가 조건으로 합니다.",
+      "noticeLabel": "각 소스 파일 맨 위에 넣을 고지문"
     },
     "line-sorter": {
       "inputLabel": "입력 텍스트 (한 줄에 한 항목)",
@@ -3371,12 +3442,14 @@
       "words": "단어",
       "startWithLorem": "\"Lorem ipsum dolor sit amet\"로 시작",
       "generate": "Lorem Ipsum 생성",
-      "generatedText": "생성된 텍스트"
+      "generatedText": "생성된 텍스트",
+      "countRange": "{min}에서 {max} 사이의 정수를 입력하세요."
     },
     "markdown-html": {
       "invalidMarkdown": "잘못된 Markdown",
       "invalidHtml": "잘못된 HTML",
-      "swap": "교체"
+      "swap": "교체",
+      "sanitizedNote": "Markdown에서 생성된 HTML은 정제됩니다. 스크립트, 이벤트 핸들러 속성, javascript: 링크는 제거됩니다."
     },
     "markdown-preview": {
       "inputLabel": "Markdown 입력",
@@ -3444,7 +3517,7 @@
       "errPrivateKeyRequired": "private key가 필요합니다",
       "errInvalidPrivateKeyLength": "잘못된 private key 길이입니다 (64개의 hex 문자여야 함)",
       "errMnemonicRequired": "니모닉 문구가 필요합니다",
-      "errMnemonicWordCount": "니모닉은 12개 또는 24개 단어여야 합니다",
+      "errMnemonicWordCount": "니모닉은 12, 15, 18, 21, 24단어 중 하나여야 합니다 (입력: {count}단어)",
       "errDeriveFailed": "주소 유도에 실패했습니다",
       "securityWarningTitle": "보안 경고",
       "securityWarning1": "이 도구는 전적으로 브라우저에서 실행됩니다. 키는 절대 기기를 벗어나지 않습니다.",
@@ -3453,7 +3526,7 @@
       "inputTypeLabel": "입력 유형",
       "mnemonicButton": "니모닉 문구",
       "privateKeyButton": "Private Key",
-      "mnemonicFieldLabel": "니모닉 문구 (12개 또는 24개 단어)",
+      "mnemonicFieldLabel": "니모닉 문구 (12, 15, 18, 21 또는 24단어)",
       "mnemonicFieldHelp": "복구 문구 (시드 문구)",
       "derivationPathLabel": "Derivation Path",
       "derivationPathHelp": "BIP44 derivation path (기본값: m/44'/60'/0'/0/0)",
@@ -3476,7 +3549,9 @@
       "bip44FirstAccount": "첫 번째 계정",
       "bip44ExternalChain": "외부 체인",
       "bip44AddressNumber": "주소 번호",
-      "mnemonicPlaceholder": "단어1 단어2 단어3 ... 단어12"
+      "mnemonicPlaceholder": "단어1 단어2 단어3 ... 단어12",
+      "errMnemonicUnknownWords": "BIP-39 영어 단어 목록에 없는 단어: {words}",
+      "errMnemonicChecksum": "잘못된 BIP-39 체크섬: 모든 단어가 단어 목록에 있지만 문구가 맞지 않습니다. 잘못 입력했거나 순서가 바뀌었거나 빠진 단어가 있는지 확인하세요."
     },
     "nanoid-generator": {
       "length": "길이 (1-128)",
@@ -3484,7 +3559,11 @@
       "generateNanoid": "Nanoid 생성",
       "generateNanoids": "Nanoid 생성",
       "generatedNanoid": "생성된 Nanoid",
-      "generatedNanoids": "생성된 Nanoid ({count})"
+      "generatedNanoids": "생성된 Nanoid ({count})",
+      "lengthError": "길이는 {min}에서 {max} 사이의 정수여야 합니다.",
+      "countError": "ID 개수는 {min}에서 {max} 사이의 정수여야 합니다.",
+      "collisionEstimate": "약 {ids}개의 ID를 만들면 충돌 확률이 1%가 됩니다. 초당 100만 개의 ID를 만들면 {time}이 걸립니다.",
+      "lessThanOneSecond": "1초 미만"
     },
     "nft-metadata-validator": {
       "errorEmptyMetadata": "메타데이터가 비어 있거나 잘못된 JSON입니다",
@@ -3497,7 +3576,7 @@
       "errorImageString": "'image'는 문자열(URI)이어야 합니다",
       "errorImageProtocol": "'image'는 ipfs://, https://, ar:// 또는 data: URI를 사용해야 합니다",
       "warnImageHttp": "image에 http:// 사용 중 (보안을 위해 https:// 권장)",
-      "errorImageMissing": "필수 필드 누락: 'image'",
+      "errorImageMissing": "필수 필드 누락: 'image' (또는 'image_data')",
       "warnAttrTraitType": "속성 {idx}에 'trait_type' 누락",
       "warnAttrValue": "속성 {idx}에 'value' 누락",
       "warnAttrDisplayType": "속성 {idx}의 'display_type'이 잘못됨: {displayType}",
@@ -3510,7 +3589,7 @@
       "errorBackgroundColorString": "'background_color'는 문자열이어야 합니다",
       "warnBackgroundColorHex": "'background_color'는 6자리 hex 색상이어야 합니다 (# 없이)",
       "warnPropertiesField": "'properties' 필드 발견 (일부 플랫폼은 'attributes'를 선호함)",
-      "warnUnknownField": "알 수 없는 필드: '{key}' (모든 플랫폼에서 표시되지 않을 수 있음)",
+      "warnUnknownField": "알 수 없는 필드: ''{key}'' (모든 플랫폼에서 표시되지 않을 수 있음)",
       "errorInvalidJson": "잘못된 JSON 형식",
       "errorEnterUri": "URI를 입력하세요",
       "errorFetchFailed": "메타데이터를 가져오지 못했습니다",
@@ -3531,18 +3610,20 @@
       "unnamedNft": "이름 없는 NFT",
       "noDescription": "설명 없음",
       "propertiesLabel": "속성",
-      "unnamedTrait": "이름 없음"
+      "unnamedTrait": "이름 없음",
+      "errorImageDataString": "'image_data'는 문자열(원시 SVG)이어야 합니다"
     },
     "number-base": {
       "decimalLabel": "10진수 (Base 10)",
       "decimalDigits": "자릿수: 0-9",
       "binaryLabel": "2진수 (Base 2)",
-      "binaryDigits": "자릿수: 0-1",
+      "binaryDigits": "자릿수: 0-1, 0b 접두사 선택 사항",
       "octalLabel": "8진수 (Base 8)",
-      "octalDigits": "자릿수: 0-7",
+      "octalDigits": "자릿수: 0-7, 0o 접두사 선택 사항",
       "hexLabel": "16진수 (Base 16)",
-      "hexDigits": "자릿수: 0-9, A-F",
-      "reset": "초기화"
+      "hexDigits": "자릿수: 0-9, A-F, 0x 접두사 선택 사항",
+      "reset": "초기화",
+      "invalidDigit": "“{char}”은(는) {base}진수에서 유효한 숫자가 아닙니다"
     },
     "password-generator": {
       "passwordLength": "비밀번호 길이 (4-128)",
@@ -3582,7 +3663,11 @@
       "convert": "JSON Schema로 변환",
       "reset": "초기화",
       "jsonSchemaOutput": "JSON Schema 출력",
-      "typeMappingTitle": "Protobuf에서 JSON 타입 매핑"
+      "typeMappingTitle": "Protobuf에서 JSON 타입 매핑",
+      "syntaxError": "{line}번째 줄 \"{token}\" 근처에 구문 오류가 있습니다",
+      "unexpectedEnd": "블록이나 문이 닫히기 전에 스키마가 끝납니다",
+      "noDefinitions": "message 또는 enum 정의를 찾을 수 없습니다",
+      "unresolvedTypes": "입력에 정의되어 있지 않아 스키마에서 제약 없이 남겨 둔 타입: {types}"
     },
     "proxy-implementation-checker": {
       "errorMissingInput": "proxy 주소와 RPC URL을 모두 입력하세요",
@@ -3619,14 +3704,20 @@
       "decodeTab": "디코딩 (Punycode → Unicode)",
       "unicodeDomainLabel": "Unicode 도메인",
       "punycodeDomainLabel": "Punycode 도메인",
-      "unicodePlaceholder": "Unicode 도메인을 입력하세요 (예: munchen.de 또는 example.com)",
+      "unicodePlaceholder": "Unicode 도메인 또는 URL을 입력하세요 (예: münchen.de 또는 https://bücher.example/path)",
       "punycodePlaceholder": "Punycode 도메인을 입력하세요 (예: xn--mnchen-3ya.de)",
       "encodeButton": "Punycode로 인코딩",
       "decodeButton": "Unicode로 디코딩",
       "reset": "초기화",
       "errorNonAsciiBasic": "유효하지 않은 Punycode: 기본 부분에 ASCII가 아닌 문자가 있습니다",
       "errorUnexpectedEnd": "유효하지 않은 Punycode: 입력이 예기치 않게 끝났습니다",
-      "errorInvalidDigit": "유효하지 않은 Punycode: 잘못된 숫자입니다"
+      "errorInvalidDigit": "유효하지 않은 Punycode: 잘못된 숫자입니다",
+      "labelError": "레이블 {label}: {reason}",
+      "errorOverflow": "잘못된 Punycode: 인코딩된 값이 Unicode 범위를 벗어납니다",
+      "errorAsciiOnly": "잘못된 Punycode: 이 레이블은 일반 ASCII로 디코딩되므로 xn-- 접두사를 붙이면 안 됩니다",
+      "errorNotCanonical": "잘못된 Punycode: 디코딩된 텍스트의 표준 인코딩이 아닙니다",
+      "errorDisallowedChar": "U+{codePoint}는 도메인 이름에 사용할 수 없습니다 (제어 문자, 공백, 사용자 정의 영역 또는 할당되지 않은 문자)",
+      "errorNoHost": "호스트 이름을 찾을 수 없습니다. münchen.de 같은 도메인이나 https://münchen.de/path 같은 URL을 입력하세요."
     },
     "qr-code-generator": {
       "enterTextOrUrl": "텍스트 또는 URL을 입력하세요",
@@ -3636,7 +3727,9 @@
       "qrCodeSize": "QR 코드 크기 (128-1024)",
       "generateQrCode": "QR 코드 생성",
       "qrCodeAlt": "QR 코드",
-      "downloadQrCode": "QR 코드 다운로드"
+      "downloadQrCode": "QR 코드 다운로드",
+      "sizeError": "크기는 {min}에서 {max} 사이의 정수 픽셀이어야 합니다.",
+      "sizeTooSmall": "이 텍스트는 모든 모듈이 온전한 픽셀을 갖도록 크기가 최소 {min}픽셀이어야 합니다. 크기를 늘리거나 텍스트를 줄이세요."
     },
     "random-string-generator": {
       "characterType": "문자 유형",
@@ -3654,7 +3747,10 @@
       "generateString": "문자열 생성",
       "generateStrings": "문자열 생성",
       "generatedString": "생성된 문자열",
-      "generatedStrings": "생성된 문자열 ({count})"
+      "generatedStrings": "생성된 문자열 ({count})",
+      "lengthError": "길이는 {min}에서 {max} 사이의 정수여야 합니다.",
+      "countError": "문자열 개수는 {min}에서 {max} 사이의 정수여야 합니다.",
+      "noCharacterSetError": "문자열을 생성하려면 문자 집합을 하나 이상 선택하세요."
     },
     "readme-generator": {
       "templateStyle": "템플릿 스타일",
@@ -3688,7 +3784,7 @@
       "generatedLabel": "생성된 Regex 패턴",
       "explanationLabel": "패턴 설명",
       "testStringLabel": "테스트 문자열",
-      "testPlaceholder": "패턴을 테스트할 텍스트를 입력하세요...",
+      "testPlaceholder": "테스트할 값을 한 줄에 하나씩 입력하세요...",
       "test": "패턴 테스트",
       "matches": "매치 ({count})",
       "noMatches": "매치를 찾을 수 없습니다",
@@ -3749,7 +3845,11 @@
       "explainPositiveLookahead": "(?=...) - 긍정 전방 탐색",
       "explainNegativeLookahead": "(?!...) - 부정 전방 탐색",
       "explainAlternation": "| - 대안 (OR)",
-      "explainLiteral": "이 패턴은 리터럴 문자와 일치합니다"
+      "explainLazy": "? - 게으른 수량자: 가능한 한 적게 반복",
+      "explainPositiveLookbehind": "(?<=...) - 긍정 후방 탐색",
+      "explainNegativeLookbehind": "(?<!...) - 부정 후방 탐색",
+      "explainBackreference": "{token} - 역참조: 그룹 {group}이(가) 일치한 것과 같은 텍스트",
+      "explainLiteralChars": "{token} - \"{text}\"와(과) 문자 그대로 일치"
     },
     "regex-tester": {
       "invalidRegex": "잘못된 정규 표현식",
@@ -3764,7 +3864,9 @@
       "match": "매치",
       "position": "위치:",
       "groups": "그룹:",
-      "noMatches": "매치를 찾을 수 없습니다"
+      "noMatches": "매치를 찾을 수 없습니다",
+      "groupNotMatched": "(일치하지 않음)",
+      "showingFirst": "처음 {count, number}개의 일치 항목을 표시합니다."
     },
     "remove-duplicates": {
       "caseSensitive": "대소문자 구분",
@@ -3859,16 +3961,13 @@
     "safe-batch-builder": {
       "errorNoToAddress": "모든 트랜잭션에는 'to' 주소가 있어야 합니다",
       "errorInvalidAddress": "잘못된 주소: {address}",
-      "errorDataPrefix": "데이터는 0x로 시작해야 합니다: {data}",
+      "errorDataPrefix": "Data는 0x 다음에 짝수 개의 hex 숫자가 와야 합니다: {data}",
       "errorInvalidValue": "잘못된 값: {value}",
       "errorGenerateFailed": "배치 생성에 실패했습니다",
       "transactionHeading": "트랜잭션 #{number}",
       "remove": "제거",
       "toAddressLabel": "To 주소",
       "valueLabel": "값 (Wei 단위)",
-      "operationLabel": "Operation",
-      "callOption": "Call (0)",
-      "delegateCallOption": "DelegateCall (1)",
       "dataLabel": "데이터 (Hex)",
       "addTransaction": "+ 트랜잭션 추가",
       "generateBatch": "배치 생성",
@@ -3876,25 +3975,37 @@
       "outputLabel": "배치 JSON 출력",
       "copied": "복사됨!",
       "copyToClipboard": "클립보드에 복사",
-      "noteLabel": "참고:",
-      "chainIdNoteBefore": "다음 값을 업데이트하세요:",
-      "chainIdNoteAfter": "필드를 대상 네트워크에 맞게 설정한 후 Safe UI로 가져오세요.",
       "howToUseLabel": "Safe UI에서 사용하는 방법",
-      "step1": "위의 JSON 출력을 복사하세요",
-      "step2": "Safe UI에서 Safe Transaction Builder로 이동하세요",
-      "step3": "\"Import transactions\" 또는 \"Load from JSON\"을 클릭하세요",
-      "step4": "JSON을 붙여넣고 트랜잭션을 검토하세요",
-      "step5": "배치에 서명하고 실행하세요"
+      "step1": "JSON 파일을 다운로드합니다",
+      "step2": "체인 ID의 네트워크에서 Safe의 Transaction Builder 앱을 엽니다",
+      "step3": "파일을 Transaction Builder에 드래그 앤 드롭하거나, 드롭 영역을 클릭해 선택합니다",
+      "step4": "불러온 트랜잭션을 검토합니다",
+      "step5": "배치를 만든 다음 서명하고 실행합니다",
+      "networkLabel": "네트워크",
+      "customNetworkOption": "기타(체인 ID 입력)",
+      "chainIdLabel": "체인 ID",
+      "networkHelp": "chainId로 기록됩니다. Safe의 네트워크와 다르면 Transaction Builder가 경고합니다.",
+      "errorInvalidChainId": "잘못된 체인 ID: {chainId}. 양의 정수를 입력하세요. 예: 11155111",
+      "valueHelp": "네이티브 토큰 금액(wei, 정수)(1 ETH = 1000000000000000000)",
+      "downloadJson": "JSON 파일 다운로드"
     },
     "signature-verifier": {
       "messageLabel": "원본 메시지",
-      "signatureLabel": "서명 (65바이트 hex)",
+      "signatureLabel": "서명 (65 또는 64바이트 hex)",
       "expectedAddressLabel": "예상 서명자 주소 (선택 사항)",
       "verify": "서명 검증",
       "reset": "초기화",
       "recoveredLabel": "복원된 서명자 주소",
       "matchSuccess": "서명이 예상 주소와 일치합니다",
-      "matchFail": "서명이 예상 주소와 일치하지 않습니다"
+      "matchFail": "서명이 예상 주소와 일치하지 않습니다",
+      "messageRequired": "서명된 메시지를 입력하세요.",
+      "signatureRequired": "서명을 입력하세요.",
+      "signatureNotHex": "서명이 hex 문자열이 아닙니다.",
+      "signatureLength": "서명은 65바이트(hex 130자)이거나 64바이트 EIP-2098 압축 서명(hex 128자)이어야 하지만, hex {count}자입니다.",
+      "signatureInvalidV": "지원되지 않는 v 값 {v}: 메시지 서명은 27 또는 28(또는 0 또는 1)을 사용합니다.",
+      "expectedAddressInvalid": "예상 서명자 주소가 올바른 주소가 아닙니다. 0x와 hex 40자를 사용하세요. 대소문자가 섞여 있으면 EIP-55 체크섬이 올바라야 합니다.",
+      "recoverFailed": "서명자를 복구할 수 없습니다: {message}",
+      "compactNote": "64바이트 EIP-2098 압축 서명으로 읽었습니다. Y 패리티는 뒤쪽 32바이트의 최상위 비트에서 가져옵니다."
     },
     "slug-generator": {
       "inputLabel": "텍스트 입력",
@@ -3913,7 +4024,9 @@
       "placeholder": "포맷할 SQL 쿼리를 입력하세요...",
       "formatSql": "SQL 포맷",
       "reset": "초기화",
-      "formattedLabel": "포맷된 SQL"
+      "formattedLabel": "포맷된 SQL",
+      "dialectLabel": "SQL 방언",
+      "standardSql": "표준 SQL"
     },
     "string-truncator": {
       "inputLabel": "텍스트 입력",
@@ -3933,7 +4046,7 @@
     },
     "svg-viewer": {
       "emptyError": "SVG 코드를 입력하세요",
-      "mustContainSvg": "잘못된 SVG: <svg> 태그를 포함해야 합니다",
+      "mustContainSvg": "잘못된 SVG: '<svg>' 태그를 포함해야 합니다",
       "svgCodeLabel": "SVG 코드",
       "placeholder": "SVG 마크업을 여기에 붙여넣으세요...",
       "previewWidthLabel": "미리보기 너비 (px)",
@@ -3943,7 +4056,8 @@
       "svgPreviewLabel": "SVG 미리보기",
       "codeLengthLabel": "코드 길이",
       "charactersUnit": "문자",
-      "fileSizeLabel": "파일 크기"
+      "fileSizeLabel": "파일 크기",
+      "svgTagCase": "잘못된 SVG: 태그 이름은 대소문자를 구분하므로 '<svg>'를 소문자로 작성하세요"
     },
     "text-analyzer": {
       "inputLabel": "분석할 텍스트 입력",
@@ -3957,7 +4071,7 @@
       "totalWords": "전체 단어",
       "uniqueWords": "고유 단어",
       "avgWordLength": "평균 단어 길이",
-      "lexicalDensity": "어휘 밀도",
+      "lexicalDensity": "타입-토큰 비율",
       "longestWord": "가장 긴 단어",
       "shortestWord": "가장 짧은 단어",
       "charUnitSingular": "문자",
@@ -3970,8 +4084,8 @@
       "readingTimeBasis": "분당 200단어 기준",
       "charFreqDist": "문자 빈도 분포",
       "aboutMetrics": "이 지표에 대하여",
-      "lexicalDensityTermLabel": "어휘 밀도:",
-      "lexicalDensityTermDesc": "전체 단어 대비 고유 단어의 비율입니다. 값이 높을수록 어휘가 다양함을 나타냅니다.",
+      "lexicalDensityTermLabel": "타입-토큰 비율:",
+      "lexicalDensityTermDesc": "고유 단어 수를 전체 단어 수로 나눈 값입니다. 값이 높을수록 어휘가 다양합니다. 글이 길어질수록 값이 낮아지므로 길이가 비슷한 글끼리 비교하세요.",
       "charFreqTermLabel": "문자 빈도:",
       "charFreqTermDesc": "텍스트에서 가장 흔한 글자/숫자를 보여줍니다."
     },
@@ -3995,38 +4109,76 @@
       "errInvalidTargetAddress": "잘못된 대상 주소",
       "errDelayPositive": "지연은 0보다 커야 합니다",
       "targetAddressLabel": "대상 컨트랙트 주소",
-      "targetAddressHelp": "호출할 컨트랙트의 주소",
+      "targetAddressHelp": "타임락이 호출할 컨트랙트 주소",
       "functionSignatureLabel": "함수 시그니처",
-      "functionSignatureHelp": "'function' 키워드를 제외한 함수 시그니처",
+      "functionSignatureHelp": "함수 이름과 파라미터 타입. 예: transfer(address,uint256). 파라미터 이름과 'function' 키워드를 써도 되며, 표준 형식이 사용됩니다.",
       "parametersLabel": "파라미터 (쉼표로 구분)",
-      "parametersHelp": "쉼표로 구분된 함수 파라미터",
+      "parametersHelp": "시그니처 순서대로 값을 쉼표로 구분해 입력합니다. 배열은 [ ], 튜플은 ( )로 감싸고, 쉼표가 들어간 문자열은 큰따옴표로 감싸세요.",
       "valueLabel": "값 (ETH)",
-      "valueHelp": "트랜잭션과 함께 보낼 ETH 양 (보통 0)",
+      "valueHelp": "호출과 함께 보내는 ETH(보통 0). 0.5 같은 일반 십진수로 입력하면 wei로 변환됩니다.",
       "delayDaysLabel": "지연 (일)",
       "delayHoursLabel": "지연 (시간)",
-      "delayHelp": "트랜잭션이 실행되기 전 최소 지연 (일반적으로 2-7일)",
+      "delayHelp": "타임락 지연 시간(정수 일과 시간). 컨트랙트의 최소 지연 시간 이상이어야 합니다.",
       "generateButton": "Timelock 데이터 생성",
       "calldataLabel": "함수 Calldata",
-      "calldataHelp": "인코딩된 함수 호출 데이터",
+      "calldataHelp": "셀렉터와 ABI 인코딩된 파라미터: 타임락이 대상 컨트랙트에 보내는 호출",
       "etaTimestampLabel": "ETA 타임스탬프 (Unix)",
-      "etaTimestampHelp": "Unix 타임스탬프 기준 가장 이른 실행 시각",
+      "etaTimestampHelp": "현재 + 지연 + 안전 여유 시간(Unix 초): eta 인자",
       "executionTimeLabel": "실행 시각 (사람이 읽는 형식)",
-      "executionTimeHelp": "트랜잭션을 실행할 수 있는 시점",
+      "executionTimeHelp": "브라우저 시간대 기준 가장 이른 실행 시각",
       "queueDataLabel": "Queue Transaction 데이터",
-      "queueDataHelp": "Timelock 컨트랙트에서 queueTransaction()을 호출할 데이터",
+      "queueDataHelp": "Timelock의 queueTransaction() 인자",
       "executeDataLabel": "Execute Transaction 데이터",
-      "executeDataHelp": "ETA 이후 executeTransaction()을 호출할 데이터",
+      "executeDataHelp": "executeTransaction()의 인자: 대기열에 넣을 때와 같은 값",
       "workflowTitle": "Timelock 워크플로",
-      "workflowStep1": "Queue 데이터로 queueTransaction()을 호출",
-      "workflowStep2": "지연 기간이 지날 때까지 대기 (ETA까지)",
-      "workflowStep3": "Execute 데이터로 executeTransaction()을 호출",
-      "workflowStep4": "트랜잭션은 유예 기간 내에 실행되어야 함 (일반적으로 14일)",
+      "workflowStep1": "대기열 calldata로 Timelock의 queueTransaction()을 호출합니다(admin 전용)",
+      "workflowStep2": "지연 기간이 지날 때까지(ETA까지) 기다립니다",
+      "workflowStep3": "실행 calldata로 executeTransaction()을 호출하고 값을 wei로 보냅니다",
+      "workflowStep4": "유예 기간 안에 실행해야 합니다(Compound Timelock은 14일)",
       "parametersTitle": "Timelock 파라미터",
-      "resetButton": "빌더 초기화"
+      "resetButton": "빌더 초기화",
+      "errInvalidSignature": "함수 시그니처가 올바르지 않습니다. name(type1,type2) 형식을 사용하세요. 예: transfer(address,uint256)",
+      "errUnbalancedParameters": "파라미터의 대괄호, 괄호 또는 따옴표가 닫히지 않았습니다",
+      "errArgumentCount": "시그니처의 파라미터는 {expected}개인데 {actual}개가 입력되었습니다",
+      "errInvalidArgument": "파라미터 {index} ({type})이(가) 올바르지 않습니다: {value}",
+      "errUnsupportedType": "파라미터 {index}의 타입은 지원되지 않습니다: {type}",
+      "errInvalidValue": "Value (ETH)는 소수점 이하 18자리 이하의 0 이상 십진수여야 합니다. 예: 0.5",
+      "errInvalidDelay": "지연 일수와 시간은 0 이상의 정수여야 합니다",
+      "errInvalidMargin": "안전 여유 시간은 0 이상의 정수(분)여야 합니다",
+      "errInvalidPredecessor": "Predecessor는 32바이트 hex여야 합니다(0x 다음에 hex 64자)",
+      "errInvalidSalt": "Salt는 32바이트 hex여야 합니다(0x 다음에 hex 64자)",
+      "errBuildFailed": "타임락 트랜잭션을 만들 수 없습니다",
+      "timelockTypeLabel": "타임락 종류",
+      "timelockTypeCompound": "Compound Timelock",
+      "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta): data에는 인코딩된 파라미터만 들어가고 eta는 절대 시각입니다",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay): data는 전체 calldata이고 지연은 상대값입니다",
+      "marginLabel": "ETA 안전 여유 시간(분)",
+      "marginHelp": "ETA에 더해집니다. Compound Timelock은 eta >= block.timestamp + delay를 요구하므로, ETA가 정확히 현재 + 지연이면 대기열 트랜잭션이 나중에 채굴될 때 되돌려집니다. 대기열 트랜잭션에 먼저 멀티시그 서명이 필요하면 늘리세요.",
+      "predecessorLabel": "Predecessor (bytes32)",
+      "predecessorHelp": "먼저 실행되어야 하는 작업의 ID. 비워 두면 없음(bytes32 0)입니다.",
+      "saltLabel": "Salt (bytes32)",
+      "saltHelp": "나머지가 같은 작업을 구분합니다. 비워 두면 bytes32 0입니다.",
+      "argsDataLabel": "data 인자(인코딩된 파라미터)",
+      "argsDataHelp": "queueTransaction의 data 인자에 들어가는 값. 시그니처의 셀렉터는 타임락이 직접 앞에 붙이므로 여기에는 없습니다.",
+      "readyTimestampLabel": "실행 가능 타임스탬프(Unix)",
+      "readyTimestampHelp": "현재 + 지연: schedule()이 지금 채굴되면 작업이 실행 가능해지는 시각. 컨트랙트는 schedule 트랜잭션의 블록부터 계산합니다.",
+      "scheduleDataLabel": "schedule 트랜잭션 데이터",
+      "scheduleDataHelp": "TimelockController의 schedule() 인자",
+      "executeOzDataHelp": "execute()의 인자: 예약할 때와 같은 target, value, data, predecessor, salt",
+      "queueCalldataLabel": "queueTransaction calldata",
+      "scheduleCalldataLabel": "schedule calldata",
+      "queueCalldataHelp": "값 없이 타임락 주소로 보내면 호출이 대기열에 들어갑니다",
+      "executeCalldataLabel": "executeTransaction calldata",
+      "executeOzCalldataLabel": "execute calldata",
+      "executeCalldataHelp": "실행 가능해지면 {value} wei를 붙여 타임락 주소로 보냅니다",
+      "workflowOzStep1": "schedule calldata로 TimelockController의 schedule()을 호출합니다(proposer 역할)",
+      "workflowOzStep2": "지연 시간이 지날 때까지 기다립니다",
+      "workflowOzStep3": "실행 calldata로 execute()를 호출하고 값을 wei로 보냅니다(executor 역할)",
+      "workflowOzStep4": "유예 기간은 없습니다: 실행 가능해진 작업은 실행되거나 취소될 때까지 실행 가능합니다"
     },
     "token-decimals-converter": {
       "invalidDecimals": "잘못된 소수 자릿수 (0-77)",
-      "invalidInput": "잘못된 입력",
       "decimalsLabel": "소수 자릿수",
       "decimalsHelp": "소수 자릿수 (0-77). 일반적으로: ETH는 18, USDC는 6",
       "humanToRaw": "사람이 읽는 형식 → Raw",
@@ -4036,7 +4188,10 @@
       "rawToHuman": "Raw → 사람이 읽는 형식",
       "convertToHuman": "사람이 읽는 형식으로 변환",
       "humanAmountLabel": "사람이 읽는 금액",
-      "reset": "초기화"
+      "reset": "초기화",
+      "invalidAmount": "숫자와 소수점 하나까지만 사용한 0 이상의 십진수를 입력하세요 (예: 1.5).",
+      "tooManyDecimals": "소수 자릿수가 너무 많습니다. 이 토큰의 decimals는 {decimals}입니다. 초과 자릿수를 지우세요. 변환기는 반올림하지 않습니다.",
+      "invalidRawAmount": "Raw 수량은 숫자만 사용한 0 이상의 정수로 입력하세요."
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "토큰 분배",
@@ -4049,7 +4204,7 @@
       "ethAmountLabel": "유동성에 사용할 ETH 양",
       "ethAmountHelp": "토큰과 페어링할 ETH 양",
       "desiredPriceLabel": "원하는 초기 가격 (토큰당 ETH)",
-      "desiredPriceHelp": "출시 시 토큰당 목표 가격 (선택적 참고값)",
+      "desiredPriceHelp": "선택 사항. 출시 시 토큰당 목표 가격이며, 입력하면 그 가격으로 시작하는 데 필요한 ETH가 결과에 표시됩니다",
       "calculateButton": "출시 지표 계산",
       "tokensForPoolLabel": "유동성 풀에 넣을 토큰",
       "tokensForPoolHelp": "풀에 추가할 토큰 양",
@@ -4068,7 +4223,11 @@
       "checklistLock": "신뢰를 위해 유동성 락 고려",
       "checklistMarketing": "마케팅 및 커뮤니티 공지 준비",
       "checklistDoubleCheck": "모든 계산과 토큰 할당을 재확인",
-      "resetButton": "계산기 초기화"
+      "resetButton": "계산기 초기화",
+      "allocationOutOfRange": "유동성 풀 할당은 0%보다 크고 100% 이하여야 합니다. 막대는 0-100%로 제한됩니다.",
+      "ethForDesiredPriceLabel": "희망 가격에 필요한 ETH",
+      "ethForDesiredPriceHelp": "풀이 희망 가격으로 시작하도록 풀 토큰과 페어링할 ETH",
+      "desiredPriceInvalid": "희망 초기 가격은 양수여야 합니다. 다른 결과는 이 값에 의존하지 않습니다."
     },
     "token-uri-generator": {
       "errorInvalidJson": "잘못된 JSON 형식",
@@ -4078,16 +4237,14 @@
       "metadataJsonLabel": "NFT 메타데이터 JSON",
       "generateButton": "URI 생성",
       "resetButton": "초기화",
-      "infoNote": "참고: CID와 Arweave ID는 시연을 위해 시뮬레이션된 것입니다. 프로덕션에서는 실제 식별자를 얻기 위해 메타데이터를 IPFS/Arweave에 업로드하세요.",
+      "infoNote": "브라우저에서 로컬로 계산되었습니다. 아무것도 업로드하거나 고정(pin)하지 않습니다. 메타데이터는 직접 업로드하고 스토리지 서비스가 반환하는 식별자를 사용하세요.",
       "ipfsSectionTitle": "IPFS URI (표준 형식)",
       "ipfsUriLabel": "ipfs:// URI",
       "cidLabel": "Content Identifier (CID)",
       "ipfsHelp": "스마트 컨트랙트의 tokenURI에 이 형식을 사용하세요",
       "gatewaySectionTitle": "IPFS Gateway URL",
       "ipfsIoGateway": "IPFS.io Gateway",
-      "cloudflareGateway": "Cloudflare IPFS Gateway",
       "pinataGateway": "Pinata Gateway",
-      "infuraGateway": "Infura IPFS Gateway",
       "dwebGateway": "Dweb.link Gateway",
       "gatewayHelp": "Gateway URL을 사용하면 브라우저가 HTTP를 통해 IPFS 콘텐츠를 가져올 수 있습니다",
       "arweaveSectionTitle": "Arweave URI (영구 저장)",
@@ -4105,12 +4262,17 @@
       "arweavePros": "장점: 영구 저장, 한 번만 지불",
       "arweaveCons": "단점: 초기 비용이 높음, 생태계가 덜 성숙함",
       "dataUriPros": "장점: 완전 온체인, 불변, 외부 의존성 없음",
-      "dataUriCons": "단점: gas 비용이 매우 높음, 크기 제한 있음"
+      "dataUriCons": "단점: gas 비용이 매우 높음, 크기 제한 있음",
+      "cidNote": "아래 메타데이터 미리보기 텍스트의 CIDv1(raw, SHA-256)입니다. 256 KiB 이하 파일이면 ipfs add --cid-version=1 이 같은 CID를 줍니다. CIDv0이나 다른 청크 설정을 쓰는 서비스는 같은 파일에 대해 다른 CID를 반환합니다. 게이트웨이는 파일이 고정된 뒤에만 제공합니다.",
+      "arweaveIdNote": "메타데이터의 SHA-256에서 만든 Arweave ID 형식(base64url 43자)의 자리표시자입니다. 실제 Arweave 트랜잭션 ID는 업로드할 때 정해지므로 받은 ID로 바꾸세요.",
+      "fourEverlandGateway": "4EVERLAND Gateway"
     },
     "toml-json": {
       "invalidToml": "잘못된 TOML",
       "invalidJson": "잘못된 JSON",
-      "swap": "교체"
+      "swap": "교체",
+      "notTable": "TOML 문서는 테이블이므로 JSON은 객체여야 합니다.",
+      "nullValue": "TOML에는 null 값이 없습니다. {path}을(를) 제거하거나 값을 지정하세요."
     },
     "trace-visualizer": {
       "failed": "실패",
@@ -4177,7 +4339,9 @@
       "maxFeePerGas": "Max Fee Per Gas",
       "maxPriorityFee": "Max Priority Fee",
       "infoTitle": "실제 RLP 디코딩:",
-      "infoBody": "이 도구는 viem의 parseTransaction을 사용해 서명된 트랜잭션을 정확히 디코딩합니다. 모든 트랜잭션 유형(legacy, EIP-2930, EIP-1559)을 지원하며 모든 트랜잭션 필드를 추출합니다."
+      "infoBody": "이 도구는 viem의 parseTransaction을 사용해 모든 유형(legacy, EIP-2930, EIP-1559, EIP-4844, EIP-7702)의 직렬화된 트랜잭션을 디코딩합니다. 서명된 트랜잭션의 경우 서명에서 발신자를 복구하고 트랜잭션 해시도 계산합니다.",
+      "unsignedNote": "서명되지 않은 트랜잭션입니다. 서명이 없으므로 복구할 발신자도, 트랜잭션 해시도 없습니다.",
+      "recoverFailed": "발신자를 복구할 수 없습니다: {message}"
     },
     "unicode-escape": {
       "invalidInput": "오류: 잘못된 입력",
@@ -4191,7 +4355,11 @@
       "escapedPlaceholder": "escape된 텍스트를 입력하세요 (예: \\u0048\\u0065\\u006c\\u006c\\u006f)",
       "reset": "초기화",
       "escapedOutputLabel": "Escape된 출력",
-      "decodedTextLabel": "디코딩된 텍스트"
+      "decodedTextLabel": "디코딩된 텍스트",
+      "formatJavascript": "JavaScript",
+      "formatPython": "Python",
+      "formatCss": "CSS",
+      "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
       "reserve0Label": "Reserve Token0",
@@ -4201,20 +4369,24 @@
       "amountInLabel": "입력 금액 (Token0)",
       "amountInHelp": "스왑할 Token0의 양",
       "poolFeeLabel": "풀 수수료",
-      "poolFeeHelp": "V3: 0.05% (안정형), 0.3% (표준), 1% (변동형)",
+      "poolFeeHelp": "스왑 전에 입력에서 차감됩니다. Uniswap V2 수수료는 0.3%이며, 0.01%, 0.05%, 1%는 V3 수수료 등급으로 여기서는 V2 공식에 적용됩니다.",
       "calculateButton": "가격 및 출력 계산",
       "priceLabel": "가격 (Token0당 Token1)",
       "priceHelp": "현재 환율",
       "amountOutLabel": "출력 금액 (Token1)",
       "amountOutHelp": "스왑 후 예상 출력",
       "priceImpactLabel": "가격 영향 (%)",
-      "priceImpactHelp": "거래로 인해 가격이 얼마나 움직이는지",
+      "priceImpactHelp": "수수료를 제외한 체결 가격이 중간 가격보다 얼마나 낮은지",
       "impermanentLossLabel": "비영구적 손실 (%)",
       "impermanentLossHelp": "가격 변화로 인한 예상 IL",
       "priceImpactFormulaTitle": "가격 영향",
       "impermanentLossFormulaTitle": "비영구적 손실",
       "resetButton": "계산기 초기화",
-      "v2FormulaTitle": "Uniswap V2 공식 (x * y = k)"
+      "v2FormulaTitle": "Uniswap V2 공식 (x * y = k)",
+      "modelNote": "입력한 리저브에 Uniswap V2 상수곱 공식 (x * y = k)을 적용합니다. Uniswap V3와 V4의 집중 유동성은 모델링하지 않으므로 해당 풀의 결과는 추정치입니다.",
+      "feeAmountLabel": "수수료 (Token0)",
+      "feeAmountHelp": "입력 수량 중 풀이 {fee}% 유동성 공급자 수수료로 가져가는 부분",
+      "feeFormulaTitle": "수수료"
     },
     "url-encoder": {
       "decodedLabel": "디코딩된 텍스트",
@@ -4307,10 +4479,9 @@
       "valid": "유효한 YAML",
       "invalid": "잘못된 YAML",
       "parsedAsJsonLabel": "JSON으로 파싱됨",
-      "infoText": "이 검증기는 YAML을 파싱하고 결과를 JSON으로 표시합니다. 중첩 객체, 배열, 문자열, 숫자, 불리언, null 값을 포함한 기본 YAML 기능을 지원합니다.",
-      "errorArrayWithoutParent": "{line}행: 부모 키가 없는 배열 항목입니다",
-      "errorMissingKey": "{line}행: 콜론 앞에 키가 없습니다",
-      "errorExpectedPair": "{line}행: 잘못된 YAML 구문 - key:value 쌍 또는 배열 항목이 필요합니다"
+      "infoText": "이 검증기는 YAML 1.2(코어 스키마, 병합 키 지원)를 파싱하고 결과를 JSON으로 표시합니다. 구문 오류와 중복 키는 행과 열 위치와 함께 보고됩니다.",
+      "errorAt": "{line}행 {column}열: {reason}",
+      "multipleDocuments": "문서 {count}개를 JSON 배열로 표시합니다"
     }
   },
   "seo": {

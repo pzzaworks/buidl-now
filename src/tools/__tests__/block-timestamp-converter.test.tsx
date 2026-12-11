@@ -3,7 +3,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { BlockTimestampConverterTool } from '../block-timestamp-converter'
 
 vi.mock('next/image', () => ({
-  default: ({ src, alt, ...props }: any) => <img src={src} alt={alt} {...props} />
+  // Chain icons are decoration; the tests find chains by their names.
+  default: () => null,
 }))
 
 describe('BlockTimestampConverterTool', () => {
@@ -59,7 +60,7 @@ describe('BlockTimestampConverterTool', () => {
     render(<BlockTimestampConverterTool />)
     const polygonButton = screen.getByText('Polygon')
     fireEvent.click(polygonButton)
-    expect(screen.getAllByText(/~2s\/block/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/~1.5s\/block/i).length).toBeGreaterThan(0)
   })
 
   it('displays info box about block times', () => {

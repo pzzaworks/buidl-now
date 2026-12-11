@@ -13,17 +13,27 @@ import {
 import { EventTopicTool } from '../event-topic'
 
 // Every topic quoted in src/guides/en/event-topic.tsx, produced by typing the
-// signature into the real component and reading its output field.
+// signature into the real component and reading its output fields.
 
-function topicOf(signature: string): string {
+type Output = { canonical: string; topic: string; error: string | null }
+
+function run(signature: string): Output {
   render(<EventTopicTool />)
   fireEvent.change(screen.getByPlaceholderText('Transfer(address,address,uint256)'), {
     target: { value: signature },
   })
-  const value = (screen.getAllByRole('textbox')[1] as HTMLInputElement).value
+  const field = (label: string) =>
+    (screen.getByText(label).parentElement?.querySelector('input') as HTMLInputElement).value
+  const out = {
+    canonical: field('Canonical signature'),
+    topic: field('Event Topic (Topic0 - 32 bytes)'),
+    error: screen.queryByRole('alert')?.textContent ?? null,
+  }
   cleanup()
-  return value
+  return out
 }
+
+const topicOf = (signature: string) => run(signature).topic
 
 const transferTopic = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 const from = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
@@ -33,13 +43,19 @@ describe('event topic guide: the tool UI', () => {
   it('shows the labels and buttons the guide names', () => {
     render(<EventTopicTool />)
     expect(screen.getByText('Event Signature')).toBeInTheDocument()
+    expect(screen.getByText('Canonical signature')).toBeInTheDocument()
     expect(screen.getByText('Event Topic (Topic0 - 32 bytes)')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Calculate' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
   })
 
-  it('shows nothing without parentheses', () => {
-    expect(topicOf('Transfer')).toBe('')
+  it('shows an error instead of a topic for input it cannot parse', () => {
+    expect(run('Transfer')).toEqual({
+      canonical: '',
+      topic: '',
+      error:
+        'Not a valid event signature. Use a form like Transfer(address,address,uint256) or event Transfer(address indexed from, address indexed to, uint256 value).',
+    })
   })
 })
 
@@ -55,14 +71,44 @@ describe('event topic guide: token event table', () => {
   })
 })
 
-describe('event topic guide: non-canonical input is hashed as typed', () => {
+describe('event topic guide: declarations are canonicalised', () => {
   it.each([
-    ['event Transfer(address indexed from, address indexed to, uint256 value)', '0x51036773fe28481fc6d2fd8a5227384f27d6d77b80d2e3187bdb59f1d6b9b9fe'],
-    ['Transfer(address indexed,address indexed,uint256)', '0x7cc808e2a5b74f061c06471d4b8302fa0d1f6a818147160eec94dfae6d1c2a52'],
-    ['Transfer(address, address, uint256)', '0xe73f11a8e99966d29a67332d47291e6ab63e9fbcf0e98d962e48bf954542f850'],
-    ['Transfer(address,address,uint)', '0x930a61a57a70a73c2a503615b87e2e54fe5b9cdeacda518270b852296ab1a377'],
-  ])('%s', (signature, topic) => {
-    expect(topicOf(signature)).toBe(topic)
+    'event Transfer(address indexed from, address indexed to, uint256 value)',
+    'Transfer(address indexed,address indexed,uint256)',
+    'Transfer(address, address, uint256)',
+    'Transfer(address,address,uint)',
+    'event Transfer(address indexed from, address indexed to, uint256 value);',
+  ])('%s', (signature) => {
+    expect(run(signature)).toEqual({
+      canonical: 'Transfer(address,address,uint256)',
+      topic: transferTopic,
+      error: null,
+    })
+  })
+
+  it('hashing the raw declaration text would give a useless topic', () => {
+    expect(keccak256(stringToBytes('event Transfer(address indexed from, address indexed to, uint256 value)'))).toBe(
+      '0x51036773fe28481fc6d2fd8a5227384f27d6d77b80d2e3187bdb59f1d6b9b9fe',
+    )
+  })
+
+  it('expands inline tuples and keeps arrays', () => {
+    const out = run('event OrderFilled((address maker, uint256 amount)[] orders, bytes32 indexed id)')
+    expect(out.canonical).toBe('OrderFilled((address,uint256)[],bytes32)')
+    expect(out.topic).toBe(toEventSelector('OrderFilled((address,uint256)[],bytes32)'))
+    expect(out.topic).toBe('0xb60e574d3cdf02eef2658e9ba10302f18281272417b3915f554f04936b293e5d')
+  })
+
+  it('refuses functions, errors and struct names', () => {
+    expect(run('function transfer(address to, uint256 amount)').error).toBe(
+      'Only events have a topic. For a function or custom error, use the function selector tool.',
+    )
+    expect(run('error InsufficientBalance(uint256 available, uint256 required)').error).toBe(
+      'Only events have a topic. For a function or custom error, use the function selector tool.',
+    )
+    expect(run('event Deposited(Order order)').error).toBe(
+      'Unknown type "Order". Write a struct as a tuple of its member types, such as (address,uint256), and an enum as uint8.',
+    )
   })
 })
 

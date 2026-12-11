@@ -1,16 +1,18 @@
 import type { ToolGuide } from "@/guides/types";
 import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
 
-// Versions, capacities, the error correction level and the PNG sizes below are
-// asserted in src/tools/__tests__/qr-code-generator-guide.test.tsx with the same
-// qrcode library and options the tool uses.
+// Versions, capacities, the error correction level, the PNG sizes, the quiet
+// zone and the messages below are asserted in
+// src/tools/__tests__/qr-code-generator-guide.test.tsx by running the tool and
+// the same qrcode library it uses.
 
 export const guide: ToolGuide = {
   heading: "QR code generator: text and URLs to PNG",
   features: [
     "QR codes from any text, URL or structured payload",
     "Image size from 128 to 1024 pixels, 256 by default",
-    "Download as a PNG file",
+    "Download as a PNG file of exactly the chosen size",
+    "Standard 4-module quiet zone (ISO/IEC 18004)",
     "Smallest QR version chosen automatically, error correction level M",
     "Runs in your browser",
   ],
@@ -24,8 +26,10 @@ export const guide: ToolGuide = {
           <strong>Download QR Code</strong> saves it as <C>qrcode.png</C>.
         </P>
         <P>
-          The size starts at 256. Values below 128 become 128, values above 1024 become 1024, and
-          0 or an empty field falls back to 256. An empty input, or one with only spaces, shows{" "}
+          The size starts at 256 and takes whole numbers from 128 to 1024. Anything else,
+          including 0 or an empty field, shows{" "}
+          <strong>Size must be a whole number of pixels from 128 to 1024.</strong> under the
+          field and generates nothing. An empty input, or one with only spaces, shows{" "}
           <strong>Please enter text or URL</strong>. Input that is too large for any QR code
           shows <strong>Failed to generate QR code</strong>. Apart from that check, the text is
           encoded exactly as typed, so a trailing space or line break becomes part of the data.
@@ -105,15 +109,26 @@ geo:52.3676,4.9041
       <Section title="Size, margins and printing">
         <List>
           <Item>
-            <strong>Pixel size.</strong> The PNG is the size you set as long as every module gets
-            at least one pixel. A very dense code at a small size is drawn at 4 pixels per module
-            instead: 5,596 digits at 128 pixels gives a 724-pixel PNG. The page shows it at the
-            requested size, but the download is the larger file.
+            <strong>Pixel size.</strong> The downloaded PNG is exactly the size you set. Every
+            module gets the same whole number of pixels, so no module is blurred or wider than its
+            neighbours, and the pixels left over widen the white border. For example,{" "}
+            <C>https://example.com</C> at 256 pixels has 7-pixel modules with a 40-pixel border
+            on the top and left and 41 pixels on the bottom and right. 5,596 digits at 1024 pixels
+            get 5-pixel modules.
           </Item>
           <Item>
-            <strong>Quiet zone.</strong> The tool adds a white border of 2 modules. The standard
-            asks for 4, and most phone cameras cope with less, but leave extra white space
-            around the code when you place it on a dark or busy background.
+            <strong>Data too dense for the size.</strong> A code needs at least one pixel per
+            module plus the border. If it does not fit, the tool shows a message such as{" "}
+            <strong>
+              This text needs a size of at least 185 pixels so that every module gets a full
+              pixel. Increase the size or shorten the text.
+            </strong>{" "}
+            (5,596 digits at 128 pixels) instead of making a larger file.
+          </Item>
+          <Item>
+            <strong>Quiet zone.</strong> The tool adds a white border of at least 4 modules on
+            every side, as ISO/IEC 18004 requires. Keep that border white when you place the code
+            on a dark or busy background.
           </Item>
           <Item>
             <strong>Contrast.</strong> Keep the code dark on light. Inverted or low-contrast

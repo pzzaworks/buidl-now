@@ -26,16 +26,15 @@ describe('toml-json guide examples', () => {
       '[package]\nname = "my-app"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\nserde = { version = "1.0", features = ["derive"] }',
     )
     expect(error).toBe('')
-    expect(JSON.parse(json)).toEqual({
-      package: { name: 'my-app', version: '0.1.0', edition: '2021' },
-      dependencies: { serde: { version: '1.0', features: ['derive'] } },
-    })
+    expect(json).toBe(
+      '{\n  "package": {\n    "name": "my-app",\n    "version": "0.1.0",\n    "edition": "2021"\n  },\n  "dependencies": {\n    "serde": {\n      "version": "1.0",\n      "features": [\n        "derive"\n      ]\n    }\n  }\n}',
+    )
   })
 
-  it('converts JSON to TOML', () => {
+  it('converts JSON to TOML without digit separators', () => {
     expect(
       fromJson('{"name":"app","port":8080,"debug":false,"tags":["web","api"],"database":{"host":"localhost","pool":5}}').toml,
-    ).toBe('name = "app"\nport = 8_080\ndebug = false\ntags = [ "web", "api" ]\n\n[database]\nhost = "localhost"\npool = 5\n')
+    ).toBe('name = "app"\nport = 8080\ndebug = false\ntags = [ "web", "api" ]\n\n[database]\nhost = "localhost"\npool = 5\n')
   })
 
   it('turns an array of tables into a JSON array', () => {
@@ -45,32 +44,48 @@ describe('toml-json guide examples', () => {
     expect(fromJson('{"items":[{"id":1},{"id":2}]}').toml).toBe('[[items]]\nid = 1\n\n[[items]]\nid = 2\n')
   })
 
-  it('writes dates and special numbers as JSON strings and nulls', () => {
+  it('writes dates and times in their original form and special floats as null', () => {
     expect(fromToml('released = 1979-05-27T07:32:00Z').json).toBe('{\n  "released": "1979-05-27T07:32:00.000Z"\n}')
-    expect(fromToml('off = 1979-05-27T00:32:00-07:00').json).toBe('{\n  "off": "1979-05-27T07:32:00.000Z"\n}')
+    expect(fromToml('off = 1979-05-27T00:32:00-07:00').json).toBe('{\n  "off": "1979-05-27T00:32:00.000-07:00"\n}')
+    expect(fromToml('local = 1979-05-27T07:32:00').json).toBe('{\n  "local": "1979-05-27T07:32:00.000"\n}')
     expect(fromToml('day = 1979-05-27').json).toBe('{\n  "day": "1979-05-27"\n}')
     expect(fromToml('inf = inf\nnan = nan').json).toBe('{\n  "inf": null,\n  "nan": null\n}')
     expect(fromToml('hex = 0xff\nunder = 1_000_000').json).toBe('{\n  "hex": 255,\n  "under": 1000000\n}')
   })
 
-  it('reports TOML errors with row and column', () => {
-    expect(fromToml('name = "unterminated').error).toMatch(/^Unterminated string at row 1, col 23, pos 22:/)
-    expect(fromToml('a = 1\na = 2').error).toMatch(/^Can't redefine existing key at row 2, col 6, pos 12:/)
-    expect(fromToml('a = [1, "x"]').error).toMatch(
-      /^Inline lists must be a single type, not a mix of integer and string at row 1, col 13, pos 12:/,
+  it('reads a local time followed by another key', () => {
+    expect(fromToml('start = 07:32:00\nend = 17:00:00').json).toBe('{\n  "start": "07:32:00.000",\n  "end": "17:00:00.000"\n}')
+  })
+
+  it('accepts TOML 1.0 mixed-type arrays in both directions', () => {
+    expect(fromToml('a = [1, "x"]').json).toBe('{\n  "a": [\n    1,\n    "x"\n  ]\n}')
+    expect(fromJson('{"mixed":[1,"a"]}').toml).toBe('mixed = [ 1, "a" ]\n')
+  })
+
+  it('keeps every digit of 64-bit integers', () => {
+    expect(fromToml('big = 9007199254740993\nmin = -9223372036854775808').json).toBe(
+      '{\n  "big": 9007199254740993,\n  "min": -9223372036854775808\n}',
+    )
+    expect(fromJson('{"big":9007199254740993}').toml).toBe('big = 9007199254740993\n')
+  })
+
+  it('reports TOML errors with the line and a caret', () => {
+    expect(fromToml('name = "unterminated').error).toBe('Invalid TOML document: unfinished string\n\n1:  name = "unterminated\n           ^\n')
+    expect(fromToml('a = 1\na = 2').error).toMatch(
+      /^Invalid TOML document: trying to redefine an already defined table or value\n\n1: {2}a = 1\n2: {2}a = 2\n/,
     )
   })
 
-  it('fails on integers above 2^53', () => {
-    expect(fromToml('big = 9007199254740993').error).toBe('Do not know how to serialize a BigInt')
+  it('reports nulls and top-level values that TOML cannot hold', () => {
+    expect(fromJson('{"a":null,"b":1}').error).toBe('TOML has no null value. Remove a or give it a value.')
+    expect(fromJson('{"servers":[{"name":"alpha","ip":null}]}').error).toBe(
+      'TOML has no null value. Remove servers[0].ip or give it a value.',
+    )
+    expect(fromJson('[1,2]').error).toBe('A TOML document is a table, so the JSON must be an object.')
   })
 
-  it('drops nulls and rejects what TOML cannot hold', () => {
-    expect(fromJson('{"a":null,"b":1}').toml).toBe('b = 1\n')
-    expect(fromJson('[1,2]').error).toBe('Can only stringify objects, not array')
-    expect(fromJson('{"mixed":[1,"a"]}').error).toBe("Array values can't have mixed types")
+  it('handles the remaining edge cases', () => {
     expect(fromJson('{"n":1.0}').toml).toBe('n = 1\n')
-    expect(fromJson('{"a":999,"b":1000}').toml).toBe('a = 999\nb = 1_000\n')
     expect(JSON.parse(fromToml('a.b.c = 1').json)).toEqual({ a: { b: { c: 1 } } })
     expect(fromJson('{"bad":}').error).toBe(`Unexpected token '}', "{"bad":}" is not valid JSON`)
   })

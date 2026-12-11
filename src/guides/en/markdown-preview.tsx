@@ -8,7 +8,7 @@ export const guide: ToolGuide = {
   heading: "Markdown preview: see rendered Markdown as you type",
   features: [
     "Live preview that updates on every keystroke",
-    "CommonMark syntax plus tables and strikethrough",
+    "CommonMark syntax plus tables, strikethrough and task lists",
     "Bare URLs turned into links",
     "Single line breaks kept as line breaks",
     "Raw HTML allowed and sanitized before rendering",
@@ -49,8 +49,8 @@ See <a href="https://example.com">https://example.com</a></p>
           <Ext href="https://github.com/markdown-it/markdown-it">markdown-it</Ext>, which follows
           the <Ext href="https://spec.commonmark.org/">CommonMark specification</Ext> and adds the
           tables and strikethrough from{" "}
-          <Ext href="https://github.github.com/gfm/">GitHub Flavored Markdown</Ext>. Four options
-          are switched on:
+          <Ext href="https://github.github.com/gfm/">GitHub Flavored Markdown</Ext>. The tool adds
+          GFM task lists on top. Four markdown-it options are switched on:
         </P>
         <Table
           caption="Rendering options and their effect"
@@ -75,6 +75,36 @@ See <a href="https://example.com">https://example.com</a></p>
         </P>
       </Section>
 
+      <Section title="Task lists">
+        <P>
+          A list item that starts with <C>[ ]</C> or <C>[x]</C> (or <C>[X]</C>) followed by a space
+          becomes a checkbox, as on GitHub. The checkboxes are disabled, so they show the state
+          written in the Markdown and cannot be ticked in the preview. Items without a marker in
+          the same list keep their bullet.
+        </P>
+        <Pre label="Markdown Input">{`
+## Release checklist
+
+- [x] Fix task lists
+- [ ] Update the guide
+- Ship it
+`}</Pre>
+        <Pre label="Generated HTML">{`
+<h2>Release checklist</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="" checked=""> Fix task lists</li>
+<li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled=""> Update the guide</li>
+<li>Ship it</li>
+</ul>
+`}</Pre>
+        <P>
+          The class names are the ones GitHub uses, so stylesheets written for GitHub-style task
+          lists work on the copied HTML. The marker must come first in the item and be followed by
+          a space: <C>- [ ]x</C> stays a normal list item with the text <C>[ ]x</C>. Task lists also
+          work in ordered, nested and loose lists.
+        </P>
+      </Section>
+
       <Section title="Differences from GitHub">
         <P>
           The preview is close to GitHub but not identical, which matters when you check a README
@@ -84,7 +114,6 @@ See <a href="https://example.com">https://example.com</a></p>
           caption="Where the preview differs from GitHub"
           head={["Input", "This preview", "GitHub README"]}
           rows={[
-            [<C key="i">- [ ] task</C>, "A list item with the literal text [ ] task", "A checkbox"],
             [<C key="i">Text[^1]</C>, "No footnote; [^1] with a definition renders as a link", "A numbered footnote"],
             ["A single line break", "A <br> line break", "A space; the lines join"],
             [<C key="i">{'"quotes"'}</C>, "Curly quotes", "Straight quotes"],
@@ -150,7 +179,7 @@ See <a href="https://example.com">https://example.com</a></p>
     {
       question: "Does the preview support GitHub Flavored Markdown?",
       answer:
-        "Partly. Tables, strikethrough and automatic links render. Task list checkboxes and footnotes do not, and single line breaks become line breaks, which GitHub does in comments but not in README files.",
+        "Mostly. Tables, strikethrough, task list checkboxes and automatic links render. Footnotes do not, and single line breaks become line breaks, which GitHub does in comments but not in README files.",
     },
     {
       question: "Can I use HTML inside the Markdown?",

@@ -7,6 +7,59 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
 
+type Unit = "px" | "%" | "rem";
+
+/** Root font size used to convert between px and rem (the browser default). */
+const ROOT_FONT_SIZE = 16;
+const UNIT_MAX: Record<Unit, number> = { px: 100, "%": 100, rem: 10 };
+const UNIT_STEP: Record<Unit, number> = { px: 1, "%": 1, rem: 0.125 };
+
+function round(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+}
+
+/**
+ * Converts one radius between units so the corner keeps its size. A percentage is
+ * relative to the element, so % is converted against the square preview box
+ * (boxSize px wide and high) and capped at the 100% slider maximum.
+ */
+function convertRadius(value: number, from: Unit, to: Unit, boxSize: number): number {
+  if (from === to) return value;
+  const px =
+    from === "px" ? value : from === "rem" ? value * ROOT_FONT_SIZE : (value / 100) * boxSize;
+  if (to === "px") return round(px, 2);
+  if (to === "rem") return round(px / ROOT_FONT_SIZE, 4);
+  return round(Math.min((px / boxSize) * 100, UNIT_MAX["%"]), 2);
+}
+
+interface Preset {
+  unit: Unit;
+  /** Top left, top right, bottom right, bottom left. */
+  corners: [number, number, number, number];
+}
+
+// Every preset sets its own unit. Pill uses a huge length rather than 50%: browsers
+// scale overlapping radii down until they fit, which gives half-circle ends at any width,
+// while 50% turns a wide element into an ellipse.
+const PRESETS = {
+  none: { unit: "px", corners: [0, 0, 0, 0] },
+  sm: { unit: "px", corners: [4, 4, 4, 4] },
+  md: { unit: "px", corners: [8, 8, 8, 8] },
+  lg: { unit: "px", corners: [12, 12, 12, 12] },
+  xl: { unit: "px", corners: [16, 16, 16, 16] },
+  "2xl": { unit: "px", corners: [24, 24, 24, 24] },
+  full: { unit: "px", corners: [9999, 9999, 9999, 9999] },
+  pill: { unit: "px", corners: [9999, 9999, 9999, 9999] },
+  "blob-1": { unit: "%", corners: [30, 70, 30, 70] },
+  "blob-2": { unit: "%", corners: [60, 40, 60, 40] },
+  ticket: { unit: "px", corners: [8, 8, 0, 0] },
+  leaf: { unit: "%", corners: [0, 50, 0, 50] },
+} satisfies Record<string, Preset>;
+
+type PresetName = keyof typeof PRESETS;
+const PRESET_NAMES = Object.keys(PRESETS) as PresetName[];
+
 export function BorderRadiusGeneratorTool() {
   const t = useTranslations("toolUI.border-radius-generator");
   const [topLeft, setTopLeft] = useState(12);
@@ -14,16 +67,20 @@ export function BorderRadiusGeneratorTool() {
   const [bottomRight, setBottomRight] = useState(12);
   const [bottomLeft, setBottomLeft] = useState(12);
   const [linked, setLinked] = useState(true);
-  const [unit, setUnit] = useState<"px" | "%" | "rem">("px");
+  const [unit, setUnit] = useState<Unit>("px");
   const [previewBg, setPreviewBg] = useState("#3b82f6");
   const [previewSize, setPreviewSize] = useState(150);
 
+  const setCorners = ([tl, tr, br, bl]: [number, number, number, number]) => {
+    setTopLeft(tl);
+    setTopRight(tr);
+    setBottomRight(br);
+    setBottomLeft(bl);
+  };
+
   const updateRadius = (corner: string, value: number) => {
     if (linked) {
-      setTopLeft(value);
-      setTopRight(value);
-      setBottomRight(value);
-      setBottomLeft(value);
+      setCorners([value, value, value, value]);
     } else {
       switch (corner) {
         case "topLeft":
@@ -40,6 +97,12 @@ export function BorderRadiusGeneratorTool() {
           break;
       }
     }
+  };
+
+  const changeUnit = (next: Unit) => {
+    const convert = (value: number) => convertRadius(value, unit, next, previewSize);
+    setCorners([convert(topLeft), convert(topRight), convert(bottomRight), convert(bottomLeft)]);
+    setUnit(next);
   };
 
   const generateCSS = (): string => {
@@ -63,87 +126,18 @@ export function BorderRadiusGeneratorTool() {
     return `${tl} ${tr} ${br} ${bl}`;
   };
 
-  const applyPreset = (preset: string) => {
-    setLinked(false);
-    switch (preset) {
-      case "none":
-        setTopLeft(0);
-        setTopRight(0);
-        setBottomRight(0);
-        setBottomLeft(0);
-        break;
-      case "sm":
-        setTopLeft(4);
-        setTopRight(4);
-        setBottomRight(4);
-        setBottomLeft(4);
-        break;
-      case "md":
-        setTopLeft(8);
-        setTopRight(8);
-        setBottomRight(8);
-        setBottomLeft(8);
-        break;
-      case "lg":
-        setTopLeft(12);
-        setTopRight(12);
-        setBottomRight(12);
-        setBottomLeft(12);
-        break;
-      case "xl":
-        setTopLeft(16);
-        setTopRight(16);
-        setBottomRight(16);
-        setBottomLeft(16);
-        break;
-      case "2xl":
-        setTopLeft(24);
-        setTopRight(24);
-        setBottomRight(24);
-        setBottomLeft(24);
-        break;
-      case "full":
-        setTopLeft(9999);
-        setTopRight(9999);
-        setBottomRight(9999);
-        setBottomLeft(9999);
-        break;
-      case "pill":
-        setTopLeft(50);
-        setTopRight(50);
-        setBottomRight(50);
-        setBottomLeft(50);
-        setUnit("%");
-        break;
-      case "blob-1":
-        setTopLeft(30);
-        setTopRight(70);
-        setBottomRight(30);
-        setBottomLeft(70);
-        break;
-      case "blob-2":
-        setTopLeft(60);
-        setTopRight(40);
-        setBottomRight(60);
-        setBottomLeft(40);
-        break;
-      case "ticket":
-        setTopLeft(8);
-        setTopRight(8);
-        setBottomRight(0);
-        setBottomLeft(0);
-        break;
-      case "leaf":
-        setTopLeft(0);
-        setTopRight(50);
-        setBottomRight(0);
-        setBottomLeft(50);
-        break;
-    }
-    setLinked(true);
+  // A preset sets its own unit and values. It leaves Link all corners as the user set it,
+  // except for shapes with unequal corners, which switch it off so the next slider move
+  // adjusts one corner instead of flattening the shape.
+  const applyPreset = (name: PresetName) => {
+    const preset: Preset = PRESETS[name];
+    setUnit(preset.unit);
+    setCorners(preset.corners);
+    if (new Set(preset.corners).size > 1) setLinked(false);
   };
 
-  const maxValue = unit === "%" ? 50 : unit === "rem" ? 10 : 100;
+  const maxValue = UNIT_MAX[unit];
+  const step = UNIT_STEP[unit];
   const cssValue = generateCSS();
 
   return (
@@ -156,7 +150,7 @@ export function BorderRadiusGeneratorTool() {
             <Button
               key={u}
               variant={unit === u ? "primary" : "secondary"}
-              onClick={() => setUnit(u)}
+              onClick={() => changeUnit(u)}
               className="w-full"
             >
               {u}
@@ -169,7 +163,7 @@ export function BorderRadiusGeneratorTool() {
       <div>
         <Label className="mb-2 block text-sm">{t("presets")}</Label>
         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
-          {["none", "sm", "md", "lg", "xl", "2xl", "full", "pill", "blob-1", "blob-2", "ticket", "leaf"].map((preset) => (
+          {PRESET_NAMES.map((preset) => (
             <Button
               key={preset}
               onClick={() => applyPreset(preset)}
@@ -204,8 +198,9 @@ export function BorderRadiusGeneratorTool() {
             type="range"
             min="0"
             max={maxValue}
+            step={step}
             value={topLeft}
-            onChange={(e) => updateRadius("topLeft", parseInt(e.target.value))}
+            onChange={(e) => updateRadius("topLeft", Number(e.target.value))}
             className="w-full h-2 bg-[var(--color-gray-100)] rounded-[12px] appearance-none cursor-pointer accent-[var(--color-blue-500)]"
           />
         </div>
@@ -217,8 +212,9 @@ export function BorderRadiusGeneratorTool() {
             type="range"
             min="0"
             max={maxValue}
+            step={step}
             value={topRight}
-            onChange={(e) => updateRadius("topRight", parseInt(e.target.value))}
+            onChange={(e) => updateRadius("topRight", Number(e.target.value))}
             className="w-full h-2 bg-[var(--color-gray-100)] rounded-[12px] appearance-none cursor-pointer accent-[var(--color-blue-500)]"
           />
         </div>
@@ -230,8 +226,9 @@ export function BorderRadiusGeneratorTool() {
             type="range"
             min="0"
             max={maxValue}
+            step={step}
             value={bottomLeft}
-            onChange={(e) => updateRadius("bottomLeft", parseInt(e.target.value))}
+            onChange={(e) => updateRadius("bottomLeft", Number(e.target.value))}
             className="w-full h-2 bg-[var(--color-gray-100)] rounded-[12px] appearance-none cursor-pointer accent-[var(--color-blue-500)]"
           />
         </div>
@@ -243,8 +240,9 @@ export function BorderRadiusGeneratorTool() {
             type="range"
             min="0"
             max={maxValue}
+            step={step}
             value={bottomRight}
-            onChange={(e) => updateRadius("bottomRight", parseInt(e.target.value))}
+            onChange={(e) => updateRadius("bottomRight", Number(e.target.value))}
             className="w-full h-2 bg-[var(--color-gray-100)] rounded-[12px] appearance-none cursor-pointer accent-[var(--color-blue-500)]"
           />
         </div>

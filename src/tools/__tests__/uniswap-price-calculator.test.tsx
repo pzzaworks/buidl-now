@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { UniswapPriceCalculatorTool } from '../uniswap-price-calculator'
 
@@ -13,6 +13,7 @@ describe('UniswapPriceCalculatorTool', () => {
 
   it('has pool fee selector buttons', () => {
     render(<UniswapPriceCalculatorTool />)
+    expect(screen.getByRole('button', { name: '0.01%' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '0.05%' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '0.3%' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '1.0%' })).toBeInTheDocument()

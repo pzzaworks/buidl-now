@@ -7,84 +7,36 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
-import { MdClose } from "react-icons/md";
+import { MdClose, MdWarning } from "react-icons/md";
+import {
+  parseEcdsaSignature,
+  SignatureParseError,
+  type ParsedEcdsaSignature,
+} from "@/lib/web3/ecdsa-signature";
 
 export function EcdsaSignatureTool() {
   const t = useTranslations("toolUI.ecdsa-signature");
   const [signature, setSignature] = useState("");
-  const [r, setR] = useState("");
-  const [s, setS] = useState("");
-  const [v, setV] = useState("");
-  const [yParity, setYParity] = useState("");
+  const [parsed, setParsed] = useState<ParsedEcdsaSignature | null>(null);
   const [error, setError] = useState("");
 
   const parseSignature = (sig: string) => {
-    if (!sig) {
-      setR("");
-      setS("");
-      setV("");
-      setYParity("");
+    if (!sig.trim()) {
+      setParsed(null);
       setError("");
       return;
     }
 
     try {
-      // Remove 0x prefix if present
-      let cleanSig = sig.trim();
-      if (cleanSig.startsWith("0x")) {
-        cleanSig = cleanSig.slice(2);
-      }
-
-      // Check if it's a valid hex string
-      if (!/^[0-9a-fA-F]+$/.test(cleanSig)) {
-        throw new Error(t("errorHex"));
-      }
-
-      // Signature can be 64 bytes (128 hex) or 65 bytes (130 hex)
-      if (cleanSig.length !== 128 && cleanSig.length !== 130) {
-        throw new Error(t("errorLength"));
-      }
-
-      // Parse r and s (first 64 bytes)
-      const rValue = "0x" + cleanSig.slice(0, 64);
-      const sValue = "0x" + cleanSig.slice(64, 128);
-
-      // Parse v if present (last byte)
-      let vValue = "";
-      let yParityValue = "";
-
-      if (cleanSig.length === 130) {
-        const vByte = parseInt(cleanSig.slice(128, 130), 16);
-        vValue = `0x${cleanSig.slice(128, 130)} (${vByte})`;
-
-        // Calculate yParity (0 or 1)
-        // Common values: 27 or 28 (legacy), or 0 or 1 (EIP-155)
-        if (vByte === 27 || vByte === 0) {
-          yParityValue = t("parityEven");
-        } else if (vByte === 28 || vByte === 1) {
-          yParityValue = t("parityOdd");
-        } else {
-          // EIP-155: v = chainId * 2 + 35 + yParity
-          const chainId = Math.floor((vByte - 35) / 2);
-          const parity = vByte - (chainId * 2 + 35);
-          yParityValue = t("parityChainId", { parity, chainId });
-        }
-      } else {
-        vValue = t("vNotPresent");
-        yParityValue = t("parityNotPresent");
-      }
-
-      setR(rValue);
-      setS(sValue);
-      setV(vValue);
-      setYParity(yParityValue);
+      setParsed(parseEcdsaSignature(sig));
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("parseFailed"));
-      setR("");
-      setS("");
-      setV("");
-      setYParity("");
+      if (e instanceof SignatureParseError) {
+        setError(e.reason === "hex" ? t("errorHex") : t("errorLength"));
+      } else {
+        setError(e instanceof Error ? e.message : t("parseFailed"));
+      }
+      setParsed(null);
     }
   };
 
@@ -96,13 +48,22 @@ export function EcdsaSignatureTool() {
 
   const handleReset = () => {
     setSignature("");
-    setR("");
-    setS("");
-    setV("");
-    setYParity("");
+    setParsed(null);
     setError("");
   };
 
+  const vDisplay = parsed ? `0x${parsed.v.toString(16).padStart(2, "0")} (${parsed.v})` : "";
+
+  const parityDisplay = (() => {
+    if (!parsed) return "";
+    const { recovery } = parsed;
+    if (recovery.kind === "invalid") return t("parityUnknown");
+    const parity = recovery.yParity === 0 ? t("parityEven") : t("parityOdd");
+    if (recovery.kind === "eip155") {
+      return t("parityChainId", { parity: recovery.yParity, chainId: recovery.chainId });
+    }
+    return parity;
+  })();
 
   return (
     <div className="space-y-6">
@@ -132,12 +93,32 @@ export function EcdsaSignatureTool() {
       )}
 
       {/* Output Section */}
-      {r && (
+      {parsed && (
         <div className="space-y-4">
+          {parsed.format === "compact" && (
+            <div className="p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)] text-sm text-muted-foreground break-all" data-testid="ecdsa-compact-note">
+              {t("compactNote", { yParityAndS: parsed.yParityAndS ?? "" })}
+            </div>
+          )}
+
+          {(parsed.recovery.kind === "invalid" || !parsed.inRange || parsed.highS) && (
+            <div className="p-3 rounded-[12px] border border-yellow-500/30 bg-yellow-500/5 text-sm text-yellow-600 dark:text-yellow-400 space-y-2" data-testid="ecdsa-warnings">
+              {parsed.recovery.kind === "invalid" && (
+                <p className="flex items-start gap-2"><MdWarning className="w-5 h-5 shrink-0" /> {t("invalidVWarning", { v: parsed.v })}</p>
+              )}
+              {!parsed.inRange && (
+                <p className="flex items-start gap-2"><MdWarning className="w-5 h-5 shrink-0" /> {t("rangeWarning")}</p>
+              )}
+              {parsed.highS && (
+                <p className="flex items-start gap-2"><MdWarning className="w-5 h-5 shrink-0" /> {t("highSWarning")}</p>
+              )}
+            </div>
+          )}
+
           <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
             <Label className="mb-2 block text-sm">{t("componentR")}</Label>
             <Input
-              value={r}
+              value={parsed.r}
               readOnly
               showCopy
               className="font-mono text-sm bg-[var(--color-gray-0)]"
@@ -150,32 +131,32 @@ export function EcdsaSignatureTool() {
           <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
             <Label className="mb-2 block text-sm">{t("componentS")}</Label>
             <Input
-              value={s}
+              value={parsed.s}
               readOnly
               showCopy
               className="font-mono text-sm bg-[var(--color-gray-0)]"
             />
             <p className="mt-2 text-xs text-muted-foreground">
-              {t("descS")}
+              {parsed.format === "compact" ? t("descSCompact") : t("descS")}
             </p>
           </div>
 
           <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
             <Label className="mb-2 block text-sm">{t("componentV")}</Label>
             <Input
-              value={v}
+              value={vDisplay}
               readOnly
               className="font-mono text-sm bg-[var(--color-gray-0)]"
             />
             <p className="mt-2 text-xs text-muted-foreground">
-              {t("descV")}
+              {parsed.format === "compact" ? t("descVCompact") : t("descV")}
             </p>
           </div>
 
           <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
             <Label className="mb-2 block text-sm">{t("yParityLabel")}</Label>
             <Input
-              value={yParity}
+              value={parityDisplay}
               readOnly
               className="font-mono text-sm bg-[var(--color-gray-0)]"
             />
@@ -183,6 +164,21 @@ export function EcdsaSignatureTool() {
               {t("descParity")}
             </p>
           </div>
+
+          {parsed.lowSSignature && (
+            <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
+              <Label className="mb-2 block text-sm">{t("lowSLabel")}</Label>
+              <Input
+                value={parsed.lowSSignature}
+                readOnly
+                showCopy
+                className="font-mono text-sm bg-[var(--color-gray-0)]"
+              />
+              <p className="mt-2 text-xs text-muted-foreground">
+                {t("descLowS")}
+              </p>
+            </div>
+          )}
         </div>
       )}
 
@@ -204,9 +200,10 @@ export function EcdsaSignatureTool() {
           </p>
           <ul className="list-disc list-inside ml-4 space-y-1">
             <li>{t("vLegacy")}</li>
-            <li>{t("vCompact")}</li>
+            <li>{t("vRawParity")}</li>
             <li>{t("vChainId")}</li>
           </ul>
+          <p>{t("aboutCompact")}</p>
         </div>
       </div>
     </div>
@@ -223,7 +220,7 @@ export const ecdsaSignatureConfig: ToolConfig = {
     {
       title: "What is an ECDSA signature?",
       content:
-        "ECDSA (Elliptic Curve Digital Signature Algorithm) signatures are used in Ethereum to prove ownership of an address. A signature consists of three components: r, s, and optionally v.",
+        "ECDSA (Elliptic Curve Digital Signature Algorithm) signatures are used in Ethereum to prove ownership of an address. A signature consists of r and s plus a recovery value (v or y parity) that tells which of two possible public keys signed.",
     },
     {
       title: "How does it work?",
@@ -242,7 +239,7 @@ export const ecdsaSignatureConfig: ToolConfig = {
               <strong>65 bytes (130 hex):</strong> r (32) + s (32) + v (1) - Standard format with recovery ID
             </li>
             <li>
-              <strong>64 bytes (128 hex):</strong> r (32) + s (32) - Compact format without v
+              <strong>64 bytes (128 hex):</strong> r (32) + yParityAndS (32) - EIP-2098 compact format, with the y parity stored in the top bit of the second word
             </li>
           </ul>
 
@@ -252,11 +249,16 @@ export const ecdsaSignatureConfig: ToolConfig = {
           </p>
           <ul className="list-disc list-inside space-y-1 text-sm mb-2">
             <li><strong>27/28:</strong> Original Ethereum (pre-EIP-155)</li>
-            <li><strong>0/1:</strong> EIP-2098 compact signatures</li>
+            <li><strong>0/1:</strong> The raw recovery id (y parity), as in typed transactions</li>
             <li><strong>35+:</strong> EIP-155 with chain ID protection</li>
           </ul>
+          <p className="text-sm mb-4">
+            Formula for EIP-155: <code className="text-xs bg-[var(--color-gray-0)] px-1 py-0.5 rounded-[12px]">v = chainId * 2 + 35 + yParity</code>. Any other v (2 to 26, 29 to 34) is invalid.
+          </p>
+
+          <h4 className="text-base font-semibold mb-2">Low s (EIP-2)</h4>
           <p className="text-sm">
-            Formula for EIP-155: <code className="text-xs bg-[var(--color-gray-0)] px-1 py-0.5 rounded-[12px]">v = chainId * 2 + 35 + yParity</code>
+            For every signature (r, s) the pair (r, n - s) with the opposite y parity recovers the same signer. EIP-2 only accepts s &le; n/2 in transactions, so the parser warns about a high s and shows the equivalent low-s signature.
           </p>
         </>
       ),
@@ -269,8 +271,8 @@ export const ecdsaSignatureConfig: ToolConfig = {
       type: "code",
     },
     {
-      title: "Compact 64-byte signature",
-      content: "0x + 64 hex chars (r) + 64 hex chars (s) = 128 total",
+      title: "EIP-2098 compact 64-byte signature",
+      content: "0x + 64 hex chars (r) + 64 hex chars (yParityAndS) = 128 total; y parity = top bit of yParityAndS, s = yParityAndS with that bit cleared",
       type: "code",
     },
     {
@@ -281,74 +283,56 @@ export const ecdsaSignatureConfig: ToolConfig = {
   ],
   codeSnippet: `// No external packages needed - pure TypeScript
 
+const N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n; // secp256k1 order
+const TOP_BIT = 1n << 255n;
+
 interface SignatureComponents {
-  r: string;
-  s: string;
-  v: number | null;
-  yParity: number | null;
+  r: bigint;
+  s: bigint;
+  v: number;
+  yParity: 0 | 1 | null; // null when v is not a valid recovery value
+  chainId: number | null; // EIP-155 only
+  highS: boolean; // s > n/2 is rejected by EIP-2
 }
 
-// Parse ECDSA signature into r, s, v components
+function recovery(v: number): { yParity: 0 | 1 | null; chainId: number | null } {
+  if (v === 27 || v === 28) return { yParity: v === 27 ? 0 : 1, chainId: null };
+  if (v === 0 || v === 1) return { yParity: v, chainId: null }; // raw y parity
+  if (v >= 35) return { yParity: ((v - 35) & 1) as 0 | 1, chainId: (v - 35) >> 1 }; // EIP-155
+  return { yParity: null, chainId: null }; // 2-26 and 29-34 are invalid
+}
+
 function parseSignature(signature: string): SignatureComponents {
-  // Remove 0x prefix if present
-  let cleanSig = signature.trim();
-  if (cleanSig.startsWith('0x')) {
-    cleanSig = cleanSig.slice(2);
+  let hex = signature.trim();
+  if (hex.startsWith('0x')) hex = hex.slice(2);
+  if (!/^[0-9a-fA-F]+$/.test(hex)) throw new Error('Invalid hex string');
+  if (hex.length !== 128 && hex.length !== 130) throw new Error('Signature must be 64 or 65 bytes');
+
+  const r = BigInt('0x' + hex.slice(0, 64));
+  const second = BigInt('0x' + hex.slice(64, 128));
+
+  if (hex.length === 128) {
+    // EIP-2098 compact: r || yParityAndS
+    const yParity = second & TOP_BIT ? 1 : 0;
+    const s = second & (TOP_BIT - 1n);
+    return { r, s, v: 27 + yParity, yParity, chainId: null, highS: s > N / 2n };
   }
 
-  // Validate hex string
-  if (!/^[0-9a-fA-F]+$/.test(cleanSig)) {
-    throw new Error('Invalid hex string');
-  }
-
-  // Signature can be 64 bytes (128 hex) or 65 bytes (130 hex)
-  if (cleanSig.length !== 128 && cleanSig.length !== 130) {
-    throw new Error('Signature must be 64 or 65 bytes');
-  }
-
-  // Parse r and s (first 64 bytes)
-  const r = '0x' + cleanSig.slice(0, 64);
-  const s = '0x' + cleanSig.slice(64, 128);
-
-  // Parse v if present (last byte)
-  let v: number | null = null;
-  let yParity: number | null = null;
-
-  if (cleanSig.length === 130) {
-    v = parseInt(cleanSig.slice(128, 130), 16);
-
-    // Calculate yParity (0 or 1)
-    if (v === 27 || v === 0) {
-      yParity = 0; // even
-    } else if (v === 28 || v === 1) {
-      yParity = 1; // odd
-    } else {
-      // EIP-155: v = chainId * 2 + 35 + yParity
-      const chainId = Math.floor((v - 35) / 2);
-      yParity = v - (chainId * 2 + 35);
-    }
-  }
-
-  return { r, s, v, yParity };
+  const v = parseInt(hex.slice(128, 130), 16);
+  return { r, s: second, v, ...recovery(v), highS: second > N / 2n };
 }
 
-// Example: Parse a 65-byte signature
-const signature = '0x' + 'a'.repeat(64) + 'b'.repeat(64) + '1b';
-const components = parseSignature(signature);
+const sig = parseSignature(
+  '0x7b994b87f3ce1d0be4082d5303642836b33df8ffcd3e112342792f99a1dd05c4' +
+  '56bd61e2fd85d656c73505a737e01fe2d3c66c93253f91bf125f5db051f18157' + '1c',
+);
+console.log(sig.v, sig.yParity, sig.highS); // 28 1 false
 
-console.log('r:', components.r);
-console.log('s:', components.s);
-console.log('v:', components.v); // 27
-console.log('yParity:', components.yParity); // 0 (even)
-
-// Example: Parse a 64-byte signature (no v)
-const compactSig = '0x' + 'c'.repeat(128);
-const compactComponents = parseSignature(compactSig);
-
-console.log('r:', compactComponents.r);
-console.log('s:', compactComponents.s);
-console.log('v:', compactComponents.v); // null
-console.log('yParity:', compactComponents.yParity); // null`,
+const compact = parseSignature(
+  '0x7b994b87f3ce1d0be4082d5303642836b33df8ffcd3e112342792f99a1dd05c4' +
+  'd6bd61e2fd85d656c73505a737e01fe2d3c66c93253f91bf125f5db051f18157',
+);
+console.log(compact.v, compact.yParity); // 28 1 (same signature, EIP-2098 form)`,
   references: [
     {
       title: "Ethereum Yellow Paper (ECDSA)",

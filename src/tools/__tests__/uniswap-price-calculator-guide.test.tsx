@@ -7,7 +7,7 @@ import { UniswapPriceCalculatorTool } from '../uniswap-price-calculator'
 // rendered tool and checked against the Uniswap V2 getAmountOut integer formula, and the V3
 // sqrtPriceX96 and tick examples computed with the V3 price formulas.
 
-type Fee = '0.05%' | '0.3%' | '1.0%'
+type Fee = '0.01%' | '0.05%' | '0.3%' | '1.0%'
 
 function result(label: string) {
   const input = screen.queryByLabelText(label) as HTMLInputElement | null
@@ -27,6 +27,7 @@ function swap(reserve0: string, reserve1: string, amountIn: string, fee: Fee = '
   return {
     price: result('Price (Token1 per Token0)'),
     amountOut: result('Amount Out (Token1)'),
+    fee: result('Fee (Token0)'),
     priceImpact: result('Price Impact (%)'),
     impermanentLoss: result('Impermanent Loss (%)'),
   }
@@ -43,10 +44,14 @@ describe('uniswap guide: worked example', () => {
     expect(swap('10000', '20000', '100')).toEqual({
       price: '2.000000',
       amountOut: '197.431607',
-      priceImpact: '1.2842',
+      fee: '0.300000',
+      priceImpact: '0.9872',
       impermanentLoss: '0.0049',
     })
     expect((200 - 197.431607).toFixed(2)).toBe('2.57')
+    // The fee in token1 at the mid price, and the rest of the shortfall.
+    expect((0.3 * 2).toFixed(2)).toBe('0.60')
+    expect((200 - 197.431607 - 0.6).toFixed(2)).toBe('1.97')
   })
 
   it('matches the V2 contract integer formula', () => {
@@ -54,29 +59,36 @@ describe('uniswap guide: worked example', () => {
     expect(formatUnits(out, 18).slice(0, 8)).toBe('197.4316')
   })
 
+  it('price impact is the execution price after the fee against the mid price', () => {
+    // 99.7 token0 reach the pool and buy 197.431607 token1: 1.980257 per token0 against 2.
+    const out = getAmountOut(parseUnits('100', 18), parseUnits('10000', 18), parseUnits('20000', 18))
+    const afterFee = parseUnits('99.7', 18)
+    const executionPrice = Number(formatUnits((out * 10n ** 18n) / afterFee, 18))
+    expect(executionPrice.toFixed(6)).toBe('1.980257')
+    expect((((2 - executionPrice) / 2) * 100).toFixed(4)).toBe('0.9872')
+  })
+
   it.each([
-    ['0.05%', '998.501997', '0.1498'],
-    ['0.3%', '996.006981', '0.3993'],
-    ['1.0%', '989.020869', '1.0979'],
-  ] as const)('deep pool at %s', (fee, amountOut, priceImpact) => {
-    expect(swap('1000000', '1000000', '1000', fee)).toEqual({
+    ['0.01%', '998.901199', '0.100000', '0.0999'],
+    ['0.05%', '998.501997', '0.500000', '0.0999'],
+    ['0.3%', '996.006981', '3.000000', '0.0996'],
+    ['1.0%', '989.020869', '10.000000', '0.0989'],
+  ] as const)('deep pool at %s', (feeTier, amountOut, fee, priceImpact) => {
+    expect(swap('1000000', '1000000', '1000', feeTier)).toEqual({
       price: '1.000000',
       amountOut,
+      fee,
       priceImpact,
       impermanentLoss: '0.0000',
     })
-  })
-
-  it('without the fee, the deep pool trade moves the price by about 0.1%', () => {
-    const outNoFee = (1000 * 1000000) / (1000000 + 1000)
-    expect(((1 - outNoFee / 1000) * 100).toFixed(2)).toBe('0.10')
   })
 
   it('a trade as large as the pool', () => {
     expect(swap('1000', '1000', '1000')).toEqual({
       price: '1.000000',
       amountOut: '499.248873',
-      priceImpact: '50.0751',
+      fee: '3.000000',
+      priceImpact: '49.9249',
       impermanentLoss: '19.9640',
     })
   })
@@ -95,6 +107,15 @@ describe('uniswap guide: worked example', () => {
     const raw = swap('10000000000000000000000', '20000000000', '100000000000000000000')
     expect(raw.priceImpact).toBe(human.priceImpact)
     expect(raw.impermanentLoss).toBe(human.impermanentLoss)
+  })
+
+  it('states that it uses V2 math only', () => {
+    render(<UniswapPriceCalculatorTool />)
+    expect(
+      screen.getByText(
+        'Uses Uniswap V2 constant product math (x * y = k) on the reserves you enter. Uniswap V3 and V4 concentrated liquidity is not modeled, so results for those pools are estimates.'
+      )
+    ).toBeInTheDocument()
   })
 })
 

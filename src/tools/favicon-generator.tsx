@@ -8,6 +8,25 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 
+// The text field holds up to two user-perceived characters (grapheme clusters),
+// so a flag, a skin-tone emoji or a ZWJ sequence such as a family emoji counts
+// as one character even though it spans several UTF-16 code units.
+export const MAX_TEXT_GRAPHEMES = 2;
+
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** Keeps the first `max` grapheme clusters of `value`. */
+export function limitGraphemes(value: string, max: number): string {
+  let result = "";
+  let count = 0;
+  for (const { segment } of graphemeSegmenter.segment(value)) {
+    if (count === max) break;
+    result += segment;
+    count++;
+  }
+  return result;
+}
+
 export function FaviconGeneratorTool() {
   const t = useTranslations("toolUI.favicon-generator");
   const [text, setText] = useState("B");
@@ -164,10 +183,9 @@ export function FaviconGeneratorTool() {
         <Label className="mb-2 block text-sm">{t("textOrEmoji")}</Label>
         <Input
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setText(limitGraphemes(e.target.value, MAX_TEXT_GRAPHEMES))}
           placeholder={t("textPlaceholder")}
           className="text-2xl text-center"
-          maxLength={2}
         />
       </div>
 
@@ -363,7 +381,7 @@ export function FaviconGeneratorTool() {
       {/* HTML Code */}
       <Input
         label={t("htmlLinkTag")}
-        value={`<link rel="icon" href="${dataUrl.substring(0, 50)}..." type="image/png">`}
+        value={dataUrl ? `<link rel="icon" href="${dataUrl}" type="image/png">` : ""}
         readOnly
         showCopy
         className="font-mono text-sm bg-[var(--color-gray-0)]"

@@ -35,7 +35,7 @@ describe('method ID guide: the tool UI', () => {
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument()
   })
 
-  it.each(['0xa9059cbb', 'a9059cbb'])('opens the 4byte.directory search for %s', (value) => {
+  it.each(['0xa9059cbb', 'a9059cbb', '0Xa9059cbb', '0XA9059CBB'])('opens the 4byte.directory search for %s', (value) => {
     search(value)
     expect(open).toHaveBeenCalledWith(
       'https://www.4byte.directory/signatures/?bytes4_signature=0xa9059cbb',
@@ -43,28 +43,41 @@ describe('method ID guide: the tool UI', () => {
     )
   })
 
-  it('trims spaces and accepts upper-case digits', () => {
+  it('trims spaces and lowercases upper-case digits', () => {
     search('  0xA9059CBB ')
-    expect(open).toHaveBeenCalledWith('https://www.4byte.directory/signatures/?bytes4_signature=0xA9059CBB', '_blank')
+    expect(open).toHaveBeenCalledWith('https://www.4byte.directory/signatures/?bytes4_signature=0xa9059cbb', '_blank')
   })
 
-  it('fills the field from an example without searching', () => {
+  it.each([
+    ['transfer(address,uint256)', '0xa9059cbb'],
+    ['approve(address,uint256)', '0x095ea7b3'],
+    ['transferFrom(address,address,uint256)', '0x23b872dd'],
+  ])('fills the field from the %s example and searches it', (name, id) => {
     render(<MethodIdFinderTool />)
+    fireEvent.change(screen.getByPlaceholderText('0xa9059cbb'), { target: { value: 'not an id' } })
+    fireEvent.click(screen.getByText(name))
+    expect(screen.getByPlaceholderText('0xa9059cbb')).toHaveValue(id)
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(open).toHaveBeenCalledWith(`https://www.4byte.directory/signatures/?bytes4_signature=${id}`, '_blank')
+  })
+
+  it('clears an earlier error when an example is clicked', () => {
+    search('0x123')
+    expect(screen.getByText(invalid)).toBeInTheDocument()
     fireEvent.click(screen.getByText('approve(address,uint256)'))
-    expect(screen.getByPlaceholderText('0xa9059cbb')).toHaveValue('0x095ea7b3')
-    expect(screen.getByText('transferFrom(address,address,uint256)')).toBeInTheDocument()
-    expect(open).not.toHaveBeenCalled()
+    expect(screen.queryByText(invalid)).not.toBeInTheDocument()
+    expect(open).toHaveBeenCalledWith('https://www.4byte.directory/signatures/?bytes4_signature=0x095ea7b3', '_blank')
   })
 })
 
 describe('method ID guide: input errors', () => {
-  it('asks for an ID when the field is empty', () => {
-    search('')
+  it.each(['', '   '])('asks for an ID when the field is %j', (value) => {
+    search(value)
     expect(screen.getByText('Please enter a method ID')).toBeInTheDocument()
     expect(open).not.toHaveBeenCalled()
   })
 
-  it.each(['0xa9059cb', calldata, '0XA9059CBB', 'transfer(address,uint256)'])('rejects %s', (value) => {
+  it.each(['0xa9059cb', calldata, '0x0xa9059cbb', 'transfer(address,uint256)'])('rejects %s', (value) => {
     search(value)
     expect(screen.getByText(invalid)).toBeInTheDocument()
     expect(open).not.toHaveBeenCalled()
@@ -74,7 +87,9 @@ describe('method ID guide: input errors', () => {
 function selectorOf(signature: string): string {
   render(<FunctionSelectorTool />)
   fireEvent.change(screen.getByPlaceholderText('function ownerOf(uint256 tokenId)'), { target: { value: signature } })
-  const value = (screen.getAllByRole('textbox')[1] as HTMLInputElement).value
+  // Find the output by its label, so other read-only fields do not shift it.
+  const value =
+    screen.getByText('Function selector (4 byte encoding)').parentElement?.querySelector('input')?.value ?? ''
   cleanup()
   return value
 }

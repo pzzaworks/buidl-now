@@ -2,9 +2,31 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { formatUnits } from "viem";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { parseDecimalAmount, parseRawAmount } from "@/lib/web3/unit-amount";
 import { ToolConfig } from "@/types/tool";
+
+// uint256 max is about 1.16 x 10^77, so more than 77 decimals cannot hold one whole token.
+const MAX_DECIMALS = 77;
+
+function parseDecimals(value: string): number | null {
+  if (!/^\d+$/.test(value)) return null;
+  const dec = Number(value);
+  return dec <= MAX_DECIMALS ? dec : null;
+}
+
+function ErrorMessage({ message }: { message: string }) {
+  return (
+    <div
+      role="alert"
+      className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)] text-sm"
+    >
+      {message}
+    </div>
+  );
+}
 
 export function TokenDecimalsConverterTool() {
   const t = useTranslations("toolUI.token-decimals-converter");
@@ -12,71 +34,59 @@ export function TokenDecimalsConverterTool() {
   const [decimals, setDecimals] = useState("18");
   const [rawAmount, setRawAmount] = useState("");
   const [humanAmount, setHumanAmount] = useState("");
+  const [toRawError, setToRawError] = useState("");
+  const [toHumanError, setToHumanError] = useState("");
 
   const toRaw = () => {
+    setToRawError("");
     if (!amount || !decimals) {
       setRawAmount("");
       return;
     }
 
-    try {
-      const dec = parseInt(decimals);
-      if (isNaN(dec) || dec < 0 || dec > 77) {
-        setRawAmount(t("invalidDecimals"));
-        return;
-      }
-
-      const parts = amount.split(".");
-      const wholePart = parts[0] || "0";
-      const fractionalPart = parts[1] || "";
-
-      // Pad or truncate fractional part to match decimals
-      const paddedFractional = fractionalPart.padEnd(dec, "0").slice(0, dec);
-      const raw = wholePart + paddedFractional;
-
-      // Remove leading zeros but keep at least one digit
-      const result = raw.replace(/^0+/, "") || "0";
-      setRawAmount(result);
-    } catch (e) {
-      setRawAmount(t("invalidInput"));
+    const dec = parseDecimals(decimals);
+    if (dec === null) {
+      setRawAmount("");
+      setToRawError(t("invalidDecimals"));
+      return;
     }
+
+    // Exact conversion with viem's parseUnits; input that it would reject or
+    // round is reported instead of converted.
+    const result = parseDecimalAmount(amount, dec);
+    if (!result.ok) {
+      setRawAmount("");
+      setToRawError(
+        result.error === "tooManyDecimals"
+          ? t("tooManyDecimals", { decimals: dec })
+          : t("invalidAmount")
+      );
+      return;
+    }
+    setRawAmount(result.value.toString());
   };
 
   const toHuman = () => {
+    setToHumanError("");
     if (!rawAmount || !decimals) {
       setHumanAmount("");
       return;
     }
 
-    try {
-      const dec = parseInt(decimals);
-      if (isNaN(dec) || dec < 0 || dec > 77) {
-        setHumanAmount(t("invalidDecimals"));
-        return;
-      }
-
-      const raw = rawAmount.replace(/^0+/, "") || "0";
-
-      if (dec === 0) {
-        setHumanAmount(raw);
-        return;
-      }
-
-      const paddedRaw = raw.padStart(dec + 1, "0");
-      const wholePart = paddedRaw.slice(0, -dec) || "0";
-      const fractionalPart = paddedRaw.slice(-dec);
-
-      // Remove trailing zeros from fractional part
-      const trimmedFractional = fractionalPart.replace(/0+$/, "");
-
-      if (trimmedFractional) {
-        setHumanAmount(`${wholePart}.${trimmedFractional}`);
-      } else {
-        setHumanAmount(wholePart);
-      }
-    } catch (e) {
-      setHumanAmount(t("invalidInput"));
+    const dec = parseDecimals(decimals);
+    if (dec === null) {
+      setHumanAmount("");
+      setToHumanError(t("invalidDecimals"));
+      return;
     }
+
+    const raw = parseRawAmount(rawAmount);
+    if (raw === null) {
+      setHumanAmount("");
+      setToHumanError(t("invalidRawAmount"));
+      return;
+    }
+    setHumanAmount(formatUnits(raw, dec));
   };
 
   const handleReset = () => {
@@ -84,6 +94,8 @@ export function TokenDecimalsConverterTool() {
     setDecimals("18");
     setRawAmount("");
     setHumanAmount("");
+    setToRawError("");
+    setToHumanError("");
   };
 
   return (
@@ -116,6 +128,7 @@ export function TokenDecimalsConverterTool() {
         <Button onClick={toRaw} variant="primary" className="w-full">
           {t("convertToRaw")}
         </Button>
+        {toRawError && <ErrorMessage message={toRawError} />}
         <Input
           label={t("rawAmountLabel")}
           value={rawAmount}
@@ -132,6 +145,7 @@ export function TokenDecimalsConverterTool() {
         <Button onClick={toHuman} variant="primary" className="w-full">
           {t("convertToHuman")}
         </Button>
+        {toHumanError && <ErrorMessage message={toHumanError} />}
         <Input
           label={t("humanAmountLabel")}
           value={humanAmount}
@@ -192,7 +206,7 @@ console.log("WBTC:", formatUnits(wbtcAmount, 8));
     {
       title: "What are Token Decimals?",
       content:
-        "Most tokens store amounts as integers without decimal points. The 'decimals' value determines how many digits represent the fractional part. For example, with 18 decimals, 1.5 tokens = 1500000000000000000 raw units.",
+        "Most tokens store amounts as integers without decimal points. The 'decimals' value determines how many digits represent the fractional part. For example, with 18 decimals, 1.5 tokens = 1500000000000000000 raw units. The converter accepts non-negative plain decimal numbers only and shows an error instead of rounding when an amount has more decimal places than the token.",
     },
     {
       title: "How does it work?",

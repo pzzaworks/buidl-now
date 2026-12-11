@@ -161,7 +161,7 @@ describe('ReadmeGeneratorTool', () => {
 
     const textareas = document.querySelectorAll('textarea')
     const output = Array.from(textareas).find(t => t.readOnly) as HTMLTextAreaElement
-    expect(output.value).toContain('Apache-2.0')
+    expect(output.value).toContain('licensed under the Apache License 2.0.')
   })
 
   it('resets all fields when reset button is clicked', () => {

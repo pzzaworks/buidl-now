@@ -55,23 +55,50 @@ describe('token decimals guide: common tokens table', () => {
   })
 })
 
+function alertText() {
+  return screen.queryByRole('alert')?.textContent ?? null
+}
+
 describe('token decimals guide: edge cases', () => {
-  it('truncates extra decimal places where viem rounds', () => {
-    expect(toRaw('6', '1.2345678')).toBe('1234567')
+  it('rejects extra decimal places instead of truncating or rounding', () => {
+    expect(toRaw('6', '1.2345678')).toBe('')
+    expect(alertText()).toBe(
+      'Too many decimal places: this token has 6 decimals. Remove the extra digits; the converter does not round.'
+    )
+    // viem's parseUnits would round the same input.
     expect(parseUnits('1.2345678', 6)).toBe(1234568n)
-    expect(toRaw('0', '1.9')).toBe('1')
+    expect(toRaw('0', '1.9')).toBe('')
+    expect(alertText()).toBe(
+      'Too many decimal places: this token has 0 decimals. Remove the extra digits; the converter does not round.'
+    )
+  })
+
+  it('trailing zeros past the decimals are not extra digits', () => {
+    expect(toRaw('6', '1.50000000')).toBe('1500000')
+    expect(parseUnits('1.50000000', 6)).toBe(1500000n)
+  })
+
+  it('accepts partial forms like 1. and .5', () => {
+    expect(toRaw('6', '1.')).toBe('1000000')
+    expect(toRaw('6', '.5')).toBe('500000')
+    expect(parseUnits('.5', 6)).toBe(500000n)
   })
 
   it('trims zeros when converting to human form', () => {
     expect(toHuman('6', '1000000')).toBe('1')
     expect(toHuman('2', '000123')).toBe('1.23')
+    expect(formatUnits(123n, 2)).toBe('1.23')
   })
 
-  it('accepts decimals 0 to 77 only, and reads 6.5 as 6', () => {
-    expect(toRaw('78', '1')).toBe('Invalid decimals (0-77)')
-    expect(toRaw('-1', '1')).toBe('Invalid decimals (0-77)')
+  it('accepts whole decimals 0 to 77 only', () => {
+    expect(toRaw('78', '1')).toBe('')
+    expect(alertText()).toBe('Invalid decimals (0-77)')
+    expect(toRaw('-1', '1')).toBe('')
+    expect(alertText()).toBe('Invalid decimals (0-77)')
+    expect(toRaw('6.5', '1')).toBe('')
+    expect(alertText()).toBe('Invalid decimals (0-77)')
     expect(toRaw('77', '1')).toBe(`1${'0'.repeat(77)}`)
-    expect(toRaw('6.5', '1')).toBe('1000000')
+    expect(parseUnits('1', 77).toString()).toBe(`1${'0'.repeat(77)}`)
   })
 
   it('uint256 max has 78 digits, about 1.16 tokens at 77 decimals', () => {
@@ -81,13 +108,16 @@ describe('token decimals guide: edge cases', () => {
     expect(Number(formatUnits(max, 77)).toFixed(2)).toBe('1.16')
   })
 
-  it('does not validate characters', () => {
-    expect(toRaw('18', '1,5')).toBe('1,5000000000000000000')
-    expect(toRaw('18', '1e3')).toBe('1e3000000000000000000')
-    expect(toRaw('6', '1.2.3')).toBe('1200000')
-    expect(toRaw('18', '-0.5')).toBe('-0500000000000000000')
-    // The correct raw value, for comparison.
-    expect(parseUnits('-0.5', 18)).toBe(-500000000000000000n)
+  it.each(['1,5', '1e3', '1.2.3', '-0.5'])('rejects the amount %j with an error', (amount) => {
+    expect(toRaw('18', amount)).toBe('')
+    expect(alertText()).toBe(
+      'Enter a non-negative decimal number using only digits and at most one dot, for example 1.5.'
+    )
+  })
+
+  it.each(['1.5', '-1', '0x10'])('rejects the raw amount %j with an error', (raw) => {
+    expect(toHuman('18', raw)).toBe('')
+    expect(alertText()).toBe('Enter the raw amount as a non-negative whole number using only digits.')
   })
 
   it('Reset empties the amounts and restores 18 decimals', () => {

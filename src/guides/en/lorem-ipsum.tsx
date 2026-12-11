@@ -8,7 +8,7 @@ export const guide: ToolGuide = {
   heading: "Lorem Ipsum generator: placeholder text in paragraphs, sentences or words",
   features: [
     "Generate placeholder text as paragraphs, sentences or words",
-    "Choose how many to generate",
+    "Choose how many to generate, from 1 to 100",
     "Optional classic opening: Lorem ipsum dolor sit amet",
     "Copy the generated text with one click",
     "Runs in your browser",
@@ -50,7 +50,7 @@ export const guide: ToolGuide = {
             [
               "Words",
               "Number of words",
-              "Lowercase words separated by spaces, no final period (the classic opening keeps its capital L)",
+              "Words separated by spaces, the first one capitalised and a period at the end",
             ],
           ]}
         />
@@ -79,11 +79,12 @@ export const guide: ToolGuide = {
           </Item>
           <Item>
             <strong>Words</strong>: the first five words come from the opening and are cut to the
-            count, so 3 words give <C>Lorem ipsum dolor</C>. At 5 words and above the fifth word
-            keeps its comma from the original sentence:
+            count, so 3 words give <C>Lorem ipsum dolor.</C> and 5 words give{" "}
+            <C>Lorem ipsum dolor sit amet.</C> From 6 words on, random words follow the comma of
+            the original sentence:
           </Item>
         </List>
-        <Pre label="Words, count 5">{`Lorem ipsum dolor sit amet,`}</Pre>
+        <Pre label="Words, count 7 (the last two words are random)">{`Lorem ipsum dolor sit amet, lorem lorem.`}</Pre>
         <P>
           Untick the option to get text that is random from the first word, which is useful when
           several placeholders on one page should not all start the same way.
@@ -91,17 +92,12 @@ export const guide: ToolGuide = {
       </Section>
 
       <Section title="Count limits">
-        <List>
-          <Item>
-            An empty count or <C>0</C> is treated as 1.
-          </Item>
-          <Item>A negative count produces no text, and the Generated Text box does not appear.</Item>
-          <Item>
-            The number field&apos;s arrows stop at 100, but a larger number typed by hand is still
-            used: 150 words gives 150 words. Very large counts make a long text box, so generate
-            only what you need.
-          </Item>
-        </List>
+        <P>
+          The count must be a whole number from 1 to 100. An empty field, <C>0</C>, a negative
+          number, a fraction such as <C>2.5</C> or a number above 100 typed by hand shows{" "}
+          <strong>Enter a whole number from 1 to 100.</strong> under the field, and no text is
+          generated. For more than 100 paragraphs, generate twice and combine the results.
+        </P>
       </Section>
 
       <Section title="Where Lorem Ipsum comes from">

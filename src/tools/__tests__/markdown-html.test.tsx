@@ -160,4 +160,53 @@ describe('MarkdownHtmlTool', () => {
       expect(htmlInput.value).toContain('<li>Item 2</li>')
     })
   })
+
+  // Regression: raw HTML in the Markdown, including <script>, passed into the HTML untouched.
+  it('sanitizes the HTML generated from Markdown', () => {
+    render(<MarkdownHtmlTool />)
+    const { markdownInput, htmlInput } = getTextareas()
+
+    fireEvent.change(markdownInput, {
+      target: { value: 'Hi <img src="x" onerror="alert(1)"> [click](javascript:alert(1)) <kbd>Ctrl</kbd>\n\n<script>alert(2)</script>' },
+    })
+
+    expect(htmlInput.value).toBe('<p>Hi <img src="x"> <a>click</a> <kbd>Ctrl</kbd></p>')
+    expect(screen.getByText(/scripts, event handler attributes and javascript: links are removed/)).toBeInTheDocument()
+  })
+
+  it('leaves script and style bodies out of the Markdown', () => {
+    render(<MarkdownHtmlTool />)
+    const { markdownInput, htmlInput } = getTextareas()
+
+    fireEvent.change(htmlInput, { target: { value: '<style>p{color:red}</style><p>Hi</p><script>alert(1)</script>' } })
+
+    expect(markdownInput.value).toBe('Hi')
+  })
+
+  // Regression: emptying one field left the old conversion in the other.
+  it('clears the other field when one is emptied', () => {
+    render(<MarkdownHtmlTool />)
+    const { markdownInput, htmlInput } = getTextareas()
+
+    fireEvent.change(markdownInput, { target: { value: '# Heading' } })
+    expect(htmlInput.value).toBe('<h1>Heading</h1>')
+    fireEvent.change(markdownInput, { target: { value: '' } })
+    expect(htmlInput.value).toBe('')
+
+    fireEvent.change(htmlInput, { target: { value: '<p>text</p>' } })
+    expect(markdownInput.value).toBe('text')
+    fireEvent.change(htmlInput, { target: { value: '   ' } })
+    expect(markdownInput.value).toBe('')
+  })
+
+  it('does not convert the generated HTML back when the HTML field loses focus', () => {
+    render(<MarkdownHtmlTool />)
+    const { markdownInput, htmlInput } = getTextareas()
+
+    fireEvent.change(markdownInput, { target: { value: 'line one\nline two' } })
+    fireEvent.blur(htmlInput)
+
+    expect(markdownInput.value).toBe('line one\nline two')
+    expect(htmlInput.value).toBe('<p>line one\nline two</p>')
+  })
 })

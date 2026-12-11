@@ -23,12 +23,12 @@ describe('TransactionDecoderTool', () => {
     expect(textarea).toHaveValue('0xtest')
   })
 
-  it('shows error for invalid transaction hex', () => {
+  it('shows error for invalid transaction hex', async () => {
     render(<TransactionDecoderTool />)
     const textarea = screen.getByPlaceholderText(/0xf86c808504a817c800/)
     fireEvent.change(textarea, { target: { value: '0xinvalid' } })
     fireEvent.click(screen.getByRole('button', { name: 'Decode Transaction' }))
-    expect(screen.getByText(/Error:/)).toBeInTheDocument()
+    expect(await screen.findByText(/Error:/)).toBeInTheDocument()
   })
 
   it('resets the form', () => {
@@ -39,18 +39,23 @@ describe('TransactionDecoderTool', () => {
     expect(textarea).toHaveValue('')
   })
 
-  it('decodes valid EIP-1559 transaction', () => {
+  it('decodes valid EIP-1559 transaction', async () => {
     render(<TransactionDecoderTool />)
     const textarea = screen.getByPlaceholderText(/0xf86c808504a817c800/)
-    // Valid EIP-1559 transaction hex
+    // Valid unsigned EIP-1559 transaction hex
     const validTx = '0x02ef0182031184773594008477359400809470997970c51812dc3a010c7d01b50e0d17dc79c8880de0b6b3a764000080c0'
     fireEvent.change(textarea, { target: { value: validTx } })
     fireEvent.click(screen.getByRole('button', { name: 'Decode Transaction' }))
 
-    expect(screen.getByText('Decoded Transaction Fields')).toBeInTheDocument()
+    expect(await screen.findByText('Decoded Transaction Fields')).toBeInTheDocument()
     expect(screen.getByText('To Address')).toBeInTheDocument()
     expect(screen.getByText('Value (Wei)')).toBeInTheDocument()
     expect(screen.getByText('Value (ETH)')).toBeInTheDocument()
+    // Unsigned: no sender or hash, and the recipient is checksummed.
+    expect(screen.getByText(/^Unsigned transaction:/)).toBeInTheDocument()
+    expect(screen.queryByText('From Address')).not.toBeInTheDocument()
+    expect(screen.queryByText('Transaction Hash')).not.toBeInTheDocument()
+    expect(screen.getByDisplayValue('0x70997970C51812dc3A010C7d01b50e0d17dc79C8')).toBeInTheDocument()
   })
 
   it('shows info box about real RLP decoding', () => {

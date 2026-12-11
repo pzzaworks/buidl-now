@@ -8,6 +8,9 @@ export const guide: ToolGuide = {
   features: [
     "Convert between decimal, binary, octal and hexadecimal",
     "Live conversion: edit any of the four fields",
+    "Exact results for integers of any size",
+    "Negative numbers in every base",
+    "Flags invalid digits instead of guessing",
     "Uppercase hexadecimal output",
     "Copy each value with one click",
     "Runs in your browser",
@@ -34,9 +37,11 @@ export const guide: ToolGuide = {
           ]}
         />
         <P>
-          Hexadecimal output is uppercase, and lowercase input is uppercased in its own field:
-          typing <C>ff</C> shows <C>FF</C> and decimal <C>255</C>. A <C>0x</C> prefix in the hex
-          field is accepted, so <C>0x1F</C> gives <C>31</C>.
+          Hexadecimal output is uppercase. The field you type in keeps your text as typed, so{" "}
+          <C>ff</C> stays lowercase while decimal shows <C>255</C>. Each field also accepts its
+          usual prefix, in either case: <C>0b</C> for binary, <C>0o</C> for octal and <C>0x</C>{" "}
+          for hex. Binary <C>0b1010</C> gives <C>10</C>, octal <C>0o755</C> gives <C>493</C> and
+          hex <C>0x1F</C> gives <C>31</C>.
         </P>
       </Section>
 
@@ -54,64 +59,74 @@ hex      3E8         = 3×16^2 + 14×16^1 + 8×16^0
         <P>
           One hex digit is exactly four bits and one octal digit is three, which is why hex is
           the usual way to write bytes, addresses and colors, and octal survives in Unix file
-          permissions such as <C>755</C>. The conversion uses JavaScript&apos;s{" "}
-          <Ext href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt">
-            parseInt
+          permissions such as <C>755</C>. The tool reads the digits one by one into a JavaScript{" "}
+          <Ext href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt">
+            BigInt
           </Ext>{" "}
-          with an explicit radix, and <C>Number.prototype.toString(radix)</C> for the output.
+          and writes the result with <C>BigInt.prototype.toString(radix)</C>.
         </P>
       </Section>
 
-      <Section title="Large numbers lose precision">
+      <Section title="Large numbers stay exact">
         <P>
-          Values are stored as JavaScript numbers, which are 64-bit floating point. Integers are
-          exact only up to{" "}
+          Because the values are big integers rather than floating point numbers, there is no
+          upper limit and no rounding, even past{" "}
           <Ext href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER">
             Number.MAX_SAFE_INTEGER
-          </Ext>
-          , 2<sup>53</sup> - 1 = <C>9007199254740991</C>. Beyond that the results are rounded
-          without any warning:
+          </Ext>{" "}
+          (2<sup>53</sup> - 1):
         </P>
         <List>
           <Item>
-            Decimal <C>9007199254740993</C> becomes <C>9007199254740992</C>, and its hex is shown
-            as <C>20000000000000</C>.
+            Decimal <C>9007199254740993</C> converts to hex <C>20000000000001</C>.
           </Item>
           <Item>
-            Hex <C>FFFFFFFFFFFFFFFF</C> (the largest 64-bit unsigned value) shows decimal{" "}
-            <C>18446744073709552000</C>; the exact value is <C>18446744073709551615</C>.
+            Hex <C>ffffffffffffffff</C>, the largest 64-bit unsigned value, gives decimal{" "}
+            <C>18446744073709551615</C>.
+          </Item>
+          <Item>
+            Sixty-four <C>F</C> digits, the largest <C>uint256</C>, give decimal{" "}
+            <C>115792089237316195423570985008687907853269984665640564039457584007913129639935</C>.
           </Item>
         </List>
         <P>
-          So do not use this tool for 64-bit IDs, <C>uint256</C> values, wei balances, private
-          keys or hashes. For token amounts, the{" "}
-          <ToolLink id="eth-unit-converter">ETH unit converter</ToolLink> works with big integers.
+          That makes the tool safe for 64-bit IDs, <C>uint256</C> values, hashes and private keys
+          written as numbers. For token amounts with decimals, the{" "}
+          <ToolLink id="eth-unit-converter">ETH unit converter</ToolLink> handles the unit
+          scaling.
         </P>
       </Section>
 
-      <Section title="Input quirks to know">
+      <Section title="Negative numbers">
         <P>
-          Parsing stops at the first character that is not a digit of the field&apos;s base, and
-          the rest is ignored rather than reported as an error. This catches people out:
+          Every field accepts one leading minus sign, and the result keeps the sign in all four
+          bases. Decimal <C>-255</C> shows binary <C>-11111111</C>, octal <C>-377</C> and hex{" "}
+          <C>-FF</C>; binary <C>-101</C> shows <C>-5</C>. The minus goes before the prefix, as in{" "}
+          <C>-0x1F</C>. The tool shows signed values, not a two&apos;s complement bit pattern.
+        </P>
+      </Section>
+
+      <Section title="Invalid input">
+        <P>
+          Every character must be a digit of the field&apos;s base. When one is not, the tool
+          names it below the field, clears the other three fields and keeps your text so you can
+          fix it:
         </P>
         <Table
-          caption="How unusual input is read"
-          head={["Field", "You type", "Read as", "Note"]}
+          caption="Messages for invalid input"
+          head={["Field", "You type", "Message"]}
           rows={[
-            ["Decimal", <C key="i">12abc</C>, <C key="r">12</C>, "The decimal field is rewritten to 12"],
-            ["Decimal", <C key="i">3.9</C>, <C key="r">3</C>, "No fractions; the decimal part is dropped"],
-            ["Decimal", <C key="i">1e3</C>, <C key="r">1</C>, "Scientific notation is not understood"],
-            ["Binary", <C key="i">1012</C>, <C key="r">5</C>, "The binary field keeps 1012 as typed"],
-            ["Hexadecimal", <C key="i">1G</C>, <C key="r">1</C>, "The hex field keeps 1G as typed"],
-            ["Binary", <C key="i">-101</C>, <C key="r">-5</C>, "Shown as -5 in decimal, octal and hex"],
+            ["Decimal", <C key="i">12abc</C>, <C key="m">“a” is not a valid base-10 digit</C>],
+            ["Decimal", <C key="i">3.9</C>, <C key="m">“.” is not a valid base-10 digit</C>],
+            ["Decimal", <C key="i">1e3</C>, <C key="m">“e” is not a valid base-10 digit</C>],
+            ["Binary", <C key="i">1012</C>, <C key="m">“2” is not a valid base-2 digit</C>],
+            ["Hexadecimal", <C key="i">1G</C>, <C key="m">“G” is not a valid base-16 digit</C>],
           ]}
         />
         <P>
-          The decimal field does not accept negative numbers or text that starts with a
-          non-digit; the keystroke is ignored and the fields keep their last value. The binary,
-          octal and hex fields accept a leading minus sign and show a signed result, not a
-          two&apos;s complement bit pattern. If the other fields show a smaller number than you
-          expect, check your input for a stray character, such as a <C>2</C> in a binary number.
+          Fractions and scientific notation are not supported, so <C>3.9</C> and <C>1e3</C> are
+          rejected rather than read as <C>3</C> or <C>1</C>. While you have typed only a minus
+          sign or a prefix such as <C>0x</C>, the tool waits for digits without an error.
         </P>
       </Section>
 
@@ -149,17 +164,17 @@ hex      3E8         = 3×16^2 + 14×16^1 + 8×16^0
     {
       question: "Can I paste a hex value with a 0x prefix?",
       answer:
-        "Yes. In the hexadecimal field, 0x1F is read as 31. The prefix stays in that field, uppercased as 0X1F, while the other fields show the converted value.",
+        "Yes. In the hexadecimal field, 0x1F is read as 31. The binary field accepts 0b and the octal field 0o in the same way. The prefix stays in the field you typed in, while the other fields show the converted value.",
     },
     {
-      question: "Why is my large number wrong?",
+      question: "Does it handle very large numbers?",
       answer:
-        "The tool uses JavaScript numbers, which are exact only up to 9007199254740991 (2^53 - 1). Larger values are rounded silently, so FFFFFFFFFFFFFFFF shows 18446744073709552000 instead of 18446744073709551615. Use a big-integer tool for 64-bit and 256-bit values.",
+        "Yes. The conversion uses BigInt, so there is no size limit and no rounding: hex ffffffffffffffff gives exactly 18446744073709551615, and 256-bit values convert exactly too.",
     },
     {
       question: "Does the converter support negative numbers or fractions?",
       answer:
-        "Fractions are not supported: 3.9 is read as 3. The decimal field ignores a minus sign, but the binary, octal and hexadecimal fields accept one and show a signed value, so binary -101 becomes -5. It does not produce two's complement.",
+        "Negative numbers are supported in every field: a leading minus sign gives a signed result in all bases, so decimal -255 becomes hex -FF and binary -101 becomes -5. It does not produce two's complement. Fractions are not supported, and 3.9 is reported as an invalid digit.",
     },
   ],
 };

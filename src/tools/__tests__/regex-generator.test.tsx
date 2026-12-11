@@ -97,7 +97,7 @@ describe('RegexGeneratorTool', () => {
     fireEvent.click(emailButton)
 
     expect(screen.getByText('Test String')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText(/Enter text to test/i)).toBeInTheDocument()
+    expect(screen.getByPlaceholderText(/Enter values to test, one per line/i)).toBeInTheDocument()
   })
 
   it('tests pattern and shows matches', () => {
@@ -108,8 +108,8 @@ describe('RegexGeneratorTool', () => {
     fireEvent.click(emailButton)
 
     // Enter test string
-    const testInput = screen.getByPlaceholderText(/Enter text to test/i)
-    fireEvent.change(testInput, { target: { value: 'Contact me at test@example.com or info@test.org' } })
+    const testInput = screen.getByPlaceholderText(/Enter values to test, one per line/i)
+    fireEvent.change(testInput, { target: { value: 'test@example.com\nnot an email\ninfo@test.org' } })
 
     // Test pattern
     const testButton = screen.getByRole('button', { name: 'Test Pattern' })
@@ -128,7 +128,7 @@ describe('RegexGeneratorTool', () => {
     fireEvent.click(emailButton)
 
     // Enter test string without emails
-    const testInput = screen.getByPlaceholderText(/Enter text to test/i)
+    const testInput = screen.getByPlaceholderText(/Enter values to test, one per line/i)
     fireEvent.change(testInput, { target: { value: 'no emails here' } })
 
     // Test pattern
@@ -146,7 +146,7 @@ describe('RegexGeneratorTool', () => {
     fireEvent.click(emailButton)
 
     // Enter test string
-    const testInput = screen.getByPlaceholderText(/Enter text to test/i)
+    const testInput = screen.getByPlaceholderText(/Enter values to test, one per line/i)
     fireEvent.change(testInput, { target: { value: 'test@example.com' } })
 
     // Reset
@@ -156,6 +156,63 @@ describe('RegexGeneratorTool', () => {
     expect(screen.queryByText('Generated Regex Pattern')).not.toBeInTheDocument()
     expect(screen.queryByText('Pattern Explanation')).not.toBeInTheDocument()
     expect(screen.queryByText('Test String')).not.toBeInTheDocument()
+  })
+
+  it('anchors every common pattern to the whole value', () => {
+    render(<RegexGeneratorTool />)
+    const names = [
+      'Email', 'Phone (US)', 'URL', 'IPv4 Address', 'IPv6 Address', 'Date (YYYY-MM-DD)', 'Date (MM/DD/YYYY)',
+      'Time (24h)', 'Credit Card', 'Hex Color', 'Username', 'Password (Strong)', 'Slug', 'HTML Tag', 'ZIP Code (US)',
+    ]
+    for (const name of names) {
+      fireEvent.click(screen.getByRole('button', { name }))
+      const field = screen.getAllByRole('textbox').find((t) => t.hasAttribute('readonly')) as HTMLInputElement
+      expect(field.value.startsWith('^')).toBe(true)
+      expect(field.value.endsWith('$')).toBe(true)
+      expect(() => new RegExp(field.value, 'gm')).not.toThrow()
+    }
+  })
+
+  it('does not match a value embedded in longer text', () => {
+    render(<RegexGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'IPv4 Address' }))
+    fireEvent.change(screen.getByPlaceholderText(/one per line/i), { target: { value: 'host 10.0.0.1 is up' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Test Pattern' }))
+    expect(screen.getByText('No matches found')).toBeInTheDocument()
+  })
+
+  it('does not hang on an unclosed tag (no catastrophic backtracking)', () => {
+    render(<RegexGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'HTML Tag' }))
+    fireEvent.change(screen.getByPlaceholderText(/one per line/i), { target: { value: `<a ${'x'.repeat(5000)}` } })
+    const started = performance.now()
+    fireEvent.click(screen.getByRole('button', { name: 'Test Pattern' }))
+    expect(performance.now() - started).toBeLessThan(1000)
+    expect(screen.getByText('No matches found')).toBeInTheDocument()
+  })
+
+  it('matches description keywords as whole words only', () => {
+    render(<RegexGeneratorTool />)
+    const input = screen.getByPlaceholderText(/email address, phone number/i)
+    const generate = (value: string) => {
+      fireEvent.change(input, { target: { value } })
+      fireEvent.click(screen.getByRole('button', { name: 'Generate Regex' }))
+      const field = screen.queryAllByRole('textbox').find((t) => t.hasAttribute('readonly')) as HTMLInputElement | undefined
+      return field?.value
+    }
+    expect(generate('US zip code')).toBe('^\\d{5}(?:-\\d{4})?$')
+    expect(generate('IPv6 address')).toBe('^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$')
+    expect(generate('server IP')).toBe('^(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)$')
+    expect(generate('phone numbers')).toBe('^\\(?\\d{3}\\)?[- ]?\\d{3}[- ]?\\d{4}$')
+  })
+
+  it('explains escaped characters as literals, not as any character', () => {
+    render(<RegexGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Date (MM/DD/YYYY)' }))
+    expect(screen.getAllByText('\\/ - Matches "/" literally')).toHaveLength(2)
+    expect(screen.queryByText('. - Any character except newline')).not.toBeInTheDocument()
+    expect(screen.queryByText('(...) - Capturing group')).not.toBeInTheDocument()
+    expect(screen.getAllByText('(?:...) - Non-capturing group')).toHaveLength(2)
   })
 
   it('shows error for unrecognized description', () => {

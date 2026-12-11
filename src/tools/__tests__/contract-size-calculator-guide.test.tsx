@@ -28,17 +28,17 @@ describe('contract size calculator guide examples', () => {
     expect(text).toContain('Remaining24531 bytes')
   })
 
-  it('uses the documented thresholds', () => {
+  it('uses the documented thresholds, with the EIP-170 limit inclusive', () => {
     expect(run(bytes(20479))).toContain('Contract size is within safe limits20,479 bytes (20.00 KB)')
     expect(run(bytes(20480))).toContain('Contract is approaching the size limit - consider optimization20,480 bytes')
-    expect(run(bytes(23552))).toContain('Contract is approaching the size limit - consider optimization23,552 bytes')
-    expect(run(bytes(23553))).toContain('Contract exceeds or is very close to the 24KB limit!23,553 bytes')
+    expect(run(bytes(23553))).toContain('Contract is approaching the size limit - consider optimization23,553 bytes')
     const atLimit = run(bytes(24576))
-    expect(atLimit).toContain('Contract exceeds or is very close to the 24KB limit!24,576 bytes (24.00 KB)')
+    expect(atLimit).toContain('Contract is approaching the size limit - consider optimization24,576 bytes (24.00 KB)')
     expect(atLimit).toContain('100.0%')
     expect(atLimit).toContain('Remaining0 bytes')
     const over = run(bytes(24577))
-    expect(over).toContain('Contract exceeds or is very close to the 24KB limit!24,577 bytes')
+    expect(over).toContain('Contract exceeds the 24KB limit and will fail to deploy!24,577 bytes')
+    expect(over).toContain('100.0%')
     expect(over).toContain('Remaining0 bytes')
   })
 
@@ -52,20 +52,26 @@ describe('contract size calculator guide examples', () => {
     expect(run('0x6080__$1234567890abcdef1234567890abcdef12$__')).toContain('Bytecode must be valid hexadecimal')
   })
 
-  it('does not reject an odd number of hex digits', () => {
+  it('rejects an odd number of hex digits', () => {
     const text = run('0x123')
-    expect(text).toContain('1.5 bytes (0.00 KB)')
+    expect(text).toContain(
+      'Bytecode has an odd number of hex digits. Each byte is two hex digits, so part of the bytecode is probably missing.',
+    )
+    expect(text).not.toContain('bytes (')
   })
 
-  it('estimates Solidity at 15 bytes per non-empty, non-comment line', () => {
+  it('only measures pasted bytecode', () => {
     render(<ContractSizeCalculatorTool />)
-    fireEvent.click(screen.getByRole('button', { name: 'Solidity Code' }))
-    fireEvent.change(screen.getByRole('textbox'), {
-      target: { value: 'pragma solidity ^0.8.20;\n\n// comment\ncontract A {\n  uint256 x;\n}' },
-    })
+    expect(screen.queryByRole('button', { name: 'Solidity Code' })).not.toBeInTheDocument()
+  })
+
+  it('shows a Hardhat sample that measures deployedBytecode without the 0x', () => {
+    render(<ContractSizeCalculatorTool />)
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: bytes(10) } })
     fireEvent.click(screen.getByRole('button', { name: 'Calculate Size' }))
     const text = document.body.textContent ?? ''
-    expect(text).toContain('This is a rough estimation. Compile your contract to get accurate bytecode size.')
-    expect(text).toContain('60 bytes (0.06 KB)')
+    expect(text).toContain('artifact.deployedBytecode.replace(/^0x/, "")')
+    expect(text).toContain('forge build --sizes')
+    expect(text).not.toContain('MyContract.bytecode')
   })
 })

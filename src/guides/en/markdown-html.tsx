@@ -9,6 +9,7 @@ export const guide: ToolGuide = {
   features: [
     "Markdown to HTML as you type, with GitHub Flavored Markdown tables and strikethrough",
     "HTML to Markdown as you type, with ATX headings and fenced code blocks",
+    "HTML generated from Markdown is sanitized: scripts, event handlers and javascript: links are removed",
     "Swap button to exchange the contents of the two fields",
     "Runs in your browser",
   ],
@@ -23,8 +24,9 @@ export const guide: ToolGuide = {
           result up to the other field and keep editing from there.
         </P>
         <P>
-          Clearing a field does not clear the other one, so the last result stays visible. If the
-          parser throws, its message appears in a red box between the fields.
+          Clearing a field clears the other one too, so it never shows a result that no longer
+          matches. If the parser throws, the other field is emptied and the message appears in a
+          red box between the fields.
         </P>
         <Pre label="Markdown">{`
 # Release notes
@@ -124,18 +126,35 @@ npm test
               "Tags without a Markdown form keep only their text",
             ],
             [
-              <C key="i">{"<script>alert(1)</script>"}</C>,
-              <C key="o">alert(1)</C>,
-              "The script text is kept as plain text",
+              <C key="i">{"<style>p{color:red}</style><p>Hi</p><script>alert(1)</script>"}</C>,
+              <C key="o">Hi</C>,
+              "Script and style blocks are code, so they are left out entirely",
             ],
           ]}
         />
+      </Section>
+
+      <Section title="Raw HTML in Markdown is sanitized">
         <P>
-          Going the other way, raw HTML inside Markdown is passed through untouched, which is what
-          CommonMark asks for. <C>{"<script>alert(1)</script>"}</C> in the Markdown field comes out
-          as exactly that in the HTML field. The tool only shows the HTML as text, so nothing runs,
-          but if you publish converted Markdown from someone else, sanitize the HTML first, for
-          example with DOMPurify.
+          Markdown allows raw HTML, and the parser passes it through as CommonMark asks. Because the
+          HTML field is meant to be pasted into a page, the generated HTML then goes through{" "}
+          <Ext href="https://github.com/cure53/DOMPurify">DOMPurify</Ext> before it is shown, as a
+          note under the field says. Scripts, <C>iframe</C> elements, event handler attributes such
+          as <C>onerror</C> and <C>javascript:</C> link targets are removed; harmless tags such as{" "}
+          <C>{"<kbd>"}</C>, <C>{"<details>"}</C> and <C>{"<img>"}</C> stay.
+        </P>
+        <Pre label="Markdown">{`
+Hi <img src="x" onerror="alert(1)"> [click](javascript:alert(1)) <kbd>Ctrl</kbd>
+`}</Pre>
+        <Pre label="HTML">{`
+<p>Hi <img src="x"> <a>click</a> <kbd>Ctrl</kbd></p>
+`}</Pre>
+        <P>
+          A Markdown field that holds only <C>{"<script>alert(1)</script>"}</C> gives an empty HTML
+          field. Sanitizing also normalizes the markup: attribute values are always quoted, and
+          characters such as <C>&quot;</C> that the parser escaped are written as plain characters
+          where HTML allows it. Typing or pasting into the HTML field yourself is not sanitized,
+          because that text is only converted to Markdown.
         </P>
       </Section>
 
@@ -188,7 +207,7 @@ npm test
     {
       question: "Does the converter remove script tags from Markdown?",
       answer:
-        "No. Raw HTML in Markdown, including script tags, is passed through to the output as CommonMark requires. The tool only displays the HTML as text, but sanitize it before putting untrusted content on a web page.",
+        "Yes. The HTML generated from Markdown is sanitized with DOMPurify, so script tags, iframes, event handler attributes such as onerror and javascript: links are removed. Harmless HTML such as kbd, details and img is kept.",
     },
     {
       question: "Is my text uploaded anywhere?",

@@ -10,6 +10,8 @@ export const guide: ToolGuide = {
     "Convert Unicode domain names to Punycode (xn--) form",
     "Decode xn-- labels back to Unicode",
     "Label-by-label conversion; ASCII labels left as they are",
+    "Paste a full URL or email address: only the hostname is converted",
+    "Clear errors for invalid xn-- labels and disallowed characters",
     "Punycode algorithm from RFC 3492, including emoji and other non-BMP characters",
     "Runs in your browser",
   ],
@@ -70,17 +72,63 @@ export const guide: ToolGuide = {
         </P>
       </Section>
 
-      <Section title="What the converter does not do">
+      <Section title="URLs, email addresses and lists">
         <P>
-          The tool applies the Punycode algorithm, not the full IDNA processing a browser or
-          registrar performs. Keep these differences in mind:
+          You can paste a full URL or an email address. Only the hostname is converted; the
+          scheme, user name, port, path, query and fragment are kept exactly as typed:
+        </P>
+        <Table
+          caption="Hostnames inside URLs and addresses"
+          head={["Input", "Result"]}
+          rows={[
+            [<C key="i">https://münchen.de/path</C>, <C key="o">https://xn--mnchen-3ya.de/path</C>],
+            [<C key="i">info@münchen.de</C>, <C key="o">info@xn--mnchen-3ya.de</C>],
+          ]}
+        />
+        <P>
+          The path is not percent-encoded, so non-ASCII text after the host stays as it is; use
+          the <ToolLink id="url-encoder">URL encoder</ToolLink> for that part. Enter one domain or
+          URL per line to convert several at once. Decoding works the same way, so{" "}
+          <C>https://xn--mnchen-3ya.de/path</C> decodes to <C>https://münchen.de/path</C>.
+        </P>
+      </Section>
+
+      <Section title="Invalid labels">
+        <P>
+          Decoding checks every <C>xn--</C> label and shows an error naming the label instead of
+          returning it unchanged. A label is rejected when:
         </P>
         <List>
           <Item>
-            <strong>Enter a hostname, not a URL.</strong> The input is split at every dot, so{" "}
-            <C>https://münchen.de/path</C> becomes <C>xn--https://mnchen-osb.de/path</C>. Remove
-            the scheme and the path first.
+            it contains characters that are not Punycode digits, as in <C>xn--zz!.com</C>:{" "}
+            <C>Label xn--zz!: Invalid Punycode: invalid digit</C>;
           </Item>
+          <Item>
+            it is cut off, as in <C>xn--mnchen-3y.de</C>: <C>unexpected end of input</C>;
+          </Item>
+          <Item>
+            it decodes to a character no domain may contain, such as a control character:{" "}
+            <C>xn--a</C> is valid Punycode for U+0080, so the tool reports{" "}
+            <C>U+0080 is not allowed in a domain name</C>;
+          </Item>
+          <Item>
+            it decodes to plain ASCII, as in <C>xn--abc-.com</C>, which must be written without
+            the prefix;
+          </Item>
+          <Item>it is not the standard encoding of the text it decodes to.</Item>
+        </List>
+        <P>
+          Encoding applies the same character check, so <C>mün chen.de</C> reports that U+0020,
+          the space, is not allowed.
+        </P>
+      </Section>
+
+      <Section title="What the converter does not do">
+        <P>
+          The tool applies the Punycode algorithm with the checks above, not the full IDNA
+          processing a browser or registrar performs:
+        </P>
+        <List>
           <Item>
             <strong>Case is only folded in encoded labels.</strong> A label with non-ASCII
             characters is lowercased before encoding, but ASCII labels keep their case:{" "}
@@ -88,15 +136,10 @@ export const guide: ToolGuide = {
             but lowercase is the usual form.
           </Item>
           <Item>
-            <strong>No normalization or validation.</strong> The input is not normalized to NFC,
-            not mapped as{" "}
-            <Ext href="https://www.unicode.org/reports/tr46/">UTS #46</Ext> requires, and not
-            checked for disallowed characters, mixed scripts or the 63-character label limit. A
-            result from this tool can therefore be a name that no registry would issue.
-          </Item>
-          <Item>
-            <strong>Invalid xn-- labels are returned unchanged.</strong> When a label cannot be
-            decoded, as in <C>xn--zz!.com</C>, the output repeats it without an error message.
+            <strong>No normalization or registry rules.</strong> The input is not normalized to
+            NFC, not mapped as <Ext href="https://www.unicode.org/reports/tr46/">UTS #46</Ext>{" "}
+            requires, and not checked for mixed scripts or the 63-character label limit. A result
+            from this tool can therefore be a name that no registry would issue.
           </Item>
         </List>
       </Section>
@@ -159,7 +202,7 @@ export const guide: ToolGuide = {
     {
       question: "How do I convert an IDN to Punycode?",
       answer:
-        "Choose Encode (Unicode to Punycode), enter the domain without https:// or a path, and press Encode to Punycode. Each non-ASCII label becomes an xn-- label and ASCII labels stay the same.",
+        "Choose Encode (Unicode to Punycode), enter the domain or a full URL, and press Encode to Punycode. Each non-ASCII label of the hostname becomes an xn-- label, while ASCII labels and the rest of a URL stay the same.",
     },
     {
       question: "Can Punycode reveal phishing domains?",

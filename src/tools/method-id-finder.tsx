@@ -11,16 +11,17 @@ export function MethodIdFinderTool() {
   const [methodId, setMethodId] = useState("");
   const [error, setError] = useState("");
 
-  const handleSearch = () => {
+  const search = (value: string) => {
     setError("");
 
-    if (!methodId) {
+    const trimmed = value.trim();
+    if (!trimmed) {
       setError(t("errorEmpty"));
       return;
     }
 
-    // Remove 0x prefix if present
-    const cleanId = methodId.trim().replace(/^0x/, "");
+    // Remove an optional 0x or 0X prefix
+    const cleanId = trimmed.replace(/^0x/i, "");
 
     // Validate hex format and length (4 bytes = 8 hex characters)
     if (!/^[a-fA-F0-9]{8}$/.test(cleanId)) {
@@ -28,9 +29,17 @@ export function MethodIdFinderTool() {
       return;
     }
 
-    // Open 4byte.directory in new tab
-    const url = `https://www.4byte.directory/signatures/?bytes4_signature=0x${cleanId}`;
+    // Open 4byte.directory in new tab, with the ID in its canonical lowercase form
+    const url = `https://www.4byte.directory/signatures/?bytes4_signature=0x${cleanId.toLowerCase()}`;
     window.open(url, "_blank");
+  };
+
+  const handleSearch = () => search(methodId);
+
+  // An example fills the field and runs the same search as the main button.
+  const handleExample = (id: string) => {
+    setMethodId(id);
+    search(id);
   };
 
   const handleReset = () => {
@@ -85,7 +94,7 @@ export function MethodIdFinderTool() {
             <Button
               key={example.id}
              
-              onClick={() => setMethodId(example.id)}
+              onClick={() => handleExample(example.id)}
               className="w-full justify-start h-auto p-3"
             >
               <div className="text-left">

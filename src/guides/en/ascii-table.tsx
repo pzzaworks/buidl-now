@@ -34,7 +34,8 @@ export const guide: ToolGuide = {
         <List>
           <Item>
             <strong>Search</strong> matches the decimal value, the hex value, the character and
-            the description, ignoring case.
+            the names of control characters, ignoring case. Hex, octal and binary values with a
+            prefix such as <C>0x41</C> are looked up exactly.
           </Item>
           <Item>
             <strong>Filter by Range (Decimal)</strong> keeps the rows from Start to End,
@@ -60,20 +61,29 @@ export const guide: ToolGuide = {
       <Section title="Search tips">
         <List>
           <Item>
-            <strong>Type hex without the prefix.</strong> The Hex column shows <C>0x41</C>, but
-            the search compares against <C>41</C>, so <C>0x41</C> finds nothing. <C>41</C> finds
-            both 41 (<C>)</C>) and 0x41 (<C>A</C>).
+            <strong>Prefixed numbers are exact.</strong> <C>0x41</C> or <C>\x41</C> (hex),{" "}
+            <C>0o101</C> (octal) and <C>0b1000001</C> (binary) each return just the row for 65,{" "}
+            <C>A</C>.
           </Item>
           <Item>
-            <strong>Single letters match almost everything.</strong> Printable characters are
-            described as &quot;Character &apos;X&apos;&quot;, so a search for <C>a</C> matches the
-            word &quot;Character&quot; and returns 114 of 128 rows. Include the quotes instead:{" "}
-            <C>&apos;a&apos;</C> returns just <C>A</C> and <C>a</C>.
+            <strong>Bare numbers match anywhere in Dec or Hex.</strong> <C>41</C> finds both 41
+            (<C>)</C>) and 0x41 (<C>A</C>).
+          </Item>
+          <Item>
+            <strong>A single character finds that character.</strong> <C>a</C> (or{" "}
+            <C>&apos;a&apos;</C> with quotes) returns <C>A</C> and <C>a</C>, as the search ignores
+            case. A single digit also matches the code with that decimal value: <C>5</C> returns
+            ENQ (5) and the digit <C>5</C> (53).
           </Item>
           <Item>
             <strong>Search control characters by name.</strong> <C>LF</C> finds line feed (10),{" "}
             <C>del</C> finds 127, and <C>esc</C> finds both ESC (27) and DLE (16), whose name is
-            Data Link Escape.
+            Data Link Escape. The &quot;Character &apos;X&apos;&quot; label of printable rows is not
+            searched, so a word like <C>character</C> finds nothing.
+          </Item>
+          <Item>
+            <strong>Spaces around the query are ignored.</strong> Pasting <C> 65 </C> works the
+            same as <C>65</C>.
           </Item>
           <Item>
             <strong>Start must be lower than End.</strong> A range such as 90 to 65 shows no rows.
@@ -188,9 +198,9 @@ printf 'A' | xxd      # hex dump shows the byte 41
         "LF (line feed, 10, \\n) ends a line on Linux and macOS. CR (carriage return, 13, \\r) is used together with LF as CR LF on Windows and in protocols such as HTTP. Mixing them is a common cause of broken scripts and failed text comparisons.",
     },
     {
-      question: "Why does searching for a letter show almost every row?",
+      question: "How do I look up a character by its hex code?",
       answer:
-        "The search also looks at the descriptions, and every printable character is described as Character 'X', so a single letter such as a matches the word Character. Search for the letter with its quotes, like 'a', or search by its decimal or hex code instead.",
+        "Type the code with its prefix, such as 0x41 or \\x41, and the table shows exactly that row (65, A). Without the prefix, 41 is matched anywhere in the decimal and hex columns, so it returns both 41 and 0x41. Octal (0o101) and binary (0b1000001) prefixes work the same way.",
     },
     {
       question: "Is extended ASCII (128 to 255) included?",

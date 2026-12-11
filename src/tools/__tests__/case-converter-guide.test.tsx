@@ -9,7 +9,8 @@ import { CaseConverterTool } from '../case-converter'
 function convert(value: string): string[] {
   render(<CaseConverterTool />)
   fireEvent.change(screen.getByPlaceholderText('Enter text to convert...'), { target: { value } })
-  const out = Array.from(document.querySelectorAll('input')).map((input) => input.value)
+  // Results are read-only inputs, or read-only textareas when they span several lines.
+  const out = Array.from(document.querySelectorAll('input, textarea[readonly]'), (el) => (el as HTMLInputElement).value)
   cleanup()
   return out
 }
@@ -28,8 +29,12 @@ describe('case converter guide examples', () => {
   it.each([
     ['getUserID', 'getUserId', 'get_user_id'],
     ['tokenURI', 'tokenUri', 'token_uri'],
-    ['XMLHttpRequest', 'xmlhttpRequest', 'xmlhttp_request'],
-    ['ERC20Token', 'erc20token', 'erc20token'],
+    ['XMLHttpRequest', 'xmlHttpRequest', 'xml_http_request'],
+    ['parseHTMLString', 'parseHtmlString', 'parse_html_string'],
+    ['IOError', 'ioError', 'io_error'],
+    ['ERC20Token', 'erc20Token', 'erc20_token'],
+    ['tokenId2', 'tokenId2', 'token_id2'],
+    ['étatCivil', 'étatCivil', 'état_civil'],
     ['first.last name', 'first.lastName', 'first.last_name'],
     ["don't stop", "don'tStop", "don't_stop"],
   ])('splits %s into words', (input, camel, snake) => {
@@ -41,5 +46,22 @@ describe('case converter guide examples', () => {
   it('lowercases the rest of each word in Title Case', () => {
     expect(convert('getUserID')[2]).toBe('Getuserid')
     expect(convert('iPhone 15 pro')[2]).toBe('Iphone 15 Pro')
+  })
+
+  it('converts each line separately and keeps the line breaks', () => {
+    expect(convert('user id\nXMLHttpRequest\n\nbalanceOf')).toEqual([
+      'USER ID\nXMLHTTPREQUEST\n\nBALANCEOF',
+      'user id\nxmlhttprequest\n\nbalanceof',
+      'User Id\nXmlhttprequest\n\nBalanceof',
+      'userId\nxmlHttpRequest\n\nbalanceOf',
+      'UserId\nXmlHttpRequest\n\nBalanceOf',
+      'user_id\nxml_http_request\n\nbalance_of',
+      'user-id\nxml-http-request\n\nbalance-of',
+      'USER_ID\nXML_HTTP_REQUEST\n\nBALANCE_OF',
+    ])
+  })
+
+  it('keeps spacing in Title Case', () => {
+    expect(convert('hello   world')[2]).toBe('Hello   World')
   })
 })

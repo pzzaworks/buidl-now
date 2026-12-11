@@ -22,7 +22,7 @@ export const guide: ToolGuide = {
   features: [
     "Convert a CIDR block to its first and last address, subnet mask and size",
     "Convert a start and end IPv4 address to the smallest list of CIDR blocks",
-    "Split a CIDR block into equal subnets with a longer prefix",
+    "Split a CIDR block into equal subnets with a longer prefix, paged 256 at a time",
     "Usable host count for each subnet, with /31 and /32 handled",
     "Quick reference of common prefix sizes",
   ],
@@ -93,7 +93,8 @@ Total Addresses  64
         <P>
           Without a slash and a prefix the input is rejected with{" "}
           <C>Invalid CIDR notation. Use format: x.x.x.x/prefix</C>. The address needs four octets
-          from 0 to 255 and the prefix must be between 0 and 32.
+          from 0 to 255 written in plain decimal digits, so <C>192.168.1.1abc/24</C> is rejected
+          too, and the prefix must be between 0 and 32.
         </P>
       </Section>
 
@@ -106,16 +107,20 @@ Total Addresses  64
         </P>
         <Pre label="Convert to CIDR: 10.0.0.5 to 10.0.0.20">{`
 CIDR Blocks (5)
-10.0.0.5/32 (1 addresses)
+10.0.0.5/32 (1 address)
 10.0.0.6/31 (2 addresses)
 10.0.0.8/29 (8 addresses)
 10.0.0.16/30 (4 addresses)
-10.0.0.20/32 (1 addresses)
+10.0.0.20/32 (1 address)
 `}</Pre>
         <P>
           The five blocks add up to the 16 addresses from <C>.5</C> to <C>.20</C>, with no gaps and
-          no overlap. An aligned range collapses to a single block: <C>10.0.0.0</C> to{" "}
-          <C>10.0.3.255</C> gives <C>10.0.0.0/22 (1,024 addresses)</C>. A start address higher than
+          no overlap. An aligned range collapses to a single block: <C>192.168.0.0</C> to{" "}
+          <C>192.168.3.255</C> gives <C>192.168.0.0/22 (1,024 addresses)</C>. Ranges can cross any
+          boundary, including the middle of the address space: <C>127.255.255.254</C> to{" "}
+          <C>128.0.0.1</C> gives <C>127.255.255.254/31</C> and <C>128.0.0.0/31</C>, and the whole
+          space from <C>0.0.0.0</C> to <C>255.255.255.255</C> is <C>0.0.0.0/0</C>. A start address
+          higher than
           the end gives <C>Invalid IP range</C>, and leaving either field empty gives{" "}
           <C>Please enter both start and end IP addresses</C>.
         </P>
@@ -152,8 +157,11 @@ Resulting Subnets (4)
             Splitting into <C>/31</C> counts 2 usable addresses per subnet, following RFC 3021.
           </Item>
           <Item>
-            Every resulting subnet is listed, with no upper limit. Splitting a <C>/8</C> into{" "}
-            <C>/30</C> blocks means more than four million rows, so split in stages instead.
+            Large splits are shown 256 subnets per page. Splitting <C>10.0.0.0/8</C> into{" "}
+            <C>/30</C> gives <C>Resulting Subnets (4,194,304)</C> and starts with{" "}
+            <C>Showing 1 to 256 of 4,194,304</C>; use <strong>Previous</strong>,{" "}
+            <strong>Next</strong> or the <strong>Page</strong> field (1 to 16,384 here) to move
+            through the list. Page 16,384 ends at <C>10.255.255.252/30</C>.
           </Item>
         </List>
         <P>

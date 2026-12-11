@@ -17,7 +17,9 @@ const pathRows = [
 export const guide: ToolGuide = {
   heading: "Multi-chain EVM address deriver",
   features: [
-    "Derives an EVM address from a 12 or 24-word mnemonic or a private key",
+    "Derives an EVM address from a 12, 15, 18, 21 or 24-word mnemonic or a private key",
+    "Checks the phrase against the BIP-39 English word list and checksum before deriving",
+    "Ignores letter case and extra spaces or line breaks in the phrase",
     "Custom BIP-32 derivation path, default m/44'/60'/0'/0/0",
     "One-click common Ethereum paths",
     "Shows the address for Ethereum, BSC, Polygon, Arbitrum, Optimism, Avalanche and Base with explorer links",
@@ -59,7 +61,8 @@ export const guide: ToolGuide = {
         <Pre label="Public test mnemonic">{testPhrase}</Pre>
         <Table head={["Path", "Address", "Note"]} rows={pathRows} />
         <P>
-          Switching to <strong>Private Key</strong> and pasting account #0&apos;s private key, the
+          The phrase passes the word list and checksum checks. Switching to{" "}
+          <strong>Private Key</strong> and pasting account #0&apos;s private key, the
           first key Hardhat and Anvil print at startup, gives the same{" "}
           <C>0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266</C> as the default path, because that path
           is how the key was derived from the phrase.
@@ -109,27 +112,32 @@ export const guide: ToolGuide = {
         </SubSection>
       </Section>
 
-      <Section title="Input rules and quirks">
+      <Section title="Input rules and error messages">
         <List>
           <Item>
-            <strong>Exactly 12 or 24 words.</strong> 15, 18 and 21-word phrases are valid BIP-39
-            but get <C>Mnemonic must be 12 or 24 words</C>.
+            <strong>12, 15, 18, 21 or 24 words.</strong> Any other count gives, for example,{" "}
+            <C>Mnemonic must have 12, 15, 18, 21 or 24 words (got 3)</C>.
           </Item>
           <Item>
-            <strong>Single spaces only.</strong> A leading or trailing space, a double space or
-            one word per line gives <C>Invalid mnemonic</C>.
+            <strong>Case and spacing do not matter.</strong> The phrase is Unicode
+            NFKD-normalized and lowercased, and any run of spaces, tabs or line breaks counts as
+            one separator. <C>Test test test ... junk</C> with a capital T, the phrase in
+            capitals, one word per line or a trailing space all derive account #0,{" "}
+            <C>0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266</C>. Phone keyboards that capitalise
+            the first word are harmless.
           </Item>
           <Item>
-            <strong>The phrase is used exactly as typed.</strong> Capitals are not lowered, and
-            they change the seed. <C>Test test test ... junk</C> with a capital T derives{" "}
-            <C>0xE8E86D6e7F415C801b5E67AA5f02fCCc09BF4Ab2</C> instead of account #0, with no
-            warning. Watch for phone keyboards that capitalise the first word.
+            <strong>Every word must be in the BIP-39 English word list.</strong> Unknown words
+            are listed in the error, so <C>junky</C> in place of <C>junk</C> gives{" "}
+            <C>Not in the BIP-39 English word list: junky</C>.
           </Item>
           <Item>
-            <strong>No word list or checksum check.</strong> Twelve times <C>test</C> is not a
-            valid BIP-39 phrase, yet the tool derives{" "}
-            <C>0x72e37d393c70823113a7176aC1F7C579d2C5623E</C> from it. Check a phrase first with
-            the <ToolLink id="mnemonic-generator">BIP39 mnemonic validator</ToolLink>.
+            <strong>The checksum must match.</strong> The last word carries a few bits of
+            SHA-256 checksum over the others, which catches most swapped or wrong words. Twelve
+            times <C>test</C> uses only valid words but fails it:{" "}
+            <C>Invalid BIP-39 checksum: every word is in the word list, but the phrase does not check out. Look for a mistyped, swapped or missing word.</C>{" "}
+            A typo that still passes the checksum (about 1 in 16 for 12 words) derives a
+            different wallet, so compare the result with the address you expect.
           </Item>
           <Item>
             <strong>No passphrase.</strong> A wallet protected with a BIP-39 passphrase (the
@@ -186,7 +194,7 @@ export const guide: ToolGuide = {
     {
       question: "Why does my seed phrase give a different address than my wallet?",
       answer:
-        "Usually the wallet uses another derivation path, the wallet has a BIP-39 passphrase, or a word differs, including in capitalisation. This tool uses the phrase exactly as typed and does not check the BIP-39 checksum, so a typo derives a different, valid-looking wallet.",
+        "Usually the wallet uses another derivation path or has a BIP-39 passphrase. The tool rejects unknown words and phrases that fail the BIP-39 checksum, but a typo that happens to pass the checksum still derives a different, valid-looking wallet. Letter case and spacing make no difference.",
     },
     {
       question: "Can this tool derive Bitcoin or Solana addresses?",

@@ -21,7 +21,8 @@ export const guide: ToolGuide = {
   heading: "ENS Name Resolver",
   features: [
     "Resolves a .eth name or subname to its Ethereum address on mainnet",
-    "ENSIP-15 name normalization before the lookup",
+    "ENSIP-15 name normalization before the .eth check and the lookup",
+    "Clear error, with the reason, for names that fail normalization",
     "Lookup through the Universal Resolver, which also handles wildcard subnames",
     "Fallback across three public Ethereum RPC endpoints",
     "Optional custom RPC URL, queried straight from the browser with CCIP-Read enabled",
@@ -71,17 +72,22 @@ export const guide: ToolGuide = {
             <Ext href="https://docs.ens.domains/ensip/15">ENSIP-15</Ext>, the same rules the ENS
             app and wallets apply. Normalization lowercases letters and maps equivalent
             characters to one form, so <C>Vitalik.eth</C> and <C> vitalik.eth </C> both resolve
-            as <C>vitalik.eth</C>. Names that cannot be normalized can never be registered, so
-            the tool rejects them without a network request:
+            as <C>vitalik.eth</C>, and <C>nick.ETH</C> as <C>nick.eth</C>: the <C>.eth</C>{" "}
+            suffix is checked after normalization. Names that cannot be normalized can never be
+            registered, so the tool rejects them without a network request and shows why, for
+            example{" "}
+            <C>Invalid ENS name, it fails ENSIP-15 normalization: Invalid label &quot;a_b&quot;: underscore allowed only at start</C>
+            :
           </P>
           <Table
             head={["Input", "Normalized", "Why"]}
             rows={[
               [<C key="i">Vitalik.eth</C>, <C key="n">vitalik.eth</C>, "Letters are lowercased"],
+              [<C key="i">nick.ETH</C>, <C key="n">nick.eth</C>, "The suffix is lowercased too"],
               [<C key="i">_ab.eth</C>, <C key="n">_ab.eth</C>, "An underscore is allowed at the start of a label"],
-              [<C key="i">a_b.eth</C>, "Invalid", "An underscore anywhere else is not"],
-              [<C key="i">vitalik..eth</C>, "Invalid", "Empty label"],
-              [<C key="i">abc def.eth</C>, "Invalid", "Spaces are not allowed"],
+              [<C key="i">a_b.eth</C>, "Invalid", <>An underscore anywhere else is not: <C key="r">underscore allowed only at start</C></>],
+              [<C key="i">vitalik..eth</C>, "Invalid", <>Empty label: <C key="r">empty label</C></>],
+              [<C key="i">abc def.eth</C>, "Invalid", <>Spaces are not allowed: <C key="r">disallowed character: &quot; &quot; {"{20}"}</C></>],
             ]}
           />
         </SubSection>
@@ -119,14 +125,22 @@ export const guide: ToolGuide = {
             [
               "ENS name must end with .eth",
               <>
-                The name does not end in lowercase <C>.eth</C>. The suffix is checked as typed,
-                before normalization, so <C>nick.ETH</C> is rejected; DNS names such as{" "}
-                <C>.com</C> or <C>.xyz</C> are not supported.
+                The normalized name does not end in <C>.eth</C>, for example <C>vitalik.com</C>{" "}
+                or plain <C>vitalik</C>. DNS names such as <C>.com</C> or <C>.xyz</C> are not
+                supported. Letter case does not matter: <C>nick.ETH</C> is accepted.
               </>,
             ],
             [
+              "Invalid ENS name, it fails ENSIP-15 normalization: ...",
+              "The name contains a character or label that ENSIP-15 does not allow; the reason follows the colon. No request is sent.",
+            ],
+            [
+              "ENS name is too long (at most 253 characters)",
+              "The name is longer than a DNS name may be. No request is sent.",
+            ],
+            [
               "ENS name not found or not registered",
-              "The name has no Ethereum address record, is not registered, or fails ENSIP-15 normalization.",
+              "The name has no Ethereum address record or is not registered.",
             ],
             [
               "Failed to resolve ENS name",
@@ -216,7 +230,7 @@ const address = await client.getEnsAddress({ name: normalize("vitalik.eth") });
     {
       question: "Why does my ENS name say not found?",
       answer:
-        "The name has no Ethereum address record, is not registered, or contains characters that fail ENSIP-15 normalization, such as a space or an underscore that is not at the start of a label. A registered name whose owner never set an address record also returns not found.",
+        "The name has no Ethereum address record or is not registered. A registered name whose owner never set an address record also returns not found. A name with characters that fail ENSIP-15 normalization, such as a space or an underscore that is not at the start of a label, gets a separate Invalid ENS name error with the reason instead.",
     },
     {
       question: "Why do base.eth and other offchain names fail to resolve?",

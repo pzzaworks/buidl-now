@@ -1753,7 +1753,7 @@
       "story": [
         {
           "title": "Blok Süresi nedir?",
-          "body": "Blok süresi, blok zincirine yeni bir bloğun eklenmesi için geçen ortalama süredir. Farklı zincirlerin farklı blok süreleri vardır: Ethereum (~12sn), Polygon (~2sn), BSC (~3sn), Arbitrum (~0,25sn), Optimism (~2sn)."
+          "body": "Blok süresi, blok zincirine yeni bir bloğun eklenmesi için geçen ortalama süredir. Farklı zincirlerin farklı blok süreleri vardır: Ethereum (~12sn), Polygon (~1,5sn), BSC (~0,45sn), Arbitrum (~0,25sn), Optimism (~2sn)."
         },
         {
           "title": "Nasıl çalışır?",
@@ -2077,7 +2077,12 @@
       "functionLabel": "Fonksiyon",
       "convert": "Dönüştür",
       "reset": "Sıfırla",
-      "outputLabel": "Fonksiyon seçicisi (4 bayt kodlaması)"
+      "outputLabel": "Fonksiyon seçicisi (4 bayt kodlaması)",
+      "canonicalLabel": "Kanonik imza",
+      "errorInvalid": "Geçerli bir fonksiyon imzası değil. transfer(address,uint256) veya function transfer(address to, uint256 amount) gibi bir biçim kullanın.",
+      "errorUnknownType": "Bilinmeyen tür \"{type}\". Bir struct'ı (address,uint256) gibi üye türlerinden oluşan bir tuple olarak, bir enum'u ise uint8 olarak yazın.",
+      "errorEvent": "Event'lerin 4 baytlık selector'ı yoktur: topic0 değerleri 32 baytlık hash'in tamamıdır. Event Topic hesaplayıcısını kullanın.",
+      "errorNoSelector": "Yalnızca fonksiyonların ve özel hataların selector'ı vardır."
     },
     "abi-encoder": {
       "encodeHeading": "ABI Parametrelerini Kodla",
@@ -2091,7 +2096,10 @@
       "encodedDataInputLabel": "Kodlanmış Veri (hex)",
       "decode": "Çöz",
       "decodingFailed": "Çözme başarısız",
-      "decodedValuesLabel": "Çözülmüş Değerler"
+      "decodedValuesLabel": "Çözülmüş Değerler",
+      "valuesNotArray": "Değerler, her tür için bir öğe içeren bir JSON dizisi olmalıdır, örneğin [\"0x...\", 1].",
+      "invalidJson": "Değerler geçerli JSON değil ({position}. karakterde sorun var). Metinler ve adresler çift tırnak gerektirir.",
+      "invalidNumber": "{value}, bir ABI tam sayı türüne sığan bir tam sayı değil."
     },
     "access-control-visualizer": {
       "errorAddressRpc": "Lütfen kontrat adresini ve RPC URL'sini girin",
@@ -2146,7 +2154,9 @@
       "alreadyChecksum": "Zaten doğru checksum formatında (EIP-55)",
       "converted": "Checksum formatına dönüştürüldü (EIP-55)",
       "invalidAddress": "Geçersiz Ethereum Adresi",
-      "resultLabel": "Checksum Adresi (EIP-55)"
+      "resultLabel": "Checksum Adresi (EIP-55)",
+      "checksumMismatch": "Geçersiz sağlama toplamı: büyük/küçük harf düzeni EIP-55 ile eşleşmiyor",
+      "checksumMismatchHint": "Bu karışık harfli adresin sağlama toplamı yanlış, yani bir yazım hatası içerebilir. Girdiğiniz karakterlerin EIP-55 biçimi aşağıda gösteriliyor; kullanmadan önce adresi kaynağından doğrulayın."
     },
     "ascii-art": {
       "textInputLabel": "Metin Girişi",
@@ -2184,7 +2194,9 @@
       "reset": "Sıfırla",
       "text": "Metin",
       "encodePlaceholder": "Kodlanacak metni girin...",
-      "decodePlaceholder": "Çözülecek Base64'ü girin..."
+      "decodePlaceholder": "Çözülecek Base64'ü girin...",
+      "invalidBase64": "Geçersiz Base64. Yalnızca A-Z, a-z, 0-9, + ve / kullanın; sondaki = dolgusu isteğe bağlıdır.",
+      "invalidUtf8": "Bu Base64, geçerli UTF-8 metin olmayan baytlara çözülüyor; bir görsel ya da başka bir ikili veri olabilir."
     },
     "binary-text": {
       "encode": "Kodla",
@@ -2212,7 +2224,7 @@
       "timestampToBlock": "Zaman Damgası → Blok",
       "timestampToBlockDesc": "Tarih/saati blok numarasına dönüştür",
       "referencePointTitle": "Referans Noktası (İsteğe bağlı - daha iyi doğruluk için)",
-      "referencePointDesc": "Daha doğru hesaplamalar için bilinen bir blok numarası ve zaman damgası girin. Bunlar olmadan tahminler kaba olabilir.",
+      "referencePointDesc": "En doğru sonuç için hedefinize yakın, bilinen bir blok numarası ve zaman damgası girin. İkisini de boş bırakırsanız seçili zincirin yakın tarihli yerleşik bloğu kullanılır.",
       "referenceBlock": "Referans Blok",
       "referenceTimestamp": "Referans Zaman Damgası",
       "useNow": "Şimdiyi Kullan",
@@ -2231,12 +2243,14 @@
       "isoPrefix": "ISO:",
       "blocksPerDay": "Günlük Blok Sayısı",
       "blockTime": "Blok Süresi",
-      "estimateNote": "Not: Bu bir tahmindir. Doğru sonuçlar için bir referans blok ve zaman damgası girin.",
+      "estimateNote": "Not: Yerleşik {chain} referansından tahmin edildi: blok {block}, zaman damgası {timestamp}. Daha doğru sonuç için hedefe yakın kendi referansınızı girin.",
       "howItWorksTitle": "Nasıl çalışır:",
       "howItWorksBody": "Blok süreleri zincire göre değişir. Bu araç, ortalama blok sürelerine dayanarak zaman damgalarını hesaplar. En iyi doğruluk için bir referans noktası (bilinen bir blok numarası ve zaman damgası) girin.",
       "blockTimesTitle": "Blok Süreleri:",
       "examplePlaceholder": "örn. {value}",
-      "blockTimeValue": "~{seconds} sn/blok"
+      "blockTimeValue": "~{seconds} sn/blok",
+      "errIncompleteReference": "Hem referans blok hem de referans zaman damgası girin ya da yerleşik referansı kullanmak için ikisini de boş bırakın.",
+      "errBeforeFirstBlock": "Bu zaman, zincirin ilk bloğundan önce."
     },
     "border-radius-generator": {
       "unit": "Birim",
@@ -2275,7 +2289,8 @@
       "previewBackground": "Önizleme Arka Planı",
       "preview": "Önizleme",
       "cssCode": "CSS Kodu",
-      "tailwindArbitraryValue": "Tailwind Keyfi Değer"
+      "tailwindArbitraryValue": "Tailwind Keyfi Değer",
+      "invalidColor": "Bir HEX renk girin: #rgb, #rgba, #rrggbb veya #rrggbbaa."
     },
     "bytecode-differ": {
       "inputMode": "Giriş Modu",
@@ -2322,9 +2337,9 @@
       "groupLabel": "Grup",
       "otherLabel": "Diğer (Herkes)",
       "numericLabel": "Sayısal (Sekizlik)",
-      "numericHelp": "3 basamak girin (0-7), örn. 755, 644, 777",
+      "numericHelp": "3 veya 4 basamak girin (0-7), örn. 755, 644, 4755, 1777",
       "symbolicLabel": "Sembolik",
-      "symbolicHelp": "r (okuma), w (yazma), x (çalıştırma), - (yok) kullanın",
+      "symbolicHelp": "r (okuma), w (yazma), x (çalıştırma), - (yok) kullanın; setuid ve setgid için s veya S, sticky için t veya T",
       "command": "Komut",
       "commonPresets": "Yaygın Hazır Ayarlar",
       "resetDefault": "Varsayılana Sıfırla",
@@ -2334,7 +2349,13 @@
       "colSymbolic": "Sembolik",
       "roleOwner": "Sahip",
       "roleGroup": "Grup",
-      "roleOther": "Diğer"
+      "roleOther": "Diğer",
+      "specialLabel": "Özel bitler",
+      "setuid": "Setuid",
+      "setgid": "Setgid",
+      "sticky": "Sticky",
+      "numericError": "Geçersiz mod: 755 veya 4755 gibi 3 ya da 4 sekizlik basamak (0-7) girin.",
+      "symbolicError": "Geçersiz izinler: rwxr-xr-x gibi 9 karakter girin. Her konum yalnızca kendi harfini (r, w, x) veya - kabul eder; sahip ve grup çalıştırma konumları ayrıca s veya S, son konum ise t veya T kabul eder."
     },
     "cidr-calculator": {
       "errInvalidCidr": "Geçersiz CIDR gösterimi. Şu formatı kullanın: x.x.x.x/prefix",
@@ -2352,7 +2373,6 @@
       "rangeToCidrTitle": "IP Aralığından CIDR'ye",
       "convertToCidr": "CIDR'ye Dönüştür",
       "cidrBlocks": "CIDR Blokları",
-      "addresses": "adres",
       "splitTitle": "CIDR'yi Daha Küçük Alt Ağlara Böl",
       "cidrToSplitLabel": "Bölünecek CIDR",
       "newPrefixLabel": "Yeni Prefix",
@@ -2363,11 +2383,17 @@
       "quickReference": "Hızlı Referans",
       "note31": "* /31 noktadan noktaya bağlantılar için kullanılır (RFC 3021)",
       "hostCount": "{count, plural, one {# host} other {# host}}",
-      "hostCountMillions": "{value} milyon host"
+      "hostCountMillions": "{value} milyon host",
+      "addressCount": "{count, plural, one {# adres} other {# adres}}",
+      "showingSubnets": "{total, number} alt ağdan {from, number} ile {to, number} arası gösteriliyor",
+      "previousPage": "Önceki",
+      "nextPage": "Sonraki",
+      "pageLabel": "Sayfa",
+      "pageOf": "/ {pages, number}"
     },
     "color-converter": {
       "errorEmpty": "Lütfen bir renk değeri girin",
-      "errorInvalid": "Geçersiz renk formatı. Lütfen HEX, RGB veya HSL formatını kullanın.",
+      "errorInvalid": "Geçersiz renk. HEX (#RGB, #RRGGBB, isteğe bağlı alfa ile), rgb(), rgba(), hsl(), hsla() veya bir CSS renk adı kullanın.",
       "inputLabel": "Renk Girişi",
       "convert": "Dönüştür",
       "reset": "Sıfırla",
@@ -2384,22 +2410,16 @@
       "generatedPalette": "Oluşturulan Palet",
       "copyAllHexCodes": "Tüm Hex Kodlarını Kopyala",
       "copied": "Kopyalandı!",
-      "copyToClipboard": "Panoya kopyala"
+      "copyToClipboard": "Panoya kopyala",
+      "countError": "{min} ile {max} arasında bir tam sayı girin."
     },
     "contract-size-calculator": {
       "errorNoBytecode": "Lütfen kontrat bytecode'unu girin",
-      "errorNoSolidity": "Lütfen Solidity kodunu girin",
-      "estimationWarning": "⚠️ Bu kaba bir tahmindir. Doğru bytecode boyutu için kontratınızı derleyin.",
       "errorInvalidHex": "Bytecode geçerli onaltılık olmalıdır",
-      "errorCalculationFailed": "Hesaplama başarısız",
       "statusSafe": "Kontrat boyutu güvenli sınırlar içinde",
       "statusWarning": "Kontrat boyut sınırına yaklaşıyor - optimizasyonu değerlendirin",
-      "statusDanger": "Kontrat 24KB sınırını aşıyor veya çok yakın!",
-      "tabBytecode": "Bytecode",
-      "tabSolidity": "Solidity Kodu",
+      "statusDanger": "Kontrat 24KB sınırını aşıyor ve deploy edilemeyecek!",
       "bytecodeLabel": "Kontrat Bytecode (Hex)",
-      "solidityLabel": "Solidity Kaynak Kodu (Tahmin)",
-      "solidityNote": "Not: Bu kaba bir tahmin sağlar. Doğru boyut için derleyin ve bytecode kullanın.",
       "calculateButton": "Boyutu Hesapla",
       "reset": "Sıfırla",
       "sizeLimitProgress": "Boyut Sınırı İlerlemesi",
@@ -2428,7 +2448,8 @@
       "hardhatConfigLabel": "Optimizasyon için Hardhat Yapılandırması",
       "customErrorsLabel": "Örnek: Özel Hatalar Kullanımı (Yer Kazandırır)",
       "sizeSummary": "{bytes} bayt ({kilobytes} KB)",
-      "byteValue": "{bytes} bayt"
+      "byteValue": "{bytes} bayt",
+      "errorOddLength": "Bytecode tek sayıda onaltılık basamak içeriyor. Her bayt iki onaltılık basamaktır, bu yüzden bytecode'un bir kısmı muhtemelen eksik."
     },
     "contract-storage-slot": {
       "calcFailed": "Hesaplama başarısız",
@@ -2558,7 +2579,9 @@
       "onWeekends": "hafta sonu günlerinde",
       "onDayOfWeek": "{day} günü",
       "onDayOfWeekNumber": "haftanın {day}. gününde",
-      "dayOfWeekRange": "0-6, Paz-Cmt"
+      "dayOfWeekRange": "0-6, Paz-Cmt",
+      "fromTimeToTime": "{start} ile {end} arasında",
+      "dayOfMonthOrWeek": "{dayOfMonth} veya {dayOfWeek}"
     },
     "cron-parser": {
       "errorEmpty": "Lütfen bir cron ifadesi girin",
@@ -2638,7 +2661,9 @@
       "errorFieldCount": "Bir crontab zamanlaması tam olarak 5 alandan (dakika saat ayın-günü ay haftanın-günü) oluşur ya da @daily gibi bir makrodur.",
       "errorInvalid": "Geçersiz cron ifadesi",
       "fullerToolText": "Daha fazla çalışma zamanı, saniye alanı ya da tam alan referansı mı lazım?",
-      "fullerToolLink": "Cron İfade Ayrıştırıcı'yı aç"
+      "fullerToolLink": "Cron İfade Ayrıştırıcı'yı aç",
+      "dayRuleEither": "İki gün alanı da belirtildiği için cron, ayın gününe veya haftanın gününe uyan her gün çalışır.",
+      "dayRuleBoth": "Gün alanlarından biri * ile başladığı için cron yalnızca hem ayın gününe hem de haftanın gününe uyan günlerde çalışır."
     },
     "css-formatter": {
       "format": "Biçimlendir",
@@ -2648,7 +2673,8 @@
       "minifyPlaceholder": "Küçültülecek CSS'i girin...",
       "reset": "Sıfırla",
       "formattedLabel": "Biçimlendirilmiş CSS",
-      "minifiedLabel": "Küçültülmüş CSS"
+      "minifiedLabel": "Küçültülmüş CSS",
+      "failedToProcess": "CSS işlenemedi"
     },
     "csv-json": {
       "errorInvalidCsv": "Geçersiz CSV",
@@ -2663,7 +2689,8 @@
       "swap": "Değiştir",
       "errorCsvEmpty": "CSV girdisi boş",
       "errorJsonNotArray": "JSON bir nesne dizisi olmalıdır",
-      "errorJsonArrayEmpty": "JSON dizisi boş"
+      "errorJsonArrayEmpty": "JSON dizisi boş",
+      "errorUnclosedQuote": "Kapatılmamış tırnak: {line}. satırda başlayan tırnaklı alan hiç kapanmıyor"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "{slot} slotunda depolama çakışması: {proxyName} (proxy) ile {implName} (uygulama) çakışıyor",
@@ -2698,7 +2725,8 @@
       "implementationContract": "Uygulama Kontratı",
       "noStorage": "Depolama değişkeni yok",
       "slotDetails": "Tür: {type} | Offset: {offset} | Boyut: {size}",
-      "recommendations": "Öneriler"
+      "recommendations": "Öneriler",
+      "unsupportedDeclarations": "Yerleştirilemedi: {names}. Boyutları burada bilinmediği için sonraki slotlar yanlış olabilir."
     },
     "diff-viewer": {
       "originalLabel": "Orijinal Metin",
@@ -2723,8 +2751,6 @@
       "parityEven": "0 (çift)",
       "parityOdd": "1 (tek)",
       "parityChainId": "{parity} (Chain ID: {chainId})",
-      "vNotPresent": "Mevcut değil (64 baytlık imza)",
-      "parityNotPresent": "Mevcut değil (65 baytlık imza gerektirir)",
       "parseFailed": "Ayrıştırma başarısız",
       "signatureLabel": "İmza (hex dizesi)",
       "parse": "Ayrıştır",
@@ -2743,9 +2769,19 @@
       "aboutV": "Açık anahtarı kurtarmaya yardımcı olan Recovery ID (1 bayt, isteğe bağlı)",
       "commonVValues": "Yaygın v değerleri:",
       "vLegacy": "27 veya 28: Eski Ethereum imzaları",
-      "vCompact": "0 veya 1: Modern EIP-2098 kompakt imzalar",
       "vChainId": "35+: Chain ID içeren EIP-155 imzaları",
-      "signaturePlaceholder": "0xabcdef...1b (65 bayt için 130 hex karakter veya 64 bayt için 128)"
+      "signaturePlaceholder": "0xabcdef...1b (65 bayt için 130 hex karakter veya 64 bayt için 128)",
+      "parityUnknown": "Bilinmiyor (geçersiz v)",
+      "invalidVWarning": "v = {v} geçerli bir kurtarma değeri değil. Beklenen: 27 veya 28, 0 veya 1 ya da 35 ve üzeri bir EIP-155 değeri (chainId × 2 + 35 + Y paritesi).",
+      "rangeWarning": "r ve s'nin ikisi de 1 ile n - 1 (secp256k1 grup mertebesi) arasında olmalıdır. Bu geçerli bir imza değil.",
+      "highSWarning": "Yüksek s: s, n/2'den büyük. EIP-2 bu biçimi işlemlerde reddeder; OpenZeppelin'in ECDSA'sı gibi kütüphaneler de reddeder. Düşük s'li ikizi (zıt Y paritesiyle n - s) aynı imzalayanı verir.",
+      "lowSLabel": "Normalleştirilmiş düşük s imzası",
+      "descLowS": "s yerine n - s konmuş ve Y paritesi ters çevrilmiş aynı imza, girdiyle aynı biçimde",
+      "compactNote": "64 baytlık EIP-2098 kompakt imza olarak çözüldü. İkinci 32 bayt yParityAndS = {yParityAndS}: en yüksek biti Y paritesi, kalan bitler s'dir.",
+      "descSCompact": "En yüksek biti temizlenmiş yParityAndS",
+      "descVCompact": "Kompakt imzada saklanmaz: 27 + yParityAndS'nin en yüksek bitinden gelen Y paritesi",
+      "vRawParity": "0 veya 1: Ham Y paritesi (recovery id), tipli işlemlerde olduğu gibi",
+      "aboutCompact": "64 baytlık bir imza EIP-2098 kompakt biçimidir: r'nin ardından yParityAndS gelir ve ikinci kelimenin en yüksek biti Y paritesidir."
     },
     "eip712-hasher": {
       "allFieldsRequired": "Tüm alanlar gereklidir",
@@ -2783,7 +2819,9 @@
       "liveDataLabel": "Canlı Veri:",
       "liveDataDesc": "Bu araç, ENS Registry ve Resolver kontratlarını doğrudan Ethereum mainnet üzerinde sorgular. Güvenilirlik için 3 genel RPC arasında otomatik yedekleme kullanır.",
       "tipLabel": "İpucu:",
-      "tipDesc": "Garantili çalışma süresi ve hız sınırı olmaması için Gelişmiş Ayarlar'da kendi RPC URL'nizi ekleyin (API anahtarınızla Infura, Alchemy, Ankr)."
+      "tipDesc": "Garantili çalışma süresi ve hız sınırı olmaması için Gelişmiş Ayarlar'da kendi RPC URL'nizi ekleyin (API anahtarınızla Infura, Alchemy, Ankr).",
+      "errInvalidName": "Geçersiz ENS adı, ENSIP-15 normalleştirmesinden geçemiyor: {reason}",
+      "errTooLong": "ENS adı çok uzun (en fazla 253 karakter)"
     },
     "epoch-converter": {
       "invalid": "Geçersiz",
@@ -2851,16 +2889,28 @@
       "escape": "Escape",
       "unescape": "Unescape",
       "reset": "Sıfırla",
-      "output": "Çıktı"
+      "output": "Çıktı",
+      "modeJson": "JSON dizesi",
+      "modeJs": "JavaScript dizesi",
+      "modeJsonHint": "Bir JSON dize değeri için: ters eğik çizgileri, çift tırnakları ve kontrol karakterlerini kaçışlar. Tek tırnaklar ve diğer tüm karakterler olduğu gibi kalır.",
+      "modeJsHint": "Tek veya çift tırnaklı bir JavaScript dize sabiti için: ters eğik çizgileri, iki tırnak türünü ve kontrol karakterlerini kaçışlar.",
+      "invalidEscape": "{position}. konumda geçersiz kaçış dizisi: {sequence}"
     },
     "eth-unit-converter": {
-      "reset": "Sıfırla"
+      "reset": "Sıfırla",
+      "invalidNumber": "Yalnızca rakam ve en fazla bir nokta kullanarak negatif olmayan bir ondalık sayı girin.",
+      "invalidWei": "Wei, yalnızca rakamlardan oluşan negatif olmayan bir tam sayı olmalıdır.",
+      "tooManyDecimals": "Çok fazla ondalık basamak: {unit} en fazla {max} basamak alır. Daha küçük miktarlar wei ile ifade edilemez."
     },
     "event-topic": {
       "eventSignatureLabel": "Event İmzası",
       "calculate": "Hesapla",
       "reset": "Sıfırla",
-      "outputLabel": "Event Topic (Topic0 - 32 bayt)"
+      "outputLabel": "Event Topic (Topic0 - 32 bayt)",
+      "canonicalLabel": "Kanonik imza",
+      "errorInvalid": "Geçerli bir event imzası değil. Transfer(address,address,uint256) veya event Transfer(address indexed from, address indexed to, uint256 value) gibi bir biçim kullanın.",
+      "errorUnknownType": "Bilinmeyen tür \"{type}\". Bir struct'ı (address,uint256) gibi üye türlerinden oluşan bir tuple olarak, bir enum'u ise uint8 olarak yazın.",
+      "errorNotEvent": "Yalnızca event'lerin topic'i vardır. Bir fonksiyon veya özel hata için fonksiyon selector aracını kullanın."
     },
     "favicon-generator": {
       "textOrEmoji": "Metin veya Emoji",
@@ -2924,7 +2974,7 @@
       "exampleUsage": "Örnek Kullanım",
       "resetAll": "Tümünü Sıfırla",
       "infoBoxTitle": "Foundry Cheatcode'ları:",
-      "infoBoxText": "EVM durumunu manipüle eden özel test fonksiyonları. Bunları Foundry testlerinizde zamanı kontrol etmek, hesapları taklit etmek, çağrıları mock'lamak ve daha fazlası için kullanın. Tüm cheatcode'lar şununla öneklenir",
+      "infoBoxText": "EVM durumunu manipüle eden özel test fonksiyonları. Bunları Foundry testlerinizde zamanı kontrol etmek, hesapları taklit etmek, çağrıları mock'lamak ve daha fazlası için kullanın. forge-std yardımcıları skip, rewind ve hoax Test'ten miras alınır ve öneksiz çağrılır; cheatcode'lar şununla öneklenir",
       "cheatcodeDescriptions": {
         "prank": "Yalnızca bir sonraki çağrı için msg.sender'ı ayarlar",
         "startPrank": "stopPrank çağrılana kadar sonraki tüm çağrılar için msg.sender'ı ayarlar",
@@ -2964,7 +3014,11 @@
         "ethValue": "ETH değeri",
         "expectedCallTarget": "Beklenen çağrı hedefi",
         "expectedCallData": "Beklenen çağrı verisi"
-      }
+      },
+      "errMissingParams": "Tüm parametreleri doldurun: {params}",
+      "errInvalidAddress": "{param}, 20 baytlık bir adres (0x ve ardından 40 onaltılık basamak) ya da alice veya address(token) gibi bir Solidity ifadesi olmalıdır.",
+      "errBadChecksum": "{param} içindeki büyük ve küçük harfler EIP-55 sağlama toplamıyla eşleşmiyor. Adreste yazım hatası olup olmadığını kontrol edin ya da küçük harflerle girin.",
+      "errInvalidHex": "{param}, 0x'ten sonra çift sayıda onaltılık basamak içermelidir."
     },
     "gas-estimator": {
       "presetLow": "Düşük",
@@ -3017,7 +3071,8 @@
       "gradientPreview": "Gradyan Önizlemesi",
       "cssCode": "CSS Kodu",
       "cssPropertyValue": "CSS Özellik Değeri",
-      "backgroundImage": "Arka Plan Görseli"
+      "backgroundImage": "Arka Plan Görseli",
+      "invalidColor": "Bir HEX renk girin: #rgb, #rgba, #rrggbb veya #rrggbbaa."
     },
     "graphql-formatter": {
       "inputLabel": "GraphQL Sorgusu / Şeması",
@@ -3044,7 +3099,10 @@
       "decodeButton": "Metne Çöz",
       "reset": "Sıfırla",
       "hexOutputLabel": "Hex Çıktısı",
-      "textOutputLabel": "Metin Çıktısı"
+      "textOutputLabel": "Metin Çıktısı",
+      "invalidHex": "Geçersiz hex. Yalnızca 0-9 ve a-f rakamlarını kullanın; boşluklar ve baştaki 0x isteğe bağlıdır.",
+      "oddLength": "Hex çift sayıda basamak içermeli: her bayt iki basamakla yazılır.",
+      "invalidUtf8": "Bu hex, geçerli UTF-8 metin olmayan baytlara çözülüyor."
     },
     "html-encoder": {
       "plainTextLabel": "Düz Metin",
@@ -3143,7 +3201,8 @@
       "category2xx": "2xx Başarılı",
       "category3xx": "3xx Yönlendirme",
       "category4xx": "4xx İstemci Hatası",
-      "category5xx": "5xx Sunucu Hatası"
+      "category5xx": "5xx Sunucu Hatası",
+      "formerly": "eski adı {name}"
     },
     "image-base64": {
       "errorInvalidImage": "Lütfen geçerli bir görsel dosyası seçin",
@@ -3156,7 +3215,7 @@
       "originalSize": "Orijinal Boyut",
       "encodedSize": "Kodlanmış Boyut",
       "base64DataUrl": "Base64 Data URL",
-      "sizeWarning": "Not: Base64 kodlaması dosya boyutunu yaklaşık %33 artırır. Büyük görseller için doğrudan dosya referansları kullanmayı değerlendirin.",
+      "sizeWarning": "Not: data URL, orijinal dosyadan %{percent} daha büyük. Base64 her dosyaya yaklaşık %33 ekler, bu yüzden büyük görsellerde dosyaya doğrudan bağlantı vermeyi düşünün.",
       "reset": "Sıfırla",
       "bytesUnit": "Bayt"
     },
@@ -3173,7 +3232,9 @@
       "dominantColors": "Baskın Renkler",
       "copied": "Kopyalandı!",
       "copyToClipboard": "Panoya kopyala",
-      "reset": "Sıfırla"
+      "reset": "Sıfırla",
+      "errorCanvas": "Tarayıcınız görselin piksellerini okuyamadı. Tekrar deneyin veya başka bir tarayıcı kullanın.",
+      "errorNoVisiblePixels": "Görselde görünür piksel yok: tamamen veya neredeyse tamamen saydam."
     },
     "ip-calculator": {
       "errEnterIp": "Lütfen bir IP adresi girin",
@@ -3205,7 +3266,13 @@
       "ipTypeMulticast": "Multicast",
       "ipTypeReserved": "Ayrılmış",
       "ipTypePublic": "Genel",
-      "ipPlaceholder": "192.168.1.100 veya 192.168.1.100/24"
+      "ipPlaceholder": "192.168.1.100 veya 192.168.1.100/24",
+      "ipTypeThisNetwork": "Bu ağ",
+      "ipTypeSharedAddressSpace": "Paylaşılan adres alanı (CGNAT)",
+      "ipTypeIetfProtocol": "IETF protokol atamaları",
+      "ipTypeDocumentation": "Dokümantasyon ({range})",
+      "ipTypeBenchmarking": "Performans testi",
+      "ipTypeBroadcast": "Sınırlı yayın"
     },
     "js-formatter": {
       "format": "Biçimlendir",
@@ -3242,7 +3309,8 @@
       "reset": "Sıfırla",
       "matchesFound": "{count, plural, one {# eşleşme} other {# eşleşme}} bulundu",
       "extractedValues": "Çıkarılan Değerler",
-      "pathPlaceholder": "$.store.books[0].title veya store.books[*].price"
+      "pathPlaceholder": "$.store.books[0].title veya store.books[*].price",
+      "pathError": "Geçersiz yol ifadesi: {detail}"
     },
     "json-to-table": {
       "errorNotArray": "Giriş bir JSON dizisi olmalıdır",
@@ -3262,13 +3330,13 @@
       "aboutTabular": "Tablo dizileri: Anahtarları bir kez tanımlayın, veriyi satırlar halinde akıtın",
       "aboutIndentation": "Girinti tabanlı: YAML gibi, süslü parantez yerine boşluk kullanır",
       "aboutMinimal": "Minimal sözdizimi: Gereksiz noktalama işaretlerini kaldırır",
-      "errorToonFormat": "Geçersiz TOON formatı",
       "errorParseToon": "TOON ayrıştırılamadı: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "Geçersiz JSON",
       "errorInvalidYaml": "Geçersiz YAML",
-      "swap": "Değiştir"
+      "swap": "Değiştir",
+      "errorAt": "Satır {line}, sütun {column}: {reason}"
     },
     "jwt-decoder": {
       "invalidBase64": "Geçersiz base64 kodlaması",
@@ -3300,7 +3368,9 @@
       "textPlaceholder": "Hash'lenecek metni girin...",
       "hash": "Hash'le",
       "reset": "Sıfırla",
-      "outputLabel": "Keccak-256 Hash"
+      "outputLabel": "Keccak-256 Hash",
+      "errorInvalidHex": "Geçersiz hex. Yalnızca 0-9 ve a-f rakamlarını kullanın; 0x öneki isteğe bağlıdır, boşluk olmamalıdır. Metin olarak hash'lemek için Metin moduna geçin.",
+      "errorOddLength": "Geçersiz hex: girdide tek sayıda rakam var, bu yüzden tam bayt oluşturmuyor. Bunu kastettiyseniz başına 0 ekleyin."
     },
     "license-generator": {
       "selectLicense": "Lisans Seç",
@@ -3336,7 +3406,8 @@
       "descBsd2": "BSD 2-Clause ve BSD 3-Clause olmak üzere iki varyantı bulunan serbest bir lisans. Her ikisi de yazılımın nasıl yeniden dağıtılabileceğine dair çok az gereklilik içerir.",
       "descIsc": "İnsanların uygun atıfta bulunarak ve garanti olmaksızın kodunuzla her şeyi yapmasına izin veren serbest bir lisans. ISC lisansı işlevsel olarak BSD 2-Clause ve MIT lisanslarına eşdeğerdir.",
       "descUnlicense": "Eserleri kamu malına adayan, hiçbir koşul içermeyen bir lisans. Lisanssız eserler, değişiklikler ve daha büyük eserler farklı koşullar altında ve kaynak kodu olmadan dağıtılabilir.",
-      "descMpl2": "Bu zayıf copyleft lisansın izinleri, lisanslı dosyaların ve bu dosyalardaki değişikliklerin kaynak kodunun aynı lisans altında erişilebilir kılınması koşuluna bağlıdır."
+      "descMpl2": "Bu zayıf copyleft lisansın izinleri, lisanslı dosyaların ve bu dosyalardaki değişikliklerin kaynak kodunun aynı lisans altında erişilebilir kılınması koşuluna bağlıdır.",
+      "noticeLabel": "Her kaynak dosyanın başına eklenecek bildirim"
     },
     "line-sorter": {
       "inputLabel": "Girdi Metni (her satırda bir öğe)",
@@ -3371,12 +3442,14 @@
       "words": "Kelimeler",
       "startWithLorem": "\"Lorem ipsum dolor sit amet\" ile başla",
       "generate": "Lorem Ipsum Oluştur",
-      "generatedText": "Oluşturulan Metin"
+      "generatedText": "Oluşturulan Metin",
+      "countRange": "{min} ile {max} arasında bir tam sayı girin."
     },
     "markdown-html": {
       "invalidMarkdown": "Geçersiz Markdown",
       "invalidHtml": "Geçersiz HTML",
-      "swap": "Değiştir"
+      "swap": "Değiştir",
+      "sanitizedNote": "Markdown'dan üretilen HTML temizlenir: betikler, olay işleyici öznitelikleri ve javascript: bağlantıları kaldırılır."
     },
     "markdown-preview": {
       "inputLabel": "Markdown Girdisi",
@@ -3444,7 +3517,7 @@
       "errPrivateKeyRequired": "Özel anahtar gereklidir",
       "errInvalidPrivateKeyLength": "Geçersiz özel anahtar uzunluğu (64 hex karakter olmalıdır)",
       "errMnemonicRequired": "Mnemonic ifade gereklidir",
-      "errMnemonicWordCount": "Mnemonic 12 veya 24 kelime olmalıdır",
+      "errMnemonicWordCount": "Mnemonic 12, 15, 18, 21 veya 24 kelime olmalı (girilen: {count})",
       "errDeriveFailed": "Adresler türetilemedi",
       "securityWarningTitle": "Güvenlik Uyarısı",
       "securityWarning1": "Bu araç tamamen tarayıcınızda çalışır. Anahtarlarınız cihazınızdan asla ayrılmaz.",
@@ -3453,7 +3526,7 @@
       "inputTypeLabel": "Girdi Türü",
       "mnemonicButton": "Mnemonic İfade",
       "privateKeyButton": "Özel Anahtar",
-      "mnemonicFieldLabel": "Mnemonic İfade (12 veya 24 kelime)",
+      "mnemonicFieldLabel": "Mnemonic İfadesi (12, 15, 18, 21 veya 24 kelime)",
       "mnemonicFieldHelp": "Kurtarma ifadeniz (seed ifadesi)",
       "derivationPathLabel": "Türetme Yolu",
       "derivationPathHelp": "BIP44 türetme yolu (varsayılan: m/44'/60'/0'/0/0)",
@@ -3476,7 +3549,9 @@
       "bip44FirstAccount": "ilk hesap",
       "bip44ExternalChain": "harici zincir",
       "bip44AddressNumber": "adres numarası",
-      "mnemonicPlaceholder": "kelime1 kelime2 kelime3 ... kelime12"
+      "mnemonicPlaceholder": "kelime1 kelime2 kelime3 ... kelime12",
+      "errMnemonicUnknownWords": "BIP-39 İngilizce kelime listesinde yok: {words}",
+      "errMnemonicChecksum": "Geçersiz BIP-39 sağlama toplamı: tüm kelimeler listede, ancak ifade tutmuyor. Yanlış yazılmış, yeri değişmiş veya eksik bir kelime arayın."
     },
     "nanoid-generator": {
       "length": "Uzunluk (1-128)",
@@ -3484,7 +3559,11 @@
       "generateNanoid": "Nanoid Oluştur",
       "generateNanoids": "Nanoid'ler Oluştur",
       "generatedNanoid": "Oluşturulan Nanoid",
-      "generatedNanoids": "Oluşturulan Nanoid'ler ({count})"
+      "generatedNanoids": "Oluşturulan Nanoid'ler ({count})",
+      "lengthError": "Uzunluk {min} ile {max} arasında bir tam sayı olmalıdır.",
+      "countError": "ID sayısı {min} ile {max} arasında bir tam sayı olmalıdır.",
+      "collisionEstimate": "Yaklaşık {ids} ID'de çakışma olasılığı %1'e ulaşır. Saniyede 1 milyon ID ile bu {time} sürer.",
+      "lessThanOneSecond": "bir saniyeden az"
     },
     "nft-metadata-validator": {
       "errorEmptyMetadata": "Meta veri boş veya geçersiz JSON",
@@ -3497,7 +3576,7 @@
       "errorImageString": "'image' bir string (URI) olmalıdır",
       "errorImageProtocol": "'image' ipfs://, https://, ar:// veya data: URI kullanmalıdır",
       "warnImageHttp": "image için http:// kullanılıyor (güvenlik için https:// önerilir)",
-      "errorImageMissing": "Zorunlu alan eksik: 'image'",
+      "errorImageMissing": "Zorunlu alan eksik: 'image' (veya 'image_data')",
       "warnAttrTraitType": "Öznitelik {idx} 'trait_type' eksik",
       "warnAttrValue": "Öznitelik {idx} 'value' eksik",
       "warnAttrDisplayType": "Öznitelik {idx} geçersiz 'display_type' içeriyor: {displayType}",
@@ -3510,7 +3589,7 @@
       "errorBackgroundColorString": "'background_color' bir string olmalıdır",
       "warnBackgroundColorHex": "'background_color' 6 karakterli bir hex renk olmalıdır (# olmadan)",
       "warnPropertiesField": "'properties' alanı bulundu (bazı platformlar 'attributes' tercih eder)",
-      "warnUnknownField": "Bilinmeyen alan: '{key}' (tüm platformlarda görüntülenmeyebilir)",
+      "warnUnknownField": "Bilinmeyen alan: ''{key}'' (tüm platformlarda görüntülenmeyebilir)",
       "errorInvalidJson": "Geçersiz JSON biçimi",
       "errorEnterUri": "Lütfen bir URI girin",
       "errorFetchFailed": "Meta veri alınamadı",
@@ -3531,18 +3610,20 @@
       "unnamedNft": "İsimsiz NFT",
       "noDescription": "Açıklama yok",
       "propertiesLabel": "ÖZELLİKLER",
-      "unnamedTrait": "İsimsiz"
+      "unnamedTrait": "İsimsiz",
+      "errorImageDataString": "'image_data' bir string (ham SVG) olmalıdır"
     },
     "number-base": {
       "decimalLabel": "Ondalık (Taban 10)",
       "decimalDigits": "Basamaklar: 0-9",
       "binaryLabel": "İkilik (Taban 2)",
-      "binaryDigits": "Basamaklar: 0-1",
+      "binaryDigits": "Basamaklar: 0-1, isteğe bağlı 0b öneki",
       "octalLabel": "Sekizlik (Taban 8)",
-      "octalDigits": "Basamaklar: 0-7",
+      "octalDigits": "Basamaklar: 0-7, isteğe bağlı 0o öneki",
       "hexLabel": "Onaltılık (Taban 16)",
-      "hexDigits": "Basamaklar: 0-9, A-F",
-      "reset": "Sıfırla"
+      "hexDigits": "Basamaklar: 0-9, A-F, isteğe bağlı 0x öneki",
+      "reset": "Sıfırla",
+      "invalidDigit": "“{char}”, {base} tabanında geçerli bir basamak değil"
     },
     "password-generator": {
       "passwordLength": "Parola Uzunluğu (4-128)",
@@ -3582,7 +3663,11 @@
       "convert": "JSON Schema'ya Dönüştür",
       "reset": "Sıfırla",
       "jsonSchemaOutput": "JSON Schema Çıktısı",
-      "typeMappingTitle": "Protobuf'tan JSON Tür Eşlemesi"
+      "typeMappingTitle": "Protobuf'tan JSON Tür Eşlemesi",
+      "syntaxError": "{line}. satırda \"{token}\" yakınında söz dizimi hatası",
+      "unexpectedEnd": "Şema, bir blok veya ifade kapanmadan bitiyor",
+      "noDefinitions": "Hiç message veya enum tanımı bulunamadı",
+      "unresolvedTypes": "Girdide tanımlı olmadığı için şemada kısıtsız bırakılan tipler: {types}"
     },
     "proxy-implementation-checker": {
       "errorMissingInput": "Lütfen hem proxy adresini hem de RPC URL'sini sağlayın",
@@ -3619,14 +3704,20 @@
       "decodeTab": "Çöz (Punycode'dan Unicode'a)",
       "unicodeDomainLabel": "Unicode Alan Adı",
       "punycodeDomainLabel": "Punycode Alan Adı",
-      "unicodePlaceholder": "Unicode alan adı girin (örn. munchen.de veya example.com)",
+      "unicodePlaceholder": "Unicode alan adı veya URL girin (örn. münchen.de veya https://bücher.example/path)",
       "punycodePlaceholder": "Punycode alan adı girin (örn. xn--mnchen-3ya.de)",
       "encodeButton": "Punycode'a Kodla",
       "decodeButton": "Unicode'a Çöz",
       "reset": "Sıfırla",
       "errorNonAsciiBasic": "Geçersiz Punycode: temel kısımda ASCII olmayan karakter",
       "errorUnexpectedEnd": "Geçersiz Punycode: beklenmeyen girdi sonu",
-      "errorInvalidDigit": "Geçersiz Punycode: geçersiz basamak"
+      "errorInvalidDigit": "Geçersiz Punycode: geçersiz basamak",
+      "labelError": "Etiket {label}: {reason}",
+      "errorOverflow": "Geçersiz Punycode: kodlanan değer Unicode aralığının dışında",
+      "errorAsciiOnly": "Geçersiz Punycode: etiket düz ASCII'ye çözülüyor; bu durumda xn-- öneki kullanılamaz",
+      "errorNotCanonical": "Geçersiz Punycode: bu, çözülen metnin standart kodlaması değil",
+      "errorDisallowedChar": "U+{codePoint} bir alan adında kullanılamaz (kontrol, boşluk, özel kullanım veya atanmamış karakter)",
+      "errorNoHost": "Ana makine adı bulunamadı. münchen.de gibi bir alan adı ya da https://münchen.de/path gibi bir URL girin."
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Lütfen metin veya URL girin",
@@ -3636,7 +3727,9 @@
       "qrCodeSize": "QR Kod Boyutu (128-1024)",
       "generateQrCode": "QR Kodu Oluştur",
       "qrCodeAlt": "QR Kodu",
-      "downloadQrCode": "QR Kodunu İndir"
+      "downloadQrCode": "QR Kodunu İndir",
+      "sizeError": "Boyut {min} ile {max} arasında tam sayı bir piksel değeri olmalıdır.",
+      "sizeTooSmall": "Her modülün tam bir piksel alabilmesi için bu metin en az {min} piksellik bir boyut gerektirir. Boyutu büyütün veya metni kısaltın."
     },
     "random-string-generator": {
       "characterType": "Karakter Türü",
@@ -3654,7 +3747,10 @@
       "generateString": "String Oluştur",
       "generateStrings": "String'ler Oluştur",
       "generatedString": "Oluşturulan String",
-      "generatedStrings": "Oluşturulan String'ler ({count})"
+      "generatedStrings": "Oluşturulan String'ler ({count})",
+      "lengthError": "Uzunluk {min} ile {max} arasında bir tam sayı olmalıdır.",
+      "countError": "Dize sayısı {min} ile {max} arasında bir tam sayı olmalıdır.",
+      "noCharacterSetError": "Dize oluşturmak için en az bir karakter kümesi seçin."
     },
     "readme-generator": {
       "templateStyle": "Şablon Stili",
@@ -3688,7 +3784,7 @@
       "generatedLabel": "Oluşturulan Regex Deseni",
       "explanationLabel": "Desen Açıklaması",
       "testStringLabel": "Test String'i",
-      "testPlaceholder": "Deseni test etmek için metin girin...",
+      "testPlaceholder": "Test edilecek değerleri her satıra bir tane olacak şekilde girin...",
       "test": "Deseni Test Et",
       "matches": "Eşleşmeler ({count})",
       "noMatches": "Eşleşme bulunamadı",
@@ -3749,7 +3845,11 @@
       "explainPositiveLookahead": "(?=...) - Olumlu ileriye bakış",
       "explainNegativeLookahead": "(?!...) - Olumsuz ileriye bakış",
       "explainAlternation": "| - Alternasyon (VEYA)",
-      "explainLiteral": "Bu desen düz karakterleri eşleştirir"
+      "explainLazy": "? - Tembel: olabildiğince az tekrar",
+      "explainPositiveLookbehind": "(?<=...) - Olumlu geriye bakış",
+      "explainNegativeLookbehind": "(?<!...) - Olumsuz geriye bakış",
+      "explainBackreference": "{token} - Geri başvuru: {group}. grubun eşleştiği metnin aynısı",
+      "explainLiteralChars": "{token} - \"{text}\" ile birebir eşleşir"
     },
     "regex-tester": {
       "invalidRegex": "Geçersiz düzenli ifade",
@@ -3764,7 +3864,9 @@
       "match": "Eşleşme",
       "position": "Konum:",
       "groups": "Gruplar:",
-      "noMatches": "Eşleşme bulunamadı"
+      "noMatches": "Eşleşme bulunamadı",
+      "groupNotMatched": "(eşleşmedi)",
+      "showingFirst": "İlk {count, number} eşleşme gösteriliyor."
     },
     "remove-duplicates": {
       "caseSensitive": "Büyük/Küçük Harf Duyarlı",
@@ -3859,16 +3961,13 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Tüm işlemlerin bir 'to' adresi olmalıdır",
       "errorInvalidAddress": "Geçersiz adres: {address}",
-      "errorDataPrefix": "Veri 0x ile başlamalıdır: {data}",
+      "errorDataPrefix": "Data, 0x ve ardından çift sayıda hex rakamı olmalıdır: {data}",
       "errorInvalidValue": "Geçersiz değer: {value}",
       "errorGenerateFailed": "Toplu işlem oluşturulamadı",
       "transactionHeading": "İşlem #{number}",
       "remove": "Kaldır",
       "toAddressLabel": "Alıcı Adresi",
       "valueLabel": "Değer (Wei cinsinden)",
-      "operationLabel": "İşlem",
-      "callOption": "Call (0)",
-      "delegateCallOption": "DelegateCall (1)",
       "dataLabel": "Veri (Hex)",
       "addTransaction": "+ İşlem Ekle",
       "generateBatch": "Toplu İşlem Oluştur",
@@ -3876,25 +3975,37 @@
       "outputLabel": "Toplu İşlem JSON Çıktısı",
       "copied": "Kopyalandı!",
       "copyToClipboard": "Panoya kopyala",
-      "noteLabel": "Not:",
-      "chainIdNoteBefore": "Şunu güncelleyin:",
-      "chainIdNoteAfter": "alanını, Safe UI'a aktarmadan önce hedef ağınızla eşleşecek şekilde ayarlayın.",
       "howToUseLabel": "Safe UI ile nasıl kullanılır",
-      "step1": "Yukarıdaki JSON çıktısını kopyalayın",
-      "step2": "Safe UI'ınızdaki Safe Transaction Builder'a gidin",
-      "step3": "\"Import transactions\" veya \"Load from JSON\" seçeneğine tıklayın",
-      "step4": "JSON'ı yapıştırın ve işlemleri gözden geçirin",
-      "step5": "Toplu işlemi imzalayın ve yürütün"
+      "step1": "JSON dosyasını indirin",
+      "step2": "Chain ID'nin ağında, Safe'inizdeki Transaction Builder uygulamasını açın",
+      "step3": "Dosyayı Transaction Builder'a sürükleyip bırakın ya da bırakma alanına tıklayıp seçin",
+      "step4": "Yüklenen işlemleri gözden geçirin",
+      "step5": "Batch'i oluşturun, ardından imzalayıp çalıştırın",
+      "networkLabel": "Ağ",
+      "customNetworkOption": "Diğer (chain ID girin)",
+      "chainIdLabel": "Chain ID",
+      "networkHelp": "chainId olarak yazılır. Safe'inizin ağından farklıysa Transaction Builder uyarı verir.",
+      "errorInvalidChainId": "Geçersiz chain ID: {chainId}. Pozitif bir tam sayı girin, örn. 11155111",
+      "valueHelp": "Yerel token miktarı, wei cinsinden tam sayı olarak (1 ETH = 1000000000000000000)",
+      "downloadJson": "JSON Dosyasını İndir"
     },
     "signature-verifier": {
       "messageLabel": "Orijinal Mesaj",
-      "signatureLabel": "İmza (65 bayt hex)",
+      "signatureLabel": "İmza (65 veya 64 bayt hex)",
       "expectedAddressLabel": "Beklenen İmzalayan Adresi (İsteğe Bağlı)",
       "verify": "İmzayı Doğrula",
       "reset": "Sıfırla",
       "recoveredLabel": "Kurtarılan İmzalayan Adresi",
       "matchSuccess": "İmza beklenen adresle eşleşiyor",
-      "matchFail": "İmza beklenen adresle eşleşmiyor"
+      "matchFail": "İmza beklenen adresle eşleşmiyor",
+      "messageRequired": "İmzalanan mesajı girin.",
+      "signatureRequired": "İmzayı girin.",
+      "signatureNotHex": "İmza bir hex dizesi değil.",
+      "signatureLength": "İmza 65 bayt (130 hex karakter) ya da 64 baytlık bir EIP-2098 kompakt imza (128 hex karakter) olmalı, ancak {count} hex karakter içeriyor.",
+      "signatureInvalidV": "Desteklenmeyen v değeri {v}: mesaj imzaları 27 veya 28 (ya da 0 veya 1) kullanır.",
+      "expectedAddressInvalid": "Beklenen imzalayan adresi geçerli bir adres değil. 0x ve ardından 40 hex karakter kullanın; büyük-küçük harf karışıksa EIP-55 sağlama toplamı doğru olmalıdır.",
+      "recoverFailed": "İmzalayan kurtarılamadı: {message}",
+      "compactNote": "64 baytlık EIP-2098 kompakt imza olarak okundu: Y paritesi ikinci 32 baytın en yüksek bitinden alınır."
     },
     "slug-generator": {
       "inputLabel": "Metin Girdisi",
@@ -3913,7 +4024,9 @@
       "placeholder": "Biçimlendirilecek SQL sorgusunu girin...",
       "formatSql": "SQL'i Biçimlendir",
       "reset": "Sıfırla",
-      "formattedLabel": "Biçimlendirilmiş SQL"
+      "formattedLabel": "Biçimlendirilmiş SQL",
+      "dialectLabel": "SQL lehçesi",
+      "standardSql": "Standart SQL"
     },
     "string-truncator": {
       "inputLabel": "Metin Girdisi",
@@ -3933,7 +4046,7 @@
     },
     "svg-viewer": {
       "emptyError": "Lütfen SVG kodu girin",
-      "mustContainSvg": "Geçersiz SVG: <svg> etiketi içermelidir",
+      "mustContainSvg": "Geçersiz SVG: '<svg>' etiketi içermelidir",
       "svgCodeLabel": "SVG Kodu",
       "placeholder": "SVG işaretlemenizi buraya yapıştırın...",
       "previewWidthLabel": "Önizleme Genişliği (px)",
@@ -3943,7 +4056,8 @@
       "svgPreviewLabel": "SVG Önizlemesi",
       "codeLengthLabel": "Kod Uzunluğu",
       "charactersUnit": "karakter",
-      "fileSizeLabel": "Dosya Boyutu"
+      "fileSizeLabel": "Dosya Boyutu",
+      "svgTagCase": "Geçersiz SVG: etiket adları büyük/küçük harfe duyarlıdır, bu yüzden '<svg>' etiketini küçük harfle yazın"
     },
     "text-analyzer": {
       "inputLabel": "Analiz Edilecek Metni Girin",
@@ -3957,7 +4071,7 @@
       "totalWords": "Toplam Kelime",
       "uniqueWords": "Benzersiz Kelime",
       "avgWordLength": "Ortalama Kelime Uzunluğu",
-      "lexicalDensity": "Sözcüksel Yoğunluk",
+      "lexicalDensity": "Tür-Belirteç Oranı",
       "longestWord": "En Uzun Kelime",
       "shortestWord": "En Kısa Kelime",
       "charUnitSingular": "karakter",
@@ -3970,8 +4084,8 @@
       "readingTimeBasis": "200 kelime/dk temel alınarak",
       "charFreqDist": "Karakter Frekans Dağılımı",
       "aboutMetrics": "Bu Metrikler Hakkında",
-      "lexicalDensityTermLabel": "Sözcüksel Yoğunluk:",
-      "lexicalDensityTermDesc": "Benzersiz kelimelerin toplam kelimelere oranı. Daha yüksek değerler daha çeşitli bir kelime dağarcığını gösterir.",
+      "lexicalDensityTermLabel": "Tür-Belirteç Oranı:",
+      "lexicalDensityTermDesc": "Benzersiz kelime sayısının toplam kelime sayısına bölümü. Daha yüksek değerler daha çeşitli bir kelime dağarcığı demektir. Metin uzadıkça oran düşer, bu yüzden benzer uzunluktaki metinleri karşılaştırın.",
       "charFreqTermLabel": "Karakter Frekansı:",
       "charFreqTermDesc": "Metninizdeki en yaygın harfleri/sayıları gösterir."
     },
@@ -3995,38 +4109,76 @@
       "errInvalidTargetAddress": "Geçersiz hedef adres",
       "errDelayPositive": "Gecikme 0'dan büyük olmalıdır",
       "targetAddressLabel": "Hedef Sözleşme Adresi",
-      "targetAddressHelp": "Çağrılacak sözleşmenin adresi",
+      "targetAddressHelp": "Timelock'un çağıracağı kontratın adresi",
       "functionSignatureLabel": "Fonksiyon İmzası",
-      "functionSignatureHelp": "'function' anahtar sözcüğü olmadan fonksiyon imzası",
+      "functionSignatureHelp": "Fonksiyon adı ve parametre tipleri, örn. transfer(address,uint256). Parametre adları ve 'function' anahtar kelimesi kullanılabilir; kanonik biçim kullanılır.",
       "parametersLabel": "Parametreler (virgülle ayrılmış)",
-      "parametersHelp": "Virgülle ayrılmış fonksiyon parametreleri",
+      "parametersHelp": "İmza sırasına göre, virgülle ayrılmış değerler. Dizileri [ ], tuple'ları ( ) içine alın; virgül içeren metinleri çift tırnak içine yazın.",
       "valueLabel": "Değer (ETH)",
-      "valueHelp": "İşlemle gönderilecek ETH miktarı (genellikle 0)",
+      "valueHelp": "Çağrıyla gönderilen ETH (genellikle 0), 0.5 gibi düz bir ondalık sayı olarak. Wei'ye çevrilir.",
       "delayDaysLabel": "Gecikme (Gün)",
       "delayHoursLabel": "Gecikme (Saat)",
-      "delayHelp": "İşlemin yürütülebilmesi için gereken minimum gecikme (tipik olarak 2-7 gün)",
+      "delayHelp": "Timelock gecikmesi, tam gün ve saat olarak. Kontratın minimum gecikmesinden az olamaz.",
       "generateButton": "Timelock Verisi Oluştur",
       "calldataLabel": "Fonksiyon Calldata",
-      "calldataHelp": "Kodlanmış fonksiyon çağrısı verisi",
+      "calldataHelp": "Seçici ve ABI ile kodlanmış parametreler: timelock'un hedefe yaptığı çağrı",
       "etaTimestampLabel": "ETA Zaman Damgası (Unix)",
-      "etaTimestampHelp": "Unix zaman damgası cinsinden en erken yürütme zamanı",
+      "etaTimestampHelp": "Şimdi + gecikme + güvenlik payı, Unix saniyesi olarak: eta argümanı",
       "executionTimeLabel": "Yürütme Zamanı (Okunabilir)",
-      "executionTimeHelp": "İşlemin ne zaman yürütülebileceği",
+      "executionTimeHelp": "Tarayıcınızın saat diliminde en erken çalıştırma zamanı",
       "queueDataLabel": "İşlem Kuyruğa Alma Verisi",
-      "queueDataHelp": "Timelock sözleşmesinde queueTransaction() çağırmak için veri",
+      "queueDataHelp": "Timelock üzerindeki queueTransaction() argümanları",
       "executeDataLabel": "İşlem Yürütme Verisi",
-      "executeDataHelp": "ETA sonrası executeTransaction() çağırmak için veri",
+      "executeDataHelp": "executeTransaction() argümanları: kuyruğa alınan değerlerin aynısı",
       "workflowTitle": "Timelock İş Akışı",
-      "workflowStep1": "Kuyruk Verisi ile queueTransaction() çağırın",
-      "workflowStep2": "Gecikme süresinin geçmesini bekleyin (ETA'ya kadar)",
-      "workflowStep3": "Yürütme Verisi ile executeTransaction() çağırın",
-      "workflowStep4": "İşlem, ek süre içinde yürütülmelidir (tipik olarak 14 gün)",
+      "workflowStep1": "Timelock üzerinde kuyruk calldata'sıyla queueTransaction() çağırın (yalnızca admin)",
+      "workflowStep2": "Gecikme süresinin dolmasını bekleyin (ETA'ya kadar)",
+      "workflowStep3": "Çalıştırma calldata'sıyla executeTransaction() çağırın ve değeri wei olarak gönderin",
+      "workflowStep4": "İşlem, ek süre içinde çalıştırılmalıdır (Compound Timelock'ta 14 gün)",
       "parametersTitle": "Timelock Parametreleri",
-      "resetButton": "Oluşturucuyu Sıfırla"
+      "resetButton": "Oluşturucuyu Sıfırla",
+      "errInvalidSignature": "Geçersiz fonksiyon imzası. ad(tip1,tip2) biçimini kullanın, örn. transfer(address,uint256)",
+      "errUnbalancedParameters": "Parametrelerde kapanmamış köşeli parantez, parantez veya tırnak var",
+      "errArgumentCount": "İmza {expected} parametre alıyor, ancak {actual} parametre girildi",
+      "errInvalidArgument": "{index}. parametre ({type}) geçersiz: {value}",
+      "errUnsupportedType": "{index}. parametrenin tipi desteklenmiyor: {type}",
+      "errInvalidValue": "Value (ETH), en fazla 18 ondalık basamaklı, negatif olmayan bir ondalık sayı olmalıdır, örn. 0.5",
+      "errInvalidDelay": "Gecikme gün ve saatleri negatif olmayan tam sayılar olmalıdır",
+      "errInvalidMargin": "Güvenlik payı, negatif olmayan tam sayı dakika olmalıdır",
+      "errInvalidPredecessor": "Predecessor 32 baytlık hex olmalıdır (0x ve ardından 64 hex karakter)",
+      "errInvalidSalt": "Salt 32 baytlık hex olmalıdır (0x ve ardından 64 hex karakter)",
+      "errBuildFailed": "Timelock işlemi oluşturulamadı",
+      "timelockTypeLabel": "Timelock Türü",
+      "timelockTypeCompound": "Compound Timelock",
+      "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta): data yalnızca kodlanmış parametreleri içerir, eta mutlak bir zamandır",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay): data calldata'nın tamamıdır, gecikme görelidir",
+      "marginLabel": "ETA Güvenlik Payı (Dakika)",
+      "marginHelp": "ETA'ya eklenir. Compound Timelock eta >= block.timestamp + delay şartını arar; ETA tam olarak şimdi + gecikme olursa kuyruk işlemi daha sonra madenlendiğinde revert eder. Kuyruk işlemi önce multisig imzaları gerektiriyorsa artırın.",
+      "predecessorLabel": "Predecessor (bytes32)",
+      "predecessorHelp": "Önce çalıştırılması gereken işlemin ID'si. Boş bırakılırsa yok demektir (bytes32 sıfır).",
+      "saltLabel": "Salt (bytes32)",
+      "saltHelp": "Aksi halde aynı olan işlemleri birbirinden ayırır. Boş bırakılırsa bytes32 sıfırdır.",
+      "argsDataLabel": "data Argümanı (Kodlanmış Parametreler)",
+      "argsDataHelp": "queueTransaction'ın data argümanına giden değer. İmzanın seçicisini timelock kendisi başa eklediği için burada seçici yoktur.",
+      "readyTimestampLabel": "Hazır Olma Zaman Damgası (Unix)",
+      "readyTimestampHelp": "Şimdi + gecikme: schedule() şimdi madenlenirse işlemin çalıştırılabilir olacağı an. Kontrat, schedule işleminin bloğundan itibaren sayar.",
+      "scheduleDataLabel": "Schedule İşlem Verisi",
+      "scheduleDataHelp": "TimelockController üzerindeki schedule() argümanları",
+      "executeOzDataHelp": "execute() argümanları: planlanırken kullanılan target, value, data, predecessor ve salt değerlerinin aynısı",
+      "queueCalldataLabel": "queueTransaction Calldata",
+      "scheduleCalldataLabel": "schedule Calldata",
+      "queueCalldataHelp": "Çağrıyı kuyruğa almak için bunu değer göndermeden timelock adresine gönderin",
+      "executeCalldataLabel": "executeTransaction Calldata",
+      "executeOzCalldataLabel": "execute Calldata",
+      "executeCalldataHelp": "Hazır olduğunda bunu {value} wei ekleyerek timelock adresine gönderin",
+      "workflowOzStep1": "TimelockController üzerinde schedule calldata'sıyla schedule() çağırın (proposer rolü)",
+      "workflowOzStep2": "Gecikmenin dolmasını bekleyin",
+      "workflowOzStep3": "Çalıştırma calldata'sıyla execute() çağırın ve değeri wei olarak gönderin (executor rolü)",
+      "workflowOzStep4": "Ek süre yoktur: hazır bir işlem, çalıştırılana veya iptal edilene kadar çalıştırılabilir kalır"
     },
     "token-decimals-converter": {
       "invalidDecimals": "Geçersiz ondalık (0-77)",
-      "invalidInput": "Geçersiz girdi",
       "decimalsLabel": "Ondalıklar",
       "decimalsHelp": "Ondalık basamak sayısı (0-77). Yaygın: ETH için 18, USDC için 6",
       "humanToRaw": "Okunabilir → Ham",
@@ -4036,7 +4188,10 @@
       "rawToHuman": "Ham → Okunabilir",
       "convertToHuman": "Okunabilir'e Dönüştür",
       "humanAmountLabel": "Okunabilir Miktar",
-      "reset": "Sıfırla"
+      "reset": "Sıfırla",
+      "invalidAmount": "Yalnızca rakam ve en fazla bir nokta kullanarak negatif olmayan bir ondalık sayı girin, örneğin 1.5.",
+      "tooManyDecimals": "Çok fazla ondalık basamak: bu tokenın {decimals} ondalığı var. Fazla basamakları silin; dönüştürücü yuvarlama yapmaz.",
+      "invalidRawAmount": "Ham miktarı yalnızca rakamlardan oluşan negatif olmayan bir tam sayı olarak girin."
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "Token Dağılımı",
@@ -4049,7 +4204,7 @@
       "ethAmountLabel": "Likidite için ETH Miktarı",
       "ethAmountHelp": "Token'larla eşleştirilecek ETH miktarı",
       "desiredPriceLabel": "İstenen İlk Fiyat (Token Başına ETH)",
-      "desiredPriceHelp": "Lansmanda token başına hedef fiyat (isteğe bağlı referans)",
+      "desiredPriceHelp": "İsteğe bağlı. Lansmanda token başına hedef fiyat; girilirse sonuçlar bu fiyattan başlamak için gereken ETH'yi gösterir",
       "calculateButton": "Lansman Metriklerini Hesapla",
       "tokensForPoolLabel": "Likidite Havuzu için Token'lar",
       "tokensForPoolHelp": "Havuza eklenecek token miktarı",
@@ -4068,7 +4223,11 @@
       "checklistLock": "Güven için likiditeyi kilitlemeyi düşünün",
       "checklistMarketing": "Pazarlama ve topluluk duyurusunu hazırlayın",
       "checklistDoubleCheck": "Tüm hesaplamaları ve token tahsislerini iki kez kontrol edin",
-      "resetButton": "Hesaplayıcıyı Sıfırla"
+      "resetButton": "Hesaplayıcıyı Sıfırla",
+      "allocationOutOfRange": "Likidite havuzu payı %0'dan büyük ve en fazla %100 olmalıdır. Çubuk %0-100 aralığıyla sınırlanır.",
+      "ethForDesiredPriceLabel": "İstenen Fiyat İçin Gereken ETH",
+      "ethForDesiredPriceHelp": "Havuzun istenen fiyattan başlaması için havuz tokenlarıyla eşleştirilecek ETH",
+      "desiredPriceInvalid": "İstenen başlangıç fiyatı pozitif bir sayı olmalıdır. Diğer sonuçlar bu değere bağlı değildir."
     },
     "token-uri-generator": {
       "errorInvalidJson": "Geçersiz JSON biçimi",
@@ -4078,16 +4237,14 @@
       "metadataJsonLabel": "NFT Meta Verisi JSON",
       "generateButton": "URI'ler Oluştur",
       "resetButton": "Sıfırla",
-      "infoNote": "Not: CID ve Arweave ID gösterim amacıyla simüle edilmiştir. Üretimde, gerçek tanımlayıcılar almak için meta verinizi IPFS/Arweave'e yükleyin.",
+      "infoNote": "Tarayıcınızda yerel olarak hesaplandı: hiçbir şey yüklenmez veya pinlenmez. Meta veriyi kendiniz yükleyin ve depolama hizmetinizin döndürdüğü tanımlayıcıları kullanın.",
       "ipfsSectionTitle": "IPFS URI (Standart Biçim)",
       "ipfsUriLabel": "ipfs:// URI",
       "cidLabel": "İçerik Tanımlayıcısı (CID)",
       "ipfsHelp": "Bu biçimi akıllı sözleşmenizin tokenURI'sinde kullanın",
       "gatewaySectionTitle": "IPFS Gateway URL'leri",
       "ipfsIoGateway": "IPFS.io Gateway",
-      "cloudflareGateway": "Cloudflare IPFS Gateway",
       "pinataGateway": "Pinata Gateway",
-      "infuraGateway": "Infura IPFS Gateway",
       "dwebGateway": "Dweb.link Gateway",
       "gatewayHelp": "Gateway URL'leri, tarayıcıların IPFS içeriğini HTTP üzerinden almasını sağlar",
       "arweaveSectionTitle": "Arweave URI (Kalıcı Depolama)",
@@ -4105,12 +4262,17 @@
       "arweavePros": "Artılar: Kalıcı depolama, tek seferlik ödeme",
       "arweaveCons": "Eksiler: Daha yüksek peşin maliyet, daha az olgun ekosistem",
       "dataUriPros": "Artılar: Tamamen zincir üzeri, değişmez, harici bağımlılık yok",
-      "dataUriCons": "Eksiler: Çok yüksek gaz maliyetleri, boyut sınırlamaları"
+      "dataUriCons": "Eksiler: Çok yüksek gaz maliyetleri, boyut sınırlamaları",
+      "cidNote": "Aşağıdaki Meta Veri Önizlemesi metninin CIDv1 (raw, SHA-256) değeri. ipfs add --cid-version=1, 256 KiB'a kadar bir dosya için aynı CID'yi verir; CIDv0 veya farklı parçalama ayarları kullanan hizmetler aynı dosya için farklı bir CID döndürür. Ağ geçitleri dosyayı ancak pinlendikten sonra sunar.",
+      "arweaveIdNote": "Meta verinin SHA-256 değerinden türetilmiş, Arweave ID biçiminde (43 base64url karakter) bir yer tutucu. Gerçek Arweave işlem ID'si yükleme sırasında atanır; bu yüzden onu size dönen ID ile değiştirin.",
+      "fourEverlandGateway": "4EVERLAND Gateway"
     },
     "toml-json": {
       "invalidToml": "Geçersiz TOML",
       "invalidJson": "Geçersiz JSON",
-      "swap": "Değiştir"
+      "swap": "Değiştir",
+      "notTable": "Bir TOML belgesi bir tablodur, bu yüzden JSON bir nesne olmalıdır.",
+      "nullValue": "TOML'da null değeri yoktur. {path} alanını kaldırın veya ona bir değer verin."
     },
     "trace-visualizer": {
       "failed": "BAŞARISIZ",
@@ -4177,7 +4339,9 @@
       "maxFeePerGas": "Maks Gaz Başına Ücret",
       "maxPriorityFee": "Maks Öncelik Ücreti",
       "infoTitle": "Gerçek RLP Çözümleme:",
-      "infoBody": "Bu araç, imzalı işlemleri düzgün şekilde çözmek için viem'in parseTransaction'ını kullanır. Tüm işlem türlerini (legacy, EIP-2930, EIP-1559) destekler ve tüm işlem alanlarını çıkarır."
+      "infoBody": "Bu araç, her türden (legacy, EIP-2930, EIP-1559, EIP-4844 ve EIP-7702) serileştirilmiş işlemleri çözmek için viem'in parseTransaction'ını kullanır. İmzalı işlemlerde ayrıca gönderen adresini imzadan kurtarır ve işlem hash'ini hesaplar.",
+      "unsignedNote": "İmzasız işlem: imza olmadan kurtarılacak bir gönderen ve işlem hash'i yoktur.",
+      "recoverFailed": "Gönderen kurtarılamadı: {message}"
     },
     "unicode-escape": {
       "invalidInput": "Hata: Geçersiz girdi",
@@ -4191,7 +4355,11 @@
       "escapedPlaceholder": "Escape'lenmiş metni girin (örn. \\u0048\\u0065\\u006c\\u006c\\u006f)",
       "reset": "Sıfırla",
       "escapedOutputLabel": "Escape'lenmiş Çıktı",
-      "decodedTextLabel": "Çözümlenmiş Metin"
+      "decodedTextLabel": "Çözümlenmiş Metin",
+      "formatJavascript": "JavaScript",
+      "formatPython": "Python",
+      "formatCss": "CSS",
+      "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
       "reserve0Label": "Rezerv Token0",
@@ -4201,20 +4369,24 @@
       "amountInLabel": "Giren Miktar (Token0)",
       "amountInHelp": "Takas edilecek Token0 miktarı",
       "poolFeeLabel": "Havuz Ücreti",
-      "poolFeeHelp": "V3: %0.05 (stabil), %0.3 (standart), %1 (volatil)",
+      "poolFeeHelp": "Swap öncesinde girişten düşülür. Uniswap V2 %0.3 alır; %0.01, %0.05 ve %1 V3 ücret kademeleridir ve burada V2 formülüne uygulanır.",
       "calculateButton": "Fiyat ve Çıktıyı Hesapla",
       "priceLabel": "Fiyat (Token0 başına Token1)",
       "priceHelp": "Güncel takas oranı",
       "amountOutLabel": "Çıkan Miktar (Token1)",
       "amountOutHelp": "Takas sonrası beklenen çıktı",
       "priceImpactLabel": "Fiyat Etkisi (%)",
-      "priceImpactHelp": "İşleminiz nedeniyle fiyatın ne kadar hareket ettiği",
+      "priceImpactHelp": "Ücret hariç gerçekleşme fiyatının orta fiyatın ne kadar altında kaldığı",
       "impermanentLossLabel": "Geçici Kayıp (%)",
       "impermanentLossHelp": "Fiyat değişiminden tahmini IL",
       "priceImpactFormulaTitle": "Fiyat Etkisi",
       "impermanentLossFormulaTitle": "Geçici Kayıp",
       "resetButton": "Hesaplayıcıyı Sıfırla",
-      "v2FormulaTitle": "Uniswap V2 Formülü (x * y = k)"
+      "v2FormulaTitle": "Uniswap V2 Formülü (x * y = k)",
+      "modelNote": "Girdiğiniz rezervlere Uniswap V2 sabit çarpım formülünü (x * y = k) uygular. Uniswap V3 ve V4'ün yoğunlaştırılmış likiditesi modellenmez, bu yüzden bu havuzlar için sonuçlar tahminidir.",
+      "feeAmountLabel": "Ücret (Token0)",
+      "feeAmountHelp": "Giriş miktarının, havuzun %{fee} likidite sağlayıcı ücreti olarak aldığı kısmı",
+      "feeFormulaTitle": "Ücret"
     },
     "url-encoder": {
       "decodedLabel": "Çözümlenmiş Metin",
@@ -4307,10 +4479,9 @@
       "valid": "Geçerli YAML",
       "invalid": "Geçersiz YAML",
       "parsedAsJsonLabel": "JSON Olarak Ayrıştırıldı",
-      "infoText": "Bu doğrulayıcı YAML'ı ayrıştırır ve sonucu JSON olarak görüntüler. İç içe nesneler, diziler, string'ler, sayılar, booleanlar ve null değerler dahil temel YAML özelliklerini destekler.",
-      "errorArrayWithoutParent": "Satır {line}: Üst anahtarı olmayan dizi öğesi",
-      "errorMissingKey": "Satır {line}: İki nokta üst üsteden önce anahtar eksik",
-      "errorExpectedPair": "Satır {line}: Geçersiz YAML sözdizimi - key:value çifti veya dizi öğesi bekleniyordu"
+      "infoText": "Bu doğrulayıcı YAML 1.2'yi (core şema, birleştirme anahtarlarıyla) ayrıştırır ve sonucu JSON olarak gösterir. Sözdizimi hataları ve yinelenen anahtarlar satır ve sütun bilgisiyle bildirilir.",
+      "errorAt": "Satır {line}, sütun {column}: {reason}",
+      "multipleDocuments": "{count} doküman, JSON dizisi olarak gösteriliyor"
     }
   },
   "seo": {

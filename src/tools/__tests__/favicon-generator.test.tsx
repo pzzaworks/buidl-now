@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { FaviconGeneratorTool } from '../favicon-generator'
 
 // Mock canvas context
-const mockGetContext = vi.fn(() => ({
+const baseContext = () => ({
   clearRect: vi.fn(),
   beginPath: vi.fn(),
   moveTo: vi.fn(),
@@ -16,11 +16,14 @@ const mockGetContext = vi.fn(() => ({
   font: '',
   textAlign: '',
   textBaseline: '',
-}))
+})
+
+const mockGetContext = vi.fn(baseContext)
 
 const mockToDataURL = vi.fn(() => 'data:image/png;base64,mockdata')
 
 beforeEach(() => {
+  mockGetContext.mockImplementation(baseContext)
   // Mock HTMLCanvasElement
   HTMLCanvasElement.prototype.getContext = mockGetContext as unknown as typeof HTMLCanvasElement.prototype.getContext
   HTMLCanvasElement.prototype.toDataURL = mockToDataURL
@@ -92,11 +95,32 @@ describe('FaviconGeneratorTool', () => {
     expect(textInput).toHaveValue('Z')
   })
 
-  it('limits text input to 2 characters', () => {
+  it('limits text input to 2 graphemes instead of 2 UTF-16 code units', () => {
     render(<FaviconGeneratorTool />)
 
     const textInput = screen.getByPlaceholderText(/B or/i) as HTMLInputElement
-    expect(textInput.maxLength).toBe(2)
+    expect(textInput).not.toHaveAttribute('maxLength')
+
+    fireEvent.change(textInput, { target: { value: 'ABC' } })
+    expect(textInput).toHaveValue('AB')
+
+    // Flag, skin tone and ZWJ family emoji are one grapheme each.
+    for (const emoji of ['🇹🇷', '👍🏽', '👨‍👩‍👧‍👦', '🛠️']) {
+      fireEvent.change(textInput, { target: { value: emoji } })
+      expect(textInput).toHaveValue(emoji)
+    }
+
+    fireEvent.change(textInput, { target: { value: '🇹🇷👨‍👩‍👧‍👦🚀' } })
+    expect(textInput).toHaveValue('🇹🇷👨‍👩‍👧‍👦')
+  })
+
+  it('draws the full multi-part emoji on the canvas', () => {
+    const fillText = vi.fn()
+    mockGetContext.mockImplementation(() => ({ ...baseContext(), fillText }))
+    render(<FaviconGeneratorTool />)
+
+    fireEvent.change(screen.getByPlaceholderText(/B or/i), { target: { value: '👨‍👩‍👧‍👦' } })
+    expect(fillText).toHaveBeenLastCalledWith('👨‍👩‍👧‍👦', 64, 68)
   })
 
   it('displays background and text color controls', () => {
@@ -145,12 +169,13 @@ describe('FaviconGeneratorTool', () => {
     expect(screen.getByText('Base64 Data URL')).toBeInTheDocument()
   })
 
-  it('displays HTML Link Tag output', () => {
+  it('displays the full HTML Link Tag with the complete data URL', () => {
     render(<FaviconGeneratorTool />)
     expect(screen.getByText('HTML Link Tag')).toBeInTheDocument()
     const readonlyInputs = document.querySelectorAll('input[readonly]')
     const htmlInput = readonlyInputs[0] as HTMLInputElement
-    expect(htmlInput.value).toContain('<link rel="icon"')
+    expect(htmlInput.value).toBe('<link rel="icon" href="data:image/png;base64,mockdata" type="image/png">')
+    expect(htmlInput.value).not.toContain('...')
   })
 
   it('displays color preset buttons', () => {

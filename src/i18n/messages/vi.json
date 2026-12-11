@@ -1753,7 +1753,7 @@
       "story": [
         {
           "title": "Block Time là gì?",
-          "body": "Block time là thời gian trung bình để thêm một khối mới vào blockchain. Các chuỗi khác nhau có block time khác nhau: Ethereum (~12s), Polygon (~2s), BSC (~3s), Arbitrum (~0.25s), Optimism (~2s)."
+          "body": "Block time là thời gian trung bình để thêm một khối mới vào blockchain. Các chuỗi khác nhau có block time khác nhau: Ethereum (~12s), Polygon (~1.5s), BSC (~0.45s), Arbitrum (~0.25s), Optimism (~2s)."
         },
         {
           "title": "Nó hoạt động như thế nào?",
@@ -2077,7 +2077,12 @@
       "functionLabel": "Hàm",
       "convert": "Chuyển đổi",
       "reset": "Đặt lại",
-      "outputLabel": "Function selector (mã hóa 4 byte)"
+      "outputLabel": "Function selector (mã hóa 4 byte)",
+      "canonicalLabel": "Chữ ký chuẩn",
+      "errorInvalid": "Chữ ký hàm không hợp lệ. Hãy dùng dạng như transfer(address,uint256) hoặc function transfer(address to, uint256 amount).",
+      "errorUnknownType": "Kiểu không xác định \"{type}\". Hãy viết struct dưới dạng tuple gồm các kiểu thành viên, ví dụ (address,uint256), và enum dưới dạng uint8.",
+      "errorEvent": "Event không có selector 4 byte: topic0 của chúng là toàn bộ hash 32 byte. Hãy dùng công cụ tính event topic.",
+      "errorNoSelector": "Chỉ hàm và lỗi tùy chỉnh mới có selector."
     },
     "abi-encoder": {
       "encodeHeading": "Mã hóa tham số ABI",
@@ -2091,7 +2096,10 @@
       "encodedDataInputLabel": "Dữ liệu đã mã hóa (hex)",
       "decode": "Giải mã",
       "decodingFailed": "Giải mã thất bại",
-      "decodedValuesLabel": "Giá trị đã giải mã"
+      "decodedValuesLabel": "Giá trị đã giải mã",
+      "valuesNotArray": "Giá trị phải là một mảng JSON với một phần tử cho mỗi kiểu, ví dụ [\"0x...\", 1].",
+      "invalidJson": "Giá trị không phải JSON hợp lệ (lỗi tại ký tự thứ {position}). Chuỗi và địa chỉ cần dấu ngoặc kép.",
+      "invalidNumber": "{value} không phải số nguyên vừa với một kiểu số nguyên ABI."
     },
     "access-control-visualizer": {
       "errorAddressRpc": "Vui lòng cung cấp địa chỉ hợp đồng và RPC URL",
@@ -2146,7 +2154,9 @@
       "alreadyChecksum": "Đã ở đúng định dạng checksum (EIP-55)",
       "converted": "Đã chuyển sang định dạng checksum (EIP-55)",
       "invalidAddress": "Địa chỉ Ethereum không hợp lệ",
-      "resultLabel": "Địa chỉ Checksum (EIP-55)"
+      "resultLabel": "Địa chỉ Checksum (EIP-55)",
+      "checksumMismatch": "Checksum không hợp lệ: chữ hoa chữ thường không khớp với EIP-55",
+      "checksumMismatchHint": "Địa chỉ viết hoa thường lẫn lộn này có checksum sai, nên có thể chứa lỗi gõ. Dạng EIP-55 của các ký tự bạn nhập được hiển thị bên dưới; hãy xác nhận địa chỉ với nguồn gốc của nó trước khi sử dụng."
     },
     "ascii-art": {
       "textInputLabel": "Nhập văn bản",
@@ -2184,7 +2194,9 @@
       "reset": "Đặt lại",
       "text": "Văn bản",
       "encodePlaceholder": "Nhập văn bản để mã hóa...",
-      "decodePlaceholder": "Nhập Base64 để giải mã..."
+      "decodePlaceholder": "Nhập Base64 để giải mã...",
+      "invalidBase64": "Base64 không hợp lệ. Chỉ dùng A-Z, a-z, 0-9, + và /, có thể thêm phần đệm = ở cuối.",
+      "invalidUtf8": "Base64 này giải mã thành các byte không phải văn bản UTF-8 hợp lệ, chẳng hạn hình ảnh hoặc dữ liệu nhị phân khác."
     },
     "binary-text": {
       "encode": "Mã hóa",
@@ -2212,7 +2224,7 @@
       "timestampToBlock": "Timestamp → Block",
       "timestampToBlockDesc": "Chuyển ngày/giờ sang số block",
       "referencePointTitle": "Điểm tham chiếu (Tùy chọn - để độ chính xác tốt hơn)",
-      "referencePointDesc": "Cung cấp số block và timestamp đã biết để tính toán chính xác hơn. Nếu không có, ước tính có thể chỉ tương đối.",
+      "referencePointDesc": "Nhập số block đã biết và timestamp của nó gần mục tiêu để có kết quả chính xác nhất. Để trống cả hai để dùng một block gần đây được tích hợp sẵn của chuỗi đã chọn.",
       "referenceBlock": "Block tham chiếu",
       "referenceTimestamp": "Timestamp tham chiếu",
       "useNow": "Dùng hiện tại",
@@ -2231,12 +2243,14 @@
       "isoPrefix": "ISO:",
       "blocksPerDay": "Block mỗi ngày",
       "blockTime": "Thời gian block",
-      "estimateNote": "Lưu ý: Đây là ước tính. Để có kết quả chính xác, hãy cung cấp block và timestamp tham chiếu.",
+      "estimateNote": "Lưu ý: Ước tính từ mốc tham chiếu tích hợp sẵn của {chain}, block {block} tại timestamp {timestamp}. Hãy nhập mốc tham chiếu của riêng bạn gần mục tiêu để chính xác hơn.",
       "howItWorksTitle": "Cách hoạt động:",
       "howItWorksBody": "Thời gian block khác nhau tùy theo chain. Công cụ này tính timestamp dựa trên thời gian block trung bình. Để độ chính xác tốt nhất, hãy cung cấp một điểm tham chiếu (số block đã biết và timestamp của nó).",
       "blockTimesTitle": "Thời gian block:",
       "examplePlaceholder": "ví dụ: {value}",
-      "blockTimeValue": "~{seconds} giây/block"
+      "blockTimeValue": "~{seconds} giây/block",
+      "errIncompleteReference": "Hãy nhập cả block tham chiếu và timestamp tham chiếu, hoặc để trống cả hai để dùng mốc tham chiếu tích hợp sẵn.",
+      "errBeforeFirstBlock": "Thời điểm đó trước block đầu tiên của chuỗi."
     },
     "border-radius-generator": {
       "unit": "Đơn vị",
@@ -2275,7 +2289,8 @@
       "previewBackground": "Nền xem trước",
       "preview": "Xem trước",
       "cssCode": "Mã CSS",
-      "tailwindArbitraryValue": "Giá trị tùy ý Tailwind"
+      "tailwindArbitraryValue": "Giá trị tùy ý Tailwind",
+      "invalidColor": "Nhập một màu HEX: #rgb, #rgba, #rrggbb hoặc #rrggbbaa."
     },
     "bytecode-differ": {
       "inputMode": "Chế độ nhập",
@@ -2322,9 +2337,9 @@
       "groupLabel": "Group",
       "otherLabel": "Other (World)",
       "numericLabel": "Numeric (Octal)",
-      "numericHelp": "Nhập 3 chữ số (0-7), ví dụ: 755, 644, 777",
+      "numericHelp": "Nhập 3 hoặc 4 chữ số (0-7), ví dụ: 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolic",
-      "symbolicHelp": "Dùng r (read), w (write), x (execute), - (none)",
+      "symbolicHelp": "Dùng r (read), w (write), x (execute), - (none); s hoặc S cho setuid và setgid, t hoặc T cho sticky",
       "command": "Lệnh",
       "commonPresets": "Mẫu thường dùng",
       "resetDefault": "Đặt lại về mặc định",
@@ -2334,7 +2349,13 @@
       "colSymbolic": "Symbolic",
       "roleOwner": "Owner",
       "roleGroup": "Group",
-      "roleOther": "Other"
+      "roleOther": "Other",
+      "specialLabel": "Bit đặc biệt",
+      "setuid": "Setuid",
+      "setgid": "Setgid",
+      "sticky": "Sticky",
+      "numericError": "Chế độ không hợp lệ: nhập 3 hoặc 4 chữ số bát phân (0-7), ví dụ 755 hoặc 4755.",
+      "symbolicError": "Quyền không hợp lệ: nhập 9 ký tự như rwxr-xr-x. Mỗi vị trí chỉ nhận đúng chữ cái của nó (r, w, x) hoặc -, vị trí thực thi của chủ sở hữu và nhóm còn nhận s hoặc S, vị trí cuối nhận t hoặc T."
     },
     "cidr-calculator": {
       "errInvalidCidr": "Ký hiệu CIDR không hợp lệ. Dùng định dạng: x.x.x.x/prefix",
@@ -2352,7 +2373,6 @@
       "rangeToCidrTitle": "Dải IP sang CIDR",
       "convertToCidr": "Chuyển sang CIDR",
       "cidrBlocks": "Khối CIDR",
-      "addresses": "địa chỉ",
       "splitTitle": "Chia CIDR thành các subnet nhỏ hơn",
       "cidrToSplitLabel": "CIDR cần chia",
       "newPrefixLabel": "Prefix mới",
@@ -2363,11 +2383,17 @@
       "quickReference": "Tham khảo nhanh",
       "note31": "* /31 được dùng cho liên kết điểm-điểm (RFC 3021)",
       "hostCount": "{count, plural, one {# host} other {# host}}",
-      "hostCountMillions": "{value} triệu host"
+      "hostCountMillions": "{value} triệu host",
+      "addressCount": "{count, plural, other {# địa chỉ}}",
+      "showingSubnets": "Hiển thị {from, number} đến {to, number} trong tổng số {total, number}",
+      "previousPage": "Trước",
+      "nextPage": "Sau",
+      "pageLabel": "Trang",
+      "pageOf": "/ {pages, number}"
     },
     "color-converter": {
       "errorEmpty": "Vui lòng nhập giá trị màu",
-      "errorInvalid": "Định dạng màu không hợp lệ. Vui lòng dùng định dạng HEX, RGB hoặc HSL.",
+      "errorInvalid": "Màu không hợp lệ. Hãy dùng HEX (#RGB, #RRGGBB, có thể kèm alpha), rgb(), rgba(), hsl(), hsla() hoặc tên màu CSS.",
       "inputLabel": "Nhập màu",
       "convert": "Chuyển đổi",
       "reset": "Đặt lại",
@@ -2384,22 +2410,16 @@
       "generatedPalette": "Bảng màu đã tạo",
       "copyAllHexCodes": "Sao chép tất cả mã Hex",
       "copied": "Đã sao chép!",
-      "copyToClipboard": "Sao chép vào clipboard"
+      "copyToClipboard": "Sao chép vào clipboard",
+      "countError": "Nhập một số nguyên từ {min} đến {max}."
     },
     "contract-size-calculator": {
       "errorNoBytecode": "Vui lòng cung cấp bytecode hợp đồng",
-      "errorNoSolidity": "Vui lòng cung cấp mã Solidity",
-      "estimationWarning": "⚠️ Đây là ước tính sơ bộ. Hãy biên dịch hợp đồng của bạn để có kích thước bytecode chính xác.",
       "errorInvalidHex": "Bytecode phải là hexadecimal hợp lệ",
-      "errorCalculationFailed": "Tính toán thất bại",
       "statusSafe": "Kích thước hợp đồng nằm trong giới hạn an toàn",
       "statusWarning": "Hợp đồng đang tiến gần giới hạn kích thước - cân nhắc tối ưu hóa",
-      "statusDanger": "Hợp đồng vượt quá hoặc rất gần giới hạn 24KB!",
-      "tabBytecode": "Bytecode",
-      "tabSolidity": "Mã Solidity",
+      "statusDanger": "Hợp đồng vượt quá giới hạn 24KB và sẽ triển khai thất bại!",
       "bytecodeLabel": "Bytecode hợp đồng (Hex)",
-      "solidityLabel": "Mã nguồn Solidity (Ước tính)",
-      "solidityNote": "Lưu ý: Điều này cho ước tính sơ bộ. Để có kích thước chính xác, hãy biên dịch và dùng bytecode.",
       "calculateButton": "Tính kích thước",
       "reset": "Đặt lại",
       "sizeLimitProgress": "Tiến độ giới hạn kích thước",
@@ -2428,7 +2448,8 @@
       "hardhatConfigLabel": "Cấu hình Hardhat để tối ưu hóa",
       "customErrorsLabel": "Ví dụ: Dùng Custom Errors (Tiết kiệm dung lượng)",
       "sizeSummary": "{bytes} byte ({kilobytes} KB)",
-      "byteValue": "{bytes} byte"
+      "byteValue": "{bytes} byte",
+      "errorOddLength": "Bytecode có số chữ số hex lẻ. Mỗi byte gồm hai chữ số hex, nên có thể một phần bytecode đã bị thiếu."
     },
     "contract-storage-slot": {
       "calcFailed": "Tính toán thất bại",
@@ -2558,7 +2579,9 @@
       "onWeekends": "vào cuối tuần",
       "onDayOfWeek": "vào {day}",
       "onDayOfWeekNumber": "vào ngày {day} trong tuần",
-      "dayOfWeekRange": "0-6, CN-T7"
+      "dayOfWeekRange": "0-6, CN-T7",
+      "fromTimeToTime": "từ {start} đến {end}",
+      "dayOfMonthOrWeek": "{dayOfMonth} hoặc {dayOfWeek}"
     },
     "cron-parser": {
       "errorEmpty": "Vui lòng nhập biểu thức cron",
@@ -2638,7 +2661,9 @@
       "errorFieldCount": "Lịch crontab có đúng 5 trường (phút giờ ngày-trong-tháng tháng ngày-trong-tuần) hoặc là một macro như @daily.",
       "errorInvalid": "Biểu thức cron không hợp lệ",
       "fullerToolText": "Cần thêm thời điểm chạy, trường giây hoặc bảng tham khảo đầy đủ các trường?",
-      "fullerToolLink": "Mở Trình phân tích biểu thức Cron"
+      "fullerToolLink": "Mở Trình phân tích biểu thức Cron",
+      "dayRuleEither": "Cả hai trường ngày đều được đặt, nên cron chạy vào bất kỳ ngày nào khớp với ngày trong tháng hoặc ngày trong tuần.",
+      "dayRuleBoth": "Một trường ngày bắt đầu bằng *, nên cron chỉ chạy vào những ngày khớp cả ngày trong tháng lẫn ngày trong tuần."
     },
     "css-formatter": {
       "format": "Định dạng",
@@ -2648,7 +2673,8 @@
       "minifyPlaceholder": "Nhập CSS để rút gọn...",
       "reset": "Đặt lại",
       "formattedLabel": "CSS đã định dạng",
-      "minifiedLabel": "CSS đã rút gọn"
+      "minifiedLabel": "CSS đã rút gọn",
+      "failedToProcess": "Không thể xử lý CSS"
     },
     "csv-json": {
       "errorInvalidCsv": "CSV không hợp lệ",
@@ -2663,7 +2689,8 @@
       "swap": "Hoán đổi",
       "errorCsvEmpty": "Dữ liệu CSV trống",
       "errorJsonNotArray": "JSON phải là một mảng các đối tượng",
-      "errorJsonArrayEmpty": "Mảng JSON trống"
+      "errorJsonArrayEmpty": "Mảng JSON trống",
+      "errorUnclosedQuote": "Dấu ngoặc kép chưa đóng: trường trong ngoặc kép bắt đầu ở dòng {line} không bao giờ kết thúc"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "Xung đột storage tại slot {slot}: {proxyName} (proxy) xung đột với {implName} (implementation)",
@@ -2698,7 +2725,8 @@
       "implementationContract": "Implementation Contract",
       "noStorage": "Không có biến storage",
       "slotDetails": "Kiểu: {type} | Offset: {offset} | Kích thước: {size}",
-      "recommendations": "Khuyến nghị"
+      "recommendations": "Khuyến nghị",
+      "unsupportedDeclarations": "Chưa xếp được: {names}. Kích thước của chúng không xác định ở đây, nên các slot phía sau có thể sai."
     },
     "diff-viewer": {
       "originalLabel": "Văn bản gốc",
@@ -2723,8 +2751,6 @@
       "parityEven": "0 (chẵn)",
       "parityOdd": "1 (lẻ)",
       "parityChainId": "{parity} (Chain ID: {chainId})",
-      "vNotPresent": "Không có (chữ ký 64-byte)",
-      "parityNotPresent": "Không có (yêu cầu chữ ký 65-byte)",
       "parseFailed": "Phân tích thất bại",
       "signatureLabel": "Chữ ký (chuỗi hex)",
       "parse": "Phân tích",
@@ -2743,9 +2769,19 @@
       "aboutV": "Recovery ID giúp khôi phục khóa công khai (1 byte, tùy chọn)",
       "commonVValues": "Các giá trị v thường gặp:",
       "vLegacy": "27 hoặc 28: Chữ ký Ethereum cũ",
-      "vCompact": "0 hoặc 1: Chữ ký compact EIP-2098 hiện đại",
       "vChainId": "35+: Chữ ký EIP-155 với chain ID",
-      "signaturePlaceholder": "0xabcdef...1b (130 ký tự hex cho 65 byte, hoặc 128 cho 64 byte)"
+      "signaturePlaceholder": "0xabcdef...1b (130 ký tự hex cho 65 byte, hoặc 128 cho 64 byte)",
+      "parityUnknown": "Không xác định (v không hợp lệ)",
+      "invalidVWarning": "v = {v} không phải giá trị khôi phục hợp lệ. Giá trị mong đợi là 27 hoặc 28, 0 hoặc 1, hoặc giá trị EIP-155 từ 35 trở lên (chainId × 2 + 35 + parity Y).",
+      "rangeWarning": "r và s đều phải nằm trong khoảng từ 1 đến n - 1 (bậc của nhóm secp256k1). Đây không phải chữ ký hợp lệ.",
+      "highSWarning": "s cao: s lớn hơn n/2. EIP-2 từ chối dạng này trong giao dịch, và các thư viện như ECDSA của OpenZeppelin cũng từ chối. Bản sinh đôi với s thấp (n - s với parity Y ngược lại) khôi phục cùng người ký.",
+      "lowSLabel": "Chữ ký s thấp đã chuẩn hóa",
+      "descLowS": "Cùng chữ ký với s được thay bằng n - s và parity Y bị đảo, theo định dạng của đầu vào",
+      "compactNote": "Được giải mã như chữ ký rút gọn EIP-2098 64 byte. 32 byte thứ hai là yParityAndS = {yParityAndS}: bit cao nhất là parity Y, các bit còn lại là s.",
+      "descSCompact": "yParityAndS với bit cao nhất được xóa",
+      "descVCompact": "Không lưu trong chữ ký rút gọn: 27 + parity Y từ bit cao nhất của yParityAndS",
+      "vRawParity": "0 hoặc 1: Parity Y thô (recovery id), như trong giao dịch có kiểu",
+      "aboutCompact": "Chữ ký 64 byte là dạng rút gọn EIP-2098: r theo sau là yParityAndS, trong đó bit cao nhất của từ thứ hai là parity Y."
     },
     "eip712-hasher": {
       "allFieldsRequired": "Tất cả các trường đều bắt buộc",
@@ -2783,7 +2819,9 @@
       "liveDataLabel": "Dữ liệu trực tiếp:",
       "liveDataDesc": "Công cụ này truy vấn trực tiếp các hợp đồng ENS Registry và Resolver trên Ethereum mainnet. Dùng tự động dự phòng qua 3 RPC công khai để đảm bảo độ tin cậy.",
       "tipLabel": "Mẹo:",
-      "tipDesc": "Để đảm bảo uptime và không bị giới hạn tốc độ, hãy thêm RPC URL của riêng bạn trong Cài đặt nâng cao (Infura, Alchemy, Ankr với khóa API của bạn)."
+      "tipDesc": "Để đảm bảo uptime và không bị giới hạn tốc độ, hãy thêm RPC URL của riêng bạn trong Cài đặt nâng cao (Infura, Alchemy, Ankr với khóa API của bạn).",
+      "errInvalidName": "Tên ENS không hợp lệ, không vượt qua chuẩn hóa ENSIP-15: {reason}",
+      "errTooLong": "Tên ENS quá dài (tối đa 253 ký tự)"
     },
     "epoch-converter": {
       "invalid": "Không hợp lệ",
@@ -2851,16 +2889,28 @@
       "escape": "Escape",
       "unescape": "Unescape",
       "reset": "Đặt lại",
-      "output": "Kết quả"
+      "output": "Kết quả",
+      "modeJson": "Chuỗi JSON",
+      "modeJs": "Chuỗi JavaScript",
+      "modeJsonHint": "Cho giá trị chuỗi JSON: thoát dấu gạch chéo ngược, dấu nháy kép và ký tự điều khiển. Dấu nháy đơn và mọi ký tự khác giữ nguyên.",
+      "modeJsHint": "Cho literal chuỗi JavaScript trong nháy đơn hoặc nháy kép: thoát dấu gạch chéo ngược, cả hai loại dấu nháy và ký tự điều khiển.",
+      "invalidEscape": "Chuỗi thoát {sequence} không hợp lệ tại vị trí {position}."
     },
     "eth-unit-converter": {
-      "reset": "Đặt lại"
+      "reset": "Đặt lại",
+      "invalidNumber": "Nhập một số thập phân không âm chỉ gồm chữ số và tối đa một dấu chấm.",
+      "invalidWei": "Wei phải là số nguyên không âm chỉ gồm chữ số.",
+      "tooManyDecimals": "Quá nhiều chữ số thập phân: {unit} có tối đa {max} chữ số. Không thể biểu diễn số nhỏ hơn bằng wei."
     },
     "event-topic": {
       "eventSignatureLabel": "Event Signature",
       "calculate": "Tính toán",
       "reset": "Đặt lại",
-      "outputLabel": "Event Topic (Topic0 - 32 byte)"
+      "outputLabel": "Event Topic (Topic0 - 32 byte)",
+      "canonicalLabel": "Chữ ký chuẩn",
+      "errorInvalid": "Chữ ký event không hợp lệ. Hãy dùng dạng như Transfer(address,address,uint256) hoặc event Transfer(address indexed from, address indexed to, uint256 value).",
+      "errorUnknownType": "Kiểu không xác định \"{type}\". Hãy viết struct dưới dạng tuple gồm các kiểu thành viên, ví dụ (address,uint256), và enum dưới dạng uint8.",
+      "errorNotEvent": "Chỉ event mới có topic. Với hàm hoặc lỗi tùy chỉnh, hãy dùng công cụ function selector."
     },
     "favicon-generator": {
       "textOrEmoji": "Văn bản hoặc Emoji",
@@ -2924,7 +2974,7 @@
       "exampleUsage": "Ví dụ sử dụng",
       "resetAll": "Đặt lại tất cả",
       "infoBoxTitle": "Foundry Cheatcodes:",
-      "infoBoxText": "Các hàm kiểm thử đặc biệt thao tác trạng thái EVM. Dùng chúng trong các bài kiểm thử Foundry để kiểm soát thời gian, giả mạo tài khoản, mock các lệnh gọi và nhiều hơn nữa. Tất cả cheatcode đều có tiền tố là",
+      "infoBoxText": "Các hàm kiểm thử đặc biệt thao tác trạng thái EVM. Dùng chúng trong các bài kiểm thử Foundry để kiểm soát thời gian, giả mạo tài khoản, mock các lệnh gọi và nhiều hơn nữa. Các helper của forge-std là skip, rewind và hoax được kế thừa từ Test và gọi không cần tiền tố; cheatcode có tiền tố là",
       "cheatcodeDescriptions": {
         "prank": "Đặt msg.sender chỉ cho lệnh gọi tiếp theo",
         "startPrank": "Đặt msg.sender cho mọi lệnh gọi tiếp theo cho đến khi gọi stopPrank",
@@ -2964,7 +3014,11 @@
         "ethValue": "Giá trị ETH",
         "expectedCallTarget": "Đích lệnh gọi kỳ vọng",
         "expectedCallData": "Call data kỳ vọng"
-      }
+      },
+      "errMissingParams": "Hãy điền mọi tham số: {params}",
+      "errInvalidAddress": "{param} phải là địa chỉ 20 byte (0x theo sau là 40 chữ số hex) hoặc một biểu thức Solidity như alice hay address(token).",
+      "errBadChecksum": "{param} có chữ hoa và chữ thường không khớp với checksum EIP-55. Hãy kiểm tra địa chỉ có lỗi gõ không, hoặc nhập bằng chữ thường.",
+      "errInvalidHex": "{param} phải có số chữ số hex chẵn sau 0x."
     },
     "gas-estimator": {
       "presetLow": "Thấp",
@@ -3017,7 +3071,8 @@
       "gradientPreview": "Xem trước Gradient",
       "cssCode": "Mã CSS",
       "cssPropertyValue": "Giá trị thuộc tính CSS",
-      "backgroundImage": "Background Image"
+      "backgroundImage": "Background Image",
+      "invalidColor": "Nhập một màu HEX: #rgb, #rgba, #rrggbb hoặc #rrggbbaa."
     },
     "graphql-formatter": {
       "inputLabel": "GraphQL Query / Schema",
@@ -3044,7 +3099,10 @@
       "decodeButton": "Giải mã sang văn bản",
       "reset": "Đặt lại",
       "hexOutputLabel": "Kết quả Hex",
-      "textOutputLabel": "Kết quả văn bản"
+      "textOutputLabel": "Kết quả văn bản",
+      "invalidHex": "Hex không hợp lệ. Chỉ dùng các chữ số 0-9 và a-f, có thể kèm khoảng trắng và tiền tố 0x.",
+      "oddLength": "Hex phải có số chữ số chẵn: mỗi byte được viết bằng hai chữ số.",
+      "invalidUtf8": "Hex này giải mã thành các byte không phải văn bản UTF-8 hợp lệ."
     },
     "html-encoder": {
       "plainTextLabel": "Văn bản thuần",
@@ -3143,7 +3201,8 @@
       "category2xx": "2xx Thành công",
       "category3xx": "3xx Chuyển hướng",
       "category4xx": "4xx Lỗi máy khách",
-      "category5xx": "5xx Lỗi máy chủ"
+      "category5xx": "5xx Lỗi máy chủ",
+      "formerly": "trước đây là {name}"
     },
     "image-base64": {
       "errorInvalidImage": "Vui lòng chọn một tệp hình ảnh hợp lệ",
@@ -3156,7 +3215,7 @@
       "originalSize": "Kích thước gốc",
       "encodedSize": "Kích thước sau mã hóa",
       "base64DataUrl": "Base64 Data URL",
-      "sizeWarning": "Lưu ý: Mã hóa Base64 làm tăng kích thước tệp khoảng 33%. Cân nhắc dùng tham chiếu tệp trực tiếp cho hình ảnh lớn.",
+      "sizeWarning": "Lưu ý: data URL lớn hơn tệp gốc {percent}%. Base64 làm mọi tệp lớn thêm khoảng 33%, vì vậy với ảnh lớn, hãy cân nhắc tham chiếu trực tiếp đến tệp.",
       "reset": "Đặt lại",
       "bytesUnit": "Byte"
     },
@@ -3173,7 +3232,9 @@
       "dominantColors": "Màu chủ đạo",
       "copied": "Đã sao chép!",
       "copyToClipboard": "Sao chép vào clipboard",
-      "reset": "Đặt lại"
+      "reset": "Đặt lại",
+      "errorCanvas": "Trình duyệt không đọc được các điểm ảnh của hình. Hãy thử lại hoặc dùng trình duyệt khác.",
+      "errorNoVisiblePixels": "Ảnh không có điểm ảnh nào hiển thị: ảnh trong suốt hoàn toàn hoặc gần như hoàn toàn."
     },
     "ip-calculator": {
       "errEnterIp": "Vui lòng nhập địa chỉ IP",
@@ -3205,7 +3266,13 @@
       "ipTypeMulticast": "Multicast",
       "ipTypeReserved": "Dành riêng",
       "ipTypePublic": "Công khai",
-      "ipPlaceholder": "192.168.1.100 hoặc 192.168.1.100/24"
+      "ipPlaceholder": "192.168.1.100 hoặc 192.168.1.100/24",
+      "ipTypeThisNetwork": "Mạng này",
+      "ipTypeSharedAddressSpace": "Không gian địa chỉ dùng chung (CGNAT)",
+      "ipTypeIetfProtocol": "Phân bổ giao thức IETF",
+      "ipTypeDocumentation": "Tài liệu ({range})",
+      "ipTypeBenchmarking": "Đo kiểm hiệu năng",
+      "ipTypeBroadcast": "Broadcast giới hạn"
     },
     "js-formatter": {
       "format": "Định dạng",
@@ -3242,7 +3309,8 @@
       "reset": "Đặt lại",
       "matchesFound": "Tìm thấy {count, plural, one {# kết quả} other {# kết quả}}",
       "extractedValues": "Giá trị đã trích xuất",
-      "pathPlaceholder": "$.store.books[0].title hoặc store.books[*].price"
+      "pathPlaceholder": "$.store.books[0].title hoặc store.books[*].price",
+      "pathError": "Biểu thức đường dẫn không hợp lệ: {detail}"
     },
     "json-to-table": {
       "errorNotArray": "Đầu vào phải là một mảng JSON",
@@ -3262,13 +3330,13 @@
       "aboutTabular": "Mảng dạng bảng: Khai báo khóa một lần, truyền dữ liệu theo hàng",
       "aboutIndentation": "Dựa trên thụt lề: Giống YAML, dùng khoảng trắng thay vì dấu ngoặc nhọn",
       "aboutMinimal": "Cú pháp tối giản: Loại bỏ dấu câu dư thừa",
-      "errorToonFormat": "Định dạng TOON không hợp lệ",
       "errorParseToon": "Không thể phân tích TOON: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "JSON không hợp lệ",
       "errorInvalidYaml": "YAML không hợp lệ",
-      "swap": "Hoán đổi"
+      "swap": "Hoán đổi",
+      "errorAt": "Dòng {line}, cột {column}: {reason}"
     },
     "jwt-decoder": {
       "invalidBase64": "Mã hóa base64 không hợp lệ",
@@ -3300,7 +3368,9 @@
       "textPlaceholder": "Nhập văn bản để băm...",
       "hash": "Băm",
       "reset": "Đặt lại",
-      "outputLabel": "Keccak-256 Hash"
+      "outputLabel": "Keccak-256 Hash",
+      "errorInvalidHex": "Hex không hợp lệ. Chỉ dùng các chữ số 0-9 và a-f, tiền tố 0x là tùy chọn và không có khoảng trắng. Để hash dưới dạng chuỗi, hãy chuyển sang Văn bản.",
+      "errorOddLength": "Hex không hợp lệ: đầu vào có số chữ số lẻ nên không tạo thành các byte trọn vẹn. Hãy thêm số 0 ở đầu nếu bạn muốn như vậy."
     },
     "license-generator": {
       "selectLicense": "Chọn giấy phép",
@@ -3336,7 +3406,8 @@
       "descBsd2": "Giấy phép dễ dãi có hai biến thể, BSD 2-Clause và BSD 3-Clause. Cả hai đều có rất ít yêu cầu về cách phân phối lại phần mềm.",
       "descIsc": "Giấy phép dễ dãi cho phép mọi người làm bất cứ điều gì với mã của bạn, miễn là ghi nguồn đúng cách và không kèm bảo hành. Giấy phép ISC tương đương về chức năng với giấy phép BSD 2-Clause và MIT.",
       "descUnlicense": "Giấy phép không có bất kỳ điều kiện nào, đưa tác phẩm vào phạm vi công cộng. Tác phẩm không giấy phép, bản sửa đổi và tác phẩm lớn hơn có thể được phân phối theo các điều khoản khác và không kèm mã nguồn.",
-      "descMpl2": "Các quyền của giấy phép copyleft yếu này có điều kiện là phải công khai mã nguồn của các tệp được cấp phép và các bản sửa đổi của những tệp đó theo cùng giấy phép."
+      "descMpl2": "Các quyền của giấy phép copyleft yếu này có điều kiện là phải công khai mã nguồn của các tệp được cấp phép và các bản sửa đổi của những tệp đó theo cùng giấy phép.",
+      "noticeLabel": "Thông báo đặt ở đầu mỗi tệp mã nguồn"
     },
     "line-sorter": {
       "inputLabel": "Văn bản đầu vào (mỗi mục một dòng)",
@@ -3371,12 +3442,14 @@
       "words": "Từ",
       "startWithLorem": "Bắt đầu bằng \"Lorem ipsum dolor sit amet\"",
       "generate": "Tạo Lorem Ipsum",
-      "generatedText": "Văn bản đã tạo"
+      "generatedText": "Văn bản đã tạo",
+      "countRange": "Nhập một số nguyên từ {min} đến {max}."
     },
     "markdown-html": {
       "invalidMarkdown": "Markdown không hợp lệ",
       "invalidHtml": "HTML không hợp lệ",
-      "swap": "Hoán đổi"
+      "swap": "Hoán đổi",
+      "sanitizedNote": "HTML tạo từ Markdown được làm sạch: các script, thuộc tính trình xử lý sự kiện và liên kết javascript: đều bị loại bỏ."
     },
     "markdown-preview": {
       "inputLabel": "Đầu vào Markdown",
@@ -3444,7 +3517,7 @@
       "errPrivateKeyRequired": "Yêu cầu private key",
       "errInvalidPrivateKeyLength": "Độ dài private key không hợp lệ (phải là 64 ký tự hex)",
       "errMnemonicRequired": "Yêu cầu cụm từ mnemonic",
-      "errMnemonicWordCount": "Mnemonic phải là 12 hoặc 24 từ",
+      "errMnemonicWordCount": "Mnemonic phải có 12, 15, 18, 21 hoặc 24 từ (nhận được {count})",
       "errDeriveFailed": "Không thể suy ra địa chỉ",
       "securityWarningTitle": "Cảnh báo bảo mật",
       "securityWarning1": "Công cụ này chạy hoàn toàn trong trình duyệt của bạn. Khóa của bạn không bao giờ rời khỏi thiết bị.",
@@ -3453,7 +3526,7 @@
       "inputTypeLabel": "Loại đầu vào",
       "mnemonicButton": "Cụm từ Mnemonic",
       "privateKeyButton": "Private Key",
-      "mnemonicFieldLabel": "Cụm từ Mnemonic (12 hoặc 24 từ)",
+      "mnemonicFieldLabel": "Cụm từ mnemonic (12, 15, 18, 21 hoặc 24 từ)",
       "mnemonicFieldHelp": "Cụm từ khôi phục của bạn (cụm từ seed)",
       "derivationPathLabel": "Derivation Path",
       "derivationPathHelp": "Đường dẫn suy ra BIP44 (mặc định: m/44'/60'/0'/0/0)",
@@ -3476,7 +3549,9 @@
       "bip44FirstAccount": "tài khoản đầu tiên",
       "bip44ExternalChain": "chuỗi bên ngoài",
       "bip44AddressNumber": "số thứ tự địa chỉ",
-      "mnemonicPlaceholder": "từ1 từ2 từ3 ... từ12"
+      "mnemonicPlaceholder": "từ1 từ2 từ3 ... từ12",
+      "errMnemonicUnknownWords": "Không có trong danh sách từ tiếng Anh BIP-39: {words}",
+      "errMnemonicChecksum": "Checksum BIP-39 không hợp lệ: mọi từ đều có trong danh sách, nhưng cụm từ không khớp. Hãy tìm từ gõ sai, bị đảo chỗ hoặc bị thiếu."
     },
     "nanoid-generator": {
       "length": "Độ dài (1-128)",
@@ -3484,7 +3559,11 @@
       "generateNanoid": "Tạo Nanoid",
       "generateNanoids": "Tạo Nanoid",
       "generatedNanoid": "Nanoid đã tạo",
-      "generatedNanoids": "Nanoid đã tạo ({count})"
+      "generatedNanoids": "Nanoid đã tạo ({count})",
+      "lengthError": "Độ dài phải là số nguyên từ {min} đến {max}.",
+      "countError": "Số lượng ID phải là số nguyên từ {min} đến {max}.",
+      "collisionEstimate": "Với khoảng {ids} ID, xác suất xảy ra trùng lặp là 1%. Ở tốc độ 1 triệu ID mỗi giây, cần {time}.",
+      "lessThanOneSecond": "chưa đến một giây"
     },
     "nft-metadata-validator": {
       "errorEmptyMetadata": "Metadata trống hoặc JSON không hợp lệ",
@@ -3497,7 +3576,7 @@
       "errorImageString": "'image' phải là một chuỗi (URI)",
       "errorImageProtocol": "'image' nên dùng ipfs://, https://, ar://, hoặc data: URI",
       "warnImageHttp": "Đang dùng http:// cho image (khuyến nghị https:// để bảo mật)",
-      "errorImageMissing": "Thiếu trường bắt buộc: 'image'",
+      "errorImageMissing": "Thiếu trường bắt buộc: 'image' (hoặc 'image_data')",
       "warnAttrTraitType": "Thuộc tính {idx} thiếu 'trait_type'",
       "warnAttrValue": "Thuộc tính {idx} thiếu 'value'",
       "warnAttrDisplayType": "Thuộc tính {idx} có 'display_type' không hợp lệ: {displayType}",
@@ -3510,7 +3589,7 @@
       "errorBackgroundColorString": "'background_color' phải là một chuỗi",
       "warnBackgroundColorHex": "'background_color' phải là màu hex 6 ký tự (không có #)",
       "warnPropertiesField": "Tìm thấy trường 'properties' (một số nền tảng ưa dùng 'attributes')",
-      "warnUnknownField": "Trường không xác định: '{key}' (có thể không hiển thị trên tất cả nền tảng)",
+      "warnUnknownField": "Trường không xác định: ''{key}'' (có thể không hiển thị trên tất cả nền tảng)",
       "errorInvalidJson": "Định dạng JSON không hợp lệ",
       "errorEnterUri": "Vui lòng nhập một URI",
       "errorFetchFailed": "Không thể lấy metadata",
@@ -3531,18 +3610,20 @@
       "unnamedNft": "NFT không tên",
       "noDescription": "Không có mô tả",
       "propertiesLabel": "THUỘC TÍNH",
-      "unnamedTrait": "Không tên"
+      "unnamedTrait": "Không tên",
+      "errorImageDataString": "'image_data' phải là một chuỗi (SVG thô)"
     },
     "number-base": {
       "decimalLabel": "Thập phân (Cơ số 10)",
       "decimalDigits": "Chữ số: 0-9",
       "binaryLabel": "Nhị phân (Cơ số 2)",
-      "binaryDigits": "Chữ số: 0-1",
+      "binaryDigits": "Chữ số: 0-1, tiền tố 0b tùy chọn",
       "octalLabel": "Bát phân (Cơ số 8)",
-      "octalDigits": "Chữ số: 0-7",
+      "octalDigits": "Chữ số: 0-7, tiền tố 0o tùy chọn",
       "hexLabel": "Thập lục phân (Cơ số 16)",
-      "hexDigits": "Chữ số: 0-9, A-F",
-      "reset": "Đặt lại"
+      "hexDigits": "Chữ số: 0-9, A-F, tiền tố 0x tùy chọn",
+      "reset": "Đặt lại",
+      "invalidDigit": "“{char}” không phải là chữ số hợp lệ trong hệ cơ số {base}"
     },
     "password-generator": {
       "passwordLength": "Độ dài mật khẩu (4-128)",
@@ -3582,7 +3663,11 @@
       "convert": "Chuyển sang JSON Schema",
       "reset": "Đặt lại",
       "jsonSchemaOutput": "Kết quả JSON Schema",
-      "typeMappingTitle": "Ánh xạ kiểu Protobuf sang JSON"
+      "typeMappingTitle": "Ánh xạ kiểu Protobuf sang JSON",
+      "syntaxError": "Lỗi cú pháp ở dòng {line} gần \"{token}\"",
+      "unexpectedEnd": "Lược đồ kết thúc trước khi một khối hoặc câu lệnh được đóng",
+      "noDefinitions": "Không tìm thấy định nghĩa message hoặc enum nào",
+      "unresolvedTypes": "Không được định nghĩa trong dữ liệu nhập nên không bị ràng buộc trong lược đồ: {types}"
     },
     "proxy-implementation-checker": {
       "errorMissingInput": "Vui lòng cung cấp cả địa chỉ proxy và RPC URL",
@@ -3619,14 +3704,20 @@
       "decodeTab": "Giải mã (Punycode sang Unicode)",
       "unicodeDomainLabel": "Tên miền Unicode",
       "punycodeDomainLabel": "Tên miền Punycode",
-      "unicodePlaceholder": "Nhập tên miền Unicode (ví dụ: munchen.de hoặc example.com)",
+      "unicodePlaceholder": "Nhập tên miền hoặc URL Unicode (ví dụ: münchen.de hoặc https://bücher.example/path)",
       "punycodePlaceholder": "Nhập tên miền Punycode (ví dụ: xn--mnchen-3ya.de)",
       "encodeButton": "Mã hóa sang Punycode",
       "decodeButton": "Giải mã sang Unicode",
       "reset": "Đặt lại",
       "errorNonAsciiBasic": "Punycode không hợp lệ: ký tự không phải ASCII trong phần cơ bản",
       "errorUnexpectedEnd": "Punycode không hợp lệ: dữ liệu đầu vào kết thúc bất ngờ",
-      "errorInvalidDigit": "Punycode không hợp lệ: chữ số không hợp lệ"
+      "errorInvalidDigit": "Punycode không hợp lệ: chữ số không hợp lệ",
+      "labelError": "Nhãn {label}: {reason}",
+      "errorOverflow": "Punycode không hợp lệ: giá trị mã hóa vượt quá phạm vi Unicode",
+      "errorAsciiOnly": "Punycode không hợp lệ: nhãn giải mã thành ASCII thuần, nên không được có tiền tố xn--",
+      "errorNotCanonical": "Punycode không hợp lệ: đây không phải cách mã hóa chuẩn của văn bản đã giải mã",
+      "errorDisallowedChar": "U+{codePoint} không được phép trong tên miền (ký tự điều khiển, khoảng trắng, dùng riêng hoặc chưa được gán)",
+      "errorNoHost": "Không tìm thấy tên máy chủ. Hãy nhập tên miền như münchen.de hoặc URL như https://münchen.de/path."
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Vui lòng nhập văn bản hoặc URL",
@@ -3636,7 +3727,9 @@
       "qrCodeSize": "Kích thước mã QR (128-1024)",
       "generateQrCode": "Tạo mã QR",
       "qrCodeAlt": "Mã QR",
-      "downloadQrCode": "Tải xuống mã QR"
+      "downloadQrCode": "Tải xuống mã QR",
+      "sizeError": "Kích thước phải là số pixel nguyên từ {min} đến {max}.",
+      "sizeTooSmall": "Văn bản này cần kích thước tối thiểu {min} pixel để mỗi mô-đun có trọn một pixel. Hãy tăng kích thước hoặc rút ngắn văn bản."
     },
     "random-string-generator": {
       "characterType": "Loại ký tự",
@@ -3654,7 +3747,10 @@
       "generateString": "Tạo chuỗi",
       "generateStrings": "Tạo chuỗi",
       "generatedString": "Chuỗi đã tạo",
-      "generatedStrings": "Chuỗi đã tạo ({count})"
+      "generatedStrings": "Chuỗi đã tạo ({count})",
+      "lengthError": "Độ dài phải là số nguyên từ {min} đến {max}.",
+      "countError": "Số lượng chuỗi phải là số nguyên từ {min} đến {max}.",
+      "noCharacterSetError": "Hãy chọn ít nhất một bộ ký tự để tạo chuỗi."
     },
     "readme-generator": {
       "templateStyle": "Kiểu mẫu",
@@ -3688,7 +3784,7 @@
       "generatedLabel": "Mẫu Regex đã tạo",
       "explanationLabel": "Giải thích mẫu",
       "testStringLabel": "Chuỗi kiểm tra",
-      "testPlaceholder": "Nhập văn bản để kiểm tra mẫu...",
+      "testPlaceholder": "Nhập các giá trị cần kiểm tra, mỗi dòng một giá trị...",
       "test": "Kiểm tra mẫu",
       "matches": "Kết quả khớp ({count})",
       "noMatches": "Không tìm thấy kết quả khớp",
@@ -3749,7 +3845,11 @@
       "explainPositiveLookahead": "(?=...) - Lookahead khẳng định",
       "explainNegativeLookahead": "(?!...) - Lookahead phủ định",
       "explainAlternation": "| - Phép chọn (HOẶC)",
-      "explainLiteral": "Mẫu này khớp với các ký tự nguyên văn"
+      "explainLazy": "? - Lười (lazy): lặp lại ít nhất có thể",
+      "explainPositiveLookbehind": "(?<=...) - Lookbehind khẳng định",
+      "explainNegativeLookbehind": "(?<!...) - Lookbehind phủ định",
+      "explainBackreference": "{token} - Tham chiếu ngược: cùng văn bản mà nhóm {group} đã khớp",
+      "explainLiteralChars": "{token} - Khớp đúng nguyên văn \"{text}\""
     },
     "regex-tester": {
       "invalidRegex": "Biểu thức chính quy không hợp lệ",
@@ -3764,7 +3864,9 @@
       "match": "Khớp",
       "position": "Vị trí:",
       "groups": "Nhóm:",
-      "noMatches": "Không tìm thấy kết quả khớp"
+      "noMatches": "Không tìm thấy kết quả khớp",
+      "groupNotMatched": "(không khớp)",
+      "showingFirst": "Đang hiển thị {count, number} kết quả khớp đầu tiên."
     },
     "remove-duplicates": {
       "caseSensitive": "Phân biệt chữ hoa/thường",
@@ -3859,16 +3961,13 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Tất cả giao dịch phải có địa chỉ 'to'",
       "errorInvalidAddress": "Địa chỉ không hợp lệ: {address}",
-      "errorDataPrefix": "Data phải bắt đầu bằng 0x: {data}",
+      "errorDataPrefix": "Data phải là 0x theo sau là một số chẵn chữ số hex: {data}",
       "errorInvalidValue": "Giá trị không hợp lệ: {value}",
       "errorGenerateFailed": "Không thể tạo batch",
       "transactionHeading": "Giao dịch #{number}",
       "remove": "Xóa",
       "toAddressLabel": "Địa chỉ To",
       "valueLabel": "Giá trị (tính bằng Wei)",
-      "operationLabel": "Thao tác",
-      "callOption": "Call (0)",
-      "delegateCallOption": "DelegateCall (1)",
       "dataLabel": "Data (Hex)",
       "addTransaction": "+ Thêm giao dịch",
       "generateBatch": "Tạo Batch",
@@ -3876,25 +3975,37 @@
       "outputLabel": "Kết quả Batch JSON",
       "copied": "Đã sao chép!",
       "copyToClipboard": "Sao chép vào clipboard",
-      "noteLabel": "Lưu ý:",
-      "chainIdNoteBefore": "Cập nhật trường",
-      "chainIdNoteAfter": "để khớp với mạng đích của bạn trước khi nhập vào Safe UI.",
       "howToUseLabel": "Cách dùng với Safe UI",
-      "step1": "Sao chép kết quả JSON ở trên",
-      "step2": "Vào Safe Transaction Builder trong Safe UI của bạn",
-      "step3": "Nhấn \"Import transactions\" hoặc \"Load from JSON\"",
-      "step4": "Dán JSON và xem lại các giao dịch",
-      "step5": "Ký và thực thi batch"
+      "step1": "Tải tệp JSON xuống",
+      "step2": "Mở ứng dụng Transaction Builder trong Safe của bạn, trên mạng của chain ID",
+      "step3": "Kéo thả tệp vào Transaction Builder, hoặc nhấp vào vùng thả để chọn tệp",
+      "step4": "Kiểm tra các giao dịch được tải lên",
+      "step5": "Tạo batch, sau đó ký và thực thi",
+      "networkLabel": "Mạng",
+      "customNetworkOption": "Khác (nhập chain ID)",
+      "chainIdLabel": "Chain ID",
+      "networkHelp": "Được ghi vào chainId. Transaction Builder sẽ cảnh báo nếu khác với mạng của Safe.",
+      "errorInvalidChainId": "Chain ID không hợp lệ: {chainId}. Hãy nhập số nguyên dương, ví dụ 11155111",
+      "valueHelp": "Lượng token gốc tính bằng wei, dạng số nguyên (1 ETH = 1000000000000000000)",
+      "downloadJson": "Tải tệp JSON"
     },
     "signature-verifier": {
       "messageLabel": "Thông điệp gốc",
-      "signatureLabel": "Chữ ký (65 byte hex)",
+      "signatureLabel": "Chữ ký (65 hoặc 64 byte hex)",
       "expectedAddressLabel": "Địa chỉ người ký mong đợi (Tùy chọn)",
       "verify": "Xác minh chữ ký",
       "reset": "Đặt lại",
       "recoveredLabel": "Địa chỉ người ký được khôi phục",
       "matchSuccess": "Chữ ký khớp với địa chỉ mong đợi",
-      "matchFail": "Chữ ký không khớp với địa chỉ mong đợi"
+      "matchFail": "Chữ ký không khớp với địa chỉ mong đợi",
+      "messageRequired": "Nhập thông điệp đã được ký.",
+      "signatureRequired": "Nhập chữ ký.",
+      "signatureNotHex": "Chữ ký không phải chuỗi hex.",
+      "signatureLength": "Chữ ký phải dài 65 byte (130 ký tự hex) hoặc là chữ ký rút gọn EIP-2098 64 byte (128 ký tự hex), nhưng hiện có {count} ký tự hex.",
+      "signatureInvalidV": "Giá trị v không được hỗ trợ {v}: chữ ký thông điệp dùng 27 hoặc 28 (hoặc 0 hoặc 1).",
+      "expectedAddressInvalid": "Địa chỉ người ký mong đợi không phải địa chỉ hợp lệ. Dùng 0x cùng 40 ký tự hex; nếu chữ hoa và chữ thường lẫn lộn thì checksum EIP-55 phải đúng.",
+      "recoverFailed": "Không thể khôi phục người ký: {message}",
+      "compactNote": "Được đọc như chữ ký rút gọn EIP-2098 64 byte: parity Y lấy từ bit cao nhất của 32 byte thứ hai."
     },
     "slug-generator": {
       "inputLabel": "Văn bản đầu vào",
@@ -3913,7 +4024,9 @@
       "placeholder": "Nhập truy vấn SQL để định dạng...",
       "formatSql": "Định dạng SQL",
       "reset": "Đặt lại",
-      "formattedLabel": "SQL đã định dạng"
+      "formattedLabel": "SQL đã định dạng",
+      "dialectLabel": "Phương ngữ SQL",
+      "standardSql": "SQL chuẩn"
     },
     "string-truncator": {
       "inputLabel": "Văn bản đầu vào",
@@ -3933,7 +4046,7 @@
     },
     "svg-viewer": {
       "emptyError": "Vui lòng nhập mã SVG",
-      "mustContainSvg": "SVG không hợp lệ: Phải chứa thẻ <svg>",
+      "mustContainSvg": "SVG không hợp lệ: phải chứa thẻ '<svg>'",
       "svgCodeLabel": "Mã SVG",
       "placeholder": "Dán mã SVG của bạn vào đây...",
       "previewWidthLabel": "Chiều rộng xem trước (px)",
@@ -3943,7 +4056,8 @@
       "svgPreviewLabel": "Xem trước SVG",
       "codeLengthLabel": "Độ dài mã",
       "charactersUnit": "ký tự",
-      "fileSizeLabel": "Kích thước tệp"
+      "fileSizeLabel": "Kích thước tệp",
+      "svgTagCase": "SVG không hợp lệ: tên thẻ phân biệt chữ hoa chữ thường, vì vậy hãy viết '<svg>' bằng chữ thường"
     },
     "text-analyzer": {
       "inputLabel": "Nhập văn bản để phân tích",
@@ -3957,7 +4071,7 @@
       "totalWords": "Tổng số từ",
       "uniqueWords": "Từ riêng biệt",
       "avgWordLength": "Độ dài từ trung bình",
-      "lexicalDensity": "Mật độ từ vựng",
+      "lexicalDensity": "Tỷ lệ type-token",
       "longestWord": "Từ dài nhất",
       "shortestWord": "Từ ngắn nhất",
       "charUnitSingular": "ký tự",
@@ -3970,8 +4084,8 @@
       "readingTimeBasis": "Dựa trên 200 từ/phút",
       "charFreqDist": "Phân bố tần suất ký tự",
       "aboutMetrics": "Về các chỉ số này",
-      "lexicalDensityTermLabel": "Mật độ từ vựng:",
-      "lexicalDensityTermDesc": "Tỷ lệ giữa từ riêng biệt và tổng số từ. Giá trị cao hơn cho thấy vốn từ vựng đa dạng hơn.",
+      "lexicalDensityTermLabel": "Tỷ lệ type-token:",
+      "lexicalDensityTermDesc": "Số từ riêng biệt chia cho tổng số từ. Giá trị càng cao thì vốn từ càng đa dạng. Tỷ lệ giảm dần khi văn bản dài hơn, vì vậy hãy so sánh các văn bản có độ dài tương tự.",
       "charFreqTermLabel": "Tần suất ký tự:",
       "charFreqTermDesc": "Hiển thị các chữ cái/số phổ biến nhất trong văn bản của bạn."
     },
@@ -3995,38 +4109,76 @@
       "errInvalidTargetAddress": "Địa chỉ đích không hợp lệ",
       "errDelayPositive": "Độ trễ phải lớn hơn 0",
       "targetAddressLabel": "Địa chỉ hợp đồng đích",
-      "targetAddressHelp": "Địa chỉ của hợp đồng cần gọi",
+      "targetAddressHelp": "Địa chỉ của hợp đồng mà timelock sẽ gọi",
       "functionSignatureLabel": "Chữ ký hàm",
-      "functionSignatureHelp": "Chữ ký hàm không có từ khóa 'function'",
+      "functionSignatureHelp": "Tên hàm và kiểu tham số, ví dụ transfer(address,uint256). Có thể ghi tên tham số và từ khóa 'function'; dạng chuẩn sẽ được dùng.",
       "parametersLabel": "Tham số (phân tách bằng dấu phẩy)",
-      "parametersHelp": "Các tham số hàm phân tách bằng dấu phẩy",
+      "parametersHelp": "Các giá trị theo thứ tự trong chữ ký, cách nhau bằng dấu phẩy. Đặt mảng trong [ ] và tuple trong ( ), chuỗi có dấu phẩy thì đặt trong dấu ngoặc kép.",
       "valueLabel": "Giá trị (ETH)",
-      "valueHelp": "Lượng ETH gửi kèm giao dịch (thường là 0)",
+      "valueHelp": "Lượng ETH gửi kèm lời gọi (thường là 0), dưới dạng số thập phân thường như 0.5. Giá trị được đổi sang wei.",
       "delayDaysLabel": "Độ trễ (Ngày)",
       "delayHoursLabel": "Độ trễ (Giờ)",
-      "delayHelp": "Độ trễ tối thiểu trước khi giao dịch có thể được thực thi (thường là 2-7 ngày)",
+      "delayHelp": "Độ trễ của timelock tính bằng số ngày và giờ nguyên. Phải ít nhất bằng độ trễ tối thiểu của hợp đồng.",
       "generateButton": "Tạo dữ liệu Timelock",
       "calldataLabel": "Function Calldata",
-      "calldataHelp": "Dữ liệu lệnh gọi hàm đã mã hóa",
+      "calldataHelp": "Selector cộng các tham số mã hóa ABI: lời gọi mà timelock gửi tới hợp đồng đích",
       "etaTimestampLabel": "ETA Timestamp (Unix)",
-      "etaTimestampHelp": "Thời gian thực thi sớm nhất dưới dạng Unix timestamp",
+      "etaTimestampHelp": "Bây giờ + độ trễ + biên an toàn, tính bằng giây Unix: tham số eta",
       "executionTimeLabel": "Thời gian thực thi (Dễ đọc)",
-      "executionTimeHelp": "Khi nào giao dịch có thể được thực thi",
+      "executionTimeHelp": "Thời điểm thực thi sớm nhất theo múi giờ của trình duyệt",
       "queueDataLabel": "Dữ liệu Queue Transaction",
-      "queueDataHelp": "Dữ liệu để gọi queueTransaction() trên hợp đồng Timelock",
+      "queueDataHelp": "Tham số của queueTransaction() trên Timelock",
       "executeDataLabel": "Dữ liệu Execute Transaction",
-      "executeDataHelp": "Dữ liệu để gọi executeTransaction() sau ETA",
+      "executeDataHelp": "Tham số của executeTransaction(): đúng các giá trị đã đưa vào hàng đợi",
       "workflowTitle": "Quy trình Timelock",
-      "workflowStep1": "Gọi queueTransaction() với Queue Data",
+      "workflowStep1": "Gọi queueTransaction() trên Timelock với calldata xếp hàng (chỉ admin)",
       "workflowStep2": "Chờ hết thời gian trễ (đến ETA)",
-      "workflowStep3": "Gọi executeTransaction() với Execute Data",
-      "workflowStep4": "Giao dịch phải được thực thi trong thời gian ân hạn (thường là 14 ngày)",
+      "workflowStep3": "Gọi executeTransaction() với calldata thực thi, gửi kèm giá trị bằng wei",
+      "workflowStep4": "Giao dịch phải được thực thi trong thời gian ân hạn (14 ngày với Timelock của Compound)",
       "parametersTitle": "Tham số Timelock",
-      "resetButton": "Đặt lại Builder"
+      "resetButton": "Đặt lại Builder",
+      "errInvalidSignature": "Chữ ký hàm không hợp lệ. Dùng dạng ten(kieu1,kieu2), ví dụ transfer(address,uint256)",
+      "errUnbalancedParameters": "Tham số có ngoặc vuông, ngoặc tròn hoặc dấu ngoặc kép chưa đóng",
+      "errArgumentCount": "Chữ ký nhận {expected} tham số nhưng đã nhập {actual}",
+      "errInvalidArgument": "Tham số {index} ({type}) không hợp lệ: {value}",
+      "errUnsupportedType": "Tham số {index} có kiểu không được hỗ trợ: {type}",
+      "errInvalidValue": "Value (ETH) phải là số thập phân không âm, tối đa 18 chữ số thập phân, ví dụ 0.5",
+      "errInvalidDelay": "Số ngày và giờ trễ phải là số nguyên không âm",
+      "errInvalidMargin": "Biên an toàn phải là số phút nguyên không âm",
+      "errInvalidPredecessor": "Predecessor phải là 32 byte hex (0x theo sau là 64 ký tự hex)",
+      "errInvalidSalt": "Salt phải là 32 byte hex (0x theo sau là 64 ký tự hex)",
+      "errBuildFailed": "Không thể tạo giao dịch timelock",
+      "timelockTypeLabel": "Loại timelock",
+      "timelockTypeCompound": "Compound Timelock",
+      "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta): data chỉ chứa các tham số đã mã hóa và eta là thời điểm tuyệt đối",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay): data là toàn bộ calldata và độ trễ là tương đối",
+      "marginLabel": "Biên an toàn của ETA (phút)",
+      "marginHelp": "Được cộng vào ETA. Timelock của Compound yêu cầu eta >= block.timestamp + delay, nên ETA đúng bằng bây giờ + độ trễ sẽ bị revert khi giao dịch xếp hàng được đào muộn hơn. Hãy tăng giá trị này nếu giao dịch xếp hàng cần chữ ký multisig trước.",
+      "predecessorLabel": "Predecessor (bytes32)",
+      "predecessorHelp": "ID của thao tác phải được thực thi trước. Để trống nghĩa là không có (bytes32 bằng 0).",
+      "saltLabel": "Salt (bytes32)",
+      "saltHelp": "Phân biệt các thao tác giống hệt nhau ở mọi điểm khác. Để trống nghĩa là bytes32 bằng 0.",
+      "argsDataLabel": "Tham số data (các tham số đã mã hóa)",
+      "argsDataHelp": "Giá trị mà tham số data của queueTransaction nhận. Timelock tự thêm selector của chữ ký vào đầu nên ở đây không có selector.",
+      "readyTimestampLabel": "Mốc thời gian sẵn sàng (Unix)",
+      "readyTimestampHelp": "Bây giờ + độ trễ: thời điểm thao tác có thể thực thi nếu schedule() được đào ngay. Hợp đồng tính từ block của giao dịch schedule.",
+      "scheduleDataLabel": "Dữ liệu giao dịch schedule",
+      "scheduleDataHelp": "Tham số của schedule() trên TimelockController",
+      "executeOzDataHelp": "Tham số của execute(): đúng target, value, data, predecessor và salt đã lên lịch",
+      "queueCalldataLabel": "Calldata của queueTransaction",
+      "scheduleCalldataLabel": "Calldata của schedule",
+      "queueCalldataHelp": "Gửi tới địa chỉ timelock, không kèm giá trị, để đưa lời gọi vào hàng đợi",
+      "executeCalldataLabel": "Calldata của executeTransaction",
+      "executeOzCalldataLabel": "Calldata của execute",
+      "executeCalldataHelp": "Khi đã sẵn sàng, gửi tới địa chỉ timelock kèm {value} wei",
+      "workflowOzStep1": "Gọi schedule() trên TimelockController với calldata schedule (vai trò proposer)",
+      "workflowOzStep2": "Chờ hết độ trễ",
+      "workflowOzStep3": "Gọi execute() với calldata thực thi, gửi kèm giá trị bằng wei (vai trò executor)",
+      "workflowOzStep4": "Không có thời gian ân hạn: thao tác đã sẵn sàng vẫn thực thi được cho đến khi được thực thi hoặc bị hủy"
     },
     "token-decimals-converter": {
       "invalidDecimals": "Số thập phân không hợp lệ (0-77)",
-      "invalidInput": "Đầu vào không hợp lệ",
       "decimalsLabel": "Decimals",
       "decimalsHelp": "Số chữ số thập phân (0-77). Phổ biến: 18 cho ETH, 6 cho USDC",
       "humanToRaw": "Dễ đọc → Thô",
@@ -4036,7 +4188,10 @@
       "rawToHuman": "Thô → Dễ đọc",
       "convertToHuman": "Chuyển sang dạng Dễ đọc",
       "humanAmountLabel": "Số lượng dạng Dễ đọc",
-      "reset": "Đặt lại"
+      "reset": "Đặt lại",
+      "invalidAmount": "Nhập một số thập phân không âm chỉ gồm chữ số và tối đa một dấu chấm, ví dụ 1.5.",
+      "tooManyDecimals": "Quá nhiều chữ số thập phân: token này có {decimals} decimals. Hãy xóa các chữ số thừa; bộ chuyển đổi không làm tròn.",
+      "invalidRawAmount": "Nhập số lượng thô dưới dạng số nguyên không âm chỉ gồm chữ số."
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "Phân phối Token",
@@ -4049,7 +4204,7 @@
       "ethAmountLabel": "Lượng ETH cho thanh khoản",
       "ethAmountHelp": "Lượng ETH để ghép cặp với token",
       "desiredPriceLabel": "Giá ban đầu mong muốn (ETH mỗi Token)",
-      "desiredPriceHelp": "Giá mục tiêu mỗi token khi ra mắt (tham chiếu tùy chọn)",
+      "desiredPriceHelp": "Tùy chọn. Giá mục tiêu mỗi token khi ra mắt; nếu nhập, kết quả sẽ hiển thị lượng ETH cần để bắt đầu ở mức giá đó",
       "calculateButton": "Tính toán chỉ số ra mắt",
       "tokensForPoolLabel": "Token cho Liquidity Pool",
       "tokensForPoolHelp": "Lượng token để thêm vào pool",
@@ -4068,7 +4223,11 @@
       "checklistLock": "Cân nhắc khóa thanh khoản để tạo niềm tin",
       "checklistMarketing": "Chuẩn bị marketing và thông báo cộng đồng",
       "checklistDoubleCheck": "Kiểm tra kỹ tất cả tính toán và phân bổ token",
-      "resetButton": "Đặt lại máy tính"
+      "resetButton": "Đặt lại máy tính",
+      "allocationOutOfRange": "Tỷ lệ phân bổ cho pool thanh khoản phải lớn hơn 0% và tối đa 100%. Thanh hiển thị được giới hạn trong 0-100%.",
+      "ethForDesiredPriceLabel": "ETH cần cho giá mong muốn",
+      "ethForDesiredPriceHelp": "Lượng ETH cần ghép với token trong pool để pool bắt đầu ở giá mong muốn",
+      "desiredPriceInvalid": "Giá khởi điểm mong muốn phải là số dương. Các kết quả khác không phụ thuộc vào giá trị này."
     },
     "token-uri-generator": {
       "errorInvalidJson": "Định dạng JSON không hợp lệ",
@@ -4078,16 +4237,14 @@
       "metadataJsonLabel": "NFT Metadata JSON",
       "generateButton": "Tạo URI",
       "resetButton": "Đặt lại",
-      "infoNote": "Lưu ý: CID và Arweave ID được mô phỏng để minh họa. Khi triển khai thực tế, hãy tải metadata lên IPFS/Arweave để nhận các định danh thật.",
+      "infoNote": "Được tính cục bộ trong trình duyệt của bạn: không có gì được tải lên hay ghim. Hãy tự tải metadata lên và dùng các định danh mà dịch vụ lưu trữ trả về.",
       "ipfsSectionTitle": "IPFS URI (Định dạng tiêu chuẩn)",
       "ipfsUriLabel": "ipfs:// URI",
       "cidLabel": "Content Identifier (CID)",
       "ipfsHelp": "Dùng định dạng này trong tokenURI của smart contract",
       "gatewaySectionTitle": "IPFS Gateway URL",
       "ipfsIoGateway": "IPFS.io Gateway",
-      "cloudflareGateway": "Cloudflare IPFS Gateway",
       "pinataGateway": "Pinata Gateway",
-      "infuraGateway": "Infura IPFS Gateway",
       "dwebGateway": "Dweb.link Gateway",
       "gatewayHelp": "Gateway URL cho phép trình duyệt lấy nội dung IPFS qua HTTP",
       "arweaveSectionTitle": "Arweave URI (Lưu trữ vĩnh viễn)",
@@ -4105,12 +4262,17 @@
       "arweavePros": "Ưu điểm: Lưu trữ vĩnh viễn, trả phí một lần",
       "arweaveCons": "Nhược điểm: Chi phí trả trước cao hơn, hệ sinh thái kém trưởng thành hơn",
       "dataUriPros": "Ưu điểm: Hoàn toàn on-chain, bất biến, không phụ thuộc bên ngoài",
-      "dataUriCons": "Nhược điểm: Chi phí gas rất cao, giới hạn về kích thước"
+      "dataUriCons": "Nhược điểm: Chi phí gas rất cao, giới hạn về kích thước",
+      "cidNote": "CIDv1 (raw, SHA-256) của nội dung Xem trước metadata bên dưới. ipfs add --cid-version=1 cho cùng CID với tệp tối đa 256 KiB; các dịch vụ dùng CIDv0 hoặc cách chia khối khác sẽ trả về CID khác cho cùng một tệp. Gateway chỉ phục vụ khi tệp đã được ghim.",
+      "arweaveIdNote": "Giá trị giữ chỗ theo định dạng ID của Arweave (43 ký tự base64url), suy ra từ SHA-256 của metadata. ID giao dịch Arweave thật được cấp khi bạn tải lên, vì vậy hãy thay nó bằng ID bạn nhận được.",
+      "fourEverlandGateway": "4EVERLAND Gateway"
     },
     "toml-json": {
       "invalidToml": "TOML không hợp lệ",
       "invalidJson": "JSON không hợp lệ",
-      "swap": "Hoán đổi"
+      "swap": "Hoán đổi",
+      "notTable": "Tài liệu TOML là một bảng, vì vậy JSON phải là một đối tượng.",
+      "nullValue": "TOML không có giá trị null. Hãy xóa {path} hoặc gán cho nó một giá trị."
     },
     "trace-visualizer": {
       "failed": "THẤT BẠI",
@@ -4177,7 +4339,9 @@
       "maxFeePerGas": "Max Fee Per Gas",
       "maxPriorityFee": "Max Priority Fee",
       "infoTitle": "Giải mã RLP thực:",
-      "infoBody": "Công cụ này dùng parseTransaction của viem để giải mã đúng các giao dịch đã ký. Nó hỗ trợ tất cả các loại giao dịch (legacy, EIP-2930, EIP-1559) và trích xuất tất cả các trường giao dịch."
+      "infoBody": "Công cụ này dùng parseTransaction của viem để giải mã giao dịch đã tuần tự hóa thuộc mọi loại (legacy, EIP-2930, EIP-1559, EIP-4844 và EIP-7702). Với giao dịch đã ký, công cụ còn khôi phục người gửi từ chữ ký và tính hash giao dịch.",
+      "unsignedNote": "Giao dịch chưa ký: không có chữ ký thì không có người gửi để khôi phục và không có hash giao dịch.",
+      "recoverFailed": "Không thể khôi phục người gửi: {message}"
     },
     "unicode-escape": {
       "invalidInput": "Lỗi: Đầu vào không hợp lệ",
@@ -4191,7 +4355,11 @@
       "escapedPlaceholder": "Nhập văn bản đã escape (ví dụ: \\u0048\\u0065\\u006c\\u006c\\u006f)",
       "reset": "Đặt lại",
       "escapedOutputLabel": "Kết quả đã escape",
-      "decodedTextLabel": "Văn bản đã giải mã"
+      "decodedTextLabel": "Văn bản đã giải mã",
+      "formatJavascript": "JavaScript",
+      "formatPython": "Python",
+      "formatCss": "CSS",
+      "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
       "reserve0Label": "Reserve Token0",
@@ -4201,20 +4369,24 @@
       "amountInLabel": "Lượng vào (Token0)",
       "amountInHelp": "Lượng Token0 cần hoán đổi",
       "poolFeeLabel": "Phí Pool",
-      "poolFeeHelp": "V3: 0.05% (ổn định), 0.3% (tiêu chuẩn), 1% (biến động)",
+      "poolFeeHelp": "Được trừ từ đầu vào trước khi swap. Uniswap V2 thu 0.3%; 0.01%, 0.05% và 1% là các mức phí của V3, ở đây áp dụng vào công thức V2.",
       "calculateButton": "Tính giá & Kết quả",
       "priceLabel": "Giá (Token1 mỗi Token0)",
       "priceHelp": "Tỷ giá hối đoái hiện tại",
       "amountOutLabel": "Lượng ra (Token1)",
       "amountOutHelp": "Kết quả dự kiến sau khi hoán đổi",
       "priceImpactLabel": "Tác động giá (%)",
-      "priceImpactHelp": "Mức độ giá thay đổi do giao dịch của bạn",
+      "priceImpactHelp": "Giá khớp lệnh thấp hơn giá giữa bao nhiêu, không tính phí",
       "impermanentLossLabel": "Impermanent Loss (%)",
       "impermanentLossHelp": "IL ước tính từ thay đổi giá",
       "priceImpactFormulaTitle": "Tác động giá",
       "impermanentLossFormulaTitle": "Impermanent Loss",
       "resetButton": "Đặt lại máy tính",
-      "v2FormulaTitle": "Công thức Uniswap V2 (x * y = k)"
+      "v2FormulaTitle": "Công thức Uniswap V2 (x * y = k)",
+      "modelNote": "Áp dụng công thức tích không đổi của Uniswap V2 (x * y = k) lên các khoản dự trữ bạn nhập. Thanh khoản tập trung của Uniswap V3 và V4 không được mô phỏng, nên kết quả cho các pool đó chỉ là ước tính.",
+      "feeAmountLabel": "Phí (Token0)",
+      "feeAmountHelp": "Phần của số lượng đầu vào mà pool giữ lại làm phí {fee}% cho nhà cung cấp thanh khoản",
+      "feeFormulaTitle": "Phí"
     },
     "url-encoder": {
       "decodedLabel": "Văn bản đã giải mã",
@@ -4307,10 +4479,9 @@
       "valid": "YAML hợp lệ",
       "invalid": "YAML không hợp lệ",
       "parsedAsJsonLabel": "Phân tích thành JSON",
-      "infoText": "Trình xác thực này phân tích YAML và hiển thị kết quả dưới dạng JSON. Nó hỗ trợ các tính năng YAML cơ bản bao gồm đối tượng lồng nhau, mảng, chuỗi, số, boolean và giá trị null.",
-      "errorArrayWithoutParent": "Dòng {line}: Phần tử mảng không có khóa cha",
-      "errorMissingKey": "Dòng {line}: Thiếu khóa trước dấu hai chấm",
-      "errorExpectedPair": "Dòng {line}: Cú pháp YAML không hợp lệ - cần cặp key:value hoặc phần tử mảng"
+      "infoText": "Trình xác thực này phân tích YAML 1.2 (core schema, hỗ trợ khóa hợp nhất) và hiển thị kết quả dưới dạng JSON. Lỗi cú pháp và khóa trùng lặp được báo kèm dòng và cột.",
+      "errorAt": "Dòng {line}, cột {column}: {reason}",
+      "multipleDocuments": "{count} tài liệu, hiển thị dưới dạng mảng JSON"
     }
   },
   "seo": {

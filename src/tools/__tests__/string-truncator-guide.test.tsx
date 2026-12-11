@@ -39,14 +39,17 @@ describe('string-truncator guide examples', () => {
     expect(truncate('0x71C7656EC7ab88b098defB751B7401B5f6d8976F', '13', 'Middle').output).toBe('0x71C...8976F')
   })
 
-  it('counts UTF-16 code units and can split an emoji', () => {
-    expect(truncate('Hi 😀😀😀 there', '6', 'End', false).inputLength).toBe(15)
-    expect(truncate('Hi 😀😀😀 there', '7', 'End', false).output).toBe('Hi \ud83d...')
+  it('counts emoji as one character and never splits them', () => {
+    expect(truncate('Hi 😀😀😀 there', '7', 'End', false)).toEqual({ output: 'Hi 😀...', inputLength: 12, outputLength: 7 })
+    expect(truncate('Hi 😀😀😀 there', '8', 'Start', false)).toEqual({ output: '...there', inputLength: 12, outputLength: 8 })
+    expect(truncate('👨‍👩‍👧 family photo', '6', 'End', false)).toEqual({ output: '👨‍👩‍👧 f...', inputLength: 14, outputLength: 6 })
   })
 
-  it('returns too long a result when the limit is below the ellipsis length', () => {
-    expect(truncate(text, '2', 'End').outputLength).toBe(42)
-    expect(truncate(text, '4', 'Middle').outputLength).toBe(47)
+  it('never returns more than Max Length, even below the ellipsis length', () => {
+    expect(truncate(text, '2', 'End')).toMatchObject({ output: '..', outputLength: 2 })
+    expect(truncate(text, '3', 'Start')).toMatchObject({ output: '...', outputLength: 3 })
+    expect(truncate(text, '4', 'Middle')).toMatchObject({ output: 'T...', outputLength: 4 })
+    expect(truncate(text, '5', 'Middle')).toMatchObject({ output: 'T...g', outputLength: 5 })
   })
 
   it('treats 0 as the default of 50', () => {

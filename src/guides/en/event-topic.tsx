@@ -7,7 +7,8 @@ import { C, Ext, Item, List, P, PageLink, Pre, Section, SubSection, Table, ToolL
 export const guide: ToolGuide = {
   heading: "Event Topic Calculator (topic0)",
   features: [
-    "Full 32-byte topic0 hash from an event signature",
+    "Full 32-byte topic0 hash from an event signature or a full Solidity declaration",
+    "Shows the canonical signature that was hashed",
     "Updates as you type, with a Calculate button to recalculate",
     "Works for any event, including tuple and array parameters",
     "Copy the topic with one click",
@@ -16,16 +17,26 @@ export const guide: ToolGuide = {
     <>
       <Section title="Calculate an event topic">
         <P>
-          Type the event signature, for example <C>Transfer(address,address,uint256)</C>, into
-          the <strong>Event Signature</strong> field. The topic appears in the{" "}
-          <strong>Event Topic (Topic0 - 32 bytes)</strong> field as you type, with a copy button.{" "}
-          <strong>Calculate</strong> recalculates and <strong>Reset</strong> clears both fields.
-          Nothing is shown until the input contains both parentheses.
+          Type the event signature, for example <C>Transfer(address,address,uint256)</C>, or paste
+          the declaration from the contract, such as{" "}
+          <C>event Transfer(address indexed from, address indexed to, uint256 value)</C>, into
+          the <strong>Event Signature</strong> field. As you type, the{" "}
+          <strong>Canonical signature</strong> field shows the string that is hashed and the{" "}
+          <strong>Event Topic (Topic0 - 32 bytes)</strong> field shows the topic, each with a copy
+          button. <strong>Calculate</strong> recalculates and <strong>Reset</strong> clears
+          everything.
         </P>
         <P>
-          The topic is the Keccak-256 hash of the trimmed input, computed in your browser with{" "}
-          <Ext href="https://viem.sh/docs/utilities/keccak256">viem</Ext>. No network request is
-          made.
+          Input that cannot be parsed shows an error instead of a topic. A bare name like{" "}
+          <C>Transfer</C> gives{" "}
+          <em>
+            Not a valid event signature. Use a form like Transfer(address,address,uint256) or event
+            Transfer(address indexed from, address indexed to, uint256 value).
+          </em>{" "}
+          The signature is parsed with{" "}
+          <Ext href="https://viem.sh/docs/abi/parseAbiItem">viem&apos;s parseAbiItem</Ext> and hashed
+          with <Ext href="https://viem.sh/docs/utilities/keccak256">keccak256</Ext> in your browser.
+          No network request is made.
         </P>
       </Section>
 
@@ -95,28 +106,49 @@ data       0x0000000000000000000000000000000000000000000000000de0b6b3a7640000   
         </P>
       </Section>
 
-      <Section title="Write the signature the way the ABI hashes it">
+      <Section title="The canonical signature the ABI hashes">
         <P>
-          The tool hashes the text exactly as typed, so the signature must be canonical: the
-          event name and the comma-separated parameter types, with no <C>event</C> keyword, no{" "}
-          <C>indexed</C>, no parameter names and no spaces. Anything else gives a different,
-          useless hash:
+          topic0 is the hash of the canonical signature: the event name and the comma-separated
+          parameter types, with no <C>event</C> keyword, no <C>indexed</C>, no parameter names
+          and no spaces. Hashing the declaration as raw text gives a different, useless hash; the
+          text <C>event Transfer(address indexed from, address indexed to, uint256 value)</C>{" "}
+          hashes to <C>0x51036773fe28481fc6d2fd8a5227384f27d6d77b80d2e3187bdb59f1d6b9b9fe</C>. The
+          tool therefore parses the input and rebuilds the canonical signature first, so all of
+          these give <C>Transfer(address,address,uint256)</C> and the correct topic{" "}
+          <C>0xddf252ad...523b3ef</C>:
         </P>
-        <Table
-          caption="Inputs and the topic the tool returns"
-          head={["Input", "Output"]}
-          rows={[
-            [<C key="i">event Transfer(address indexed from, address indexed to, uint256 value)</C>, <C key="o">0x51036773fe28481fc6d2fd8a5227384f27d6d77b80d2e3187bdb59f1d6b9b9fe</C>],
-            [<C key="i">Transfer(address indexed,address indexed,uint256)</C>, <C key="o">0x7cc808e2a5b74f061c06471d4b8302fa0d1f6a818147160eec94dfae6d1c2a52</C>],
-            [<C key="i">Transfer(address, address, uint256)</C>, <C key="o">0xe73f11a8e99966d29a67332d47291e6ab63e9fbcf0e98d962e48bf954542f850</C>],
-            [<C key="i">Transfer(address,address,uint)</C>, <C key="o">0x930a61a57a70a73c2a503615b87e2e54fe5b9cdeacda518270b852296ab1a377</C>],
-            [<C key="i">Transfer(address,address,uint256)</C>, <C key="o">0xddf252ad...523b3ef (correct)</C>],
-          ]}
-        />
+        <List>
+          <Item>
+            <C>event Transfer(address indexed from, address indexed to, uint256 value);</C>
+          </Item>
+          <Item>
+            <C>Transfer(address indexed,address indexed,uint256)</C>
+          </Item>
+          <Item>
+            <C>Transfer(address, address, uint256)</C>
+          </Item>
+          <Item>
+            <C>Transfer(address,address,uint)</C>, because <C>uint</C> is expanded to{" "}
+            <C>uint256</C>
+          </Item>
+        </List>
         <P>
-          Write <C>uint256</C> and <C>int256</C> in full, structs as tuples such as{" "}
-          <C>(address,uint256)</C>, contract types as <C>address</C> and enums as <C>uint8</C>.
-          The name is case-sensitive.
+          Inline tuples are expanded too: <C>
+            event OrderFilled((address maker, uint256 amount)[] orders, bytes32 indexed id)
+          </C>{" "}
+          becomes <C>OrderFilled((address,uint256)[],bytes32)</C>, topic{" "}
+          <C>0xb60e574d3cdf02eef2658e9ba10302f18281272417b3915f554f04936b293e5d</C>.
+        </P>
+        <P>
+          The tool cannot see your type definitions, so a struct written by name, as in{" "}
+          <C>event Deposited(Order order)</C>, gives{" "}
+          <em>
+            Unknown type &quot;Order&quot;. Write a struct as a tuple of its member types, such as
+            (address,uint256), and an enum as uint8.
+          </em>{" "}
+          Write contract types as <C>address</C> too. A <C>function</C> or <C>error</C>{" "}
+          declaration is refused with a pointer to the function selector tool. The name stays
+          case-sensitive.
         </P>
       </Section>
 
@@ -158,7 +190,8 @@ const logs = await client.getLogs({
         <P>
           In Solidity, a non-anonymous event exposes its topic as <C>Transfer.selector</C>, a{" "}
           <C>bytes32</C>. In ethers v6, <C>id(&quot;Transfer(address,address,uint256)&quot;)</C>{" "}
-          returns the same hash and, like this tool, expects the canonical form.
+          returns the same hash but hashes the text as it is, so it needs the canonical form; copy it
+          from the <strong>Canonical signature</strong> field.
         </P>
         <P>
           To decode the non-indexed values in a log&apos;s data, paste it into the{" "}
@@ -184,7 +217,7 @@ const logs = await client.getLogs({
     {
       question: "Why does my event topic not match the logs?",
       answer:
-        "The signature was probably not canonical. The event keyword, the indexed keyword, parameter names, spaces and uint instead of uint256 all change the hash. Enter only the name and the comma-separated types, for example Approval(address,address,uint256).",
+        "Check the canonical signature the tool shows. If it differs from the event in the contract, a type is wrong: a struct must be written as a tuple of its member types and a contract type as address. If your code computes the topic itself, it must hash exactly that canonical string; the event keyword, indexed, parameter names and spaces all change the hash.",
     },
     {
       question: "Why can't I read an indexed string from a log?",

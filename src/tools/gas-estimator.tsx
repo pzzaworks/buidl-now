@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { formatEther, formatGwei, formatUnits, parseGwei, parseUnits } from "viem";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -9,13 +10,62 @@ import { ToolConfig } from "@/types/tool";
 
 type TransactionType = "transfer" | "erc20" | "swap" | "nft" | "contract";
 
-const GAS_LIMITS: Record<TransactionType, number> = {
-  transfer: 21000,
-  erc20: 65000,
-  swap: 150000,
-  nft: 100000,
-  contract: 200000,
+const GAS_LIMITS: Record<TransactionType, bigint> = {
+  transfer: 21000n,
+  erc20: 65000n,
+  swap: 150000n,
+  nft: 100000n,
+  contract: 200000n,
 };
+
+// The ETH price is parsed to this many decimals, so the USD total is the exact
+// rational totalWei * price / 10^(18 + USD_PRICE_DECIMALS) until it is formatted.
+const USD_PRICE_DECIMALS = 18;
+const USD_SCALE = 18 + USD_PRICE_DECIMALS;
+// Below one cent the USD total keeps this many significant digits instead of
+// rounding to $0.00.
+const USD_SIGNIFICANT_DIGITS = 3;
+
+const plainDecimal = /^(?:\d+\.?\d*|\.\d+)$/;
+
+// Non-negative plain decimals only; empty or anything else counts as zero.
+// Gas prices with more than 9 decimals round to the nearest wei, like parseGwei.
+function parsePrice(value: string, decimals: number): bigint {
+  const trimmed = value.trim();
+  return plainDecimal.test(trimmed) ? parseUnits(trimmed, decimals) : 0n;
+}
+
+// Leading whole digits of the custom limit ("21000.9" is 21,000); empty, zero
+// or negative values fall back to the preset.
+function parseGasLimit(value: string, fallback: bigint): bigint {
+  const digits = /^\s*(\d+)/.exec(value)?.[1];
+  const limit = digits ? BigInt(digits) : 0n;
+  return limit > 0n ? limit : fallback;
+}
+
+// Rounds a non-negative fixed-point value half up at the given number of
+// decimals.
+function roundHalfUp(value: bigint, scale: number, decimals: number): bigint {
+  const unit = 10n ** BigInt(scale - decimals);
+  return ((value + unit / 2n) / unit) * unit;
+}
+
+/** USD to the cent, or to a few significant digits when the total is below one cent. */
+function formatUsd(value: bigint, scale: number): string {
+  if (value === 0n) return "0.00";
+  const cent = 10n ** BigInt(scale - 2);
+  if (value >= cent) {
+    const cents = roundHalfUp(value, scale, 2) / cent;
+    return `${cents / 100n}.${(cents % 100n).toString().padStart(2, "0")}`;
+  }
+  const dropped = value.toString().length - USD_SIGNIFICANT_DIGITS;
+  const rounded = dropped > 0 ? roundHalfUp(value, scale, scale - dropped) : value;
+  return formatUnits(rounded, scale);
+}
+
+// Locale grouping for an exact decimal string; Intl formats numeric strings
+// without converting them to a float.
+const decimalFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 18 });
 
 export function GasEstimatorTool() {
   const t = useTranslations("toolUI.gas-estimator");
@@ -24,23 +74,21 @@ export function GasEstimatorTool() {
   const [ethPrice, setEthPrice] = useState("2500"); // USD
   const [customGasLimit, setCustomGasLimit] = useState("");
 
-  // Derived from the inputs; an empty or invalid custom limit falls back to the
-  // preset for the selected transaction type instead of rendering NaN.
+  // Every total is derived from the exact fee in wei and only rounded when it is
+  // formatted, so the ETH and USD figures always describe the same amount.
   const results = useMemo(() => {
-    const gasPriceNum = parseFloat(gasPrice) || 0;
-    const ethPriceNum = parseFloat(ethPrice) || 0;
-    const customLimit = parseInt(customGasLimit, 10);
-    const gasLimit = Number.isFinite(customLimit) && customLimit > 0 ? customLimit : GAS_LIMITS[txType];
+    const gasLimit = parseGasLimit(customGasLimit, GAS_LIMITS[txType]);
+    const gasPriceWei = parsePrice(gasPrice, 9);
+    const ethPriceUnits = parsePrice(ethPrice, USD_PRICE_DECIMALS);
 
-    const gasCostGwei = gasLimit * gasPriceNum;
-    const gasCostEth = gasCostGwei / 1e9;
-    const gasCostUsd = gasCostEth * ethPriceNum;
+    const totalWei = gasLimit * gasPriceWei;
+    const totalUsd = totalWei * ethPriceUnits;
 
     return {
-      gasLimit,
-      gasCostGwei: gasCostGwei.toLocaleString(),
-      gasCostEth: gasCostEth.toFixed(6),
-      gasCostUsd: gasCostUsd.toFixed(2),
+      gasLimit: gasLimit.toLocaleString(),
+      gasCostGwei: decimalFormat.format(formatGwei(totalWei) as `${number}`),
+      gasCostEth: formatEther(totalWei),
+      gasCostUsd: formatUsd(totalUsd, USD_SCALE),
     };
   }, [txType, gasPrice, ethPrice, customGasLimit]);
 
@@ -155,7 +203,7 @@ export function GasEstimatorTool() {
         <div className="grid grid-cols-2 gap-4">
           <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
             <div className="text-xs text-muted-foreground mb-1">{t("gasLimit")}</div>
-            <div className="text-base font-mono">{results.gasLimit.toLocaleString()}</div>
+            <div className="text-base font-mono">{results.gasLimit}</div>
           </div>
 
           <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
@@ -259,68 +307,61 @@ export const gasEstimatorConfig: ToolConfig = {
   ],
   codeSnippet: `// npm install viem
 
-import { parseGwei, formatEther, formatGwei } from 'viem';
+import { parseGwei, parseUnits, formatEther, formatGwei } from 'viem';
 
 interface GasEstimate {
-  gasLimit: number;
-  gasPriceGwei: number;
-  totalGwei: bigint;
+  gasLimit: bigint;
+  totalGwei: string;
   totalEth: string;
   totalUsd: string;
 }
 
-// Estimate gas cost
+// Estimate gas cost. Everything stays an exact bigint until it is formatted,
+// so the ETH and USD figures describe the same amount.
 function estimateGasCost(
-  gasLimit: number,
-  gasPriceGwei: number,
-  ethPriceUsd: number
+  gasLimit: bigint,
+  gasPriceGwei: string,
+  ethPriceUsd: string
 ): GasEstimate {
-  // Convert gas price to wei
-  const gasPriceWei = parseGwei(gasPriceGwei.toString());
+  // Total gas cost in wei
+  const totalWei = gasLimit * parseGwei(gasPriceGwei);
 
-  // Calculate total gas cost in wei
-  const totalWei = BigInt(gasLimit) * gasPriceWei;
-
-  // Convert to Gwei and ETH
-  const totalGwei = totalWei / BigInt(1e9);
-  const totalEth = formatEther(totalWei);
-
-  // Calculate USD cost
-  const totalUsd = (parseFloat(totalEth) * ethPriceUsd).toFixed(2);
+  // USD with 2 decimals: wei * (USD per ETH in cents) / 10^18, rounded half up
+  const priceCents = parseUnits(ethPriceUsd, 2);
+  const totalCents = (totalWei * priceCents + 10n ** 18n / 2n) / 10n ** 18n;
 
   return {
     gasLimit,
-    gasPriceGwei,
-    totalGwei,
-    totalEth,
-    totalUsd
+    totalGwei: formatGwei(totalWei),
+    totalEth: formatEther(totalWei),
+    totalUsd: \`\${totalCents / 100n}.\${(totalCents % 100n).toString().padStart(2, '0')}\`,
   };
 }
 
 // Common gas limits
 const GAS_LIMITS = {
-  ETH_TRANSFER: 21000,
-  ERC20_TRANSFER: 65000,
-  ERC20_APPROVE: 45000,
-  UNISWAP_SWAP: 150000,
-  NFT_MINT: 100000,
-  NFT_TRANSFER: 85000
+  ETH_TRANSFER: 21000n,
+  ERC20_TRANSFER: 65000n,
+  ERC20_APPROVE: 45000n,
+  UNISWAP_SWAP: 150000n,
+  NFT_MINT: 100000n,
+  NFT_TRANSFER: 85000n
 };
 
 // Examples
-const ethTransfer = estimateGasCost(GAS_LIMITS.ETH_TRANSFER, 20, 2500);
+const ethTransfer = estimateGasCost(GAS_LIMITS.ETH_TRANSFER, '20', '2500');
 console.log('ETH Transfer:');
 console.log('  Gas:', ethTransfer.gasLimit);
-console.log('  Price:', ethTransfer.gasPriceGwei, 'Gwei');
+console.log('  Total:', ethTransfer.totalGwei, 'Gwei');
 console.log('  Cost:', ethTransfer.totalEth, 'ETH');
 console.log('  USD:', '$' + ethTransfer.totalUsd);
 
-const erc20Transfer = estimateGasCost(GAS_LIMITS.ERC20_TRANSFER, 50, 2500);
+const erc20Transfer = estimateGasCost(GAS_LIMITS.ERC20_TRANSFER, '50', '2500');
 console.log('\\nERC20 Transfer:');
 console.log('  Cost:', erc20Transfer.totalEth, 'ETH');
 console.log('  USD:', '$' + erc20Transfer.totalUsd);
 
-const uniswapSwap = estimateGasCost(GAS_LIMITS.UNISWAP_SWAP, 100, 2500);
+const uniswapSwap = estimateGasCost(GAS_LIMITS.UNISWAP_SWAP, '100', '2500');
 console.log('\\nUniswap Swap:');
 console.log('  Cost:', uniswapSwap.totalEth, 'ETH');
 console.log('  USD:', '$' + uniswapSwap.totalUsd);

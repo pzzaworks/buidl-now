@@ -10,7 +10,7 @@ export const guide: ToolGuide = {
   features: [
     "Click any point of an image to read its color",
     "Picked color as HEX, RGB and HSL",
-    "Extract the 5 most frequent colors of an image",
+    "Extract up to 5 dominant colors, with similar shades grouped and transparency skipped",
     "Copy each value with one click",
     "Images up to 5MB, read in your browser and never uploaded",
   ],
@@ -67,7 +67,7 @@ HSL  hsl(228, 76%, 65%)
 
       <Section title="Extract dominant colors">
         <P>
-          Press <strong>Extract Dominant Colors</strong> to list the five most frequent colors in
+          Press <strong>Extract Dominant Colors</strong> to list up to five of the most frequent colors in
           the whole image under <strong>Dominant Colors</strong>, most frequent first. Each entry
           shows a swatch, its HEX and RGB values and a copy button that copies the HEX code.
         </P>
@@ -77,29 +77,44 @@ HSL  hsl(228, 76%, 65%)
           head={["Step", "What it means for the result"]}
           rows={[
             [
-              "Every 10th pixel is sampled",
-              "Fast on large images, but thin details such as one-pixel lines can be missed",
+              "Every pixel is read in images up to 250,000 pixels",
+              "Larger images are read on an even grid, for example every 2nd pixel in both directions at 1000×1000, so the result stays fast",
             ],
             [
-              "Colors are counted by exact RGB value",
-              <span key="e">
-                No grouping of similar shades, so <C>#627EEA</C> and <C>#637EEA</C> count as two
-                colors. Flat graphics give clean results; photos and gradients give near-duplicates
+              "Mostly transparent pixels are skipped",
+              <span key="t">
+                Pixels with an alpha below 128 (of 255) are not counted, so the transparent
+                background of a logo does not show up as black. An image with no visible pixels
+                shows{" "}
+                <strong>
+                  The image has no visible pixels: it is fully or almost fully transparent.
+                </strong>
               </span>,
             ],
             [
-              "Transparency is ignored",
-              <span key="t">
-                A transparent pixel counts as whatever RGB value it stores, which for fully
-                transparent areas is typically black, so a logo on a transparent background can
-                list <C>#000000</C> first
+              "Similar shades are grouped",
+              <span key="e">
+                Colors within a distance of 24 in RGB are counted as one color, shown as their
+                average. Noise, anti-aliasing and JPEG artifacts therefore do not split one color
+                into near-duplicates
               </span>,
             ],
           ]}
         />
         <P>
-          For brand colors, use the dominant list to find the main candidates, then click the
-          exact area to confirm each one.
+          For example, a 10×10 logo with 50 transparent pixels, 30 of <C>#627EEA</C>, 10 of the
+          anti-aliasing shade <C>#637EEA</C>, 6 of <C>#FF5733</C> and 4 white ones lists{" "}
+          <C>#627EEA</C>, <C>#FF5733</C> and <C>#FFFFFF</C>, in that order. The two blues merge
+          into one entry, and the transparent area is left out.
+        </P>
+        <P>
+          Because grouped colors are averages, an entry can differ by a step or two from any
+          single pixel. For exact brand colors, use the dominant list to find the main
+          candidates, then click the area to read the exact value. If the browser cannot read the
+          image pixels, the tool shows{" "}
+          <strong>
+            Your browser could not read the image pixels. Try again, or use another browser.
+          </strong>
         </P>
       </Section>
 
@@ -109,8 +124,8 @@ HSL  hsl(228, 76%, 65%)
           hexadecimal digits each, RGB writes them from 0 to 255, and HSL gives the hue angle,
           saturation and lightness, rounded to whole numbers. All three can go straight into CSS;
           they are defined in{" "}
-          <Ext href="https://www.w3.org/TR/css-color-4/">CSS Color Module Level 4</Ext>. Alpha
-          is not reported.
+          <Ext href="https://www.w3.org/TR/css-color-4/">CSS Color Module Level 4</Ext>. The alpha
+          of a picked pixel is not reported.
         </P>
       </Section>
 
@@ -158,9 +173,9 @@ HSL  hsl(228, 76%, 65%)
         "The picker reads exactly one pixel with no averaging. Photos and JPEG files have noise and compression artifacts, so neighbouring pixels can differ by a few steps. Flat graphics such as logos and UI screenshots give consistent values.",
     },
     {
-      question: "Why is black listed as a dominant color in my transparent PNG?",
+      question: "Does a transparent background count as a dominant color?",
       answer:
-        "Dominant colors ignore the alpha channel, and fully transparent pixels typically read back as black. A large transparent area is therefore counted as many black pixels.",
+        "No. Pixels with an alpha below 128 of 255 are skipped, so the transparent area around a logo is not listed as black or white. Only the visible colors are counted.",
     },
   ],
 };

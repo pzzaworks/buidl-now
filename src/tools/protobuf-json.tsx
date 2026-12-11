@@ -6,183 +6,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
-
-// Type mapping from protobuf to JSON Schema
-const protoToJsonType: Record<string, { type: string; format?: string }> = {
-  double: { type: "number", format: "double" },
-  float: { type: "number", format: "float" },
-  int32: { type: "integer", format: "int32" },
-  int64: { type: "integer", format: "int64" },
-  uint32: { type: "integer", format: "uint32" },
-  uint64: { type: "integer", format: "uint64" },
-  sint32: { type: "integer", format: "int32" },
-  sint64: { type: "integer", format: "int64" },
-  fixed32: { type: "integer", format: "uint32" },
-  fixed64: { type: "integer", format: "uint64" },
-  sfixed32: { type: "integer", format: "int32" },
-  sfixed64: { type: "integer", format: "int64" },
-  bool: { type: "boolean" },
-  string: { type: "string" },
-  bytes: { type: "string", format: "byte" },
-};
-
-interface ParsedField {
-  name: string;
-  type: string;
-  isRepeated: boolean;
-  isOptional: boolean;
-  fieldNumber: number;
-}
-
-interface ParsedMessage {
-  name: string;
-  fields: ParsedField[];
-}
-
-interface ParsedEnum {
-  name: string;
-  values: { name: string; number: number }[];
-}
-
-// Parse protobuf schema
-function parseProto(proto: string): { messages: ParsedMessage[]; enums: ParsedEnum[] } {
-  const messages: ParsedMessage[] = [];
-  const enums: ParsedEnum[] = [];
-
-  // Remove comments
-  let cleaned = proto
-    .replace(/\/\/.*$/gm, "")
-    .replace(/\/\*[\s\S]*?\*\//g, "");
-
-  // Parse enums
-  const enumRegex = /enum\s+(\w+)\s*\{([^}]+)\}/g;
-  let enumMatch;
-  while ((enumMatch = enumRegex.exec(cleaned)) !== null) {
-    const enumName = enumMatch[1];
-    const enumBody = enumMatch[2];
-    const values: { name: string; number: number }[] = [];
-
-    const valueRegex = /(\w+)\s*=\s*(-?\d+)/g;
-    let valueMatch;
-    while ((valueMatch = valueRegex.exec(enumBody)) !== null) {
-      values.push({
-        name: valueMatch[1],
-        number: parseInt(valueMatch[2]),
-      });
-    }
-
-    enums.push({ name: enumName, values });
-  }
-
-  // Parse messages
-  const messageRegex = /message\s+(\w+)\s*\{([^}]+)\}/g;
-  let messageMatch;
-  while ((messageMatch = messageRegex.exec(cleaned)) !== null) {
-    const messageName = messageMatch[1];
-    const messageBody = messageMatch[2];
-    const fields: ParsedField[] = [];
-
-    // Parse fields
-    const fieldRegex = /(repeated\s+|optional\s+)?(\w+)\s+(\w+)\s*=\s*(\d+)/g;
-    let fieldMatch;
-    while ((fieldMatch = fieldRegex.exec(messageBody)) !== null) {
-      const modifier = fieldMatch[1]?.trim() || "";
-      const fieldType = fieldMatch[2];
-      const fieldName = fieldMatch[3];
-      const fieldNumber = parseInt(fieldMatch[4]);
-
-      fields.push({
-        name: fieldName,
-        type: fieldType,
-        isRepeated: modifier === "repeated",
-        isOptional: modifier === "optional",
-        fieldNumber,
-      });
-    }
-
-    messages.push({ name: messageName, fields });
-  }
-
-  return { messages, enums };
-}
-
-// Convert parsed proto to JSON Schema
-function protoToJsonSchema(proto: string): object {
-  const { messages, enums } = parseProto(proto);
-
-  const definitions: Record<string, object> = {};
-
-  // Add enum definitions
-  enums.forEach((enumDef) => {
-    definitions[enumDef.name] = {
-      type: "string",
-      enum: enumDef.values.map((v) => v.name),
-      description: `Enum values: ${enumDef.values.map((v) => `${v.name}=${v.number}`).join(", ")}`,
-    };
-  });
-
-  // Add message definitions
-  messages.forEach((message) => {
-    const properties: Record<string, object> = {};
-    const required: string[] = [];
-
-    message.fields.forEach((field) => {
-      let fieldSchema: any;
-
-      // Check if it's a primitive type
-      if (protoToJsonType[field.type]) {
-        fieldSchema = { ...protoToJsonType[field.type] };
-      }
-      // Check if it's an enum or message reference
-      else if (enums.find((e) => e.name === field.type)) {
-        fieldSchema = { $ref: `#/definitions/${field.type}` };
-      } else if (messages.find((m) => m.name === field.type)) {
-        fieldSchema = { $ref: `#/definitions/${field.type}` };
-      } else {
-        // Unknown type, treat as object reference
-        fieldSchema = { $ref: `#/definitions/${field.type}` };
-      }
-
-      // Handle repeated fields
-      if (field.isRepeated) {
-        properties[field.name] = {
-          type: "array",
-          items: fieldSchema,
-        };
-      } else {
-        properties[field.name] = fieldSchema;
-      }
-
-      // Add to required if not optional
-      if (!field.isOptional && !field.isRepeated) {
-        required.push(field.name);
-      }
-    });
-
-    definitions[message.name] = {
-      type: "object",
-      properties,
-      ...(required.length > 0 ? { required } : {}),
-    };
-  });
-
-  // Return schema with definitions
-  const mainMessage = messages[0];
-  return {
-    $schema: "http://json-schema.org/draft-07/schema#",
-    title: mainMessage?.name || "Schema",
-    ...(mainMessage ? { $ref: `#/definitions/${mainMessage.name}` } : {}),
-    definitions,
-  };
-}
+import { ProtoParseError, protoToJsonSchema } from "@/lib/protobuf-schema";
 
 export function ProtobufJsonTool() {
   const t = useTranslations("toolUI.protobuf-json");
   const [protoInput, setProtoInput] = useState("");
   const [jsonOutput, setJsonOutput] = useState("");
+  const [unresolved, setUnresolved] = useState<string[]>([]);
   const [error, setError] = useState("");
 
   const handleConvert = () => {
+    setUnresolved([]);
     if (!protoInput.trim()) {
       setError(t("errorEmpty"));
       setJsonOutput("");
@@ -190,11 +24,12 @@ export function ProtobufJsonTool() {
     }
 
     try {
-      const schema = protoToJsonSchema(protoInput);
-      setJsonOutput(JSON.stringify(schema, null, 2));
+      const result = protoToJsonSchema(protoInput);
+      setJsonOutput(JSON.stringify(result.schema, null, 2));
+      setUnresolved(result.unresolved);
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("invalidSchema"));
+      setError(e instanceof ProtoParseError ? t(e.code, { line: e.line, token: e.token }) : t("invalidSchema"));
       setJsonOutput("");
     }
   };
@@ -202,6 +37,7 @@ export function ProtobufJsonTool() {
   const handleReset = () => {
     setProtoInput("");
     setJsonOutput("");
+    setUnresolved([]);
     setError("");
   };
 
@@ -278,6 +114,13 @@ enum Status {
         />
       )}
 
+      {/* Types the input refers to but does not define, such as messages from other files */}
+      {jsonOutput && unresolved.length > 0 && (
+        <div className="p-3 rounded-[12px] border border-[var(--color-gray-200)] bg-[var(--color-gray-0)] text-sm">
+          {t("unresolvedTypes", { types: unresolved.join(", ") })}
+        </div>
+      )}
+
       {/* Type Mapping Reference */}
       <div className="p-4 bg-[var(--color-gray-0)] border border-[var(--color-gray-200)] rounded-[var(--radius-12)]">
         <div className="text-sm font-semibold mb-2">{t("typeMappingTitle")}</div>
@@ -288,6 +131,9 @@ enum Status {
           <div>bool &rarr; boolean</div>
           <div>string &rarr; string</div>
           <div>bytes &rarr; string (base64)</div>
+          <div>repeated T &rarr; array</div>
+          <div>map&lt;K, V&gt; &rarr; object</div>
+          <div>Timestamp &rarr; string (date-time)</div>
         </div>
       </div>
     </div>
@@ -311,22 +157,22 @@ export const protobufJsonConfig: ToolConfig = {
       content: (
         <>
           <p className="text-sm mb-4">
-            This tool parses .proto syntax and generates an equivalent JSON Schema. Message types become JSON objects with properties, repeated fields become arrays, and enums become string types with allowed values. Field numbers are preserved as metadata, and type mappings follow the official protobuf-to-JSON mapping conventions.
+            This tool parses .proto syntax and generates an equivalent JSON Schema. Message types become JSON objects with properties, repeated fields become arrays, map fields become objects, and enums become string types with allowed values. Type names are resolved with protobuf&apos;s scoping rules.
           </p>
 
           <h4 className="text-base font-semibold mb-2">Supported Features</h4>
           <ul className="list-disc list-inside space-y-1 mb-4">
-            <li>Message definitions with nested types</li>
+            <li>Message definitions, including nested messages and enums</li>
             <li>Scalar types (int32, string, bool, etc.)</li>
-            <li>Repeated fields (arrays)</li>
-            <li>Optional fields</li>
-            <li>Enum definitions</li>
-            <li>Message references</li>
+            <li>Repeated fields (arrays) and map fields (objects)</li>
+            <li>oneof groups, where at most one member may be set</li>
+            <li>proto2 required fields; proto3 fields are never required</li>
+            <li>Package names, options, services and well-known types such as google.protobuf.Timestamp</li>
           </ul>
 
           <h4 className="text-base font-semibold mb-2">Limitations</h4>
           <p className="text-sm">
-            This is a simplified parser. It does not support imports, nested message definitions, oneofs, maps, or package declarations. For complex .proto files, use a full protobuf compiler with JSON Schema plugins.
+            Imported files are not fetched. Types defined in another file are left unconstrained in the output and listed in a note under it; paste their definitions into the same input to describe them. proto2 groups are not supported, and extend blocks are skipped.
           </p>
         </>
       ),

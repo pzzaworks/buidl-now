@@ -1,7 +1,7 @@
 import type { ToolGuide } from "@/guides/types";
 import { C, Ext, Item, List, P, Pre, Section, ToolLink } from "@/guides/blocks";
 
-// The sample's size figures and the empty-input message are asserted in
+// The sample's size figures and the error messages are asserted in
 // src/tools/__tests__/svg-viewer-guide.test.tsx.
 
 export const guide: ToolGuide = {
@@ -41,9 +41,11 @@ export const guide: ToolGuide = {
           preview size back to 300 by 300.
         </P>
         <P>
-          If the field holds only spaces, the tool asks you to enter SVG code, and if there is no{" "}
-          <C>{"<svg"}</C> tag at all it shows an error instead of a preview. The check is
-          case-sensitive, so the tag must be written in lowercase, as SVG requires anyway.
+          If the field holds only spaces, the tool asks you to enter SVG code. Without an{" "}
+          <C>{"<svg>"}</C> tag it shows <strong>Invalid SVG: must contain an &lt;svg&gt; tag</strong>{" "}
+          instead of a preview. SVG is XML, where tag names are case-sensitive, so an uppercase{" "}
+          <C>{"<SVG>"}</C> or <C>{"<Svg>"}</C> would not draw: for those the tool says{" "}
+          <strong>Invalid SVG: tag names are case-sensitive, so write &lt;svg&gt; in lowercase</strong>.
         </P>
       </Section>
 

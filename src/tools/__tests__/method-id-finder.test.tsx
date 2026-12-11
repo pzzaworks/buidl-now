@@ -1,9 +1,13 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MethodIdFinderTool } from '../method-id-finder'
 
 // Mock window.open
 vi.stubGlobal('open', vi.fn())
+
+beforeEach(() => {
+  vi.mocked(window.open).mockClear()
+})
 
 describe('MethodIdFinderTool', () => {
   it('renders without crashing', () => {
@@ -63,14 +67,30 @@ describe('MethodIdFinderTool', () => {
     expect(screen.getByText('approve(address,uint256)')).toBeInTheDocument()
   })
 
-  it('sets input when clicking example', () => {
+  it('sets input and runs the search when clicking example', () => {
     render(<MethodIdFinderTool />)
     // Get all buttons that contain the method id text
     const buttons = screen.getAllByRole('button')
     const exampleButton = buttons.find(btn => btn.textContent?.includes('0xa9059cbb') && btn.textContent?.includes('transfer'))
-    fireEvent.click(exampleButton!)
+    expect(exampleButton).toBeDefined()
+    if (exampleButton) fireEvent.click(exampleButton)
     const input = screen.getByPlaceholderText('0xa9059cbb')
     expect(input).toHaveValue('0xa9059cbb')
+    expect(window.open).toHaveBeenCalledWith(
+      'https://www.4byte.directory/signatures/?bytes4_signature=0xa9059cbb',
+      '_blank'
+    )
+  })
+
+  it('accepts an upper-case 0X prefix', () => {
+    render(<MethodIdFinderTool />)
+    fireEvent.change(screen.getByPlaceholderText('0xa9059cbb'), { target: { value: '0XA9059CBB' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Search on 4byte.directory' }))
+    expect(screen.queryByText(/Invalid method ID format/)).not.toBeInTheDocument()
+    expect(window.open).toHaveBeenCalledWith(
+      'https://www.4byte.directory/signatures/?bytes4_signature=0xa9059cbb',
+      '_blank'
+    )
   })
 
   it('resets the form', () => {

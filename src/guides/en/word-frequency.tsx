@@ -15,6 +15,7 @@ export const guide: ToolGuide = {
     "Optional filter for 119 common English stop words",
     "Case-insensitive by default, with a case-sensitive option",
     "Minimum word length filter",
+    "Works with accented letters and any script",
     "Show the top 1 to 500 words",
   ],
   body: (
@@ -41,7 +42,8 @@ export const guide: ToolGuide = {
           </Item>
           <Item>
             <strong>Case sensitive</strong>, off by default: when off, <C>Cat</C> and <C>cat</C>{" "}
-            are counted together and listed in lowercase.
+            are counted together and listed in lowercase. When on, they are counted separately
+            and listed as written.
           </Item>
         </List>
       </Section>
@@ -88,8 +90,9 @@ export const guide: ToolGuide = {
 
       <Section title="How words are split">
         <P>
-          The tool replaces every character other than ASCII letters, digits, underscores,
-          apostrophes and hyphens with a space, then splits on whitespace. As a result:
+          Words are found with Unicode word segmentation, the same rules browsers use to select
+          a word on double-click. Letters and digits in any script belong to a word, and the
+          rest is a separator. As a result:
         </P>
         <List>
           <Item>
@@ -103,10 +106,10 @@ export const guide: ToolGuide = {
             Punctuation such as commas, periods, colons and double quotes never sticks to a word.
           </Item>
           <Item>
-            <strong>Accented and non-Latin letters split words.</strong> They are treated like
-            punctuation, so <C>Café naïve résumé café</C> is counted as <C>caf</C> (2),{" "}
-            <C>na</C>, <C>ve</C>, <C>r</C> and <C>sum</C>. The counter works well for English and
-            other unaccented text, but not for French, German, Turkish, Cyrillic or CJK text.
+            <strong>Accented letters and other scripts are part of the word.</strong>{" "}
+            <C>Café naïve résumé café</C> gives <C>café</C> (2), <C>naïve</C> and <C>résumé</C>,
+            and <C>Привет мир, привет</C> gives <C>привет</C> (2) and <C>мир</C>. An accent typed
+            as a separate combining mark counts as the same word as the precomposed letter.
           </Item>
         </List>
       </Section>
@@ -120,11 +123,11 @@ export const guide: ToolGuide = {
           only.
         </P>
         <P>
-          The list is lowercase, so with <strong>Case sensitive</strong> on, a capitalized{" "}
-          <C>The</C> at the start of a sentence is no longer recognized as a stop word. In the
-          example above, case-sensitive mode lists <C>The</C> first with 2 of 18 words, 11.1%,
-          while the lowercase <C>the</C> is still filtered. Leave case sensitivity off unless you
-          need to tell names or acronyms apart from ordinary words.
+          Stop words are matched without regard to case, even with <strong>Case sensitive</strong>{" "}
+          on, so a capitalized <C>The</C> at the start of a sentence is filtered like{" "}
+          <C>the</C>. In the example above, case-sensitive mode still counts 16 words, 12 unique;
+          the only difference is that <C>Cat-lovers</C> keeps its capital. Turn case sensitivity
+          on when you need to tell names or acronyms apart from ordinary words.
         </P>
       </Section>
 
@@ -182,7 +185,7 @@ export const guide: ToolGuide = {
     {
       question: "Does the word counter work with accented letters?",
       answer:
-        "Only partly. Letters outside plain ASCII are treated as separators, so a word like café is counted as caf. The tool is best suited to English text.",
+        "Yes. Words are found with Unicode word segmentation, so café, naïve and words in Cyrillic, Greek or other scripts are counted whole. The stop word list is English only.",
     },
   ],
 };

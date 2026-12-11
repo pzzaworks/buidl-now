@@ -94,16 +94,28 @@ linear-gradient(90deg, #7fffff 50%, #667eea 80%, #764ba2 100%)
         </P>
       </Section>
 
+      <Section title="Typing colors">
+        <P>
+          The text field of each stop takes the four CSS HEX forms: <C>#rgb</C>, <C>#rgba</C>,{" "}
+          <C>#rrggbb</C> and <C>#rrggbbaa</C>. The code is written into the CSS as typed, so{" "}
+          <C>#f00</C> gives <C>linear-gradient(90deg, #f00 0%, #764ba2 100%)</C>, and a missing{" "}
+          <C>#</C> is added for you. The alpha forms make see-through stops:{" "}
+          <C>#667eea00</C> is the first default color fully transparent, handy for fading an
+          image into the page.
+        </P>
+        <P>
+          Anything else, such as a five-digit code like <C>#66eea</C>, a color name like{" "}
+          <C>tomato</C> or an <C>rgb()</C> value, shows an error under that stop and leaves the
+          three output fields empty until it is fixed. A single invalid color would make a
+          browser drop the whole declaration, so the tool never offers that CSS for copying.
+          Convert other formats to HEX with the{" "}
+          <ToolLink id="color-converter">color converter</ToolLink>. The color picker shows the
+          RGB part of the code and ignores its alpha.
+        </P>
+      </Section>
+
       <Section title="Common mistakes">
         <List>
-          <Item>
-            <strong>Typos in the color field.</strong> The text field is copied into the CSS as you
-            type it, without checking. A named color such as <C>tomato</C> works, but an invalid
-            value like <C>#66eea</C> makes the whole declaration invalid, and a browser drops an
-            invalid declaration entirely. The preview cannot show an invalid gradient, so it can
-            look fine while the copied code is broken. Check the output fields after typing a
-            color by hand.
-          </Item>
           <Item>
             <strong>Gradient on <C>background-color</C>.</strong> A gradient is an image, so it
             only works in <C>background</C> or <C>background-image</C> (and other image
@@ -114,9 +126,9 @@ linear-gradient(90deg, #7fffff 50%, #667eea 80%, #764ba2 100%)
             text stays readable against both end colors, not just the middle.
           </Item>
           <Item>
-            <strong>Expecting more control.</strong> There are no repeating, conic or
-            transparent-stop options and no angle for radial gradients. Those are valid CSS, but
-            you need to edit the copied value by hand.
+            <strong>Expecting more control.</strong> There are no repeating or conic options and
+            no angle for radial gradients. Those are valid CSS, but you need to edit the copied
+            value by hand.
           </Item>
         </List>
       </Section>
@@ -164,9 +176,9 @@ linear-gradient(90deg, #7fffff 50%, #667eea 80%, #764ba2 100%)
         "Both work. background is a shorthand that also resets the other background properties, such as background-color. Use background-image when you want to keep a fallback color or other background settings on the element.",
     },
     {
-      question: "Why does my copied gradient not show up?",
+      question: "Which color formats can I type into a color stop?",
       answer:
-        "One of the color fields probably holds an invalid color, such as a HEX code with five digits. The text is copied into the CSS without checking, and a single invalid color makes the browser drop the whole declaration.",
+        "HEX codes in any of the four CSS forms: #rgb, #rgba, #rrggbb or #rrggbbaa. Other values, such as color names or a HEX code with five digits, show an error and the output fields stay empty until the color is fixed, so you never copy a gradient the browser would drop.",
     },
   ],
 };

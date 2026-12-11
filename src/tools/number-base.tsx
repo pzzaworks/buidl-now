@@ -6,172 +6,124 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToolConfig } from "@/types/tool";
 
+type Field = "decimal" | "binary" | "octal" | "hex";
+
+interface FieldSpec {
+  field: Field;
+  base: number;
+  /** Optional prefix accepted in this field only (0b, 0o, 0x), case-insensitive. */
+  prefix: string;
+  placeholder: string;
+  labelKey: "decimalLabel" | "binaryLabel" | "octalLabel" | "hexLabel";
+  digitsKey: "decimalDigits" | "binaryDigits" | "octalDigits" | "hexDigits";
+}
+
+const FIELDS: FieldSpec[] = [
+  { field: "decimal", base: 10, prefix: "", placeholder: "42", labelKey: "decimalLabel", digitsKey: "decimalDigits" },
+  { field: "binary", base: 2, prefix: "0b", placeholder: "101010", labelKey: "binaryLabel", digitsKey: "binaryDigits" },
+  { field: "octal", base: 8, prefix: "0o", placeholder: "52", labelKey: "octalLabel", digitsKey: "octalDigits" },
+  { field: "hex", base: 16, prefix: "0x", placeholder: "2A", labelKey: "hexLabel", digitsKey: "hexDigits" },
+];
+
+const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+export type ParseResult =
+  | { kind: "value"; value: bigint }
+  /** A sign or prefix with no digits yet, such as "-" or "0x" while typing. */
+  | { kind: "incomplete" }
+  | { kind: "invalid"; char: string };
+
+/**
+ * Parses a whole integer in the given base as a BigInt, so values of any size stay
+ * exact. Accepts one leading minus sign and the field's own prefix; every other
+ * character must be a digit of the base, otherwise the first offending character
+ * is reported instead of being silently cut off like parseInt does.
+ */
+export function parseInBase(input: string, base: number, prefix = ""): ParseResult {
+  let rest = input.trim();
+  const negative = rest.startsWith("-");
+  if (negative) rest = rest.slice(1);
+  if (prefix && rest.toLowerCase().startsWith(prefix)) rest = rest.slice(prefix.length);
+  if (rest === "") return { kind: "incomplete" };
+
+  const bigBase = BigInt(base);
+  let value = BigInt(0);
+  for (const char of rest) {
+    const digit = DIGITS.indexOf(char.toLowerCase());
+    if (digit < 0 || digit >= base) return { kind: "invalid", char };
+    value = value * bigBase + BigInt(digit);
+  }
+  return { kind: "value", value: negative ? -value : value };
+}
+
+/** Formats a BigInt in the given base with a leading minus for negatives; hex is uppercase. */
+export function formatInBase(value: bigint, base: number): string {
+  const text = value.toString(base);
+  return base === 16 ? text.toUpperCase() : text;
+}
+
+type Values = Record<Field, string>;
+
+const ZERO: Values = { decimal: "0", binary: "0", octal: "0", hex: "0" };
+const EMPTY: Values = { decimal: "", binary: "", octal: "", hex: "" };
+
 export function NumberBaseTool() {
   const t = useTranslations("toolUI.number-base");
-  const [decimal, setDecimal] = useState("");
-  const [binary, setBinary] = useState("");
-  const [octal, setOctal] = useState("");
-  const [hexadecimal, setHexadecimal] = useState("");
+  const [values, setValues] = useState<Values>(EMPTY);
+  const [error, setError] = useState<{ field: Field; char: string; base: number } | null>(null);
 
-  const updateAllFromDecimal = (value: string) => {
-    if (!value || value === "0") {
-      setDecimal("0");
-      setBinary("0");
-      setOctal("0");
-      setHexadecimal("0");
+  const handleChange = (spec: FieldSpec, raw: string) => {
+    setError(null);
+    if (raw.trim() === "") {
+      setValues(ZERO);
       return;
     }
 
-    try {
-      const num = parseInt(value, 10);
-      if (isNaN(num) || num < 0) return;
-
-      setDecimal(num.toString(10));
-      setBinary(num.toString(2));
-      setOctal(num.toString(8));
-      setHexadecimal(num.toString(16).toUpperCase());
-    } catch (e) {
-      // Invalid input
-    }
-  };
-
-  const updateAllFromBinary = (value: string) => {
-    if (!value || value === "0") {
-      setDecimal("0");
-      setBinary("0");
-      setOctal("0");
-      setHexadecimal("0");
+    const result = parseInBase(raw, spec.base, spec.prefix);
+    if (result.kind === "value") {
+      // The edited field keeps what was typed; the other three show the converted value.
+      const next = { ...values, [spec.field]: raw };
+      for (const other of FIELDS) {
+        if (other.field !== spec.field) next[other.field] = formatInBase(result.value, other.base);
+      }
+      setValues(next);
       return;
     }
 
-    try {
-      const num = parseInt(value, 2);
-      if (isNaN(num)) return;
-
-      setDecimal(num.toString(10));
-      setBinary(value);
-      setOctal(num.toString(8));
-      setHexadecimal(num.toString(16).toUpperCase());
-    } catch (e) {
-      // Invalid input
-    }
-  };
-
-  const updateAllFromOctal = (value: string) => {
-    if (!value || value === "0") {
-      setDecimal("0");
-      setBinary("0");
-      setOctal("0");
-      setHexadecimal("0");
-      return;
-    }
-
-    try {
-      const num = parseInt(value, 8);
-      if (isNaN(num)) return;
-
-      setDecimal(num.toString(10));
-      setBinary(num.toString(2));
-      setOctal(value);
-      setHexadecimal(num.toString(16).toUpperCase());
-    } catch (e) {
-      // Invalid input
-    }
-  };
-
-  const updateAllFromHex = (value: string) => {
-    if (!value || value === "0") {
-      setDecimal("0");
-      setBinary("0");
-      setOctal("0");
-      setHexadecimal("0");
-      return;
-    }
-
-    try {
-      const num = parseInt(value, 16);
-      if (isNaN(num)) return;
-
-      setDecimal(num.toString(10));
-      setBinary(num.toString(2));
-      setOctal(num.toString(8));
-      setHexadecimal(value.toUpperCase());
-    } catch (e) {
-      // Invalid input
-    }
+    // Incomplete or invalid input: keep the text, clear the others so no stale value shows.
+    setValues({ ...EMPTY, [spec.field]: raw });
+    if (result.kind === "invalid") setError({ field: spec.field, char: result.char, base: spec.base });
   };
 
   const handleReset = () => {
-    setDecimal("0");
-    setBinary("0");
-    setOctal("0");
-    setHexadecimal("0");
+    setValues(ZERO);
+    setError(null);
   };
 
   return (
     <div className="space-y-6">
-      {/* Decimal */}
-      <div>
-        <Input
-          label={t("decimalLabel")}
-          value={decimal}
-          onChange={(e) => updateAllFromDecimal(e.target.value)}
-          placeholder="42"
-          showCopy
-          className="font-mono text-sm"
-        />
-        <div className="text-xs text-muted-foreground mt-1">
-          {t("decimalDigits")}
+      {FIELDS.map((spec) => (
+        <div key={spec.field}>
+          <Input
+            label={t(spec.labelKey)}
+            value={values[spec.field]}
+            onChange={(e) => handleChange(spec, e.target.value)}
+            placeholder={spec.placeholder}
+            showCopy
+            aria-invalid={error?.field === spec.field}
+            className="font-mono text-sm"
+          />
+          <div className="text-xs text-muted-foreground mt-1">{t(spec.digitsKey)}</div>
+          {error?.field === spec.field && (
+            <div role="alert" className="text-xs text-[var(--color-red-500)] mt-1">
+              {t("invalidDigit", { char: error.char, base: error.base })}
+            </div>
+          )}
         </div>
-      </div>
-
-      {/* Binary */}
-      <div>
-        <Input
-          label={t("binaryLabel")}
-          value={binary}
-          onChange={(e) => updateAllFromBinary(e.target.value)}
-          placeholder="101010"
-          showCopy
-          className="font-mono text-sm"
-        />
-        <div className="text-xs text-muted-foreground mt-1">
-          {t("binaryDigits")}
-        </div>
-      </div>
-
-      {/* Octal */}
-      <div>
-        <Input
-          label={t("octalLabel")}
-          value={octal}
-          onChange={(e) => updateAllFromOctal(e.target.value)}
-          placeholder="52"
-          showCopy
-          className="font-mono text-sm"
-        />
-        <div className="text-xs text-muted-foreground mt-1">
-          {t("octalDigits")}
-        </div>
-      </div>
-
-      {/* Hexadecimal */}
-      <div>
-        <Input
-          label={t("hexLabel")}
-          value={hexadecimal}
-          onChange={(e) => updateAllFromHex(e.target.value)}
-          placeholder="2A"
-          showCopy
-          className="font-mono text-sm mb-2"
-        />
-        <div className="text-xs text-muted-foreground mb-2">
-          {t("hexDigits")}
-        </div>
-        <Button onClick={handleReset} className="w-full">
-          {t("reset")}
-        </Button>
-      </div>
+      ))}
+      <Button onClick={handleReset} className="w-full">
+        {t("reset")}
+      </Button>
     </div>
   );
 }
@@ -224,112 +176,50 @@ export const numberBaseConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// No npm packages needed - pure Node.js/TypeScript
+  codeSnippet: `// No npm packages needed - BigInt keeps integers of any size exact
 
-interface NumberBases {
-  decimal: string;
-  binary: string;
-  octal: string;
-  hexadecimal: string;
+const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+// Parses a whole integer in base 2-36. Rejects any character that is not a
+// digit of the base instead of stopping there like parseInt does.
+function parseInBase(input: string, base: number): bigint {
+  let text = input.trim();
+  const negative = text.startsWith("-");
+  if (negative) text = text.slice(1);
+  if (text === "") throw new Error("No digits");
+
+  let value = 0n;
+  for (const char of text) {
+    const digit = DIGITS.indexOf(char.toLowerCase());
+    if (digit < 0 || digit >= base) {
+      throw new Error(\`"\${char}" is not a valid base-\${base} digit\`);
+    }
+    value = value * BigInt(base) + BigInt(digit);
+  }
+  return negative ? -value : value;
 }
 
-function convertFromDecimal(decimal: number): NumberBases {
+function convert(input: string, fromBase: number) {
+  const value = parseInBase(input, fromBase);
   return {
-    decimal: decimal.toString(10),
-    binary: decimal.toString(2),
-    octal: decimal.toString(8),
-    hexadecimal: decimal.toString(16).toUpperCase()
+    decimal: value.toString(10),
+    binary: value.toString(2),
+    octal: value.toString(8),
+    hexadecimal: value.toString(16).toUpperCase(),
   };
 }
 
-function convertFromBinary(binary: string): NumberBases {
-  const decimal = parseInt(binary, 2);
-  return convertFromDecimal(decimal);
-}
+console.log(convert("42", 10));
+// { decimal: '42', binary: '101010', octal: '52', hexadecimal: '2A' }
 
-function convertFromOctal(octal: string): NumberBases {
-  const decimal = parseInt(octal, 8);
-  return convertFromDecimal(decimal);
-}
+console.log(convert("ffffffffffffffff", 16).decimal);
+// 18446744073709551615 (exact)
 
-function convertFromHex(hex: string): NumberBases {
-  const decimal = parseInt(hex, 16);
-  return convertFromDecimal(decimal);
-}
+console.log(convert("-101", 2).decimal);
+// -5
 
-function displayNumber(num: NumberBases, label: string): void {
-  console.log(\`\\n=== \${label} ===\`);
-  console.log(\`Decimal:      \${num.decimal}\`);
-  console.log(\`Binary:       \${num.binary}\`);
-  console.log(\`Octal:        \${num.octal}\`);
-  console.log(\`Hexadecimal:  \${num.hexadecimal}\`);
-}
-
-// Example usage
-console.log('Number Base Converter Examples');
-
-// Convert from decimal
-const num1 = convertFromDecimal(42);
-displayNumber(num1, 'Number 42');
-
-// Convert from binary
-const num2 = convertFromBinary('11111111');
-displayNumber(num2, 'Binary 11111111');
-
-// Convert from hexadecimal
-const num3 = convertFromHex('FF');
-displayNumber(num3, 'Hexadecimal FF');
-
-// Convert from octal
-const num4 = convertFromOctal('52');
-displayNumber(num4, 'Octal 52');
-
-// Common use cases
-console.log('\\n=== Common Use Cases ===');
-
-// RGB color value
-const rgbRed = convertFromDecimal(255);
-console.log(\`RGB Red (255) in Hex: #\${rgbRed.hexadecimal}0000\`);
-
-// File permissions (Unix)
-const permissions = convertFromOctal('755');
-console.log(\`File permissions 755 in binary: \${permissions.binary}\`);
-
-// Memory address
-const memoryAddr = convertFromHex('DEADBEEF');
-console.log(\`Memory address 0xDEADBEEF in decimal: \${memoryAddr.decimal}\`);
-
-// Output:
-// Number Base Converter Examples
-//
-// === Number 42 ===
-// Decimal:      42
-// Binary:       101010
-// Octal:        52
-// Hexadecimal:  2A
-//
-// === Binary 11111111 ===
-// Decimal:      255
-// Binary:       11111111
-// Octal:        377
-// Hexadecimal:  FF
-//
-// === Hexadecimal FF ===
-// Decimal:      255
-// Binary:       11111111
-// Octal:        377
-// Hexadecimal:  FF
-//
-// === Octal 52 ===
-// Decimal:      42
-// Binary:       101010
-// Octal:        52
-// Hexadecimal:  2A
-//
-// === Common Use Cases ===
-// RGB Red (255) in Hex: #FF0000
-// File permissions 755 in binary: 111101101
-// Memory address 0xDEADBEEF in decimal: 3735928559`,
+parseInBase("1012", 2);
+// Error: "2" is not a valid base-2 digit`,
   references: [
     {
       title: "Number Systems - Wikipedia",

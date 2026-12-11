@@ -67,23 +67,31 @@ export const guide: ToolGuide = {
       <Section title="Reading the description correctly">
         <P>
           The description is built field by field and joined with commas. It is a quick check,
-          not a schedule simulator, and a few combinations read more narrowly than they run:
+          not a schedule simulator, but it follows the rules cron uses when it runs the job:
         </P>
         <List>
           <Item>
-            <strong>A step or <C>*</C> minute with a fixed hour.</strong> <C>*/15 9 * * *</C>{" "}
-            is described as &quot;Every 15 minutes, at 9:00 AM&quot;, but it runs four times:
-            09:00, 09:15, 09:30 and 09:45. Likewise <C>* 9 * * *</C>, &quot;Every minute, at 9:00
-            AM&quot;, runs 60 times between 09:00 and 09:59. If you want a single run, set the
-            Minute field to a number.
+            <strong>A step or <C>*</C> minute with a fixed hour runs several times.</strong>{" "}
+            <C>*/15 9 * * *</C> is described as &quot;Every 15 minutes, from 9:00 AM to 9:45
+            AM&quot;: four runs, at 09:00, 09:15, 09:30 and 09:45. <C>* 9 * * *</C> reads
+            &quot;Every minute, from 9:00 AM to 9:59 AM&quot;, 60 runs. For a single run, set the
+            Minute field to a number: Minute 0 with Hour 9 gives <C>0 9 * * *</C>, &quot;At minute
+            0, at 9:00 AM&quot;.
           </Item>
           <Item>
-            <strong>Day of month and day of week together.</strong> <C>0 0 15 * 1</C> is described
-            as &quot;on day 15 of the month, on Monday&quot;, which sounds like Mondays that fall
-            on the 15th. Standard cron runs it on the 15th <em>and</em> on every Monday: when both
-            day fields are restricted, a day that matches either one counts. The{" "}
+            <strong>A step minute with a step hour.</strong> <C>*/15 */2 * * *</C> reads
+            &quot;Every 15 minutes, every 2 hours&quot;. Both steps apply: the job runs every 15
+            minutes during every second hour, from 00:00 to 00:45, then 02:00 to 02:45, and so on.
+          </Item>
+          <Item>
+            <strong>Day of month and day of week together mean either day.</strong>{" "}
+            <C>0 0 15 * 1</C> is described as &quot;At minute 0, at 12:00 AM, on day 15 of the month
+            or on Monday&quot;. Standard cron runs it on the 15th <em>and</em> on every Monday:
+            when both day fields are restricted, a day that matches either one counts. The{" "}
             <Ext href="https://man7.org/linux/man-pages/man5/crontab.5.html">crontab(5) manual</Ext>{" "}
-            spells this out. Leave one of the two at Every unless you want both.
+            spells this out. A month still limits both, so <C>0 9 1 1 1-5</C> reads &quot;At minute
+            0, at 9:00 AM, on day 1 of the month or on weekdays, in January&quot;. Leave one of the
+            two day fields at Every to restrict by just the other.
           </Item>
           <Item>
             <strong>Times are shown in 12-hour form.</strong> Hour 0 is 12:00 AM (midnight) and
@@ -172,7 +180,7 @@ spec:
     {
       question: "Why does my job run on more days than I expected?",
       answer:
-        "If you set both Day of Month and Day of Week, standard cron runs the job when either one matches. 0 0 15 * 1 runs on the 15th and on every Monday. Leave one of the two fields at Every (*) to restrict by just the other.",
+        "If you set both Day of Month and Day of Week, standard cron runs the job when either one matches, and the description says so: 0 0 15 * 1 reads \"on day 15 of the month or on Monday\" and runs on the 15th and on every Monday. Leave one of the two fields at Every (*) to restrict by just the other.",
     },
     {
       question: "Can I build expressions with ranges or lists?",

@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
-import { keccak256, toHex } from "viem";
 
 interface StorageSlot {
   name: string;
@@ -20,6 +18,8 @@ interface StorageSlot {
 interface AnalysisResult {
   proxySlots: StorageSlot[];
   implementationSlots: StorageSlot[];
+  proxyUnsupported: string[];
+  implementationUnsupported: string[];
   conflicts: Conflict[];
   safetyScore: "Safe" | "Warning" | "Dangerous";
   recommendations: string[];
@@ -35,6 +35,365 @@ interface Conflict {
   description: string;
 }
 
+// ---------------------------------------------------------------------------
+// Storage layout, following the Solidity rules in
+// https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html:
+// - value types are packed in declaration order; one that does not fit in the
+//   rest of the current slot starts the next slot;
+// - mappings, dynamic arrays, bytes and string take one full slot;
+// - structs and fixed-size arrays start a new slot, occupy whole slots, and the
+//   variable after them starts a new slot too;
+// - constant, immutable and transient variables take no storage slot.
+// ---------------------------------------------------------------------------
+
+/** How a type occupies storage: packed bytes, or a number of whole slots. */
+type TypeLayout = { kind: "bytes"; bytes: number } | { kind: "slots"; slots: number };
+
+interface Declaration {
+  type: string;
+  name: string;
+  modifiers: string[];
+  initializer?: string;
+}
+
+interface TypeDefinitions {
+  structs: Map<string, Declaration[]>;
+  enums: Map<string, number>;
+  valueTypes: Map<string, string>;
+  constants: Map<string, number>;
+}
+
+export interface StorageLayout {
+  slots: StorageSlot[];
+  /** Declarations whose size could not be determined; later slots may be off. */
+  unsupported: string[];
+}
+
+type SourceItem =
+  | { kind: "statement"; text: string }
+  | { kind: "block"; header: string; body: string };
+
+const DECLARATION_MODIFIERS = new Set([
+  "public",
+  "private",
+  "internal",
+  "constant",
+  "immutable",
+  "transient",
+  "override",
+  "virtual",
+]);
+const NO_STORAGE_MODIFIERS = ["constant", "immutable", "transient"];
+const NON_DECLARATION_STATEMENT =
+  /^(using|event|error|import|pragma|type|function\s+\w|modifier|constructor|fallback|receive|return|emit|delete|if|for|while|do|assembly)\b/;
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
+/**
+ * Removes comments and blanks the contents of string literals, so that braces,
+ * semicolons and slashes inside them do not confuse the statement splitter.
+ */
+function stripCommentsAndStrings(source: string): string {
+  let out = "";
+  let i = 0;
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (ch === "/" && next === "/") {
+      while (i < source.length && source[i] !== "\n") i++;
+    } else if (ch === "/" && next === "*") {
+      const end = source.indexOf("*/", i + 2);
+      i = end === -1 ? source.length : end + 2;
+      out += " ";
+    } else if (ch === '"' || ch === "'") {
+      out += ch;
+      i++;
+      while (i < source.length && source[i] !== ch && source[i] !== "\n") {
+        if (source[i] === "\\") i++;
+        i++;
+        out += " ";
+      }
+      out += ch;
+      i++;
+    } else {
+      out += ch;
+      i++;
+    }
+  }
+  return out;
+}
+
+/** Splits text into `;`-terminated statements and `{ }` blocks at depth 0. */
+function splitTopLevel(text: string): SourceItem[] {
+  const items: SourceItem[] = [];
+  let buffer = "";
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === ";") {
+      if (buffer.trim()) items.push({ kind: "statement", text: buffer.trim() });
+      buffer = "";
+      i++;
+    } else if (ch === "{") {
+      let depth = 1;
+      let j = i + 1;
+      while (j < text.length && depth > 0) {
+        if (text[j] === "{") depth++;
+        else if (text[j] === "}") depth--;
+        j++;
+      }
+      const body = text.slice(i + 1, depth === 0 ? j - 1 : j);
+      items.push({ kind: "block", header: buffer.trim(), body });
+      buffer = "";
+      i = j;
+    } else if (ch === "}") {
+      buffer = "";
+      i++;
+    } else {
+      buffer += ch;
+      i++;
+    }
+  }
+  return items;
+}
+
+/** Index of the closing bracket that matches the opening one at `start`. */
+function matchingBracket(text: string, start: number, open: string, close: string): number {
+  let depth = 0;
+  for (let i = start; i < text.length; i++) {
+    if (text[i] === open) depth++;
+    else if (text[i] === close && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/** Parses `type [modifiers] name [= value]`, or returns null for anything else. */
+function parseDeclaration(statement: string): Declaration | null {
+  const text = statement.replace(/\s+/g, " ").trim();
+  if (!text || NON_DECLARATION_STATEMENT.test(text)) return null;
+
+  // Split off an initializer: the first "=" outside brackets that is not "=>" or "==".
+  let initializer: string | undefined;
+  let left = text;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "(" || ch === "[") depth++;
+    else if (ch === ")" || ch === "]") depth--;
+    else if (ch === "=" && depth === 0 && text[i + 1] !== ">" && text[i + 1] !== "=" && text[i - 1] !== "=") {
+      left = text.slice(0, i).trim();
+      initializer = text.slice(i + 1).trim();
+      break;
+    }
+  }
+
+  let type: string;
+  let rest: string;
+  if (/^mapping\s*\(/.test(left)) {
+    const end = matchingBracket(left, left.indexOf("("), "(", ")");
+    if (end === -1) return null;
+    type = left.slice(0, end + 1).replace(/\s+/g, " ");
+    rest = left.slice(end + 1);
+  } else if (/^function\s*\(/.test(left)) {
+    // Function-type variables are recognized but not laid out.
+    return { type: "function", name: left.split(" ").at(-1) ?? "", modifiers: [], initializer };
+  } else {
+    const match = left.match(/^([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)( payable\b)?/);
+    if (!match) return null;
+    type = match[1] + (match[2] ? " payable" : "");
+    rest = left.slice(match[0].length);
+  }
+
+  // Array suffixes such as [] or [50] (possibly nested).
+  rest = rest.trimStart();
+  while (rest.startsWith("[")) {
+    const end = matchingBracket(rest, 0, "[", "]");
+    if (end === -1) return null;
+    type += `[${rest.slice(1, end).trim()}]`;
+    rest = rest.slice(end + 1).trimStart();
+  }
+
+  const tokens = rest.replace(/override\s*\([^)]*\)/g, "override").split(" ").filter(Boolean);
+  const name = tokens.pop();
+  if (!name || !IDENTIFIER.test(name) || DECLARATION_MODIFIERS.has(name)) return null;
+  if (!tokens.every((token) => DECLARATION_MODIFIERS.has(token))) return null;
+  return { type, name, modifiers: tokens, initializer };
+}
+
+function parseIntegerLiteral(value: string, constants: Map<string, number>): number | null {
+  const literal = value.trim().replace(/_/g, "");
+  if (/^\d+$/.test(literal)) return Number(literal);
+  if (/^0x[0-9a-fA-F]+$/.test(literal)) return parseInt(literal, 16);
+  return constants.get(value.trim()) ?? null;
+}
+
+/** Lays out declarations from slot 0; returns their slots and the number of slots used. */
+function layoutDeclarations(
+  declarations: Declaration[],
+  defs: TypeDefinitions,
+  seenStructs: Set<string>,
+): StorageLayout & { slotCount: number } {
+  const slots: StorageSlot[] = [];
+  const unsupported: string[] = [];
+  let slot = 0;
+  let offset = 0;
+
+  for (const declaration of declarations) {
+    if (declaration.modifiers.some((m) => NO_STORAGE_MODIFIERS.includes(m))) continue;
+    const layout = resolveType(declaration.type, defs, seenStructs);
+    if (!layout) {
+      unsupported.push(declaration.name);
+      continue;
+    }
+    if (layout.kind === "bytes") {
+      if (offset + layout.bytes > 32) {
+        slot++;
+        offset = 0;
+      }
+      slots.push({ name: declaration.name, type: declaration.type, slot, offset, size: layout.bytes });
+      offset += layout.bytes;
+    } else {
+      // Whole-slot items start a new slot, and so does whatever follows them.
+      if (offset > 0) {
+        slot++;
+        offset = 0;
+      }
+      slots.push({ name: declaration.name, type: declaration.type, slot, offset: 0, size: layout.slots * 32 });
+      slot += layout.slots;
+    }
+  }
+
+  return { slots, unsupported, slotCount: slot + (offset > 0 ? 1 : 0) };
+}
+
+function resolveType(type: string, defs: TypeDefinitions, seenStructs: Set<string>): TypeLayout | null {
+  if (type.startsWith("mapping")) return { kind: "slots", slots: 1 };
+  // Function-type variables (8 or 24 bytes) are not laid out.
+  if (type === "function") return null;
+
+  // T[a][b] is an array of b elements of T[a]: the last brackets are outermost.
+  const array = type.match(/^(.*)\[([^\]]*)\]$/);
+  if (array) {
+    const [, elementType, lengthText] = array;
+    if (lengthText === "") return { kind: "slots", slots: 1 };
+    const length = parseIntegerLiteral(lengthText, defs.constants);
+    const element = resolveType(elementType, defs, seenStructs);
+    if (!length || !element) return null;
+    if (element.kind === "slots") return { kind: "slots", slots: length * element.slots };
+    const perSlot = Math.floor(32 / element.bytes);
+    return { kind: "slots", slots: Math.ceil(length / perSlot) };
+  }
+
+  if (type === "bool") return { kind: "bytes", bytes: 1 };
+  if (type === "address" || type === "address payable") return { kind: "bytes", bytes: 20 };
+  if (type === "bytes" || type === "string") return { kind: "slots", slots: 1 };
+
+  const int = type.match(/^u?int(\d*)$/);
+  if (int) {
+    const bits = int[1] ? Number(int[1]) : 256;
+    return bits >= 8 && bits <= 256 && bits % 8 === 0 ? { kind: "bytes", bytes: bits / 8 } : null;
+  }
+  const fixedBytes = type.match(/^bytes(\d+)$/);
+  if (fixedBytes) {
+    const bytes = Number(fixedBytes[1]);
+    return bytes >= 1 && bytes <= 32 ? { kind: "bytes", bytes } : null;
+  }
+
+  const struct = defs.structs.get(type);
+  if (struct) {
+    if (seenStructs.has(type)) return null;
+    const inner = layoutDeclarations(struct, defs, new Set([...seenStructs, type]));
+    if (inner.unsupported.length > 0) return null;
+    return { kind: "slots", slots: Math.max(inner.slotCount, 1) };
+  }
+  const enumMembers = defs.enums.get(type);
+  if (enumMembers !== undefined) return { kind: "bytes", bytes: enumMembers <= 256 ? 1 : 2 };
+  const underlying = defs.valueTypes.get(type);
+  if (underlying) return resolveType(underlying, defs, seenStructs);
+
+  // A dotted name (Library.Struct) is defined elsewhere: its size is unknown.
+  if (type.includes(".") || !IDENTIFIER.test(type)) return null;
+  // Any other name not defined in the paste is taken as a contract or
+  // interface type, which is stored as a 20-byte address.
+  return { kind: "bytes", bytes: 20 };
+}
+
+/**
+ * Reads the state variables of pasted Solidity (one or more contracts in
+ * inheritance order, or bare declarations) and assigns their storage slots.
+ * Struct, enum and user-defined value type definitions in the paste are used
+ * for sizes; inherited contracts that are not pasted are not followed.
+ */
+export function parseStorageLayout(source: string): StorageLayout {
+  const topLevel = splitTopLevel(stripCommentsAndStrings(source));
+  const containers = topLevel.filter(
+    (item): item is Extract<SourceItem, { kind: "block" }> =>
+      item.kind === "block" && /^(abstract\s+)?(contract|library|interface)\b/.test(item.header),
+  );
+  const scopes = [topLevel, ...containers.map((container) => splitTopLevel(container.body))];
+
+  const defs: TypeDefinitions = {
+    structs: new Map(),
+    enums: new Map(),
+    valueTypes: new Map(),
+    constants: new Map(),
+  };
+  for (const items of scopes) {
+    for (const item of items) {
+      if (item.kind === "block") {
+        const struct = item.header.match(/^struct\s+(\w+)$/);
+        if (struct) {
+          const members = splitTopLevel(item.body)
+            .flatMap((member) => (member.kind === "statement" ? [parseDeclaration(member.text)] : []))
+            .filter((member): member is Declaration => member !== null);
+          defs.structs.set(struct[1], members);
+        }
+        const enumMatch = item.header.match(/^enum\s+(\w+)$/);
+        if (enumMatch) defs.enums.set(enumMatch[1], item.body.split(",").filter((m) => m.trim()).length);
+      } else {
+        const valueType = item.text.match(/^type\s+(\w+)\s+is\s+(\w+)$/);
+        if (valueType) defs.valueTypes.set(valueType[1], valueType[2]);
+      }
+    }
+  }
+
+  // State variables come from the contract bodies, or from the whole paste when
+  // it has no contract wrapper. Interfaces and libraries hold no state.
+  const stateScopes =
+    containers.length > 0
+      ? containers
+          .filter((container) => /^(abstract\s+)?contract\b/.test(container.header))
+          .map((container) => splitTopLevel(container.body))
+      : [topLevel];
+  const declarations = stateScopes
+    .flat()
+    .flatMap((item) => (item.kind === "statement" ? [parseDeclaration(item.text)] : []))
+    .filter((declaration): declaration is Declaration => declaration !== null);
+
+  for (const declaration of declarations) {
+    if (declaration.modifiers.includes("constant") && declaration.initializer) {
+      const value = parseIntegerLiteral(declaration.initializer, defs.constants);
+      if (value !== null) defs.constants.set(declaration.name, value);
+    }
+  }
+
+  const { slots, unsupported } = layoutDeclarations(declarations, defs, new Set());
+  return { slots, unsupported };
+}
+
+/** First slot shared by two storage items, or null when their bytes do not overlap. */
+function overlappingSlot(a: StorageSlot, b: StorageSlot): number | null {
+  const startA = a.slot * 32 + a.offset;
+  const startB = b.slot * 32 + b.offset;
+  const start = Math.max(startA, startB);
+  const end = Math.min(startA + a.size, startB + b.size);
+  return start < end ? Math.floor(start / 32) : null;
+}
+
+/** Same variable declared at the same place on both sides: shared storage, not a collision. */
+function isSameVariable(a: StorageSlot, b: StorageSlot): boolean {
+  return a.name === b.name && a.type === b.type && a.slot === b.slot && a.offset === b.offset && a.size === b.size;
+}
+
 export function DelegatecallAnalyzerTool() {
   const t = useTranslations("toolUI.delegatecall-analyzer");
   const [proxySource, setProxySource] = useState("");
@@ -43,141 +402,27 @@ export function DelegatecallAnalyzerTool() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const TYPE_SIZES: Record<string, number> = {
-    bool: 1,
-    uint8: 1,
-    int8: 1,
-    uint16: 2,
-    int16: 2,
-    uint24: 3,
-    uint32: 4,
-    int32: 4,
-    uint64: 8,
-    int64: 8,
-    uint128: 16,
-    int128: 16,
-    uint256: 32,
-    int256: 32,
-    address: 20,
-    bytes32: 32,
-    bytes: 32, // dynamic
-    string: 32, // dynamic
-  };
-
-  const getTypeSize = (type: string): number => {
-    // Handle arrays and mappings
-    if (type.includes("[]") || type.includes("mapping")) {
-      return 32; // Uses one slot for length/pointer
-    }
-
-    // Handle bytes1-bytes32
-    const bytesMatch = type.match(/^bytes(\d+)$/);
-    if (bytesMatch) {
-      return parseInt(bytesMatch[1]);
-    }
-
-    // Handle uintX/intX
-    const intMatch = type.match(/^u?int(\d+)$/);
-    if (intMatch) {
-      return parseInt(intMatch[1]) / 8;
-    }
-
-    return TYPE_SIZES[type] || 32;
-  };
-
-  const parseStorageLayout = (source: string): StorageSlot[] => {
-    const slots: StorageSlot[] = [];
-    let currentSlot = 0;
-    let currentOffset = 0;
-
-    // Parse variable declarations (simplified Solidity parsing)
-    const lines = source.split("\n");
-    const variablePattern = /^\s*(uint\d+|int\d+|bool|address|bytes\d*|string)\s+(?:public|private|internal)?\s+(\w+)/;
-
-    for (const line of lines) {
-      const match = line.match(variablePattern);
-      if (match) {
-        const [, type, name] = match;
-        const size = getTypeSize(type);
-
-        // Check if we need to move to next slot
-        if (currentOffset > 0 && currentOffset + size > 32) {
-          currentSlot++;
-          currentOffset = 0;
-        }
-
-        slots.push({
-          name,
-          type,
-          slot: currentSlot,
-          offset: currentOffset,
-          size,
-        });
-
-        currentOffset += size;
-        if (currentOffset >= 32) {
-          currentSlot++;
-          currentOffset = 0;
-        }
-      }
-
-      // Detect __gap
-      const gapMatch = line.match(/uint256\[\s*(\d+)\s*\]\s+(?:private\s+)?__gap/);
-      if (gapMatch) {
-        const gapSize = parseInt(gapMatch[1]);
-        slots.push({
-          name: "__gap",
-          type: `uint256[${gapSize}]`,
-          slot: currentSlot,
-          offset: 0,
-          size: gapSize * 32,
-        });
-        currentSlot += gapSize;
-        currentOffset = 0;
-      }
-    }
-
-    return slots;
-  };
-
   const detectConflicts = (
     proxySlots: StorageSlot[],
     implSlots: StorageSlot[]
   ): Conflict[] => {
     const conflicts: Conflict[] = [];
 
-    // Check for slot collisions
+    // Slot collisions: different variables whose bytes overlap. The same
+    // variable at the same place on both sides is shared storage, not a collision.
     proxySlots.forEach((proxySlot) => {
       implSlots.forEach((implSlot) => {
-        if (proxySlot.slot === implSlot.slot) {
-          // Check if there's actual overlap
-          const proxyEnd = proxySlot.offset + proxySlot.size;
-          const implEnd = implSlot.offset + implSlot.size;
-
-          const hasOverlap =
-            (proxySlot.offset >= implSlot.offset && proxySlot.offset < implEnd) ||
-            (implSlot.offset >= proxySlot.offset && implSlot.offset < proxyEnd);
-
-          if (hasOverlap) {
-            conflicts.push({
-              slot: proxySlot.slot,
-              proxyVar: proxySlot.name,
-              implVar: implSlot.name,
-              severity: "high",
-              description: t("collisionDescription", { slot: proxySlot.slot, proxyName: proxySlot.name, implName: implSlot.name }),
-            });
-          }
-        }
+        if (isSameVariable(proxySlot, implSlot)) return;
+        const slot = overlappingSlot(proxySlot, implSlot);
+        if (slot === null) return;
+        conflicts.push({
+          slot,
+          proxyVar: proxySlot.name,
+          implVar: implSlot.name,
+          severity: "high",
+          description: t("collisionDescription", { slot, proxyName: proxySlot.name, implName: implSlot.name }),
+        });
       });
-    });
-
-    // Check for ordering issues
-    const implVarsBySlot = new Map<number, StorageSlot[]>();
-    implSlots.forEach((slot) => {
-      if (!implVarsBySlot.has(slot.slot)) {
-        implVarsBySlot.set(slot.slot, []);
-      }
-      implVarsBySlot.get(slot.slot)!.push(slot);
     });
 
     // Check for type mismatches in same position
@@ -199,29 +444,22 @@ export function DelegatecallAnalyzerTool() {
     return conflicts;
   };
 
-  const calculateSafetyScore = (
-    conflicts: Conflict[],
-    hasGap: boolean
-  ): "Safe" | "Warning" | "Dangerous" => {
-    const highSeverity = conflicts.filter((c) => c.severity === "high").length;
-    const mediumSeverity = conflicts.filter((c) => c.severity === "medium").length;
-
-    if (highSeverity > 0) {
+  // A missing __gap is advice for future upgrades, not a problem with this
+  // pair of layouts, so it only adds a recommendation.
+  const calculateSafetyScore = (conflicts: Conflict[]): "Safe" | "Warning" | "Dangerous" => {
+    if (conflicts.some((c) => c.severity === "high")) {
       return "Dangerous";
     }
-
-    if (mediumSeverity > 0 || !hasGap) {
+    if (conflicts.some((c) => c.severity === "medium")) {
       return "Warning";
     }
-
     return "Safe";
   };
 
   const generateRecommendations = (
     conflicts: Conflict[],
     hasGap: boolean,
-    proxySlots: StorageSlot[],
-    implSlots: StorageSlot[]
+    proxySlots: StorageSlot[]
   ): string[] => {
     const recommendations: string[] = [];
 
@@ -236,15 +474,7 @@ export function DelegatecallAnalyzerTool() {
     const highConflicts = conflicts.filter((c) => c.severity === "high");
     if (highConflicts.length > 0) {
       recommendations.push(t("recCritical"));
-    }
-
-    if (implSlots.length > 0 && proxySlots.length > 0) {
-      const lastProxySlot = Math.max(...proxySlots.map((s) => s.slot));
-      const firstImplSlot = Math.min(...implSlots.map((s) => s.slot));
-
-      if (firstImplSlot <= lastProxySlot) {
-        recommendations.push(t("recImplAfterProxy"));
-      }
+      recommendations.push(t("recImplAfterProxy"));
     }
 
     if (proxySlots.some((s) => s.name === "_owner" || s.name === "owner")) {
@@ -268,25 +498,24 @@ export function DelegatecallAnalyzerTool() {
         throw new Error(t("errorProvideSources"));
       }
 
-      const proxySlots = parseStorageLayout(proxySource);
-      const implementationSlots = parseStorageLayout(implementationSource);
+      const proxyLayout = parseStorageLayout(proxySource);
+      const implementationLayout = parseStorageLayout(implementationSource);
+      const proxySlots = proxyLayout.slots;
+      const implementationSlots = implementationLayout.slots;
       const conflicts = detectConflicts(proxySlots, implementationSlots);
 
-      const hasGap = implementationSlots.some((slot) => slot.name === "__gap");
       const gapSlot = implementationSlots.find((slot) => slot.name === "__gap");
+      const hasGap = gapSlot !== undefined;
       const gapSize = gapSlot ? gapSlot.size / 32 : undefined;
 
-      const safetyScore = calculateSafetyScore(conflicts, hasGap);
-      const recommendations = generateRecommendations(
-        conflicts,
-        hasGap,
-        proxySlots,
-        implementationSlots
-      );
+      const safetyScore = calculateSafetyScore(conflicts);
+      const recommendations = generateRecommendations(conflicts, hasGap, proxySlots);
 
       setResult({
         proxySlots,
-        implementationSlots: implementationSlots,
+        implementationSlots,
+        proxyUnsupported: proxyLayout.unsupported,
+        implementationUnsupported: implementationLayout.unsupported,
         conflicts,
         safetyScore,
         recommendations,
@@ -476,6 +705,11 @@ export function DelegatecallAnalyzerTool() {
                   ) : (
                     <div className="text-xs text-gray-500">{t("noStorage")}</div>
                   )}
+                  {result.proxyUnsupported.length > 0 && (
+                    <div className="text-xs text-yellow-400">
+                      {t("unsupportedDeclarations", { names: result.proxyUnsupported.join(", ") })}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -512,6 +746,11 @@ export function DelegatecallAnalyzerTool() {
                     ))
                   ) : (
                     <div className="text-xs text-gray-500">{t("noStorage")}</div>
+                  )}
+                  {result.implementationUnsupported.length > 0 && (
+                    <div className="text-xs text-yellow-400">
+                      {t("unsupportedDeclarations", { names: result.implementationUnsupported.join(", ") })}
+                    </div>
                   )}
                 </div>
               </div>
@@ -592,88 +831,82 @@ export const delegatecallAnalyzerConfig: ToolConfig = {
     },
   ],
   codeSnippet: `// No external packages needed - pure TypeScript
+// Simplified Solidity storage layout: value types, mappings, string/bytes and
+// fixed or dynamic arrays of value types. For real projects, read the
+// compiler's layout: forge inspect MyContract storageLayout
 
 interface StorageSlot {
   name: string;
   type: string;
   slot: number;
   offset: number;
-  size: number;
+  size: number; // bytes
 }
 
-// Simplified storage layout parser
+function valueTypeSize(type: string): number | null {
+  if (type === 'bool') return 1;
+  if (type === 'address') return 20;
+  const int = type.match(/^u?int(\\d*)$/);
+  if (int) return (int[1] ? Number(int[1]) : 256) / 8;
+  const fixedBytes = type.match(/^bytes(\\d+)$/);
+  if (fixedBytes) return Number(fixedBytes[1]);
+  return null;
+}
+
 function parseStorageLayout(source: string): StorageSlot[] {
   const slots: StorageSlot[] = [];
-  let currentSlot = 0;
-  let currentOffset = 0;
+  let slot = 0;
+  let offset = 0;
+  const declaration =
+    /^\\s*(mapping\\s*\\(.*\\)|\\w+(?:\\[\\d*\\])*)\\s+((?:\\w+\\s+)*)(\\w+)\\s*(?:=[^;]*)?;/;
 
-  const TYPE_SIZES: Record<string, number> = {
-    uint256: 32,
-    address: 20,
-    bool: 1,
-    bytes32: 32
-  };
+  for (const line of source.split('\\n')) {
+    const match = line.match(declaration);
+    if (!match) continue;
+    const [, type, modifiers, name] = match;
+    // constant and immutable variables take no storage slot
+    if (/\\b(constant|immutable)\\b/.test(modifiers)) continue;
 
-  // Simple regex to match variable declarations
-  const lines = source.split('\\n');
-  const varPattern = /^\s*(uint256|address|bool|bytes32)\s+(?:public|private|internal)?\s+(\w+)/;
-
-  for (const line of lines) {
-    const match = line.match(varPattern);
-    if (match) {
-      const [, type, name] = match;
-      const size = TYPE_SIZES[type] || 32;
-
-      // Check if we need to move to next slot
-      if (currentOffset > 0 && currentOffset + size > 32) {
-        currentSlot++;
-        currentOffset = 0;
-      }
-
-      slots.push({ name, type, slot: currentSlot, offset: currentOffset, size });
-
-      currentOffset += size;
-      if (currentOffset >= 32) {
-        currentSlot++;
-        currentOffset = 0;
-      }
+    const array = type.match(/^(\\w+)\\[(\\d*)\\]$/);
+    const valueSize = valueTypeSize(type);
+    if (valueSize !== null) {
+      // Pack into the current slot, or start the next one
+      if (offset + valueSize > 32) { slot++; offset = 0; }
+      slots.push({ name, type, slot, offset, size: valueSize });
+      offset += valueSize;
+      continue;
     }
 
-    // Detect storage gap
-    if (line.includes('__gap')) {
-      const gapMatch = line.match(/uint256\[(\d+)\]/);
-      if (gapMatch) {
-        const gapSize = parseInt(gapMatch[1]);
-        slots.push({
-          name: '__gap',
-          type: \`uint256[\${gapSize}]\`,
-          slot: currentSlot,
-          offset: 0,
-          size: gapSize * 32
-        });
-        currentSlot += gapSize;
-        currentOffset = 0;
-      }
+    // Mappings, dynamic arrays, string, bytes: one full slot.
+    // Fixed arrays (such as __gap): whole slots, starting a new slot.
+    let slotCount = 1;
+    if (array && array[2]) {
+      const elementSize = valueTypeSize(array[1]) ?? 32;
+      slotCount = Math.ceil(Number(array[2]) / Math.floor(32 / elementSize));
     }
+    if (offset > 0) { slot++; offset = 0; }
+    slots.push({ name, type, slot, offset: 0, size: slotCount * 32 });
+    slot += slotCount;
   }
 
   return slots;
 }
 
-// Detect storage conflicts between proxy and implementation
+// Different variables sharing bytes collide; the same variable declared at
+// the same place on both sides is shared storage, not a collision.
 function detectConflicts(proxySlots: StorageSlot[], implSlots: StorageSlot[]): string[] {
   const conflicts: string[] = [];
-
-  proxySlots.forEach(proxySlot => {
-    implSlots.forEach(implSlot => {
-      if (proxySlot.slot === implSlot.slot) {
-        conflicts.push(
-          \`Conflict at slot \${proxySlot.slot}: \${proxySlot.name} (proxy) vs \${implSlot.name} (impl)\`
-        );
+  for (const p of proxySlots) {
+    for (const i of implSlots) {
+      const same = p.name === i.name && p.type === i.type && p.slot === i.slot && p.offset === i.offset;
+      const pStart = p.slot * 32 + p.offset;
+      const iStart = i.slot * 32 + i.offset;
+      const overlap = Math.max(pStart, iStart) < Math.min(pStart + p.size, iStart + i.size);
+      if (overlap && !same) {
+        conflicts.push('Conflict: ' + p.name + ' (proxy) vs ' + i.name + ' (impl)');
       }
-    });
-  });
-
+    }
+  }
   return conflicts;
 }
 

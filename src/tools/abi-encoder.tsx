@@ -6,8 +6,15 @@ import { MdClose } from "react-icons/md";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { encodeAbiParameters, decodeAbiParameters, parseAbiParameters } from "viem";
+import { encodeAbiParameters, decodeAbiParameters, parseAbiParameters, type Hex } from "viem";
 import { ToolConfig } from "@/types/tool";
+import { AbiJsonNumberError, AbiJsonSyntaxError, parseAbiJson } from "@/lib/web3/abi-values";
+
+/** Hex data as pasted: surrounding whitespace removed and a missing 0x added. */
+function normalizeHex(data: string): Hex {
+  const trimmed = data.trim();
+  return /^0x/i.test(trimmed) ? `0x${trimmed.slice(2)}` : `0x${trimmed}`;
+}
 
 export function AbiEncoderTool() {
   const t = useTranslations("toolUI.abi-encoder");
@@ -22,26 +29,40 @@ export function AbiEncoderTool() {
   const [decodeError, setDecodeError] = useState("");
 
   const handleEncode = () => {
-    if (!types || !values) {
+    if (!types || !values.trim()) {
       setEncoded("");
       setError("");
       return;
     }
 
     try {
-      const parsedValues = JSON.parse(`[${values}]`);
+      // The values are one JSON array with an item per type. Numbers are read as exact
+      // bigints, so integers above 2^53 keep every digit.
+      const text = values.trim();
+      const parsedValues = text.startsWith("[") ? parseAbiJson(text) : null;
+      if (!Array.isArray(parsedValues)) {
+        setError(t("valuesNotArray"));
+        setEncoded("");
+        return;
+      }
       const abiParams = parseAbiParameters(types);
       const result = encodeAbiParameters(abiParams, parsedValues);
       setEncoded(result);
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("encodingFailed"));
+      if (e instanceof AbiJsonSyntaxError) {
+        setError(t("invalidJson", { position: e.position + 1 }));
+      } else if (e instanceof AbiJsonNumberError) {
+        setError(t("invalidNumber", { value: e.literal }));
+      } else {
+        setError(e instanceof Error ? e.message : t("encodingFailed"));
+      }
       setEncoded("");
     }
   };
 
   const handleDecode = () => {
-    if (!decodeTypes || !decodeData) {
+    if (!decodeTypes || !decodeData.trim()) {
       setDecoded("");
       setDecodeError("");
       return;
@@ -49,7 +70,7 @@ export function AbiEncoderTool() {
 
     try {
       const abiParams = parseAbiParameters(decodeTypes);
-      const result = decodeAbiParameters(abiParams, decodeData as `0x${string}`);
+      const result = decodeAbiParameters(abiParams, normalizeHex(decodeData));
       // uint and int values decode to bigint, which JSON.stringify cannot serialize on its own.
       setDecoded(JSON.stringify(result, (_key, item: unknown) => (typeof item === "bigint" ? item.toString() : item), 2));
       setDecodeError("");
@@ -94,7 +115,7 @@ export function AbiEncoderTool() {
             <Textarea
               value={values}
               onChange={(e) => setValues(e.target.value)}
-              placeholder='"0x...", 123, "Hello"'
+              placeholder='["0x...", 123, "Hello"]'
               className="font-mono min-h-[80px]"
             />
           </div>
@@ -218,8 +239,8 @@ export const abiEncoderConfig: ToolConfig = {
     {
       title: "Encode transfer parameters",
       content: `Types: address,uint256
-Values: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
-  1000000000000000000
+Values: ["0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+  1000000000000000000]
 → Encodes recipient address and amount (1 ETH in wei)`,
       type: "code",
     },
@@ -228,33 +249,19 @@ Values: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
 
 import { encodeAbiParameters, decodeAbiParameters, parseAbiParameters } from 'viem';
 
-// Encode ABI parameters
-function encodeParameters(types: string, values: any[]): string {
-  const abiParams = parseAbiParameters(types);
-  const encoded = encodeAbiParameters(abiParams, values);
-  return encoded;
-}
-
-// Decode ABI parameters
-function decodeParameters(types: string, data: string): any[] {
-  const abiParams = parseAbiParameters(types);
-  const decoded = decodeAbiParameters(abiParams, data as \`0x\${string}\`);
-  return decoded as any[];
-}
-
 // Example: Encode transfer parameters
-const types = 'address,uint256';
-const values = [
-  '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
-  1000000000000000000n // 1 ETH in wei (BigInt)
-];
+const params = parseAbiParameters('address,uint256');
 
-const encoded = encodeParameters(types, values);
+// Use bigint for integers: a JS number above 2^53 loses precision
+const encoded = encodeAbiParameters(params, [
+  '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
+  1000000000000000000n, // 1 ETH in wei
+]);
 console.log('Encoded:', encoded);
 // 0x000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa960450000000000000000000000000000000000000000000000000de0b6b3a7640000
 
 // Decode it back
-const decoded = decodeParameters(types, encoded);
+const decoded = decodeAbiParameters(params, encoded);
 console.log('Decoded:', decoded);
 // ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 1000000000000000000n]`,
   references: [

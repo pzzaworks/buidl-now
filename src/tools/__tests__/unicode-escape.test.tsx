@@ -15,7 +15,8 @@ describe('UnicodeEscapeTool', () => {
     render(<UnicodeEscapeTool />)
     expect(screen.getByText('Text Input')).toBeInTheDocument()
     expect(screen.getByText('Escape Format')).toBeInTheDocument()
-    expect(screen.getByText(/JavaScript/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'JavaScript' })).toBeInTheDocument()
+    expect(screen.getByText('JavaScript (\\uXXXX)')).toBeInTheDocument()
   })
 
   it('encodes text to JavaScript Unicode escape', () => {
@@ -70,7 +71,7 @@ describe('UnicodeEscapeTool', () => {
   it('switches to CSS format', () => {
     render(<UnicodeEscapeTool />)
 
-    const cssButton = screen.getByRole('button', { name: 'Css' })
+    const cssButton = screen.getByRole('button', { name: 'CSS' })
     fireEvent.click(cssButton)
 
     expect(screen.getAllByText(/CSS/).length).toBeGreaterThanOrEqual(1)
@@ -79,7 +80,7 @@ describe('UnicodeEscapeTool', () => {
   it('switches to HTML format', () => {
     render(<UnicodeEscapeTool />)
 
-    const htmlButton = screen.getByRole('button', { name: 'Html' })
+    const htmlButton = screen.getByRole('button', { name: 'HTML' })
     fireEvent.click(htmlButton)
 
     expect(screen.getAllByText(/HTML/).length).toBeGreaterThanOrEqual(1)
@@ -89,7 +90,7 @@ describe('UnicodeEscapeTool', () => {
     render(<UnicodeEscapeTool />)
 
     // Switch to HTML format
-    const htmlButton = screen.getByRole('button', { name: 'Html' })
+    const htmlButton = screen.getByRole('button', { name: 'HTML' })
     fireEvent.click(htmlButton)
 
     const input = screen.getByPlaceholderText(/Enter text with Unicode characters/)
@@ -193,7 +194,7 @@ describe('UnicodeEscapeTool', () => {
     expect(screen.getByText('Escaped Output')).toBeInTheDocument()
 
     // Switch to HTML format
-    const htmlButton = screen.getByRole('button', { name: 'Html' })
+    const htmlButton = screen.getByRole('button', { name: 'HTML' })
     fireEvent.click(htmlButton)
 
     // Output should be cleared

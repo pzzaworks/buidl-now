@@ -19,18 +19,50 @@ interface WordDiff {
   type: "added" | "removed" | "unchanged";
 }
 
+type DiffMode = "line" | "word";
+
+interface DiffStats {
+  additions: number;
+  deletions: number;
+  unchanged: number;
+}
+
+// The last comparison; null until Compare is pressed (or after Reset).
+type DiffResult =
+  | { mode: "line"; lines: DiffLine[]; stats: DiffStats }
+  | { mode: "word"; words: WordDiff[]; stats: DiffStats };
+
+// An empty text has no lines at all, rather than one empty line.
+function splitLines(text: string): string[] {
+  return text === "" ? [] : text.split("\n");
+}
+
+// Words and the whitespace between them, so the output keeps the original spacing.
+// split() yields empty strings around leading/trailing whitespace; drop them.
+function tokenizeWords(text: string): string[] {
+  return text.split(/(\s+)/).filter((token) => token !== "");
+}
+
+const isWhitespace = (token: string) => /^\s+$/.test(token);
+
+function countTypes(items: { type: string }[]): DiffStats {
+  return {
+    additions: items.filter((d) => d.type === "added").length,
+    deletions: items.filter((d) => d.type === "removed").length,
+    unchanged: items.filter((d) => d.type === "unchanged").length,
+  };
+}
+
 export function DiffViewerTool() {
   const t = useTranslations("toolUI.diff-viewer");
   const [text1, setText1] = useState("");
   const [text2, setText2] = useState("");
-  const [diffMode, setDiffMode] = useState<"line" | "word">("line");
-  const [lineDiff, setLineDiff] = useState<DiffLine[]>([]);
-  const [wordDiff, setWordDiff] = useState<WordDiff[]>([]);
-  const [stats, setStats] = useState({ additions: 0, deletions: 0, unchanged: 0 });
+  const [diffMode, setDiffMode] = useState<DiffMode>("line");
+  const [result, setResult] = useState<DiffResult | null>(null);
 
   const computeLineDiff = (str1: string, str2: string): DiffLine[] => {
-    const lines1 = str1.split("\n");
-    const lines2 = str2.split("\n");
+    const lines1 = splitLines(str1);
+    const lines2 = splitLines(str2);
 
     const m = lines1.length;
     const n = lines2.length;
@@ -105,8 +137,8 @@ export function DiffViewerTool() {
   };
 
   const computeWordDiff = (str1: string, str2: string): WordDiff[] => {
-    const words1 = str1.split(/(\s+)/);
-    const words2 = str2.split(/(\s+)/);
+    const words1 = tokenizeWords(str1);
+    const words2 = tokenizeWords(str2);
 
     const m = words1.length;
     const n = words2.length;
@@ -144,47 +176,42 @@ export function DiffViewerTool() {
     return result;
   };
 
-  const handleCompare = () => {
-    if (!text1 && !text2) {
-      setLineDiff([]);
-      setWordDiff([]);
-      setStats({ additions: 0, deletions: 0, unchanged: 0 });
+  const runCompare = (original: string, modified: string, mode: DiffMode) => {
+    if (!original && !modified) {
+      setResult(null);
       return;
     }
 
-    if (diffMode === "line") {
-      const diff = computeLineDiff(text1, text2);
-      setLineDiff(diff);
-      setWordDiff([]);
-
-      const additions = diff.filter(d => d.type === "added").length;
-      const deletions = diff.filter(d => d.type === "removed").length;
-      const unchanged = diff.filter(d => d.type === "unchanged").length;
-      setStats({ additions, deletions, unchanged });
+    if (mode === "line") {
+      const lines = computeLineDiff(original, modified);
+      setResult({ mode, lines, stats: countTypes(lines) });
     } else {
-      const diff = computeWordDiff(text1, text2);
-      setWordDiff(diff);
-      setLineDiff([]);
-
-      const additions = diff.filter(d => d.type === "added").length;
-      const deletions = diff.filter(d => d.type === "removed").length;
-      const unchanged = diff.filter(d => d.type === "unchanged").length;
-      setStats({ additions, deletions, unchanged });
+      const words = computeWordDiff(original, modified);
+      // Whitespace runs stay in the output for layout, but only words are counted.
+      setResult({ mode, words, stats: countTypes(words.filter((w) => !isWhitespace(w.value))) });
     }
+  };
+
+  const handleCompare = () => runCompare(text1, text2, diffMode);
+
+  // Changing the mode re-runs a comparison that is on screen, so the result
+  // always matches the selected mode.
+  const handleModeChange = (mode: DiffMode) => {
+    setDiffMode(mode);
+    if (result) runCompare(text1, text2, mode);
   };
 
   const handleReset = () => {
     setText1("");
     setText2("");
-    setLineDiff([]);
-    setWordDiff([]);
-    setStats({ additions: 0, deletions: 0, unchanged: 0 });
+    setResult(null);
   };
 
+  // Swapping also swaps a result that is on screen, so additions become deletions.
   const handleSwap = () => {
-    const temp = text1;
     setText1(text2);
-    setText2(temp);
+    setText2(text1);
+    if (result) runCompare(text2, text1, diffMode);
   };
 
   return (
@@ -217,7 +244,7 @@ export function DiffViewerTool() {
         <div className="flex gap-2">
           <Button
             variant={diffMode === "line" ? "primary" : "secondary"}
-            onClick={() => setDiffMode("line")}
+            onClick={() => handleModeChange("line")}
             className="flex-1"
             size="sm"
           >
@@ -225,7 +252,7 @@ export function DiffViewerTool() {
           </Button>
           <Button
             variant={diffMode === "word" ? "primary" : "secondary"}
-            onClick={() => setDiffMode("word")}
+            onClick={() => handleModeChange("word")}
             className="flex-1"
             size="sm"
           >
@@ -248,35 +275,35 @@ export function DiffViewerTool() {
       </div>
 
       {/* Statistics */}
-      {(lineDiff.length > 0 || wordDiff.length > 0) && (
+      {result && (
         <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
           <Label className="text-sm mb-2 block">{t("statistics")}</Label>
           <div className="grid grid-cols-3 gap-4 text-sm">
             <div>
               <span className="text-[var(--color-green-500)]">+ {t("additions")}</span>{" "}
-              <span className="font-mono">{stats.additions}</span>
+              <span className="font-mono">{result.stats.additions}</span>
             </div>
             <div>
               <span className="text-[var(--color-red-500)]">- {t("deletions")}</span>{" "}
-              <span className="font-mono">{stats.deletions}</span>
+              <span className="font-mono">{result.stats.deletions}</span>
             </div>
             <div>
               <span className="text-muted-foreground">{t("unchanged")}</span>{" "}
-              <span className="font-mono">{stats.unchanged}</span>
+              <span className="font-mono">{result.stats.unchanged}</span>
             </div>
           </div>
         </div>
       )}
 
       {/* Line Diff Display */}
-      {lineDiff.length > 0 && (
+      {result?.mode === "line" && result.lines.length > 0 && (
         <div>
           <Label className="text-sm mb-2 block">{t("differences")}</Label>
           <div className="border border-border rounded-[12px] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm font-mono">
                 <tbody>
-                  {lineDiff.map((line, index) => (
+                  {result.lines.map((line, index) => (
                     <tr
                       key={index}
                       className={
@@ -322,11 +349,11 @@ export function DiffViewerTool() {
       )}
 
       {/* Word Diff Display */}
-      {wordDiff.length > 0 && (
+      {result?.mode === "word" && result.words.length > 0 && (
         <div>
           <Label className="text-sm mb-2 block">{t("differences")}</Label>
           <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px] min-h-[150px] font-mono text-sm whitespace-pre-wrap break-words">
-            {wordDiff.map((part, index) => (
+            {result.words.map((part, index) => (
               <span
                 key={index}
                 className={

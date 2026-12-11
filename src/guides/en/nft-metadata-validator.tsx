@@ -7,18 +7,18 @@ import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/b
 const scoreRows = [
   ["name", "20", "Required. Must be a string; over 50 characters gives a warning"],
   ["description", "20", "Required. Must be a string; over 1000 characters gives a warning"],
-  ["image", "20", "Required. Must start with ipfs://, https://, http://, ar:// or data: (http:// gives a warning)"],
-  ["attributes", "15", "Must be an array; each item should have trait_type and value"],
-  ["external_url", "10", "Should start with http"],
-  ["animation_url", "10", "Warns unless the URL ends in mp4, webm, mp3, wav, ogg, gltf, glb or html"],
-  ["background_color", "5", "Six hex digits without #"],
+  ["image", "20", "Required. Must start with ipfs://, https://, http://, ar:// or data: (http:// gives a warning but keeps the points). When image is absent, a raw SVG string in image_data counts instead"],
+  ["attributes", "15", "Must be an array; scores only when every item has trait_type and value and any display_type is valid"],
+  ["external_url", "10", "Must start with http"],
+  ["animation_url", "10", "A file extension other than mp4, webm, mp3, wav, ogg, gltf, glb or html gives a warning; URIs without an extension, such as ipfs://<CID>, pass"],
+  ["background_color", "5", "Must be six hex digits without #"],
 ].map(([field, points, check]) => [<C key="f">{field}</C>, points, check]);
 
 export const guide: ToolGuide = {
   heading: "NFT metadata validator",
   features: [
     "Validate pasted JSON or fetch metadata from an ipfs://, https:// or http:// URI",
-    "Checks name, description, image, attributes, external_url, animation_url and background_color",
+    "Checks name, description, image or image_data, attributes, external_url, animation_url and background_color",
     "Compliance score from 0 to 100%",
     "Separate lists of errors and warnings",
     "Checks attribute display_type against OpenSea's values",
@@ -33,7 +33,7 @@ export const guide: ToolGuide = {
           <strong>Validate Metadata</strong>. The result shows a <strong>Compliance Score</strong>, a list
           of <strong>Errors</strong> and <strong>Warnings</strong> with their counts, and an{" "}
           <strong>OpenSea Preview</strong> with the name, the description, the first 50 characters of
-          the image URI and each trait. When there are no errors you also get &quot;Metadata is valid
+          the image URI (or of the <C>image_data</C> SVG) and each trait. When there are no errors you also get &quot;Metadata is valid
           and follows OpenSea/ERC-721/ERC-1155 standards!&quot;. Warnings do not make metadata invalid.
         </P>
         <P>This metadata scores 100% with no errors and no warnings:</P>
@@ -68,28 +68,32 @@ export const guide: ToolGuide = {
           <Ext href="https://docs.opensea.io/docs/metadata-standards">OpenSea&apos;s metadata standards</Ext>
           , which most marketplaces follow: <C>attributes</C> with <C>trait_type</C>, <C>value</C> and an
           optional <C>display_type</C> (<C>number</C>, <C>boost_number</C>, <C>boost_percentage</C> or{" "}
-          <C>date</C>), <C>external_url</C>, <C>animation_url</C>, <C>background_color</C> and{" "}
-          <C>youtube_url</C>.
+          <C>date</C>), <C>external_url</C>, <C>animation_url</C>, <C>background_color</C>,{" "}
+          <C>youtube_url</C> and <C>image_data</C>, raw SVG markup for images generated on chain,
+          which marketplaces use only when <C>image</C> is absent.
         </P>
       </Section>
 
       <Section title="How the score is calculated">
         <P>
-          Each field adds points when it is present, up to 100. Then the checks run and add errors or
-          warnings:
+          Each field adds its points only when it is present and passes its check, up to 100. A field
+          that fails adds an error or a warning instead of points:
         </P>
         <Table caption="Fields, points and checks" head={["Field", "Points", "Check"]} rows={scoreRows} />
         <P>
-          The score measures which fields exist, not whether they pass. An <C>image</C> with a bad
-          protocol still earns its 20 points and adds an error, so read the error list rather than the
-          number. Name, description and image alone score 60% with one warning: &quot;No
-          &apos;attributes&apos; field (recommended for trait-based NFTs)&quot;. Any other top-level key
-          besides <C>properties</C> and <C>youtube_url</C> adds an &quot;Unknown field&quot; warning.
+          An <C>image</C> with a bad protocol, a <C>background_color</C> with a leading # or an
+          attribute without <C>trait_type</C> earns nothing for that field. Advisory warnings, such as a
+          name over 50 characters or an <C>http://</C> image, keep the points. Name, description and
+          image alone score 60% with one warning: &quot;No &apos;attributes&apos; field (recommended for
+          trait-based NFTs)&quot;. Fully on-chain metadata with name, description, <C>image_data</C>{" "}
+          and an empty <C>attributes</C> array scores 75% with no findings. Any other top-level key
+          besides <C>properties</C> and <C>youtube_url</C> adds an &quot;Unknown field&quot; warning that
+          names the key.
         </P>
       </Section>
 
       <Section title="Common mistakes">
-        <P>This metadata has six typical problems and still scores 60%:</P>
+        <P>This metadata has six typical problems and scores 20%, from the name alone:</P>
         <Pre label="JSON">{`
 {
   "name": "Example #1",
@@ -111,24 +115,11 @@ export const guide: ToolGuide = {
             [<C key="m">Attribute 0 missing &apos;trait_type&apos;</C>, "Name the trait (attributes are counted from 0)"],
             [<C key="m">Attribute 1 has invalid &apos;display_type&apos;: integer</C>, <>Use <C>number</C> for numeric traits</>],
             [<C key="m">&apos;background_color&apos; should be a 6-character hex color (without #)</C>, <>Write <C>0F172A</C></>],
-            [<C key="m">{"Unknown field: {key} (may not be displayed on all platforms)"}</C>, "Move custom data into attributes, or ignore if intended"],
+            [<C key="m">Unknown field: &apos;edition&apos; (may not be displayed on all platforms)</C>, "Move custom data into attributes, or ignore if intended"],
           ]}
         />
-        <P>
-          The unknown-field warning currently prints a literal <C>{"{key}"}</C> instead of the field
-          name, so compare your keys with the known list above to find it.
-        </P>
-        <P>Know the checks the tool gets wrong or does not make:</P>
+        <P>Know the checks the tool does not make:</P>
         <List>
-          <Item>
-            <C>image_data</C> (raw SVG, used by OpenSea) is not recognized: metadata that uses it instead
-            of <C>image</C> gets a missing-image error.
-          </Item>
-          <Item>
-            An <C>animation_url</C> without a file extension, such as{" "}
-            <C>https://example.com/animation/1</C>, gets a warning about the extension{" "}
-            <C>.com/animation/1</C>. It can be ignored if the server sends the right content type.
-          </Item>
           <Item>
             ERC-1155 fields such as <C>decimals</C> and <C>localization</C> are reported as unknown.
           </Item>
@@ -160,12 +151,12 @@ export const guide: ToolGuide = {
     {
       question: "What fields does NFT metadata need?",
       answer:
-        "ERC-721 and ERC-1155 describe name, description and image. Marketplaces also read attributes (an array of trait_type and value), external_url, animation_url and background_color from the OpenSea metadata standard. The validator requires name, description and image and scores the rest.",
+        "ERC-721 and ERC-1155 describe name, description and image. Marketplaces also read attributes (an array of trait_type and value), external_url, animation_url and background_color from the OpenSea metadata standard. The validator requires name, description and image (or image_data, raw SVG, when there is no image) and scores the rest.",
     },
     {
       question: "Why is my score below 100% even though there are no errors?",
       answer:
-        "The score adds points for each field that is present: 20 each for name, description and image, 15 for attributes, 10 each for external_url and animation_url, and 5 for background_color. Missing optional fields lower the score without causing errors.",
+        "The score adds points for each field that is present and passes its check: 20 each for name, description and image, 15 for attributes, 10 each for external_url and animation_url, and 5 for background_color. Missing optional fields lower the score without causing errors, and a field that fails its check earns no points.",
     },
     {
       question: "Should the image use ipfs:// or https://?",

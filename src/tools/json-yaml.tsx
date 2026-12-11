@@ -3,151 +3,135 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdSwapVert } from "react-icons/md";
+import { getYamlErrorDetails, parseYamlDocument, stringifyYaml } from "@/lib/yaml";
 
-// Simple YAML to JSON converter (handles basic YAML)
-function yamlToJson(yaml: string): string {
-  const lines = yaml.split("\n");
-  const result: any = {};
-  let currentObj: any = result;
-  const stack: any[] = [result];
-  let lastIndent = 0;
+/** Which field sits on top and acts as the source. Both fields stay editable either way. */
+type Direction = "json-to-yaml" | "yaml-to-json";
 
-  for (const line of lines) {
-    if (line.trim() === "" || line.trim().startsWith("#")) continue;
-
-    const indent = line.search(/\S/);
-    const content = line.trim();
-
-    if (indent < lastIndent) {
-      const levels = (lastIndent - indent) / 2;
-      for (let i = 0; i < levels; i++) {
-        stack.pop();
-      }
-      currentObj = stack[stack.length - 1];
-    }
-
-    if (content.includes(":")) {
-      const [key, ...valueParts] = content.split(":");
-      const value = valueParts.join(":").trim();
-
-      if (value === "") {
-        currentObj[key.trim()] = {};
-        stack.push(currentObj[key.trim()]);
-        currentObj = currentObj[key.trim()];
-      } else {
-        // Try to parse as number or boolean
-        if (value === "true") currentObj[key.trim()] = true;
-        else if (value === "false") currentObj[key.trim()] = false;
-        else if (value === "null") currentObj[key.trim()] = null;
-        else if (!isNaN(Number(value)) && value !== "")
-          currentObj[key.trim()] = Number(value);
-        else currentObj[key.trim()] = value.replace(/['"]/g, "");
-      }
-    } else if (content.startsWith("-")) {
-      const value = content.substring(1).trim();
-      if (!Array.isArray(currentObj)) {
-        const parent = stack[stack.length - 2];
-        const keys = Object.keys(parent);
-        const lastKey = keys[keys.length - 1];
-        parent[lastKey] = [];
-        currentObj = parent[lastKey];
-      }
-      currentObj.push(value.replace(/['"]/g, ""));
-    }
-
-    lastIndent = indent;
-  }
-
-  return JSON.stringify(result, null, 2);
+function jsonToYaml(json: string): string {
+  return stringifyYaml(JSON.parse(json));
 }
 
-// Simple JSON to YAML converter
-function jsonToYaml(json: string, indent = 0): string {
-  const obj = JSON.parse(json);
-  let yaml = "";
-  const spaces = "  ".repeat(indent);
-
-  if (Array.isArray(obj)) {
-    obj.forEach((item) => {
-      if (typeof item === "object") {
-        yaml += `${spaces}-\n${jsonToYaml(JSON.stringify(item), indent + 1)}`;
-      } else {
-        yaml += `${spaces}- ${item}\n`;
-      }
-    });
-  } else if (typeof obj === "object" && obj !== null) {
-    Object.entries(obj).forEach(([key, value]) => {
-      if (typeof value === "object" && value !== null) {
-        yaml += `${spaces}${key}:\n${jsonToYaml(JSON.stringify(value), indent + 1)}`;
-      } else {
-        yaml += `${spaces}${key}: ${value}\n`;
-      }
-    });
-  }
-
-  return yaml;
+function yamlToJson(text: string): string {
+  return JSON.stringify(parseYamlDocument(text), null, 2);
 }
 
 export function JsonYamlTool() {
   const t = useTranslations("toolUI.json-yaml");
+  const [direction, setDirection] = useState<Direction>("json-to-yaml");
   const [jsonInput, setJsonInput] = useState("");
   const [yamlInput, setYamlInput] = useState("");
   const [error, setError] = useState("");
+  const [errorSnippet, setErrorSnippet] = useState("");
   // Each side converts the other inside its change handler; an effect on both inputs rendered
   // every keystroke twice.
 
+  const showError = (e: unknown, fallback: string) => {
+    const details = getYamlErrorDetails(e);
+    if (details) {
+      setError(
+        details.line !== undefined && details.column !== undefined
+          ? t("errorAt", { line: details.line, column: details.column, reason: details.reason })
+          : details.reason,
+      );
+      setErrorSnippet(details.snippet ?? "");
+      return;
+    }
+    setError(e instanceof Error ? e.message : fallback);
+    setErrorSnippet("");
+  };
+
+  const clearError = () => {
+    setError("");
+    setErrorSnippet("");
+  };
+
+  const convertJson = (value: string) => {
+    if (!value.trim()) {
+      setYamlInput("");
+      clearError();
+      return;
+    }
+    try {
+      setYamlInput(jsonToYaml(value));
+      clearError();
+    } catch (e) {
+      showError(e, t("errorInvalidJson"));
+    }
+  };
+
+  const convertYaml = (value: string) => {
+    if (!value.trim()) {
+      setJsonInput("");
+      clearError();
+      return;
+    }
+    try {
+      setJsonInput(yamlToJson(value));
+      clearError();
+    } catch (e) {
+      showError(e, t("errorInvalidYaml"));
+    }
+  };
+
   const handleJsonChange = (value: string) => {
     setJsonInput(value);
-    if (!value) return;
-    try {
-      const yaml = jsonToYaml(value);
-      setYamlInput(yaml);
-      setError("");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("errorInvalidJson"));
-    }
+    convertJson(value);
   };
 
   const handleYamlChange = (value: string) => {
     setYamlInput(value);
-    if (!value) return;
-    try {
-      const json = yamlToJson(value);
-      setJsonInput(json);
-      setError("");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("errorInvalidYaml"));
+    convertYaml(value);
+  };
+
+  // Flips which format is on top and converts from the new top field, which is the
+  // previous output, so the field below always holds the conversion of the one above.
+  const handleSwap = () => {
+    if (direction === "json-to-yaml") {
+      setDirection("yaml-to-json");
+      convertYaml(yamlInput);
+    } else {
+      setDirection("json-to-yaml");
+      convertJson(jsonInput);
     }
   };
 
-  const handleSwap = () => {
-    const tempJson = jsonInput;
-    const tempYaml = yamlInput;
-    setJsonInput(tempYaml);
-    setYamlInput(tempJson);
-  };
+  const jsonField = (
+    <Textarea
+      label="JSON"
+      value={jsonInput}
+      onChange={(e) => handleJsonChange(e.target.value)}
+      placeholder='{"name":"John","age":30}'
+      className="font-mono text-sm"
+      rows={8}
+    />
+  );
+
+  const yamlField = (
+    <Textarea
+      label="YAML"
+      value={yamlInput}
+      onChange={(e) => handleYamlChange(e.target.value)}
+      placeholder="name: John&#10;age: 30"
+      className="font-mono text-sm"
+      rows={8}
+    />
+  );
 
   return (
     <div className="space-y-4">
-      {/* JSON Input */}
-      <Textarea
-        label="JSON"
-        value={jsonInput}
-        onChange={(e) => handleJsonChange(e.target.value)}
-        placeholder='{"name":"John","age":30}'
-        className="font-mono text-sm"
-        rows={8}
-      />
+      {direction === "json-to-yaml" ? jsonField : yamlField}
 
       {/* Swap Button */}
       <div className="flex justify-center">
         <button
+          type="button"
           onClick={handleSwap}
           className="w-10 h-10 rounded-full bg-[var(--color-gray-0)] border border-[var(--color-gray-200)] hover:bg-[var(--color-gray-50)] flex items-center justify-center transition-colors cursor-pointer"
           title={t("swap")}
+          aria-label={t("swap")}
         >
           <MdSwapVert className="w-5 h-5" />
         </button>
@@ -157,18 +141,13 @@ export function JsonYamlTool() {
       {error && (
         <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
           <div className="text-sm font-medium">{error}</div>
+          {errorSnippet && (
+            <pre className="mt-2 text-xs font-mono whitespace-pre overflow-x-auto">{errorSnippet}</pre>
+          )}
         </div>
       )}
 
-      {/* YAML Input */}
-      <Textarea
-        label="YAML"
-        value={yamlInput}
-        onChange={(e) => handleYamlChange(e.target.value)}
-        placeholder="name: John&#10;age: 30"
-        className="font-mono text-sm"
-        rows={8}
-      />
+      {direction === "json-to-yaml" ? yamlField : jsonField}
     </div>
   );
 }

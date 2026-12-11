@@ -35,13 +35,25 @@ Hello, World!
           and <C>/</C> between words. Upper and lower case give the same code, because Morse has
           no case.
         </P>
+        <P>
+          Line breaks are kept. Each line is translated on its own, so text on several lines
+          gives Morse on the same number of lines, and decoding that Morse restores the line
+          breaks:
+        </P>
+        <Pre label="Two lines">{`
+Hello
+World
+
+.... . .-.. .-.. ---
+.-- --- .-. .-.. -..
+`}</Pre>
       </Section>
 
       <Section title="Decoding Morse code">
         <P>
           Write the code the same way: dots and dashes, a single space between letters, and{" "}
-          <C>/</C> between words. Two spaces in a row also count as a word gap. The decoded text
-          comes out in capitals.
+          <C>/</C> between words. Two spaces in a row also count as a word gap, and each line of
+          Morse decodes to one line of text. The decoded text comes out in capitals.
         </P>
         <Table
           caption="Decoding examples"
@@ -87,11 +99,6 @@ Hello, World!
             <C>/ --- -.-</C>.
           </Item>
           <Item>
-            Line breaks are dropped too, so the last word of one line and the first word of the
-            next run together: <C>Hello</C> and <C>World</C> on two lines give the code for{" "}
-            <C>HELLOWORLD</C>. Put a space between them if you want a word gap.
-          </Item>
-          <Item>
             Prosigns are not supported. <C>SOS</C> is encoded as three letters with gaps,{" "}
             <C>... --- ...</C>, while radio operators send it as one unbroken signal.
           </Item>
@@ -106,14 +113,15 @@ Hello, World!
         </P>
         <List>
           <Item>a dot lasts 80 ms and a dash 240 ms, three times as long;</Item>
-          <Item>every dot and dash is followed by an 80 ms pause;</Item>
-          <Item>a letter gap adds 240 ms and a word gap adds 560 ms more.</Item>
+          <Item>the pause between the dots and dashes of one letter is 80 ms (1 unit);</Item>
+          <Item>
+            the pause between letters is 240 ms (3 units) and between words 560 ms (7 units). A
+            line break plays as a word gap.
+          </Item>
         </List>
         <P>
-          An 80 ms dot corresponds to a speed of 15 words per minute by the usual PARIS standard.
-          Because the pauses add up, letter and word gaps are somewhat longer than the standard 3
-          and 7 dot lengths, which makes the playback easy to follow but not exact for timing
-          practice.
+          These are the standard timings, and an 80 ms dot corresponds to a speed of 15 words per
+          minute by the usual PARIS standard, so the playback also works for timing practice.
         </P>
       </Section>
 
@@ -162,14 +170,19 @@ Hello, World!
         "Choose Morse to Text, enter dots and dashes with a space between letters and a slash between words, and press Convert to Text. Unknown codes are shown as a question mark.",
     },
     {
+      question: "Does the translator keep line breaks?",
+      answer:
+        "Yes. Each line is translated separately, so Hello and World on two lines become .... . .-.. .-.. --- and .-- --- .-. .-.. -.. on two lines, and decoding gives HELLO and WORLD on two lines again.",
+    },
+    {
       question: "Can I hear the Morse code?",
       answer:
-        "Yes. After converting text to Morse, press Play Audio. The code plays as a 600 Hz tone with 80 ms dots, about 15 words per minute, and Stop Audio ends it.",
+        "Yes. After converting text to Morse, press Play Audio. The code plays as a 600 Hz tone with 80 ms dots, about 15 words per minute, with the standard gaps of 1, 3 and 7 dot lengths. Stop Audio ends it.",
     },
     {
       question: "Which characters are supported?",
       answer:
-        "The letters A to Z, the digits 0 to 9 and 18 punctuation marks: . , ? ' ! / ( ) & : ; = + - _ \" $ @. Other characters, including accented letters and line breaks, are skipped when encoding.",
+        "The letters A to Z, the digits 0 to 9 and 18 punctuation marks: . , ? ' ! / ( ) & : ; = + - _ \" $ @. Other characters, such as accented letters, are skipped when encoding, while line breaks are kept.",
     },
   ],
 };

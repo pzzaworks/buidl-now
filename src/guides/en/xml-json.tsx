@@ -7,11 +7,11 @@ export const guide: ToolGuide = {
   heading: "XML to JSON converter, and JSON back to XML",
   features: [
     "Convert XML to JSON as you type, using the browser's XML parser",
-    "Attributes mapped to an @attributes object, text next to attributes to #text",
+    "Attributes mapped to an @attributes object, text next to attributes or child elements to #text",
     "Repeated child elements grouped into arrays",
-    "Convert JSON back to indented XML",
+    "Convert JSON back to indented, escaped XML",
     "Shows the parser's report for malformed XML",
-    "Swap button to exchange the contents of both fields",
+    "Swap button to reverse the direction",
   ],
   body: (
     <>
@@ -20,7 +20,8 @@ export const guide: ToolGuide = {
           Paste XML into the <strong>XML</strong> field and the <strong>JSON</strong> field below
           fills in as you type, pretty printed with 2 spaces. It also works the other way: edit
           the JSON and the XML is rebuilt. The round <strong>Swap</strong> button between the
-          fields exchanges their raw text without converting it.
+          fields reverses the direction: the field that was below moves on top as the source and
+          is converted again, so the field below always matches the one above.
         </P>
         <Pre label="XML">{`<book id="42" lang="en"><title>Dune</title><author>Frank Herbert</author><tag>scifi</tag><tag>classic</tag></book>`}</Pre>
         <Pre label="JSON">{`{
@@ -53,7 +54,7 @@ export const guide: ToolGuide = {
             ["Element with only text", <span key="t">A string: <C>{`"title": "Dune"`}</C></span>],
             ["Empty element", <span key="e">An empty string: <C>{`<b/>`}</C> gives <C>{`"b": ""`}</C></span>],
             ["Attributes", <span key="a">An <C>@attributes</C> object of strings</span>],
-            ["Text in an element that has attributes", <span key="x">A <C>#text</C> key</span>],
+            ["Text in an element that has attributes or child elements", <span key="x">A <C>#text</C> key</span>],
             ["Child element that appears once", "A key holding its value"],
             ["Child element that repeats", "A key holding an array of values"],
           ]}
@@ -83,9 +84,12 @@ export const guide: ToolGuide = {
             feed with a single <C>&lt;tag&gt;</C> will break it.
           </Item>
           <Item>
-            <strong>Mixed content.</strong> Text between child elements is dropped:{" "}
-            <C>{`<p>Hello <b>world</b>!</p>`}</C> becomes <C>{`{"p": {"b": "world"}}`}</C>. This
-            mapping suits data XML, not documents such as XHTML.
+            <strong>Mixed content.</strong> Text between child elements goes under{" "}
+            <C>#text</C>, each piece trimmed and joined with a space:{" "}
+            <C>{`<p>Hello <b>world</b>!</p>`}</C> becomes{" "}
+            <C>{`{"p": {"#text": "Hello !", "b": "world"}}`}</C>. The position of the text
+            relative to the child elements is not kept, so this mapping suits data XML better
+            than documents such as XHTML.
           </Item>
           <Item>
             <strong>Comments and CDATA.</strong> Comments are ignored. CDATA content is kept as
@@ -118,7 +122,10 @@ export const guide: ToolGuide = {
         <P>
           Typing into the JSON field rebuilds the XML with 2-space indentation, using the same
           rules in reverse: <C>@attributes</C> becomes attributes, <C>#text</C> becomes the text,
-          an array becomes repeated elements and <C>null</C> becomes a self-closing tag.
+          an array becomes repeated elements and <C>null</C> becomes a self-closing tag. In text,{" "}
+          <C>&amp;</C>, <C>&lt;</C> and <C>&gt;</C> are written as <C>&amp;amp;</C>,{" "}
+          <C>&amp;lt;</C> and <C>&amp;gt;</C>, and attribute values also escape <C>&quot;</C> as{" "}
+          <C>&amp;quot;</C>, so the result is always well-formed.
         </P>
         <Pre label="JSON to XML">{`{"book":{"@attributes":{"id":"42"},"title":"Dune","tag":["scifi","classic"],"price":{"@attributes":{"currency":"EUR"},"#text":"9.99"},"draft":null}}
 
@@ -129,17 +136,23 @@ export const guide: ToolGuide = {
   <price currency="EUR">9.99</price>
   <draft />
 </book>`}</Pre>
+        <Pre label="Escaped text and attributes">{`{"note":{"@attributes":{"title":"\\"Q&A\\""},"text":"x < y & z"}}
+
+<note title="&quot;Q&amp;A&quot;">
+  <text>x &lt; y &amp; z</text>
+</note>`}</Pre>
         <List>
           <Item>
-            Only the first top-level key is used, because XML has a single root element:{" "}
-            <C>{`{"a":1,"b":2}`}</C> gives <C>{`<a>1</a>`}</C> and <C>b</C> is dropped.
+            XML has a single root element. A JSON object with one top-level key uses that key as
+            the root. With several top-level keys, or one key holding an array, the elements are
+            wrapped in <C>&lt;root&gt;</C>: <C>{`{"a":1,"b":2}`}</C> gives{" "}
+            <C>{`<root>`}</C> containing <C>{`<a>1</a>`}</C> and <C>{`<b>2</b>`}</C>. A top-level
+            array is wrapped the same way, with one <C>&lt;item&gt;</C> per entry.
           </Item>
           <Item>
-            Special characters are not escaped. <C>{`{"note":{"text":"x < y & z"}}`}</C> produces{" "}
-            <C>{`<text>x < y & z</text>`}</C>, which is not well-formed XML. Replace <C>&amp;</C>,{" "}
-            <C>&lt;</C> and <C>&gt;</C> in the JSON values with <C>&amp;amp;</C>,{" "}
-            <C>&amp;lt;</C> and <C>&amp;gt;</C> first, or use the{" "}
-            <ToolLink id="html-encoder">HTML encoder</ToolLink>.
+            <C>#text</C> next to child elements is written on its own line before them:{" "}
+            <C>{`{"p":{"#text":"Hello !","b":"world"}}`}</C> gives <C>{`<p>`}</C> with the line{" "}
+            <C>Hello !</C> followed by <C>{`<b>world</b>`}</C>.
           </Item>
           <Item>Keys must be valid XML names; a key with a space produces an invalid tag.</Item>
         </List>
@@ -194,7 +207,7 @@ export const guide: ToolGuide = {
     {
       question: "Can I convert JSON back to XML?",
       answer:
-        "Yes. Type or paste JSON into the JSON field. Only the first top-level key becomes the root element, and special characters such as & and < are not escaped, so check the result before using it.",
+        "Yes. Type or paste JSON into the JSON field, or press Swap to put JSON on top. A single top-level key becomes the root element, several keys are wrapped in a <root> element, and &, < and > in values are escaped so the XML is well-formed.",
     },
   ],
 };

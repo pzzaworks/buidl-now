@@ -7,55 +7,63 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 
+export type HexDecodeError = "invalidHex" | "oddLength" | "invalidUtf8";
+export type HexDecodeResult = { ok: true; text: string } | { ok: false; error: HexDecodeError };
+
+/** Encodes text as UTF-8 and writes each byte as two lowercase hex digits. */
+export function textToHex(text: string): string {
+  return Array.from(new TextEncoder().encode(text), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+/**
+ * Decodes hex (whitespace and a leading 0x or 0X allowed) into bytes and reads
+ * them as UTF-8. Invalid digits, an odd digit count and bytes that are not valid
+ * UTF-8 are reported instead of producing partial or garbled text.
+ */
+export function hexToText(input: string): HexDecodeResult {
+  const cleanHex = input.replace(/\s+/g, "").replace(/^0x/i, "");
+  if (!/^[0-9a-fA-F]*$/.test(cleanHex)) return { ok: false, error: "invalidHex" };
+  if (cleanHex.length % 2 !== 0) return { ok: false, error: "oddLength" };
+  const bytes = new Uint8Array(cleanHex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(cleanHex.slice(i * 2, i * 2 + 2), 16);
+  }
+  try {
+    return { ok: true, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { ok: false, error: "invalidUtf8" };
+  }
+}
+
 export function HexTextTool() {
   const t = useTranslations("toolUI.hex-text");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
+  const [error, setError] = useState<HexDecodeError | null>(null);
   const [mode, setMode] = useState<"encode" | "decode">("encode");
 
   const handleConvert = () => {
-    try {
-      if (mode === "encode") {
-        // Text to Hex
-        const hex = Array.from(input)
-          .map((char) => char.charCodeAt(0).toString(16).padStart(2, "0"))
-          .join("");
-        setOutput(hex);
-      } else {
-        // Hex to Text
-        // Remove any spaces or 0x prefix
-        const cleanHex = input.replace(/\s/g, "").replace(/^0x/, "");
-
-        // Validate hex string
-        if (!/^[0-9a-fA-F]*$/.test(cleanHex)) {
-          setOutput("");
-          return;
-        }
-
-        // Must be even length
-        if (cleanHex.length % 2 !== 0) {
-          setOutput("");
-          return;
-        }
-
-        // Convert hex to text
-        let text = "";
-        for (let i = 0; i < cleanHex.length; i += 2) {
-          const hexByte = cleanHex.substr(i, 2);
-          const charCode = parseInt(hexByte, 16);
-          text += String.fromCharCode(charCode);
-        }
-
-        setOutput(text);
-      }
-    } catch (e) {
+    if (mode === "encode") {
+      setOutput(textToHex(input));
+      setError(null);
+      return;
+    }
+    const result = hexToText(input);
+    if (result.ok) {
+      setOutput(result.text);
+      setError(null);
+    } else {
       setOutput("");
+      setError(result.error);
     }
   };
 
   const handleReset = () => {
     setInput("");
     setOutput("");
+    setError(null);
   };
 
   return (
@@ -67,6 +75,7 @@ export function HexTextTool() {
           onClick={() => {
             setMode("encode");
             setOutput("");
+            setError(null);
           }}
           className="flex-1"
         >
@@ -77,6 +86,7 @@ export function HexTextTool() {
           onClick={() => {
             setMode("decode");
             setOutput("");
+            setError(null);
           }}
           className="flex-1"
         >
@@ -109,6 +119,15 @@ export function HexTextTool() {
           </Button>
         </div>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)] text-sm"
+        >
+          {t(error)}
+        </div>
+      )}
 
       {/* Output Section */}
       <Textarea
@@ -178,53 +197,38 @@ export const hexTextConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// Encode text to hexadecimal
+  codeSnippet: `// Encode text to hexadecimal (UTF-8 bytes)
 function textToHex(text: string): string {
-  return Array.from(text)
-    .map((char) => char.charCodeAt(0).toString(16).padStart(2, '0'))
-    .join('');
+  return Array.from(new TextEncoder().encode(text), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('');
 }
 
-// Decode hexadecimal to text
+// Decode hexadecimal (UTF-8 bytes) to text
 function hexToText(hex: string): string {
-  // Remove any spaces or 0x prefix
-  const cleanHex = hex.replace(/\\s/g, '').replace(/^0x/, '');
+  // Remove any spaces and a 0x or 0X prefix
+  const cleanHex = hex.replace(/\\s+/g, '').replace(/^0x/i, '');
 
-  // Validate hex string
   if (!/^[0-9a-fA-F]*$/.test(cleanHex)) {
     throw new Error('Invalid hexadecimal string');
   }
-
-  // Must be even length
   if (cleanHex.length % 2 !== 0) {
     throw new Error('Hexadecimal string must have even length');
   }
 
-  // Convert hex to text
-  let text = '';
-  for (let i = 0; i < cleanHex.length; i += 2) {
-    const hexByte = cleanHex.substr(i, 2);
-    const charCode = parseInt(hexByte, 16);
-    text += String.fromCharCode(charCode);
+  const bytes = new Uint8Array(cleanHex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(cleanHex.slice(i * 2, i * 2 + 2), 16);
   }
-
-  return text;
+  // fatal: true throws on bytes that are not valid UTF-8
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
 
 // Example usage
-const text = "Hello, World!";
-const hex = textToHex(text);
-console.log(\`Text: \${text}\`);
-console.log(\`Hex: \${hex}\`);
-// Output: 48656c6c6f2c20576f726c6421
-
-const decoded = hexToText(hex);
-console.log(\`Decoded: \${decoded}\`);
-// Output: Hello, World!
-
-// Works with 0x prefix and spaces
-console.log(hexToText("0x48656c6c6f"));        // Hello
-console.log(hexToText("48 65 6c 6c 6f"));      // Hello`,
+console.log(textToHex("Hello, World!")); // 48656c6c6f2c20576f726c6421
+console.log(textToHex("€"));             // e282ac
+console.log(hexToText("0x48656c6c6f"));  // Hello
+console.log(hexToText("48 65 6c 6c 6f")); // Hello`,
   references: [
     {
       title: "Hexadecimal - Wikipedia",

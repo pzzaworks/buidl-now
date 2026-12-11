@@ -7,12 +7,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 
+/** Any value JSON.parse can return. */
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
 interface DecodedJWT {
   header: string;
   payload: string;
   signature: string;
-  headerDecoded: any;
-  payloadDecoded: any;
+  headerDecoded: JsonValue;
+  payloadDecoded: JsonValue;
+}
+
+/** Reads a registered NumericDate claim (iat, exp, nbf) when the payload is a claims object. */
+function numericClaim(payload: JsonValue, name: "iat" | "exp" | "nbf"): number | undefined {
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return undefined;
+  const value = payload[name];
+  return typeof value === "number" ? value : undefined;
 }
 
 export function JwtDecoderTool() {
@@ -21,7 +31,8 @@ export function JwtDecoderTool() {
   const [decoded, setDecoded] = useState<DecodedJWT | null>(null);
   const [error, setError] = useState("");
 
-  const base64UrlDecode = (str: string): string => {
+  /** Decodes one base64url segment to its raw bytes. */
+  const base64UrlDecode = (str: string): Uint8Array => {
     // Replace URL-safe characters
     let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
 
@@ -31,10 +42,23 @@ export function JwtDecoderTool() {
       base64 += "=".repeat(4 - padding);
     }
 
+    let binary: string;
     try {
-      return atob(base64);
-    } catch (e) {
+      binary = atob(base64);
+    } catch {
       throw new Error(t("invalidBase64"));
+    }
+    return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  };
+
+  /** JWT headers and claims are UTF-8 JSON (RFC 7519, section 7.2). */
+  const parseJsonSegment = (segment: string, errorMessage: string): JsonValue => {
+    const bytes = base64UrlDecode(segment);
+    try {
+      const json = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      return JSON.parse(json) as JsonValue;
+    } catch {
+      throw new Error(errorMessage);
     }
   };
 
@@ -58,24 +82,12 @@ export function JwtDecoderTool() {
 
       const [headerB64, payloadB64, signatureB64] = parts;
 
-      // Decode header and payload
-      const headerJson = base64UrlDecode(headerB64);
-      const payloadJson = base64UrlDecode(payloadB64);
+      // Check both segments are valid base64url before reporting JSON errors.
+      base64UrlDecode(headerB64);
+      base64UrlDecode(payloadB64);
 
-      let headerDecoded: any;
-      let payloadDecoded: any;
-
-      try {
-        headerDecoded = JSON.parse(headerJson);
-      } catch (e) {
-        throw new Error(t("invalidHeaderJson"));
-      }
-
-      try {
-        payloadDecoded = JSON.parse(payloadJson);
-      } catch (e) {
-        throw new Error(t("invalidPayloadJson"));
-      }
+      const headerDecoded = parseJsonSegment(headerB64, t("invalidHeaderJson"));
+      const payloadDecoded = parseJsonSegment(payloadB64, t("invalidPayloadJson"));
 
       setDecoded({
         header: headerB64,
@@ -89,17 +101,18 @@ export function JwtDecoderTool() {
     }
   };
 
-  const formatJSON = (obj: any): string => {
-    return JSON.stringify(obj, null, 2);
+  const formatJSON = (value: JsonValue): string => {
+    return JSON.stringify(value, null, 2);
   };
 
   const formatTimestamp = (timestamp: number): string => {
-    try {
-      return new Date(timestamp * 1000).toLocaleString();
-    } catch (e) {
-      return t("invalidDate");
-    }
+    const date = new Date(timestamp * 1000);
+    return Number.isNaN(date.getTime()) ? t("invalidDate") : date.toLocaleString();
   };
+
+  const issuedAt = decoded ? numericClaim(decoded.payloadDecoded, "iat") : undefined;
+  const expiresAt = decoded ? numericClaim(decoded.payloadDecoded, "exp") : undefined;
+  const notBefore = decoded ? numericClaim(decoded.payloadDecoded, "nbf") : undefined;
 
   return (
     <div className="space-y-6">
@@ -175,30 +188,28 @@ export function JwtDecoderTool() {
               </div>
 
               {/* Common Claims */}
-              {(decoded.payloadDecoded.iat ||
-                decoded.payloadDecoded.exp ||
-                decoded.payloadDecoded.nbf) && (
+              {(issuedAt !== undefined || expiresAt !== undefined || notBefore !== undefined) && (
                 <div className="pt-2 border-t border-border">
                   <div className="text-xs text-muted-foreground mb-2">
                     {t("timestampClaims")}
                   </div>
                   <div className="space-y-1 text-xs">
-                    {decoded.payloadDecoded.iat && (
+                    {issuedAt !== undefined && (
                       <div>
                         <span className="text-muted-foreground">{t("issuedAt")}</span>{" "}
-                        {formatTimestamp(decoded.payloadDecoded.iat)}
+                        {formatTimestamp(issuedAt)}
                       </div>
                     )}
-                    {decoded.payloadDecoded.exp && (
+                    {expiresAt !== undefined && (
                       <div>
                         <span className="text-muted-foreground">{t("expiresAt")}</span>{" "}
-                        {formatTimestamp(decoded.payloadDecoded.exp)}
+                        {formatTimestamp(expiresAt)}
                       </div>
                     )}
-                    {decoded.payloadDecoded.nbf && (
+                    {notBefore !== undefined && (
                       <div>
                         <span className="text-muted-foreground">{t("notBefore")}</span>{" "}
-                        {formatTimestamp(decoded.payloadDecoded.nbf)}
+                        {formatTimestamp(notBefore)}
                       </div>
                     )}
                   </div>
@@ -287,8 +298,8 @@ export const jwtDecoderConfig: ToolConfig = {
     },
   ],
   codeSnippet: `type DecodedJWT = {
-  header: any;
-  payload: any;
+  header: unknown;
+  payload: unknown;
   signature: string;
 };
 
@@ -330,8 +341,8 @@ function decodeJwt(token: string): DecodedJWT {
   }
 }
 
-// Example usage
-const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+// Example usage: node decode-jwt.mjs <token>
+const token = process.argv[2];
 
 const decoded = decodeJwt(token);
 

@@ -1,7 +1,7 @@
 import type { ToolGuide } from "@/guides/types";
 import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
 
-// The limits, alphabet and collision figures below are asserted in
+// The limits, messages, alphabet and collision figures below are asserted in
 // src/tools/__tests__/nanoid-generator-guide.test.tsx.
 
 export const guide: ToolGuide = {
@@ -10,6 +10,7 @@ export const guide: ToolGuide = {
     "Nano IDs from the 64-character URL-safe alphabet",
     "Length from 1 to 128 characters, 21 by default",
     "Bulk generation, 1 to 100 IDs at a time",
+    "Live collision estimate for the chosen length",
     "Cryptographically secure randomness via crypto.getRandomValues",
     "One ID per line, copy all with one click",
   ],
@@ -23,10 +24,12 @@ export const guide: ToolGuide = {
           one field; several appear one per line, and the copy button copies the whole list.
         </P>
         <P>
-          Out-of-range values are adjusted rather than rejected. A length above 128 becomes 128,
-          a negative length becomes 1, and 0, an empty field or anything that is not a number
-          falls back to the default of 21. The count works the same way: above 100 becomes 100,
-          and 0 or empty gives one ID.
+          Both fields take whole numbers only. A length of 0, an empty field, a decimal or a
+          value above 128 shows <strong>Length must be a whole number from 1 to 128.</strong>{" "}
+          under the field, and the count shows{" "}
+          <strong>Number of IDs must be a whole number from 1 to 100.</strong> in the same way.
+          While a field is invalid, pressing the button generates nothing and clears any earlier
+          output.
         </P>
       </Section>
 
@@ -54,29 +57,36 @@ export const guide: ToolGuide = {
 
       <Section title="How long should an ID be?">
         <P>
-          The question is how many IDs you will create before two of them clash. By the birthday
-          bound, the number of IDs that gives a 1% chance of at least one collision is about the
-          square root of 0.02 × 2<sup>bits</sup>:
+          The question is how many IDs you will create before two of them clash. Under the{" "}
+          <strong>Length</strong> field the tool shows the answer for the length you entered,
+          worked out from the alphabet size and the length. For the default 21 characters it reads:
+        </P>
+        <Pre label="Collision estimate at length 21">{`
+About 1.3 × 10¹⁸ IDs give a 1% chance of a collision. At 1 million IDs per second, that takes 41.4 thousand years.
+`}</Pre>
+        <P>
+          It uses the same birthday-bound formula as the{" "}
+          <Ext href="https://zelark.github.io/nano-id-cc/">Nano ID collision calculator</Ext>: the
+          number of IDs for a 1% chance of at least one collision is the square root of 2 ×
+          2<sup>bits</sup> × ln(1 / 0.99). The estimate updates as you change the length:
         </P>
         <Table
-          caption="Nano ID length, random bits and IDs for a 1% collision chance"
-          head={["Length", "Random bits", "IDs for a 1% chance of one collision"]}
+          caption="Nano ID length, random bits and the tool's collision estimate"
+          head={["Length", "Random bits", "IDs for a 1% chance of one collision", "Time at 1 million IDs per second"]}
           rows={[
-            ["8", "48", "about 2.4 million"],
-            ["10", "60", "about 152 million"],
-            ["12", "72", "about 9.7 billion"],
-            ["16", "96", "about 4.0 × 10^13"],
-            ["21 (default)", "126", "about 1.3 × 10^18"],
-            ["32", "192", "about 1.1 × 10^28"],
+            ["8", "48", "2.38 million", "2 seconds"],
+            ["10", "60", "152 million", "3 minutes"],
+            ["12", "72", "9.74 billion", "3 hours"],
+            ["16", "96", "39.9 trillion", "1.26 years"],
+            ["21 (default)", "126", "1.3 × 10¹⁸", "41.4 thousand years"],
+            ["32", "192", "1.1 × 10²⁸", "356 trillion years"],
           ]}
         />
         <P>
-          At the default length you could create a million IDs per second for about 41,000 years
-          before reaching that 1% chance. Short IDs are another matter: 8 characters looks random
-          but clashes after a few million IDs, so a short ID used as a database key needs a
-          unique constraint and a retry on conflict. The{" "}
-          <Ext href="https://zelark.github.io/nano-id-cc/">Nano ID collision calculator</Ext> does
-          the same sum for any alphabet, length and rate.
+          Short IDs clash quickly: 8 characters looks random but reaches a 1% collision chance
+          after a few million IDs, so a short ID used as a database key needs a unique constraint
+          and a retry on conflict. The calculator linked above also takes other alphabets and
+          generation rates.
         </P>
       </Section>
 
@@ -146,7 +156,7 @@ hexId();      // 16 hex characters
     {
       question: "How likely is a Nano ID collision?",
       answer:
-        "At the default 21 characters you need about 1.3 × 10^18 IDs for a 1% chance of a single collision. Shorter IDs collide much sooner: at 8 characters the same 1% chance comes after about 2.4 million IDs.",
+        "At the default 21 characters you need about 1.3 × 10¹⁸ IDs for a 1% chance of a single collision, which takes 41.4 thousand years at 1 million IDs per second. Shorter IDs collide much sooner: at 8 characters the same 1% chance comes after about 2.38 million IDs. The tool shows this estimate under the Length field for whatever length you enter.",
     },
     {
       question: "Can I use a Nano ID in a URL?",

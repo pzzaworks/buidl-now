@@ -1753,7 +1753,7 @@
       "story": [
         {
           "title": "What is Block Time?",
-          "body": "Block time is the average time it takes for a new block to be added to the blockchain. Different chains have different block times: Ethereum (~12s), Polygon (~2s), BSC (~3s), Arbitrum (~0.25s), Optimism (~2s)."
+          "body": "Block time is the average time it takes for a new block to be added to the blockchain. Different chains have different block times: Ethereum (~12s), Polygon (~1.5s), BSC (~0.45s), Arbitrum (~0.25s), Optimism (~2s)."
         },
         {
           "title": "How does it work?",
@@ -2077,7 +2077,12 @@
       "functionLabel": "Function",
       "convert": "Convert",
       "reset": "Reset",
-      "outputLabel": "Function selector (4 byte encoding)"
+      "outputLabel": "Function selector (4 byte encoding)",
+      "canonicalLabel": "Canonical signature",
+      "errorInvalid": "Not a valid function signature. Use a form like transfer(address,uint256) or function transfer(address to, uint256 amount).",
+      "errorUnknownType": "Unknown type \"{type}\". Write a struct as a tuple of its member types, such as (address,uint256), and an enum as uint8.",
+      "errorEvent": "Events have no 4-byte selector: their topic0 is the full 32-byte hash. Use the Event Topic Calculator.",
+      "errorNoSelector": "Only functions and custom errors have a selector."
     },
     "abi-encoder": {
       "encodeHeading": "Encode ABI Parameters",
@@ -2091,7 +2096,10 @@
       "encodedDataInputLabel": "Encoded Data (hex)",
       "decode": "Decode",
       "decodingFailed": "Decoding failed",
-      "decodedValuesLabel": "Decoded Values"
+      "decodedValuesLabel": "Decoded Values",
+      "valuesNotArray": "Values must be a JSON array with one item per type, for example [\"0x...\", 1].",
+      "invalidJson": "Values are not valid JSON (problem at character {position}). Strings and addresses need double quotes.",
+      "invalidNumber": "{value} is not a whole number that fits an ABI integer type."
     },
     "access-control-visualizer": {
       "errorAddressRpc": "Please provide contract address and RPC URL",
@@ -2146,7 +2154,9 @@
       "alreadyChecksum": "Already in correct checksum format (EIP-55)",
       "converted": "Converted to checksum format (EIP-55)",
       "invalidAddress": "Invalid Ethereum Address",
-      "resultLabel": "Checksum Address (EIP-55)"
+      "resultLabel": "Checksum Address (EIP-55)",
+      "checksumMismatch": "Invalid checksum: the letter case does not match EIP-55",
+      "checksumMismatchHint": "This mixed-case address carries a wrong checksum, so it may contain a typo. The EIP-55 form of the characters you entered is shown below; confirm the address with its source before using it."
     },
     "ascii-art": {
       "textInputLabel": "Text Input",
@@ -2184,7 +2194,9 @@
       "reset": "Reset",
       "text": "Text",
       "encodePlaceholder": "Enter text to encode...",
-      "decodePlaceholder": "Enter Base64 to decode..."
+      "decodePlaceholder": "Enter Base64 to decode...",
+      "invalidBase64": "Invalid Base64. Use only A-Z, a-z, 0-9, + and /, with optional = padding at the end.",
+      "invalidUtf8": "The Base64 decodes to bytes that are not valid UTF-8 text, such as an image or other binary data."
     },
     "binary-text": {
       "encode": "Encode",
@@ -2212,7 +2224,7 @@
       "timestampToBlock": "Timestamp → Block",
       "timestampToBlockDesc": "Convert date/time to block number",
       "referencePointTitle": "Reference Point (Optional - for better accuracy)",
-      "referencePointDesc": "Provide a known block number and timestamp for more accurate calculations. Without this, estimates may be rough.",
+      "referencePointDesc": "Enter a known block number and its timestamp close to your target for the most accurate result. Leave both empty to use a recent built-in block of the selected chain.",
       "referenceBlock": "Reference Block",
       "referenceTimestamp": "Reference Timestamp",
       "useNow": "Use Now",
@@ -2231,12 +2243,14 @@
       "isoPrefix": "ISO:",
       "blocksPerDay": "Blocks per Day",
       "blockTime": "Block Time",
-      "estimateNote": "Note: This is an estimate. For accurate results, provide a reference block and timestamp.",
+      "estimateNote": "Note: Estimated from the built-in {chain} reference, block {block} at timestamp {timestamp}. Enter your own reference close to the target for better accuracy.",
       "howItWorksTitle": "How it works:",
       "howItWorksBody": "Block times vary by chain. This tool calculates timestamps based on average block times. For best accuracy, provide a reference point (a known block number and its timestamp).",
       "blockTimesTitle": "Block Times:",
       "examplePlaceholder": "e.g., {value}",
-      "blockTimeValue": "~{seconds}s/block"
+      "blockTimeValue": "~{seconds}s/block",
+      "errIncompleteReference": "Enter both a reference block and a reference timestamp, or leave both empty to use the built-in reference.",
+      "errBeforeFirstBlock": "That time is before the chain's first block."
     },
     "border-radius-generator": {
       "unit": "Unit",
@@ -2275,7 +2289,8 @@
       "previewBackground": "Preview Background",
       "preview": "Preview",
       "cssCode": "CSS Code",
-      "tailwindArbitraryValue": "Tailwind Arbitrary Value"
+      "tailwindArbitraryValue": "Tailwind Arbitrary Value",
+      "invalidColor": "Enter a HEX color: #rgb, #rgba, #rrggbb or #rrggbbaa."
     },
     "bytecode-differ": {
       "inputMode": "Input Mode",
@@ -2322,9 +2337,9 @@
       "groupLabel": "Group",
       "otherLabel": "Other (World)",
       "numericLabel": "Numeric (Octal)",
-      "numericHelp": "Enter 3 digits (0-7), e.g., 755, 644, 777",
+      "numericHelp": "Enter 3 or 4 digits (0-7), e.g., 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolic",
-      "symbolicHelp": "Use r (read), w (write), x (execute), - (none)",
+      "symbolicHelp": "Use r (read), w (write), x (execute), - (none); s or S for setuid and setgid, t or T for sticky",
       "command": "Command",
       "commonPresets": "Common Presets",
       "resetDefault": "Reset to Default",
@@ -2334,7 +2349,13 @@
       "colSymbolic": "Symbolic",
       "roleOwner": "Owner",
       "roleGroup": "Group",
-      "roleOther": "Other"
+      "roleOther": "Other",
+      "specialLabel": "Special bits",
+      "setuid": "Setuid",
+      "setgid": "Setgid",
+      "sticky": "Sticky",
+      "numericError": "Invalid mode: enter 3 or 4 octal digits (0-7), such as 755 or 4755.",
+      "symbolicError": "Invalid permissions: enter 9 characters such as rwxr-xr-x. Each position takes only its own letter (r, w, x) or -, the owner and group execute positions also take s or S, and the last position t or T."
     },
     "cidr-calculator": {
       "errInvalidCidr": "Invalid CIDR notation. Use format: x.x.x.x/prefix",
@@ -2352,7 +2373,6 @@
       "rangeToCidrTitle": "IP Range to CIDR",
       "convertToCidr": "Convert to CIDR",
       "cidrBlocks": "CIDR Blocks",
-      "addresses": "addresses",
       "splitTitle": "Split CIDR into Smaller Subnets",
       "cidrToSplitLabel": "CIDR to Split",
       "newPrefixLabel": "New Prefix",
@@ -2363,11 +2383,17 @@
       "quickReference": "Quick Reference",
       "note31": "* /31 is used for point-to-point links (RFC 3021)",
       "hostCount": "{count, plural, one {# host} other {# hosts}}",
-      "hostCountMillions": "{value}M hosts"
+      "hostCountMillions": "{value}M hosts",
+      "addressCount": "{count, plural, one {# address} other {# addresses}}",
+      "showingSubnets": "Showing {from, number} to {to, number} of {total, number}",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "pageLabel": "Page",
+      "pageOf": "of {pages, number}"
     },
     "color-converter": {
       "errorEmpty": "Please enter a color value",
-      "errorInvalid": "Invalid color format. Please use HEX, RGB, or HSL format.",
+      "errorInvalid": "Invalid color. Use HEX (#RGB, #RRGGBB, optionally with alpha), rgb(), rgba(), hsl(), hsla() or a CSS color name.",
       "inputLabel": "Color Input",
       "convert": "Convert",
       "reset": "Reset",
@@ -2384,22 +2410,16 @@
       "generatedPalette": "Generated Palette",
       "copyAllHexCodes": "Copy All Hex Codes",
       "copied": "Copied!",
-      "copyToClipboard": "Copy to clipboard"
+      "copyToClipboard": "Copy to clipboard",
+      "countError": "Enter a whole number from {min} to {max}."
     },
     "contract-size-calculator": {
       "errorNoBytecode": "Please provide contract bytecode",
-      "errorNoSolidity": "Please provide Solidity code",
-      "estimationWarning": "⚠️ This is a rough estimation. Compile your contract to get accurate bytecode size.",
       "errorInvalidHex": "Bytecode must be valid hexadecimal",
-      "errorCalculationFailed": "Calculation failed",
       "statusSafe": "Contract size is within safe limits",
       "statusWarning": "Contract is approaching the size limit - consider optimization",
-      "statusDanger": "Contract exceeds or is very close to the 24KB limit!",
-      "tabBytecode": "Bytecode",
-      "tabSolidity": "Solidity Code",
+      "statusDanger": "Contract exceeds the 24KB limit and will fail to deploy!",
       "bytecodeLabel": "Contract Bytecode (Hex)",
-      "solidityLabel": "Solidity Source Code (Estimation)",
-      "solidityNote": "Note: This provides a rough estimation. For accurate size, compile and use bytecode.",
       "calculateButton": "Calculate Size",
       "reset": "Reset",
       "sizeLimitProgress": "Size Limit Progress",
@@ -2428,7 +2448,8 @@
       "hardhatConfigLabel": "Hardhat Config for Optimization",
       "customErrorsLabel": "Example: Using Custom Errors (Saves Space)",
       "sizeSummary": "{bytes} bytes ({kilobytes} KB)",
-      "byteValue": "{bytes} bytes"
+      "byteValue": "{bytes} bytes",
+      "errorOddLength": "Bytecode has an odd number of hex digits. Each byte is two hex digits, so part of the bytecode is probably missing."
     },
     "contract-storage-slot": {
       "calcFailed": "Calculation failed",
@@ -2558,7 +2579,9 @@
       "onWeekends": "on weekends",
       "onDayOfWeek": "on {day}",
       "onDayOfWeekNumber": "on day {day} of the week",
-      "dayOfWeekRange": "0-6, Sun-Sat"
+      "dayOfWeekRange": "0-6, Sun-Sat",
+      "fromTimeToTime": "from {start} to {end}",
+      "dayOfMonthOrWeek": "{dayOfMonth} or {dayOfWeek}"
     },
     "cron-parser": {
       "errorEmpty": "Please enter a cron expression",
@@ -2638,7 +2661,9 @@
       "errorFieldCount": "A crontab schedule has exactly 5 fields (minute hour day-of-month month day-of-week) or is a macro such as @daily.",
       "errorInvalid": "Invalid cron expression",
       "fullerToolText": "Need more run times, a seconds field or the full field reference?",
-      "fullerToolLink": "Open the Cron Expression Parser"
+      "fullerToolLink": "Open the Cron Expression Parser",
+      "dayRuleEither": "Both day fields are set, so cron runs on any day that matches the day of month or the day of week.",
+      "dayRuleBoth": "One day field starts with *, so cron runs only on days that match both the day of month and the day of week."
     },
     "css-formatter": {
       "format": "Format",
@@ -2648,7 +2673,8 @@
       "minifyPlaceholder": "Enter CSS to minify...",
       "reset": "Reset",
       "formattedLabel": "Formatted CSS",
-      "minifiedLabel": "Minified CSS"
+      "minifiedLabel": "Minified CSS",
+      "failedToProcess": "Failed to process CSS"
     },
     "csv-json": {
       "errorInvalidCsv": "Invalid CSV",
@@ -2663,7 +2689,8 @@
       "swap": "Swap",
       "errorCsvEmpty": "CSV input is empty",
       "errorJsonNotArray": "JSON must be an array of objects",
-      "errorJsonArrayEmpty": "JSON array is empty"
+      "errorJsonArrayEmpty": "JSON array is empty",
+      "errorUnclosedQuote": "Unclosed quote: the quoted field that starts on line {line} never ends"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "Storage collision at slot {slot}: {proxyName} (proxy) conflicts with {implName} (implementation)",
@@ -2698,7 +2725,8 @@
       "implementationContract": "Implementation Contract",
       "noStorage": "No storage variables",
       "slotDetails": "Type: {type} | Offset: {offset} | Size: {size}",
-      "recommendations": "Recommendations"
+      "recommendations": "Recommendations",
+      "unsupportedDeclarations": "Not laid out: {names}. Their size is unknown here, so the slots after them may be wrong."
     },
     "diff-viewer": {
       "originalLabel": "Original Text",
@@ -2723,8 +2751,6 @@
       "parityEven": "0 (even)",
       "parityOdd": "1 (odd)",
       "parityChainId": "{parity} (Chain ID: {chainId})",
-      "vNotPresent": "Not present (64-byte signature)",
-      "parityNotPresent": "Not present (requires 65-byte signature)",
       "parseFailed": "Parsing failed",
       "signatureLabel": "Signature (hex string)",
       "parse": "Parse",
@@ -2743,9 +2769,19 @@
       "aboutV": "Recovery ID that helps recover the public key (1 byte, optional)",
       "commonVValues": "Common v values:",
       "vLegacy": "27 or 28: Legacy Ethereum signatures",
-      "vCompact": "0 or 1: Modern EIP-2098 compact signatures",
       "vChainId": "35+: EIP-155 signatures with chain ID",
-      "signaturePlaceholder": "0xabcdef...1b (130 hex chars for 65 bytes, or 128 for 64 bytes)"
+      "signaturePlaceholder": "0xabcdef...1b (130 hex chars for 65 bytes, or 128 for 64 bytes)",
+      "parityUnknown": "Unknown (invalid v)",
+      "invalidVWarning": "v = {v} is not a valid recovery value. Expected 27 or 28, 0 or 1, or an EIP-155 value of 35 or more (chainId × 2 + 35 + y parity).",
+      "rangeWarning": "r and s must both be between 1 and n - 1 (the secp256k1 group order). This is not a valid signature.",
+      "highSWarning": "High s: s is greater than n/2. EIP-2 rejects this form in transactions, and libraries such as OpenZeppelin's ECDSA reject it too. The low-s twin (n - s with the opposite y parity) recovers the same signer.",
+      "lowSLabel": "Normalized low-s signature",
+      "descLowS": "The same signature with s replaced by n - s and the y parity flipped, in the format of the input",
+      "compactNote": "Decoded as a 64-byte EIP-2098 compact signature. The second 32 bytes are yParityAndS = {yParityAndS}: its top bit is the y parity and the remaining bits are s.",
+      "descSCompact": "yParityAndS with the top bit cleared",
+      "descVCompact": "Not stored in a compact signature: 27 + the y parity from the top bit of yParityAndS",
+      "vRawParity": "0 or 1: Raw y parity (recovery id), as in typed transactions",
+      "aboutCompact": "A 64-byte signature is the EIP-2098 compact form: r followed by yParityAndS, where the top bit of the second word is the y parity."
     },
     "eip712-hasher": {
       "allFieldsRequired": "All fields are required",
@@ -2783,7 +2819,9 @@
       "liveDataLabel": "Live Data:",
       "liveDataDesc": "This tool queries ENS Registry and Resolver contracts directly on Ethereum mainnet. Uses automatic fallback across 3 public RPCs for reliability.",
       "tipLabel": "Tip:",
-      "tipDesc": "For guaranteed uptime and no rate limits, add your own RPC URL in Advanced Settings (Infura, Alchemy, Ankr with your API key)."
+      "tipDesc": "For guaranteed uptime and no rate limits, add your own RPC URL in Advanced Settings (Infura, Alchemy, Ankr with your API key).",
+      "errInvalidName": "Invalid ENS name, it fails ENSIP-15 normalization: {reason}",
+      "errTooLong": "ENS name is too long (at most 253 characters)"
     },
     "epoch-converter": {
       "invalid": "Invalid",
@@ -2851,16 +2889,28 @@
       "escape": "Escape",
       "unescape": "Unescape",
       "reset": "Reset",
-      "output": "Output"
+      "output": "Output",
+      "modeJson": "JSON string",
+      "modeJs": "JavaScript string",
+      "modeJsonHint": "For a JSON string value: escapes backslashes, double quotes and control characters. Single quotes and all other characters stay as they are.",
+      "modeJsHint": "For a single- or double-quoted JavaScript string literal: escapes backslashes, both quotes and control characters.",
+      "invalidEscape": "Invalid escape sequence {sequence} at position {position}."
     },
     "eth-unit-converter": {
-      "reset": "Reset"
+      "reset": "Reset",
+      "invalidNumber": "Enter a non-negative decimal number using only digits and at most one dot.",
+      "invalidWei": "Wei must be a non-negative whole number using only digits.",
+      "tooManyDecimals": "Too many decimal places: {unit} has at most {max}. Smaller amounts cannot be expressed in wei."
     },
     "event-topic": {
       "eventSignatureLabel": "Event Signature",
       "calculate": "Calculate",
       "reset": "Reset",
-      "outputLabel": "Event Topic (Topic0 - 32 bytes)"
+      "outputLabel": "Event Topic (Topic0 - 32 bytes)",
+      "canonicalLabel": "Canonical signature",
+      "errorInvalid": "Not a valid event signature. Use a form like Transfer(address,address,uint256) or event Transfer(address indexed from, address indexed to, uint256 value).",
+      "errorUnknownType": "Unknown type \"{type}\". Write a struct as a tuple of its member types, such as (address,uint256), and an enum as uint8.",
+      "errorNotEvent": "Only events have a topic. For a function or custom error, use the function selector tool."
     },
     "favicon-generator": {
       "textOrEmoji": "Text or Emoji",
@@ -2924,7 +2974,7 @@
       "exampleUsage": "Example Usage",
       "resetAll": "Reset All",
       "infoBoxTitle": "Foundry Cheatcodes:",
-      "infoBoxText": "Special testing functions that manipulate the EVM state. Use these in your Foundry tests to control time, impersonate accounts, mock calls, and more. All cheatcodes are prefixed with",
+      "infoBoxText": "Special testing functions that manipulate the EVM state. Use these in your Foundry tests to control time, impersonate accounts, mock calls, and more. The forge-std helpers skip, rewind and hoax are inherited from Test and called without a prefix; cheatcodes are prefixed with",
       "cheatcodeDescriptions": {
         "prank": "Sets msg.sender for the next call only",
         "startPrank": "Sets msg.sender for all subsequent calls until stopPrank",
@@ -2964,7 +3014,11 @@
         "ethValue": "ETH value",
         "expectedCallTarget": "Expected call target",
         "expectedCallData": "Expected call data"
-      }
+      },
+      "errMissingParams": "Fill in every parameter: {params}",
+      "errInvalidAddress": "{param} must be a 20-byte address (0x followed by 40 hex digits) or a Solidity expression such as alice or address(token).",
+      "errBadChecksum": "{param} has mixed-case letters that do not match its EIP-55 checksum. Check the address for typos, or enter it in lowercase.",
+      "errInvalidHex": "{param} must have an even number of hex digits after 0x."
     },
     "gas-estimator": {
       "presetLow": "Low",
@@ -3017,7 +3071,8 @@
       "gradientPreview": "Gradient Preview",
       "cssCode": "CSS Code",
       "cssPropertyValue": "CSS Property Value",
-      "backgroundImage": "Background Image"
+      "backgroundImage": "Background Image",
+      "invalidColor": "Enter a HEX color: #rgb, #rgba, #rrggbb or #rrggbbaa."
     },
     "graphql-formatter": {
       "inputLabel": "GraphQL Query / Schema",
@@ -3044,7 +3099,10 @@
       "decodeButton": "Decode to Text",
       "reset": "Reset",
       "hexOutputLabel": "Hex Output",
-      "textOutputLabel": "Text Output"
+      "textOutputLabel": "Text Output",
+      "invalidHex": "Invalid hex. Use only the digits 0-9 and a-f, optionally with spaces and a leading 0x.",
+      "oddLength": "Hex must have an even number of digits: every byte is written as two digits.",
+      "invalidUtf8": "The hex decodes to bytes that are not valid UTF-8 text."
     },
     "html-encoder": {
       "plainTextLabel": "Plain Text",
@@ -3143,7 +3201,8 @@
       "category2xx": "2xx Success",
       "category3xx": "3xx Redirection",
       "category4xx": "4xx Client Error",
-      "category5xx": "5xx Server Error"
+      "category5xx": "5xx Server Error",
+      "formerly": "formerly {name}"
     },
     "image-base64": {
       "errorInvalidImage": "Please select a valid image file",
@@ -3156,7 +3215,7 @@
       "originalSize": "Original Size",
       "encodedSize": "Encoded Size",
       "base64DataUrl": "Base64 Data URL",
-      "sizeWarning": "Note: Base64 encoding increases file size by approximately 33%. Consider using direct file references for large images.",
+      "sizeWarning": "Note: the data URL is {percent}% larger than the original file. Base64 adds about 33% to any file, so consider direct file references for large images.",
       "reset": "Reset",
       "bytesUnit": "Bytes"
     },
@@ -3173,7 +3232,9 @@
       "dominantColors": "Dominant Colors",
       "copied": "Copied!",
       "copyToClipboard": "Copy to clipboard",
-      "reset": "Reset"
+      "reset": "Reset",
+      "errorCanvas": "Your browser could not read the image pixels. Try again, or use another browser.",
+      "errorNoVisiblePixels": "The image has no visible pixels: it is fully or almost fully transparent."
     },
     "ip-calculator": {
       "errEnterIp": "Please enter an IP address",
@@ -3205,7 +3266,13 @@
       "ipTypeMulticast": "Multicast",
       "ipTypeReserved": "Reserved",
       "ipTypePublic": "Public",
-      "ipPlaceholder": "192.168.1.100 or 192.168.1.100/24"
+      "ipPlaceholder": "192.168.1.100 or 192.168.1.100/24",
+      "ipTypeThisNetwork": "This network",
+      "ipTypeSharedAddressSpace": "Shared address space (CGNAT)",
+      "ipTypeIetfProtocol": "IETF protocol assignments",
+      "ipTypeDocumentation": "Documentation ({range})",
+      "ipTypeBenchmarking": "Benchmarking",
+      "ipTypeBroadcast": "Limited broadcast"
     },
     "js-formatter": {
       "format": "Format",
@@ -3242,7 +3309,8 @@
       "reset": "Reset",
       "matchesFound": "Found {count, plural, one {# match} other {# matches}}",
       "extractedValues": "Extracted Values",
-      "pathPlaceholder": "$.store.books[0].title or store.books[*].price"
+      "pathPlaceholder": "$.store.books[0].title or store.books[*].price",
+      "pathError": "Invalid path expression: {detail}"
     },
     "json-to-table": {
       "errorNotArray": "Input must be a JSON array",
@@ -3262,13 +3330,13 @@
       "aboutTabular": "Tabular arrays: Declare keys once, stream data as rows",
       "aboutIndentation": "Indentation-based: Like YAML, uses whitespace instead of braces",
       "aboutMinimal": "Minimal syntax: Removes redundant punctuation",
-      "errorToonFormat": "Invalid TOON format",
       "errorParseToon": "Failed to parse TOON: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "Invalid JSON",
       "errorInvalidYaml": "Invalid YAML",
-      "swap": "Swap"
+      "swap": "Swap",
+      "errorAt": "Line {line}, column {column}: {reason}"
     },
     "jwt-decoder": {
       "invalidBase64": "Invalid base64 encoding",
@@ -3300,7 +3368,9 @@
       "textPlaceholder": "Enter text to hash...",
       "hash": "Hash",
       "reset": "Reset",
-      "outputLabel": "Keccak-256 Hash"
+      "outputLabel": "Keccak-256 Hash",
+      "errorInvalidHex": "Invalid hex. Use only the digits 0-9 and a-f, with an optional 0x prefix and no spaces. To hash this as a string, switch to Text.",
+      "errorOddLength": "Invalid hex: the input has an odd number of digits, so it is not a whole number of bytes. Add a leading 0 if you meant one."
     },
     "license-generator": {
       "selectLicense": "Select License",
@@ -3336,7 +3406,8 @@
       "descBsd2": "A permissive license that comes in two variants, the BSD 2-Clause and BSD 3-Clause. Both have very minimal requirements about how the software can be redistributed.",
       "descIsc": "A permissive license lets people do anything with your code with proper attribution and without warranty. The ISC license is functionally equivalent to the BSD 2-Clause and MIT licenses.",
       "descUnlicense": "A license with no conditions whatsoever which dedicates works to the public domain. Unlicensed works, modifications, and larger works may be distributed under different terms and without source code.",
-      "descMpl2": "Permissions of this weak copyleft license are conditioned on making available source code of licensed files and modifications of those files under the same license."
+      "descMpl2": "Permissions of this weak copyleft license are conditioned on making available source code of licensed files and modifications of those files under the same license.",
+      "noticeLabel": "Notice for the top of each source file"
     },
     "line-sorter": {
       "inputLabel": "Input Text (one item per line)",
@@ -3371,12 +3442,14 @@
       "words": "Words",
       "startWithLorem": "Start with \"Lorem ipsum dolor sit amet\"",
       "generate": "Generate Lorem Ipsum",
-      "generatedText": "Generated Text"
+      "generatedText": "Generated Text",
+      "countRange": "Enter a whole number from {min} to {max}."
     },
     "markdown-html": {
       "invalidMarkdown": "Invalid Markdown",
       "invalidHtml": "Invalid HTML",
-      "swap": "Swap"
+      "swap": "Swap",
+      "sanitizedNote": "HTML generated from Markdown is sanitized: scripts, event handler attributes and javascript: links are removed."
     },
     "markdown-preview": {
       "inputLabel": "Markdown Input",
@@ -3444,7 +3517,7 @@
       "errPrivateKeyRequired": "Private key is required",
       "errInvalidPrivateKeyLength": "Invalid private key length (should be 64 hex characters)",
       "errMnemonicRequired": "Mnemonic phrase is required",
-      "errMnemonicWordCount": "Mnemonic must be 12 or 24 words",
+      "errMnemonicWordCount": "Mnemonic must have 12, 15, 18, 21 or 24 words (got {count})",
       "errDeriveFailed": "Failed to derive addresses",
       "securityWarningTitle": "Security Warning",
       "securityWarning1": "This tool runs entirely in your browser. Your keys never leave your device.",
@@ -3453,7 +3526,7 @@
       "inputTypeLabel": "Input Type",
       "mnemonicButton": "Mnemonic Phrase",
       "privateKeyButton": "Private Key",
-      "mnemonicFieldLabel": "Mnemonic Phrase (12 or 24 words)",
+      "mnemonicFieldLabel": "Mnemonic Phrase (12, 15, 18, 21 or 24 words)",
       "mnemonicFieldHelp": "Your recovery phrase (seed phrase)",
       "derivationPathLabel": "Derivation Path",
       "derivationPathHelp": "BIP44 derivation path (default: m/44'/60'/0'/0/0)",
@@ -3476,7 +3549,9 @@
       "bip44FirstAccount": "first account",
       "bip44ExternalChain": "external chain",
       "bip44AddressNumber": "address number",
-      "mnemonicPlaceholder": "word1 word2 word3 ... word12"
+      "mnemonicPlaceholder": "word1 word2 word3 ... word12",
+      "errMnemonicUnknownWords": "Not in the BIP-39 English word list: {words}",
+      "errMnemonicChecksum": "Invalid BIP-39 checksum: every word is in the word list, but the phrase does not check out. Look for a mistyped, swapped or missing word."
     },
     "nanoid-generator": {
       "length": "Length (1-128)",
@@ -3484,7 +3559,11 @@
       "generateNanoid": "Generate Nanoid",
       "generateNanoids": "Generate Nanoids",
       "generatedNanoid": "Generated Nanoid",
-      "generatedNanoids": "Generated Nanoids ({count})"
+      "generatedNanoids": "Generated Nanoids ({count})",
+      "lengthError": "Length must be a whole number from {min} to {max}.",
+      "countError": "Number of IDs must be a whole number from {min} to {max}.",
+      "collisionEstimate": "About {ids} IDs give a 1% chance of a collision. At 1 million IDs per second, that takes {time}.",
+      "lessThanOneSecond": "less than a second"
     },
     "nft-metadata-validator": {
       "errorEmptyMetadata": "Metadata is empty or invalid JSON",
@@ -3497,7 +3576,7 @@
       "errorImageString": "'image' must be a string (URI)",
       "errorImageProtocol": "'image' should use ipfs://, https://, ar://, or data: URI",
       "warnImageHttp": "Using http:// for image (https:// is recommended for security)",
-      "errorImageMissing": "Missing required field: 'image'",
+      "errorImageMissing": "Missing required field: 'image' (or 'image_data')",
       "warnAttrTraitType": "Attribute {idx} missing 'trait_type'",
       "warnAttrValue": "Attribute {idx} missing 'value'",
       "warnAttrDisplayType": "Attribute {idx} has invalid 'display_type': {displayType}",
@@ -3510,7 +3589,7 @@
       "errorBackgroundColorString": "'background_color' must be a string",
       "warnBackgroundColorHex": "'background_color' should be a 6-character hex color (without #)",
       "warnPropertiesField": "'properties' field found (some platforms prefer 'attributes')",
-      "warnUnknownField": "Unknown field: '{key}' (may not be displayed on all platforms)",
+      "warnUnknownField": "Unknown field: ''{key}'' (may not be displayed on all platforms)",
       "errorInvalidJson": "Invalid JSON format",
       "errorEnterUri": "Please enter a URI",
       "errorFetchFailed": "Failed to fetch metadata",
@@ -3531,18 +3610,20 @@
       "unnamedNft": "Unnamed NFT",
       "noDescription": "No description",
       "propertiesLabel": "PROPERTIES",
-      "unnamedTrait": "Unnamed"
+      "unnamedTrait": "Unnamed",
+      "errorImageDataString": "'image_data' must be a string (raw SVG)"
     },
     "number-base": {
       "decimalLabel": "Decimal (Base 10)",
       "decimalDigits": "Digits: 0-9",
       "binaryLabel": "Binary (Base 2)",
-      "binaryDigits": "Digits: 0-1",
+      "binaryDigits": "Digits: 0-1, optional 0b prefix",
       "octalLabel": "Octal (Base 8)",
-      "octalDigits": "Digits: 0-7",
+      "octalDigits": "Digits: 0-7, optional 0o prefix",
       "hexLabel": "Hexadecimal (Base 16)",
-      "hexDigits": "Digits: 0-9, A-F",
-      "reset": "Reset"
+      "hexDigits": "Digits: 0-9, A-F, optional 0x prefix",
+      "reset": "Reset",
+      "invalidDigit": "“{char}” is not a valid base-{base} digit"
     },
     "password-generator": {
       "passwordLength": "Password Length (4-128)",
@@ -3582,7 +3663,11 @@
       "convert": "Convert to JSON Schema",
       "reset": "Reset",
       "jsonSchemaOutput": "JSON Schema Output",
-      "typeMappingTitle": "Protobuf to JSON Type Mapping"
+      "typeMappingTitle": "Protobuf to JSON Type Mapping",
+      "syntaxError": "Syntax error on line {line} near \"{token}\"",
+      "unexpectedEnd": "The schema ends before a block or statement is closed",
+      "noDefinitions": "No message or enum definitions found",
+      "unresolvedTypes": "Not defined in the input, so left unconstrained in the schema: {types}"
     },
     "proxy-implementation-checker": {
       "errorMissingInput": "Please provide both proxy address and RPC URL",
@@ -3619,14 +3704,20 @@
       "decodeTab": "Decode (Punycode to Unicode)",
       "unicodeDomainLabel": "Unicode Domain",
       "punycodeDomainLabel": "Punycode Domain",
-      "unicodePlaceholder": "Enter Unicode domain (e.g., munchen.de or example.com)",
+      "unicodePlaceholder": "Enter a Unicode domain or URL (e.g., münchen.de or https://bücher.example/path)",
       "punycodePlaceholder": "Enter Punycode domain (e.g., xn--mnchen-3ya.de)",
       "encodeButton": "Encode to Punycode",
       "decodeButton": "Decode to Unicode",
       "reset": "Reset",
       "errorNonAsciiBasic": "Invalid Punycode: non-ASCII character in basic portion",
       "errorUnexpectedEnd": "Invalid Punycode: unexpected end of input",
-      "errorInvalidDigit": "Invalid Punycode: invalid digit"
+      "errorInvalidDigit": "Invalid Punycode: invalid digit",
+      "labelError": "Label {label}: {reason}",
+      "errorOverflow": "Invalid Punycode: the encoded value is beyond the Unicode range",
+      "errorAsciiOnly": "Invalid Punycode: the label decodes to plain ASCII, which must not carry the xn-- prefix",
+      "errorNotCanonical": "Invalid Punycode: this is not the standard encoding of the decoded text",
+      "errorDisallowedChar": "U+{codePoint} is not allowed in a domain name (control, whitespace, private-use or unassigned character)",
+      "errorNoHost": "No hostname found. Enter a domain such as münchen.de, or a URL such as https://münchen.de/path."
     },
     "qr-code-generator": {
       "enterTextOrUrl": "Please enter text or URL",
@@ -3636,7 +3727,9 @@
       "qrCodeSize": "QR Code Size (128-1024)",
       "generateQrCode": "Generate QR Code",
       "qrCodeAlt": "QR Code",
-      "downloadQrCode": "Download QR Code"
+      "downloadQrCode": "Download QR Code",
+      "sizeError": "Size must be a whole number of pixels from {min} to {max}.",
+      "sizeTooSmall": "This text needs a size of at least {min} pixels so that every module gets a full pixel. Increase the size or shorten the text."
     },
     "random-string-generator": {
       "characterType": "Character Type",
@@ -3654,7 +3747,10 @@
       "generateString": "Generate String",
       "generateStrings": "Generate Strings",
       "generatedString": "Generated String",
-      "generatedStrings": "Generated Strings ({count})"
+      "generatedStrings": "Generated Strings ({count})",
+      "lengthError": "Length must be a whole number from {min} to {max}.",
+      "countError": "Number of strings must be a whole number from {min} to {max}.",
+      "noCharacterSetError": "Select at least one character set to generate a string."
     },
     "readme-generator": {
       "templateStyle": "Template Style",
@@ -3688,7 +3784,7 @@
       "generatedLabel": "Generated Regex Pattern",
       "explanationLabel": "Pattern Explanation",
       "testStringLabel": "Test String",
-      "testPlaceholder": "Enter text to test the pattern...",
+      "testPlaceholder": "Enter values to test, one per line...",
       "test": "Test Pattern",
       "matches": "Matches ({count})",
       "noMatches": "No matches found",
@@ -3749,7 +3845,11 @@
       "explainPositiveLookahead": "(?=...) - Positive lookahead",
       "explainNegativeLookahead": "(?!...) - Negative lookahead",
       "explainAlternation": "| - Alternation (OR)",
-      "explainLiteral": "This pattern matches literal characters"
+      "explainLazy": "? - Lazy: as few repetitions as possible",
+      "explainPositiveLookbehind": "(?<=...) - Positive lookbehind",
+      "explainNegativeLookbehind": "(?<!...) - Negative lookbehind",
+      "explainBackreference": "{token} - Backreference: the same text that group {group} matched",
+      "explainLiteralChars": "{token} - Matches \"{text}\" literally"
     },
     "regex-tester": {
       "invalidRegex": "Invalid regular expression",
@@ -3764,7 +3864,9 @@
       "match": "Match",
       "position": "Position:",
       "groups": "Groups:",
-      "noMatches": "No matches found"
+      "noMatches": "No matches found",
+      "groupNotMatched": "(not matched)",
+      "showingFirst": "Showing the first {count, number} matches."
     },
     "remove-duplicates": {
       "caseSensitive": "Case Sensitive",
@@ -3859,16 +3961,13 @@
     "safe-batch-builder": {
       "errorNoToAddress": "All transactions must have a 'to' address",
       "errorInvalidAddress": "Invalid address: {address}",
-      "errorDataPrefix": "Data must start with 0x: {data}",
+      "errorDataPrefix": "Data must be 0x followed by an even number of hex digits: {data}",
       "errorInvalidValue": "Invalid value: {value}",
       "errorGenerateFailed": "Failed to generate batch",
       "transactionHeading": "Transaction #{number}",
       "remove": "Remove",
       "toAddressLabel": "To Address",
       "valueLabel": "Value (in Wei)",
-      "operationLabel": "Operation",
-      "callOption": "Call (0)",
-      "delegateCallOption": "DelegateCall (1)",
       "dataLabel": "Data (Hex)",
       "addTransaction": "+ Add Transaction",
       "generateBatch": "Generate Batch",
@@ -3876,25 +3975,37 @@
       "outputLabel": "Batch JSON Output",
       "copied": "Copied!",
       "copyToClipboard": "Copy to clipboard",
-      "noteLabel": "Note:",
-      "chainIdNoteBefore": "Update the",
-      "chainIdNoteAfter": "field to match your target network before importing to Safe UI.",
       "howToUseLabel": "How to use with Safe UI",
-      "step1": "Copy the JSON output above",
-      "step2": "Go to Safe Transaction Builder in your Safe UI",
-      "step3": "Click \"Import transactions\" or \"Load from JSON\"",
-      "step4": "Paste the JSON and review transactions",
-      "step5": "Sign and execute the batch"
+      "step1": "Download the JSON file",
+      "step2": "Open the Transaction Builder app in your Safe, on the network of the chain ID",
+      "step3": "Drag and drop the file onto the Transaction Builder, or click the drop area to choose it",
+      "step4": "Review the transactions it loads",
+      "step5": "Create the batch, then sign and execute it",
+      "networkLabel": "Network",
+      "customNetworkOption": "Other (enter chain ID)",
+      "chainIdLabel": "Chain ID",
+      "networkHelp": "Written as chainId. The Transaction Builder warns when it differs from your Safe's network.",
+      "errorInvalidChainId": "Invalid chain ID: {chainId}. Enter a positive whole number, e.g. 11155111",
+      "valueHelp": "Native token amount in wei, as a whole number (1 ETH = 1000000000000000000)",
+      "downloadJson": "Download JSON File"
     },
     "signature-verifier": {
       "messageLabel": "Original Message",
-      "signatureLabel": "Signature (65 bytes hex)",
+      "signatureLabel": "Signature (65 or 64 bytes hex)",
       "expectedAddressLabel": "Expected Signer Address (Optional)",
       "verify": "Verify Signature",
       "reset": "Reset",
       "recoveredLabel": "Recovered Signer Address",
       "matchSuccess": "Signature matches expected address",
-      "matchFail": "Signature does not match expected address"
+      "matchFail": "Signature does not match expected address",
+      "messageRequired": "Enter the message that was signed.",
+      "signatureRequired": "Enter the signature.",
+      "signatureNotHex": "The signature is not a hex string.",
+      "signatureLength": "The signature must be 65 bytes (130 hex characters) or a 64-byte EIP-2098 compact signature (128 hex characters), but it has {count} hex characters.",
+      "signatureInvalidV": "Unsupported v value {v}: a message signature uses 27 or 28 (or 0 or 1).",
+      "expectedAddressInvalid": "The expected signer address is not a valid address. Use 0x plus 40 hex characters; mixed case must have a correct EIP-55 checksum.",
+      "recoverFailed": "Could not recover a signer: {message}",
+      "compactNote": "Read as a 64-byte EIP-2098 compact signature: the y parity comes from the top bit of the second 32 bytes."
     },
     "slug-generator": {
       "inputLabel": "Text Input",
@@ -3913,7 +4024,9 @@
       "placeholder": "Enter SQL query to format...",
       "formatSql": "Format SQL",
       "reset": "Reset",
-      "formattedLabel": "Formatted SQL"
+      "formattedLabel": "Formatted SQL",
+      "dialectLabel": "SQL dialect",
+      "standardSql": "Standard SQL"
     },
     "string-truncator": {
       "inputLabel": "Text Input",
@@ -3933,7 +4046,7 @@
     },
     "svg-viewer": {
       "emptyError": "Please enter SVG code",
-      "mustContainSvg": "Invalid SVG: Must contain <svg> tag",
+      "mustContainSvg": "Invalid SVG: must contain an '<svg>' tag",
       "svgCodeLabel": "SVG Code",
       "placeholder": "Paste your SVG markup here...",
       "previewWidthLabel": "Preview Width (px)",
@@ -3943,7 +4056,8 @@
       "svgPreviewLabel": "SVG Preview",
       "codeLengthLabel": "Code Length",
       "charactersUnit": "characters",
-      "fileSizeLabel": "File Size"
+      "fileSizeLabel": "File Size",
+      "svgTagCase": "Invalid SVG: tag names are case-sensitive, so write '<svg>' in lowercase"
     },
     "text-analyzer": {
       "inputLabel": "Enter Text to Analyze",
@@ -3957,7 +4071,7 @@
       "totalWords": "Total Words",
       "uniqueWords": "Unique Words",
       "avgWordLength": "Average Word Length",
-      "lexicalDensity": "Lexical Density",
+      "lexicalDensity": "Type-Token Ratio",
       "longestWord": "Longest Word",
       "shortestWord": "Shortest Word",
       "charUnitSingular": "character",
@@ -3970,8 +4084,8 @@
       "readingTimeBasis": "Based on 200 words/min",
       "charFreqDist": "Character Frequency Distribution",
       "aboutMetrics": "About These Metrics",
-      "lexicalDensityTermLabel": "Lexical Density:",
-      "lexicalDensityTermDesc": "Ratio of unique words to total words. Higher values indicate more varied vocabulary.",
+      "lexicalDensityTermLabel": "Type-Token Ratio:",
+      "lexicalDensityTermDesc": "Unique words divided by total words. Higher values mean more varied vocabulary. The ratio drops as a text gets longer, so compare texts of similar length.",
       "charFreqTermLabel": "Character Frequency:",
       "charFreqTermDesc": "Shows the most common letters/numbers in your text."
     },
@@ -3995,38 +4109,76 @@
       "errInvalidTargetAddress": "Invalid target address",
       "errDelayPositive": "Delay must be greater than 0",
       "targetAddressLabel": "Target Contract Address",
-      "targetAddressHelp": "Address of the contract to call",
+      "targetAddressHelp": "Address of the contract the timelock will call",
       "functionSignatureLabel": "Function Signature",
-      "functionSignatureHelp": "Function signature without 'function' keyword",
+      "functionSignatureHelp": "Function name and parameter types, e.g. transfer(address,uint256). Parameter names and the 'function' keyword are allowed; the canonical form is used.",
       "parametersLabel": "Parameters (comma-separated)",
-      "parametersHelp": "Function parameters separated by commas",
+      "parametersHelp": "Values in signature order, separated by commas. Wrap arrays in [ ] and tuples in ( ), and put strings that contain commas in double quotes.",
       "valueLabel": "Value (ETH)",
-      "valueHelp": "Amount of ETH to send with transaction (usually 0)",
+      "valueHelp": "ETH sent with the call (usually 0), as a plain decimal number such as 0.5. It is converted to wei.",
       "delayDaysLabel": "Delay (Days)",
       "delayHoursLabel": "Delay (Hours)",
-      "delayHelp": "Minimum delay before transaction can be executed (typically 2-7 days)",
+      "delayHelp": "The timelock's delay in whole days and hours. It must be at least the contract's minimum delay.",
       "generateButton": "Generate Timelock Data",
       "calldataLabel": "Function Calldata",
-      "calldataHelp": "Encoded function call data",
+      "calldataHelp": "Selector plus ABI-encoded parameters: the call the timelock makes to the target",
       "etaTimestampLabel": "ETA Timestamp (Unix)",
-      "etaTimestampHelp": "Earliest execution time in Unix timestamp",
+      "etaTimestampHelp": "Now + delay + safety margin, in Unix seconds: the eta argument",
       "executionTimeLabel": "Execution Time (Human Readable)",
-      "executionTimeHelp": "When the transaction can be executed",
+      "executionTimeHelp": "Earliest execution time in your browser's time zone",
       "queueDataLabel": "Queue Transaction Data",
-      "queueDataHelp": "Data to call queueTransaction() on Timelock contract",
+      "queueDataHelp": "Arguments of queueTransaction() on the Timelock",
       "executeDataLabel": "Execute Transaction Data",
-      "executeDataHelp": "Data to call executeTransaction() after ETA",
+      "executeDataHelp": "Arguments of executeTransaction(): the same values that were queued",
       "workflowTitle": "Timelock Workflow",
-      "workflowStep1": "Call queueTransaction() with the Queue Data",
+      "workflowStep1": "Call queueTransaction() on the Timelock with the queue calldata (admin only)",
       "workflowStep2": "Wait for the delay period to pass (until ETA)",
-      "workflowStep3": "Call executeTransaction() with the Execute Data",
-      "workflowStep4": "Transaction must be executed within grace period (typically 14 days)",
+      "workflowStep3": "Call executeTransaction() with the execute calldata, sending the value in wei",
+      "workflowStep4": "The transaction must be executed within the grace period (14 days in Compound's Timelock)",
       "parametersTitle": "Timelock Parameters",
-      "resetButton": "Reset Builder"
+      "resetButton": "Reset Builder",
+      "errInvalidSignature": "Invalid function signature. Use the form name(type1,type2), e.g. transfer(address,uint256)",
+      "errUnbalancedParameters": "The parameters have unbalanced brackets, parentheses or quotes",
+      "errArgumentCount": "The signature takes {expected} parameters, but {actual} were given",
+      "errInvalidArgument": "Parameter {index} ({type}) is invalid: {value}",
+      "errUnsupportedType": "Parameter {index} has an unsupported type: {type}",
+      "errInvalidValue": "Value (ETH) must be a non-negative decimal number with at most 18 decimals, e.g. 0.5",
+      "errInvalidDelay": "Delay days and hours must be whole non-negative numbers",
+      "errInvalidMargin": "The safety margin must be a whole non-negative number of minutes",
+      "errInvalidPredecessor": "Predecessor must be 32 bytes of hex (0x followed by 64 hex characters)",
+      "errInvalidSalt": "Salt must be 32 bytes of hex (0x followed by 64 hex characters)",
+      "errBuildFailed": "Could not build the timelock transaction",
+      "timelockTypeLabel": "Timelock Type",
+      "timelockTypeCompound": "Compound Timelock",
+      "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta): data holds only the encoded parameters and eta is an absolute time",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay): data is the full calldata and the delay is relative",
+      "marginLabel": "ETA Safety Margin (Minutes)",
+      "marginHelp": "Added to the ETA. Compound's Timelock requires eta >= block.timestamp + delay, so an ETA of exactly now + delay reverts when the queue transaction is mined later. Raise it if the queue transaction needs multisig signatures first.",
+      "predecessorLabel": "Predecessor (bytes32)",
+      "predecessorHelp": "ID of an operation that must be executed first. Empty means none (bytes32 zero).",
+      "saltLabel": "Salt (bytes32)",
+      "saltHelp": "Distinguishes otherwise identical operations. Empty means bytes32 zero.",
+      "argsDataLabel": "data Argument (Encoded Parameters)",
+      "argsDataHelp": "What the data argument of queueTransaction receives. The timelock prepends the selector of the signature itself, so this has no selector.",
+      "readyTimestampLabel": "Ready Timestamp (Unix)",
+      "readyTimestampHelp": "Now + delay: when the operation becomes executable if schedule() is mined now. The contract counts from the block of the schedule transaction.",
+      "scheduleDataLabel": "Schedule Transaction Data",
+      "scheduleDataHelp": "Arguments of schedule() on the TimelockController",
+      "executeOzDataHelp": "Arguments of execute(): the same target, value, data, predecessor and salt as scheduled",
+      "queueCalldataLabel": "queueTransaction Calldata",
+      "scheduleCalldataLabel": "schedule Calldata",
+      "queueCalldataHelp": "Send this to the timelock address with no value to queue the call",
+      "executeCalldataLabel": "executeTransaction Calldata",
+      "executeOzCalldataLabel": "execute Calldata",
+      "executeCalldataHelp": "Send this to the timelock address once it is ready, with {value} wei attached",
+      "workflowOzStep1": "Call schedule() on the TimelockController with the schedule calldata (proposer role)",
+      "workflowOzStep2": "Wait for the delay to pass",
+      "workflowOzStep3": "Call execute() with the execute calldata, sending the value in wei (executor role)",
+      "workflowOzStep4": "There is no grace period: a ready operation stays executable until it is executed or cancelled"
     },
     "token-decimals-converter": {
       "invalidDecimals": "Invalid decimals (0-77)",
-      "invalidInput": "Invalid input",
       "decimalsLabel": "Decimals",
       "decimalsHelp": "Number of decimal places (0-77). Common: 18 for ETH, 6 for USDC",
       "humanToRaw": "Human Readable → Raw",
@@ -4036,7 +4188,10 @@
       "rawToHuman": "Raw → Human Readable",
       "convertToHuman": "Convert to Human Readable",
       "humanAmountLabel": "Human Readable Amount",
-      "reset": "Reset"
+      "reset": "Reset",
+      "invalidAmount": "Enter a non-negative decimal number using only digits and at most one dot, for example 1.5.",
+      "tooManyDecimals": "Too many decimal places: this token has {decimals} decimals. Remove the extra digits; the converter does not round.",
+      "invalidRawAmount": "Enter the raw amount as a non-negative whole number using only digits."
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "Token Distribution",
@@ -4049,7 +4204,7 @@
       "ethAmountLabel": "ETH Amount for Liquidity",
       "ethAmountHelp": "Amount of ETH to pair with tokens",
       "desiredPriceLabel": "Desired Initial Price (ETH per Token)",
-      "desiredPriceHelp": "Target price per token at launch (optional reference)",
+      "desiredPriceHelp": "Optional. Target price per token at launch; if set, the results show the ETH needed to start at that price",
       "calculateButton": "Calculate Launch Metrics",
       "tokensForPoolLabel": "Tokens for Liquidity Pool",
       "tokensForPoolHelp": "Amount of tokens to add to the pool",
@@ -4068,7 +4223,11 @@
       "checklistLock": "Consider locking liquidity for trust",
       "checklistMarketing": "Prepare marketing and community announcement",
       "checklistDoubleCheck": "Double-check all calculations and token allocations",
-      "resetButton": "Reset Calculator"
+      "resetButton": "Reset Calculator",
+      "allocationOutOfRange": "The liquidity pool allocation must be more than 0% and at most 100%. The bar is capped to 0-100%.",
+      "ethForDesiredPriceLabel": "ETH Needed for Desired Price",
+      "ethForDesiredPriceHelp": "ETH to pair with the pool tokens so the pool starts at the desired price",
+      "desiredPriceInvalid": "The desired initial price must be a positive number. The other results do not depend on it."
     },
     "token-uri-generator": {
       "errorInvalidJson": "Invalid JSON format",
@@ -4078,16 +4237,14 @@
       "metadataJsonLabel": "NFT Metadata JSON",
       "generateButton": "Generate URIs",
       "resetButton": "Reset",
-      "infoNote": "Note: CID and Arweave ID are simulated for demonstration. In production, upload your metadata to IPFS/Arweave to get real identifiers.",
+      "infoNote": "Computed locally in your browser: nothing is uploaded or pinned. Upload the metadata yourself and use the identifiers your storage service returns.",
       "ipfsSectionTitle": "IPFS URI (Standard Format)",
       "ipfsUriLabel": "ipfs:// URI",
       "cidLabel": "Content Identifier (CID)",
       "ipfsHelp": "Use this format in your smart contract's tokenURI",
       "gatewaySectionTitle": "IPFS Gateway URLs",
       "ipfsIoGateway": "IPFS.io Gateway",
-      "cloudflareGateway": "Cloudflare IPFS Gateway",
       "pinataGateway": "Pinata Gateway",
-      "infuraGateway": "Infura IPFS Gateway",
       "dwebGateway": "Dweb.link Gateway",
       "gatewayHelp": "Gateway URLs allow browsers to fetch IPFS content via HTTP",
       "arweaveSectionTitle": "Arweave URI (Permanent Storage)",
@@ -4105,12 +4262,17 @@
       "arweavePros": "Pros: Permanent storage, pay once",
       "arweaveCons": "Cons: Higher upfront cost, less mature ecosystem",
       "dataUriPros": "Pros: Fully on-chain, immutable, no external dependencies",
-      "dataUriCons": "Cons: Very expensive gas costs, size limitations"
+      "dataUriCons": "Cons: Very expensive gas costs, size limitations",
+      "cidNote": "CIDv1 (raw, SHA-256) of the Metadata Preview text below. ipfs add --cid-version=1 gives the same CID for a file of up to 256 KiB; services that use CIDv0 or other chunking settings return a different CID for the same file. Gateways serve it only once the file is pinned.",
+      "arweaveIdNote": "Placeholder in the Arweave ID format (43 base64url characters), derived from the metadata's SHA-256. A real Arweave transaction ID is assigned when you upload, so replace it with the ID you get back.",
+      "fourEverlandGateway": "4EVERLAND Gateway"
     },
     "toml-json": {
       "invalidToml": "Invalid TOML",
       "invalidJson": "Invalid JSON",
-      "swap": "Swap"
+      "swap": "Swap",
+      "notTable": "A TOML document is a table, so the JSON must be an object.",
+      "nullValue": "TOML has no null value. Remove {path} or give it a value."
     },
     "trace-visualizer": {
       "failed": "FAILED",
@@ -4177,7 +4339,9 @@
       "maxFeePerGas": "Max Fee Per Gas",
       "maxPriorityFee": "Max Priority Fee",
       "infoTitle": "Real RLP Decoding:",
-      "infoBody": "This tool uses viem's parseTransaction to properly decode signed transactions. It supports all transaction types (legacy, EIP-2930, EIP-1559) and extracts all transaction fields."
+      "infoBody": "This tool uses viem's parseTransaction to decode serialized transactions of every type (legacy, EIP-2930, EIP-1559, EIP-4844 and EIP-7702). For signed transactions it also recovers the sender from the signature and computes the transaction hash.",
+      "unsignedNote": "Unsigned transaction: without a signature there is no sender to recover and no transaction hash.",
+      "recoverFailed": "Could not recover the sender: {message}"
     },
     "unicode-escape": {
       "invalidInput": "Error: Invalid input",
@@ -4191,7 +4355,11 @@
       "escapedPlaceholder": "Enter escaped text (e.g., \\u0048\\u0065\\u006c\\u006c\\u006f)",
       "reset": "Reset",
       "escapedOutputLabel": "Escaped Output",
-      "decodedTextLabel": "Decoded Text"
+      "decodedTextLabel": "Decoded Text",
+      "formatJavascript": "JavaScript",
+      "formatPython": "Python",
+      "formatCss": "CSS",
+      "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
       "reserve0Label": "Reserve Token0",
@@ -4201,20 +4369,24 @@
       "amountInLabel": "Amount In (Token0)",
       "amountInHelp": "Amount of Token0 to swap",
       "poolFeeLabel": "Pool Fee",
-      "poolFeeHelp": "V3: 0.05% (stable), 0.3% (standard), 1% (volatile)",
+      "poolFeeHelp": "Taken from the input before the swap. Uniswap V2 charges 0.3%; 0.01%, 0.05% and 1% are V3 fee tiers, applied here to the V2 formula.",
       "calculateButton": "Calculate Price & Output",
       "priceLabel": "Price (Token1 per Token0)",
       "priceHelp": "Current exchange rate",
       "amountOutLabel": "Amount Out (Token1)",
       "amountOutHelp": "Expected output after swap",
       "priceImpactLabel": "Price Impact (%)",
-      "priceImpactHelp": "How much the price moves due to your trade",
+      "priceImpactHelp": "How far the execution price is below the mid price, excluding the fee",
       "impermanentLossLabel": "Impermanent Loss (%)",
       "impermanentLossHelp": "Estimated IL from price change",
       "priceImpactFormulaTitle": "Price Impact",
       "impermanentLossFormulaTitle": "Impermanent Loss",
       "resetButton": "Reset Calculator",
-      "v2FormulaTitle": "Uniswap V2 Formula (x * y = k)"
+      "v2FormulaTitle": "Uniswap V2 Formula (x * y = k)",
+      "modelNote": "Uses Uniswap V2 constant product math (x * y = k) on the reserves you enter. Uniswap V3 and V4 concentrated liquidity is not modeled, so results for those pools are estimates.",
+      "feeAmountLabel": "Fee (Token0)",
+      "feeAmountHelp": "Part of Amount In kept by the pool as the {fee}% liquidity provider fee",
+      "feeFormulaTitle": "Fee"
     },
     "url-encoder": {
       "decodedLabel": "Decoded Text",
@@ -4307,10 +4479,9 @@
       "valid": "Valid YAML",
       "invalid": "Invalid YAML",
       "parsedAsJsonLabel": "Parsed as JSON",
-      "infoText": "This validator parses YAML and displays the result as JSON. It supports basic YAML features including nested objects, arrays, strings, numbers, booleans, and null values.",
-      "errorArrayWithoutParent": "Line {line}: Array item without parent key",
-      "errorMissingKey": "Line {line}: Missing key before colon",
-      "errorExpectedPair": "Line {line}: Invalid YAML syntax - expected key:value pair or array item"
+      "infoText": "This validator parses YAML 1.2 (core schema, with merge keys) and shows the result as JSON. Syntax errors and duplicate keys are reported with their line and column.",
+      "errorAt": "Line {line}, column {column}: {reason}",
+      "multipleDocuments": "{count} documents, shown as a JSON array"
     }
   },
   "seo": {

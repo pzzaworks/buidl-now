@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdClose } from "react-icons/md";
+import { recordsToCsv } from "@/lib/csv";
 
 export function JsonToTableTool() {
   const t = useTranslations("toolUI.json-to-table");
@@ -22,7 +23,7 @@ export function JsonToTableTool() {
     }
 
     try {
-      const data = JSON.parse(jsonInput);
+      const data: unknown = JSON.parse(jsonInput);
 
       if (!Array.isArray(data)) {
         setError(t("errorNotArray"));
@@ -36,30 +37,10 @@ export function JsonToTableTool() {
         return;
       }
 
-      // Get all unique keys from all objects
-      const keys = Array.from(
-        new Set(data.flatMap((obj) => Object.keys(obj)))
-      );
-
-      // Create CSV header
-      const header = keys.join(",");
-
-      // Create CSV rows
-      const rows = data.map((obj) =>
-        keys.map((key) => {
-          const value = obj[key];
-          if (value === null || value === undefined) return "";
-          const str = String(value);
-          // Escape quotes and wrap in quotes if contains comma or quote
-          if (str.includes(",") || str.includes('"')) {
-            return `"${str.replace(/"/g, '""')}"`;
-          }
-          return str;
-        }).join(",")
-      );
-
-      const csv = [header, ...rows].join("\n");
-      setCsvOutput(csv);
+      // One row per array item: objects give a column per key, plain values such as
+      // numbers go into a "value" column, nested data is written as JSON text and values
+      // with commas, quotes or line breaks are quoted.
+      setCsvOutput(recordsToCsv(data, ","));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errorInvalidJson"));

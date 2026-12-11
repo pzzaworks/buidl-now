@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import { ColorPaletteGeneratorTool } from '../color-palette-generator'
 
 // Pins the examples in src/guides/en/color-palette-generator.tsx. Math.random is
@@ -13,6 +13,7 @@ function fixRandom() {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 function swatches(): string[][] {
@@ -31,11 +32,11 @@ function generate(mode?: RegExp) {
 }
 
 describe('color palette guide examples', () => {
-  it('complementary inverts each RGB channel and repeats the base HSL label', () => {
+  it('complementary rotates the hue 180 degrees and keeps saturation and lightness', () => {
     fixRandom()
     expect(generate(/complementary/i)).toEqual([
       ['#3B82F6', 'rgb(59, 130, 246)', 'hsl(217, 91%, 60%)'],
-      ['#C47D09', 'rgb(196, 125, 9)', 'hsl(217, 91%, 60%)'],
+      ['#F6AF3C', 'rgb(246, 175, 60)', 'hsl(37, 91%, 60%)'],
     ])
   })
 
@@ -48,40 +49,49 @@ describe('color palette guide examples', () => {
     ])
   })
 
-  it('monochromatic uses five fixed lightness steps and drops the base', () => {
+  it('monochromatic includes the base in place of the nearest lightness step', () => {
     fixRandom()
     expect(generate(/monochromatic/i).map((s) => s[0] + ' ' + s[2])).toEqual([
       '#052861 hsl(217, 91%, 20%)',
       '#0846AA hsl(217, 91%, 35%)',
       '#0B64F4 hsl(217, 91%, 50%)',
-      '#5593F7 hsl(217, 91%, 65%)',
+      '#3B82F6 hsl(217, 91%, 60%)',
       '#9EC1FA hsl(217, 91%, 80%)',
     ])
   })
 
-  it('the true HSL of the complementary color #C47D09', () => {
-    const channels = [196.5 / 256, 125.5 / 256, 9.5 / 256]
-    let i = 0
-    vi.spyOn(Math, 'random').mockImplementation(() => channels[i++ % channels.length])
-    render(<ColorPaletteGeneratorTool />)
-    fireEvent.change(screen.getByPlaceholderText('5'), { target: { value: '2' } })
-    fireEvent.click(screen.getByRole('button', { name: /generate palette/i }))
-    expect(swatches()[0]).toEqual(['#C47D09', 'rgb(196, 125, 9)', 'hsl(37, 91%, 40%)'])
-  })
-
-
-  it('random mode clamps the count to 2..10 and falls back to 5', () => {
+  it('random mode needs a whole number from 2 to 10', () => {
     render(<ColorPaletteGeneratorTool />)
     const count = screen.getByPlaceholderText('5')
     const button = screen.getByRole('button', { name: /generate palette/i })
-    fireEvent.change(count, { target: { value: '25' } })
+    fireEvent.change(count, { target: { value: '10' } })
     fireEvent.click(button)
     expect(document.querySelectorAll('code')).toHaveLength(10)
-    fireEvent.change(count, { target: { value: '1' } })
+    for (const value of ['0', '1', '11', '25', '', '2.5']) {
+      fireEvent.change(count, { target: { value } })
+      expect(screen.getByRole('alert')).toHaveTextContent('Enter a whole number from 2 to 10.')
+      expect(button).toBeDisabled()
+    }
+    fireEvent.change(count, { target: { value: '2' } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     fireEvent.click(button)
     expect(document.querySelectorAll('code')).toHaveLength(2)
-    fireEvent.change(count, { target: { value: '' } })
-    fireEvent.click(button)
-    expect(document.querySelectorAll('code')).toHaveLength(5)
+  })
+
+  it('Copy All Hex Codes copies one code per line and confirms with Copied!', async () => {
+    fixRandom()
+    vi.useFakeTimers()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    generate(/complementary/i)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /copy all hex codes/i }))
+    })
+    expect(writeText).toHaveBeenCalledWith('#3B82F6\n#F6AF3C')
+    expect(screen.getByRole('button', { name: 'Copied!' })).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(screen.getByRole('button', { name: /copy all hex codes/i })).toBeInTheDocument()
   })
 })

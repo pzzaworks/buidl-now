@@ -5,32 +5,18 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { keccak256, toBytes, toEventSignature } from "viem";
+import { canonicalizeSignature, type CanonicalSignatureResult } from "@/lib/abi-signature";
 import { ToolConfig } from "@/types/tool";
 
 export function EventTopicTool() {
   const t = useTranslations("toolUI.event-topic");
   const [eventSig, setEventSig] = useState("");
-  const [topic, setTopic] = useState("");
+  const [result, setResult] = useState<CanonicalSignatureResult | null>(null);
 
+  // The input is parsed and canonicalised before hashing, so a declaration such as
+  // "event Transfer(address indexed from, ...)" gives the same topic0 as the bare types.
   const calculateTopic = (signature: string) => {
-    if (!signature) {
-      setTopic("");
-      return;
-    }
-
-    try {
-      const cleanSig = signature.trim();
-      if (!cleanSig.includes("(") || !cleanSig.includes(")")) {
-        setTopic("");
-        return;
-      }
-
-      const hash = keccak256(toBytes(cleanSig));
-      setTopic(hash);
-    } catch (e) {
-      setTopic("");
-    }
+    setResult(signature.trim() ? canonicalizeSignature(signature, "event", ["event"]) : null);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,8 +27,17 @@ export function EventTopicTool() {
 
   const handleReset = () => {
     setEventSig("");
-    setTopic("");
+    setResult(null);
   };
+
+  const errorMessage = (r: CanonicalSignatureResult): string | null => {
+    if (r.ok) return null;
+    if (r.reason === "unknownType") return t("errorUnknownType", { type: r.type });
+    if (r.reason === "wrongKind") return t("errorNotEvent");
+    return t("errorInvalid");
+  };
+
+  const error = result ? errorMessage(result) : null;
 
   return (
     <div className="space-y-6">
@@ -65,10 +60,26 @@ export function EventTopicTool() {
         </div>
       </div>
 
+      {error && (
+        <div
+          role="alert"
+          className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)] text-sm"
+        >
+          {error}
+        </div>
+      )}
+
       {/* Output Section */}
       <Input
+        label={t("canonicalLabel")}
+        value={result?.ok ? result.canonical : ""}
+        readOnly
+        showCopy
+        className="font-mono text-sm bg-[var(--color-gray-0)]"
+      />
+      <Input
         label={t("outputLabel")}
-        value={topic}
+        value={result?.ok ? result.hash : ""}
         readOnly
         showCopy
         className="font-mono text-sm bg-[var(--color-gray-0)]"
@@ -95,7 +106,7 @@ export const eventTopicConfig: ToolConfig = {
         <>
           <h4 className="text-base font-semibold mb-2">Event Signature Format</h4>
           <p className="text-sm">
-            Event signatures follow the format: EventName(type1,type2,...). Note that parameter names are omitted, only types are included. For example: Transfer(address,address,uint256)
+            Event signatures follow the format: EventName(type1,type2,...). Note that parameter names and the indexed keyword are omitted, only types are included. For example: Transfer(address,address,uint256). This tool parses a full declaration such as event Transfer(address indexed from, address indexed to, uint256 value) and builds that canonical signature for you.
           </p>
         </>
       ),

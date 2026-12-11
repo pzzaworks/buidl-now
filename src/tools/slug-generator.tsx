@@ -9,27 +9,29 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToolConfig } from "@/types/tool";
 
-// Character transliteration map for common diacritics
+// Latin letters that Unicode does not decompose into a base letter plus accents, so
+// stripping combining marks cannot simplify them. Keys are lowercase; capitals are
+// looked up through their lowercase form and keep an initial capital.
 const TRANSLITERATION_MAP: Record<string, string> = {
-  // Latin with diacritics
-  "à": "a", "á": "a", "â": "a", "ã": "a", "ä": "a", "å": "a", "æ": "ae",
-  "ç": "c", "è": "e", "é": "e", "ê": "e", "ë": "e",
-  "ì": "i", "í": "i", "î": "i", "ï": "i",
-  "ð": "d", "ñ": "n",
-  "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ö": "o", "ø": "o",
-  "ù": "u", "ú": "u", "û": "u", "ü": "u",
-  "ý": "y", "ÿ": "y", "þ": "th",
-  // German
-  "ß": "ss",
-  // Polish
-  "ą": "a", "ć": "c", "ę": "e", "ł": "l", "ń": "n", "ś": "s", "ź": "z", "ż": "z",
-  // Turkish
-  "ğ": "g", "ı": "i", "ş": "s",
-  // Czech/Slovak
-  "č": "c", "ď": "d", "ě": "e", "ň": "n", "ř": "r", "š": "s", "ť": "t", "ů": "u", "ž": "z",
-  // Others
-  "œ": "oe", "ā": "a", "ē": "e", "ī": "i", "ō": "o", "ū": "u",
+  "æ": "ae", "œ": "oe", "ß": "ss",
+  "ð": "d", "đ": "d", "þ": "th",
+  "ø": "o", "ł": "l", "ı": "i", "ħ": "h", "ŧ": "t", "ŀ": "l", "ŋ": "ng",
 };
+
+/**
+ * Replaces accented Latin letters with plain ones: NFD splits a letter such as é,
+ * ő or the Turkish İ into its base letter and combining marks, the marks are
+ * removed, and the few letters without a decomposition come from the table above.
+ * Works per code point, so the case of every letter is preserved.
+ */
+export function transliterateLatin(text: string): string {
+  return Array.from(text.normalize("NFD").replace(/\p{M}/gu, ""), (char) => {
+    const lower = char.toLowerCase();
+    const mapped = TRANSLITERATION_MAP[lower];
+    if (!mapped) return char;
+    return char === lower ? mapped : mapped.charAt(0).toUpperCase() + mapped.slice(1);
+  }).join("");
+}
 
 export function SlugGeneratorTool() {
   const t = useTranslations("toolUI.slug-generator");
@@ -47,20 +49,7 @@ export function SlugGeneratorTool() {
 
     // Apply transliteration if enabled
     if (transliterate) {
-      result = result
-        .split("")
-        .map((char) => {
-          const lower = char.toLowerCase();
-          if (TRANSLITERATION_MAP[lower]) {
-            // Preserve case for the first character of replacement
-            return char === lower
-              ? TRANSLITERATION_MAP[lower]
-              : TRANSLITERATION_MAP[lower].charAt(0).toUpperCase() +
-                  TRANSLITERATION_MAP[lower].slice(1);
-          }
-          return char;
-        })
-        .join("");
+      result = transliterateLatin(result);
     }
 
     // Convert to lowercase if enabled
@@ -208,16 +197,23 @@ export const slugGeneratorConfig: ToolConfig = {
     },
     {
       title: "International text",
-      content: '"München Oktoberfest 2024" → muenchen-oktoberfest-2024',
+      content: '"München Oktoberfest 2024" → munchen-oktoberfest-2024',
       type: "code",
     },
   ],
-  codeSnippet: `const TRANSLITERATION_MAP: Record<string, string> = {
-  'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'æ': 'ae',
-  'ç': 'c', 'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
-  'ñ': 'n', 'ö': 'o', 'ü': 'u', 'ß': 'ss',
-  // ... more mappings
+  codeSnippet: `// Letters with no Unicode decomposition; everything else loses its accents via NFD.
+const TRANSLITERATION_MAP: Record<string, string> = {
+  'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'ð': 'd', 'đ': 'd', 'þ': 'th',
+  'ø': 'o', 'ł': 'l', 'ı': 'i',
 };
+
+function transliterate(text: string): string {
+  return Array.from(text.normalize('NFD').replace(/\\p{M}/gu, ''), (char) => {
+    const mapped = TRANSLITERATION_MAP[char.toLowerCase()];
+    if (!mapped) return char;
+    return char === char.toLowerCase() ? mapped : mapped[0].toUpperCase() + mapped.slice(1);
+  }).join('');
+}
 
 function generateSlug(
   text: string,
@@ -227,19 +223,13 @@ function generateSlug(
     transliterate?: boolean;
   } = {}
 ): string {
-  const { lowercase = true, separator = '-', transliterate = true } = options;
+  const { lowercase = true, separator = '-', transliterate: translit = true } = options;
 
   let result = text;
 
   // Apply transliteration
-  if (transliterate) {
-    result = result
-      .split('')
-      .map(char => {
-        const lower = char.toLowerCase();
-        return TRANSLITERATION_MAP[lower] || char;
-      })
-      .join('');
+  if (translit) {
+    result = transliterate(result);
   }
 
   // Convert to lowercase

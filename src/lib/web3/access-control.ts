@@ -206,14 +206,41 @@ export function buildHierarchy(roles: Role[]): RoleHierarchy[] {
 const isStateChanging = (item: NamedFunction) =>
   item.stateMutability !== "view" && item.stateMutability !== "pure";
 
-function detectWarnings(functions: NamedFunction[], roles: Role[]): AccessWarning[] {
+const signatureOf = (item: NamedFunction) =>
+  `${item.name}(${(item.inputs ?? []).map((input) => input.type ?? "").join(",")})`;
+
+// OpenZeppelin's ERC20Burnable / ERC721Burnable entry points: they only burn the
+// caller's own (or approved) tokens, so they need no access control.
+const selfServiceBurns = new Set(["burn(uint256)", "burnFrom(address,uint256)"]);
+
+const isPrivileged = (item: NamedFunction) =>
+  ["mint", "burn", "pause", "upgrade", "withdraw"].some((word) => item.name.includes(word)) &&
+  !selfServiceBurns.has(signatureOf(item));
+
+// Membership functions of OpenZeppelin 2.x roles (isMinter, addPauser, ...).
+const legacyRoleFunction = /^(is|add|remove|renounce)(Minter|Pauser|Burner|Admin|Operator|WhitelistAdmin|Whitelisted|Signer|Capper)$/;
+
+/**
+ * Whether the functions show an access control mechanism: an owner, role checks,
+ * role-taking functions, onlyX helpers or OpenZeppelin 2.x role membership. The
+ * conventional role groups (MINTER_ROLE for mint, ...) are only name groupings
+ * and do not count: a lone mint() is exactly what the warning is about.
+ */
+function hasAccessControlMechanism(functions: NamedFunction[]): boolean {
+  return functions.some(
+    (item) =>
+      ["owner", "hasRole", "getRoleAdmin", "defaultAdmin"].includes(item.name) ||
+      /only[A-Z]/.test(item.name) ||
+      legacyRoleFunction.test(item.name) ||
+      (item.inputs ?? []).some((input) => input.name?.toLowerCase().includes("role")),
+  );
+}
+
+function detectWarnings(functions: NamedFunction[]): AccessWarning[] {
   const warnings: AccessWarning[] = [];
   const names = functions.map((item) => item.name);
 
-  const privileged = functions.filter((item) =>
-    ["mint", "burn", "pause", "upgrade", "withdraw"].some((word) => item.name.includes(word)),
-  );
-  if (privileged.length > 0 && roles.length === 0) {
+  if (functions.some(isPrivileged) && !hasAccessControlMechanism(functions)) {
     warnings.push({ key: "warningNoAccessControl" });
   }
 
@@ -255,7 +282,7 @@ export function analyzeAbi(abi: AbiEntry[]): AccessControlResult {
     type: detectType(functions.map((item) => item.name)),
     roles,
     hierarchy: buildHierarchy(roles),
-    warnings: detectWarnings(functions, roles),
+    warnings: detectWarnings(functions),
     publicAdminFunctions: findPublicAdminFunctions(functions),
   };
 }

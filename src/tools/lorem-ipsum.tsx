@@ -22,12 +22,33 @@ const LOREM_WORDS = [
 
 const LOREM_START = "Lorem ipsum dolor sit amet, consectetur adipiscing elit";
 
+export const MIN_COUNT = 1;
+export const MAX_COUNT = 100;
+
+/** The count as a whole number from 1 to 100, or null when it is outside that range. */
+export function parseCount(value: string): number | null {
+  if (value.trim() === "") return null;
+  const num = Number(value);
+  return Number.isInteger(num) && num >= MIN_COUNT && num <= MAX_COUNT ? num : null;
+}
+
+/**
+ * Joins words into one fragment that reads as text: the first word capitalized, no
+ * trailing comma left over from the classic opening, and a closing period.
+ */
+export function finishWords(words: string[]): string {
+  if (words.length === 0) return "";
+  const text = words.join(" ").replace(/,$/, "");
+  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
+}
+
 export function LoremIpsumTool() {
   const t = useTranslations("toolUI.lorem-ipsum");
   const [count, setCount] = useState("3");
   const [type, setType] = useState<"paragraphs" | "sentences" | "words">("paragraphs");
   const [startWithLorem, setStartWithLorem] = useState(true);
   const [output, setOutput] = useState("");
+  const [countError, setCountError] = useState(false);
 
   const generateWord = () => {
     return LOREM_WORDS[Math.floor(Math.random() * LOREM_WORDS.length)];
@@ -59,12 +80,18 @@ export function LoremIpsumTool() {
   };
 
   const handleGenerate = () => {
-    const num = parseInt(count) || 1;
+    const num = parseCount(count);
+    if (num === null) {
+      setCountError(true);
+      setOutput("");
+      return;
+    }
+    setCountError(false);
     let result = "";
 
     if (type === "words") {
       const words: string[] = [];
-      if (startWithLorem && num > 0) {
+      if (startWithLorem) {
         // Start with "Lorem ipsum dolor sit amet" (5 words)
         const loremStart = LOREM_START.split(" ").slice(0, Math.min(5, num));
         words.push(...loremStart);
@@ -78,10 +105,10 @@ export function LoremIpsumTool() {
           words.push(generateWord());
         }
       }
-      result = words.join(" ");
+      result = finishWords(words);
     } else if (type === "sentences") {
       const sentences: string[] = [];
-      if (startWithLorem && num > 0) {
+      if (startWithLorem) {
         sentences.push(LOREM_START + ".");
         for (let i = 1; i < num; i++) {
           sentences.push(generateSentence());
@@ -95,7 +122,7 @@ export function LoremIpsumTool() {
     } else {
       // paragraphs
       const paragraphs: string[] = [];
-      if (startWithLorem && num > 0) {
+      if (startWithLorem) {
         paragraphs.push(LOREM_START + ". " + generateParagraph(4).split(". ").slice(1).join(". "));
         for (let i = 1; i < num; i++) {
           paragraphs.push(generateParagraph());
@@ -119,12 +146,22 @@ export function LoremIpsumTool() {
           <Input
             label={t("count")}
             type="number"
-            min="1"
-            max="100"
+            min={MIN_COUNT}
+            max={MAX_COUNT}
+            step={1}
             value={count}
-            onChange={(e) => setCount(e.target.value)}
+            onChange={(e) => {
+              setCount(e.target.value);
+              setCountError(false);
+            }}
             placeholder="3"
+            aria-invalid={countError}
           />
+          {countError && (
+            <div role="alert" className="text-xs text-[var(--color-red-500)] mt-1">
+              {t("countRange", { min: MIN_COUNT, max: MAX_COUNT })}
+            </div>
+          )}
         </div>
 
         <div>

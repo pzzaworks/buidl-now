@@ -11,7 +11,7 @@ export const guide: ToolGuide = {
     "Ellipsis at the end, in the middle or at the start",
     "Optional word boundaries, so words are not cut in half",
     "Custom ellipsis characters, such as …",
-    "Input and output length shown live",
+    "Input and output length shown live, with emoji counted as one character",
     "Copy the result with one click",
   ],
   body: (
@@ -108,19 +108,23 @@ export const guide: ToolGuide = {
       <Section title="Edge cases">
         <List>
           <Item>
-            <strong>Length counts UTF-16 code units.</strong> The counter uses JavaScript&apos;s{" "}
-            <Ext href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length">
-              String length
+            <strong>Emoji and accented letters count as one character.</strong> Lengths are
+            counted in characters as you see them (grapheme clusters, found with{" "}
+            <Ext href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter">
+              Intl.Segmenter
             </Ext>
-            , where most emoji count as 2. <C>Hi 😀😀😀 there</C> shows as 15 characters. A cut
-            can also fall between the two halves of an emoji and leave a broken character, so
-            check results that contain emoji, or turn word boundaries on.
+            ), not in UTF-16 code units, so <C>Hi 😀😀😀 there</C> shows as 12 characters, and a
+            cut never falls inside an emoji. At Max Length 7, End, with word boundaries off, it
+            becomes <C>Hi 😀...</C>. A family emoji such as <C>👨‍👩‍👧</C>, built from several code
+            points, also counts as one and is kept or dropped as a whole: <C>👨‍👩‍👧 family photo</C>{" "}
+            at Max Length 6 gives <C>👨‍👩‍👧 f...</C>.
           </Item>
           <Item>
-            <strong>Keep the limit above the ellipsis length.</strong> With a Max Length smaller
-            than the ellipsis (for example 2 with <C>...</C>), or with only one character left for
-            text in Middle mode, the tool currently returns a result longer than the limit. Use a
-            limit at least a few characters longer than the marker.
+            <strong>The result never exceeds Max Length.</strong> When the limit is no longer than
+            the ellipsis, there is no room for text, so the ellipsis itself is clipped to the
+            limit, as CSS <C>text-overflow</C> does: Max Length 2 gives <C>..</C> and 3 gives{" "}
+            <C>...</C>. In Middle mode an odd character goes to the start, so Max Length 4 gives{" "}
+            <C>T...</C> and 5 gives <C>T...g</C>.
           </Item>
           <Item>
             <strong>0 or an empty Max Length means 50.</strong> The field falls back to its
@@ -185,7 +189,7 @@ export const guide: ToolGuide = {
     {
       question: "Does the ellipsis count toward the maximum length?",
       answer:
-        "Yes. With Max Length 20 and the default three-dot ellipsis, at most 17 characters of text are kept, so the result is never longer than 20 characters as long as the limit is larger than the ellipsis.",
+        "Yes. With Max Length 20 and the default three-dot ellipsis, at most 17 characters of text are kept, so the result is never longer than 20 characters. If the limit is not larger than the ellipsis, the ellipsis itself is shortened to fit.",
     },
     {
       question: "How do I truncate without cutting words in half?",
@@ -198,9 +202,9 @@ export const guide: ToolGuide = {
         "Choose Middle as the ellipsis position and set the length you want. An Ethereum address at Max Length 13 becomes the first five and last five characters with ... between them, for example 0x71C...8976F.",
     },
     {
-      question: "Why is the length different from what I count?",
+      question: "How are emoji and accented letters counted?",
       answer:
-        "The tool counts UTF-16 code units, like JavaScript's String length. Most emoji count as two, so text with emoji shows a higher number than the symbols you see.",
+        "As one character each. The tool counts grapheme clusters, the characters you see, so an emoji, a flag or a letter with a combining accent counts once and is never cut in half. JavaScript's String length counts UTF-16 code units instead and gives a higher number for emoji.",
     },
   ],
 };

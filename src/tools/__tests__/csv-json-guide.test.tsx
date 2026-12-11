@@ -58,12 +58,12 @@ describe('csv-json guide examples', () => {
     )
   })
 
-  it('splits a quoted line break into two rows', () => {
-    expect(fromCsv('name,bio\nAda,"line one\nline two"')).toBe(
+  it('keeps a quoted line break inside one value', () => {
+    expect(fromCsv('name,bio\nAda,"line one\nline two"\nAlan,computing')).toBe(
       JSON.stringify(
         [
-          { name: 'Ada', bio: 'line one' },
-          { name: 'line two', bio: '' },
+          { name: 'Ada', bio: 'line one\nline two' },
+          { name: 'Alan', bio: 'computing' },
         ],
         null,
         2,
@@ -71,11 +71,11 @@ describe('csv-json guide examples', () => {
     )
   })
 
-  it('drops extra cells and fills missing ones with empty strings', () => {
+  it('keeps extra cells under generated names and fills missing ones with empty strings', () => {
     expect(fromCsv('a,b\n1,2,3\n4')).toBe(
       JSON.stringify(
         [
-          { a: '1', b: '2' },
+          { a: '1', b: '2', column3: '3' },
           { a: '4', b: '' },
         ],
         null,
@@ -84,15 +84,25 @@ describe('csv-json guide examples', () => {
     )
   })
 
+  it('reports a quote that is never closed', () => {
+    fromCsv('name,bio\nAda,"line one\nAlan,computing')
+    expect(screen.getByText('Unclosed quote: the quoted field that starts on line 2 never ends')).toBeInTheDocument()
+  })
+
   it('reports empty CSV input', () => {
     fromCsv('   ')
     expect(screen.getByText('CSV input is empty')).toBeInTheDocument()
   })
 
-  it('converts JSON to CSV with the union of keys', () => {
+  it('converts JSON to CSV with the union of keys and nested values as JSON', () => {
     expect(
       fromJson('[{"name":"Ada","born":1815,"tags":["math","poetry"]},{"name":"Alan","field":"computing","meta":{"x":1}}]'),
-    ).toBe('name,born,tags,field,meta\nAda,1815,"math,poetry",,\nAlan,,,computing,[object Object]')
+    ).toBe('name,born,tags,field,meta\nAda,1815,"[""math"",""poetry""]",,\nAlan,,,computing,"{""x"":1}"')
+  })
+
+  it('quotes line breaks and writes plain array items to a value column', () => {
+    expect(fromJson('[{"bio":"line one\\nline two"}]')).toBe('bio\n"line one\nline two"')
+    expect(fromJson('[1,"two",null]')).toBe('value\n1\ntwo\n""')
   })
 
   it('writes tab-separated output with Tab', () => {
@@ -115,5 +125,46 @@ describe('csv-json guide trimming note', () => {
     expect(fromCsv('name , city\n  Ada ,  London  ')).toBe(
       JSON.stringify([{ name: 'Ada', city: 'London' }], null, 2),
     )
+  })
+})
+
+describe('csv-json guide swap', () => {
+  it('swaps the direction and converts the new source', () => {
+    render(<CsvJsonTool />)
+    fireEvent.change(document.querySelectorAll('textarea')[0], { target: { value: 'name,note\nAda," hi, there "' } })
+    fireEvent.click(screen.getByTitle('Swap'))
+    expect(screen.getAllByText(/^(CSV|JSON)$/).map((label) => label.textContent)).toEqual(['JSON', 'CSV'])
+    const [top, bottom] = Array.from(document.querySelectorAll('textarea'))
+    expect(top.value).toBe(JSON.stringify([{ name: 'Ada', note: ' hi, there ' }], null, 2))
+    expect(bottom.value).toBe('name,note\nAda," hi, there "')
+  })
+
+  it('keeps spaces inside quoted values', () => {
+    expect(fromCsv('name\n" Ada "')).toBe(JSON.stringify([{ name: ' Ada ' }], null, 2))
+  })
+})
+
+describe('csv-json guide no-headers width', () => {
+  it('names columns up to the widest row', () => {
+    expect(fromCsv('Ada\nAlan,1912', ['No Headers'])).toBe(
+      JSON.stringify(
+        [
+          { column1: 'Ada', column2: '' },
+          { column1: 'Alan', column2: '1912' },
+        ],
+        null,
+        2,
+      ),
+    )
+  })
+})
+
+describe('csv-json guide blank lines and edge spaces', () => {
+  it('skips blank lines', () => {
+    expect(fromCsv('a\n1\n\n2\n')).toBe(JSON.stringify([{ a: '1' }, { a: '2' }], null, 2))
+  })
+
+  it('quotes values with spaces at either end', () => {
+    expect(fromJson('[{"n":" Ada"}]')).toBe('n\n" Ada"')
   })
 })

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Code } from "@/components/ui/code";
@@ -10,110 +9,81 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 import { MdClose } from "react-icons/md";
 
+type SizeStatus = "safe" | "warning" | "danger";
+
 interface SizeResult {
   bytes: number;
   kilobytes: number;
   percentage: number;
-  status: "safe" | "warning" | "danger";
+  status: SizeStatus;
   remainingBytes: number;
+}
+
+/** EIP-170: creation fails when the returned runtime code is longer than 0x6000 bytes. */
+export const MAX_CONTRACT_SIZE = 24576;
+/** From 20 KB up the tool suggests optimizations. */
+const WARNING_THRESHOLD = 20480;
+
+/**
+ * Status for a runtime code size. The EIP-170 limit is inclusive: exactly
+ * 24,576 bytes still deploys, so only larger sizes are "danger".
+ */
+export function sizeStatus(bytes: number): SizeStatus {
+  if (bytes > MAX_CONTRACT_SIZE) return "danger";
+  if (bytes >= WARNING_THRESHOLD) return "warning";
+  return "safe";
 }
 
 export function ContractSizeCalculatorTool() {
   const t = useTranslations("toolUI.contract-size-calculator");
-  const [inputMode, setInputMode] = useState<"bytecode" | "solidity">("bytecode");
   const [bytecode, setBytecode] = useState("");
-  const [solidityCode, setSolidityCode] = useState("");
   const [sizeResult, setSizeResult] = useState<SizeResult | null>(null);
   const [error, setError] = useState("");
 
-  const MAX_CONTRACT_SIZE = 24576; // 24 KB in bytes (EIP-170)
-
   const calculateSize = () => {
-    try {
-      setError("");
-      setSizeResult(null);
+    setError("");
+    setSizeResult(null);
 
-      let cleanBytecode = "";
-
-      if (inputMode === "bytecode") {
-        if (!bytecode) {
-          setError(t("errorNoBytecode"));
-          return;
-        }
-        cleanBytecode = bytecode.trim();
-      } else {
-        // Solidity mode - estimate size from character count
-        if (!solidityCode) {
-          setError(t("errorNoSolidity"));
-          return;
-        }
-        // Very rough estimation: 1 line of Solidity ≈ 10-20 bytes of bytecode
-        // This is just an approximation
-        const lines = solidityCode.split('\n').filter(l => l.trim() && !l.trim().startsWith('//')).length;
-        const estimatedBytes = lines * 15; // rough average
-
-        setSizeResult({
-          bytes: estimatedBytes,
-          kilobytes: estimatedBytes / 1024,
-          percentage: (estimatedBytes / MAX_CONTRACT_SIZE) * 100,
-          status: estimatedBytes < 20480 ? "safe" : estimatedBytes < 23552 ? "warning" : "danger",
-          remainingBytes: MAX_CONTRACT_SIZE - estimatedBytes,
-        });
-
-        setError(t("estimationWarning"));
-        return;
-      }
-
-      // Remove 0x prefix if present
-      if (cleanBytecode.startsWith("0x")) {
-        cleanBytecode = cleanBytecode.slice(2);
-      }
-
-      // Validate hex
-      if (!/^[0-9a-fA-F]*$/.test(cleanBytecode)) {
-        throw new Error(t("errorInvalidHex"));
-      }
-
-      // Calculate size (each pair of hex chars = 1 byte)
-      const bytes = cleanBytecode.length / 2;
-      const kilobytes = bytes / 1024;
-      const percentage = (bytes / MAX_CONTRACT_SIZE) * 100;
-      const remainingBytes = MAX_CONTRACT_SIZE - bytes;
-
-      // Determine status
-      let status: "safe" | "warning" | "danger";
-      if (bytes < 20480) {
-        // < 20 KB
-        status = "safe";
-      } else if (bytes <= 23552) {
-        // 20-23 KB
-        status = "warning";
-      } else {
-        // > 23 KB
-        status = "danger";
-      }
-
-      setSizeResult({
-        bytes,
-        kilobytes,
-        percentage,
-        status,
-        remainingBytes,
-      });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("errorCalculationFailed"));
-      setSizeResult(null);
+    if (!bytecode.trim()) {
+      setError(t("errorNoBytecode"));
+      return;
     }
+
+    // Remove 0x prefix if present
+    let cleanBytecode = bytecode.trim();
+    if (cleanBytecode.startsWith("0x")) {
+      cleanBytecode = cleanBytecode.slice(2);
+    }
+
+    // Validate hex
+    if (!/^[0-9a-fA-F]*$/.test(cleanBytecode)) {
+      setError(t("errorInvalidHex"));
+      return;
+    }
+
+    // Each byte is two hex digits; an odd count means a truncated copy.
+    if (cleanBytecode.length % 2 !== 0) {
+      setError(t("errorOddLength"));
+      return;
+    }
+
+    const bytes = cleanBytecode.length / 2;
+    setSizeResult({
+      bytes,
+      kilobytes: bytes / 1024,
+      percentage: (bytes / MAX_CONTRACT_SIZE) * 100,
+      status: sizeStatus(bytes),
+      remainingBytes: MAX_CONTRACT_SIZE - bytes,
+    });
   };
 
   const handleReset = () => {
     setBytecode("");
-    setSolidityCode("");
     setSizeResult(null);
     setError("");
   };
 
-  const getStatusColor = (status: "safe" | "warning" | "danger") => {
+  const getStatusColor = (status: SizeStatus) => {
     switch (status) {
       case "safe":
         return "text-[var(--color-green-500)] border-green-500/30 bg-[var(--color-green-50)]";
@@ -124,7 +94,7 @@ export function ContractSizeCalculatorTool() {
     }
   };
 
-  const getProgressBarColor = (status: "safe" | "warning" | "danger") => {
+  const getProgressBarColor = (status: SizeStatus) => {
     switch (status) {
       case "safe":
         return "bg-green-500";
@@ -135,7 +105,7 @@ export function ContractSizeCalculatorTool() {
     }
   };
 
-  const getStatusMessage = (status: "safe" | "warning" | "danger") => {
+  const getStatusMessage = (status: SizeStatus) => {
     switch (status) {
       case "safe":
         return t("statusSafe");
@@ -148,50 +118,15 @@ export function ContractSizeCalculatorTool() {
 
   return (
     <div className="space-y-6">
-      {/* Tab Selection */}
-      <div className="flex gap-2 mb-4">
-        <Button
-          onClick={() => setInputMode("bytecode")}
-          variant={inputMode === "bytecode" ? "primary" : "secondary"}
-          className="flex-1"
-        >
-          {t("tabBytecode")}
-        </Button>
-        <Button
-          onClick={() => setInputMode("solidity")}
-          variant={inputMode === "solidity" ? "primary" : "secondary"}
-          className="flex-1"
-        >
-          {t("tabSolidity")}
-        </Button>
-      </div>
-
       {/* Input Section */}
       <div>
-        {inputMode === "bytecode" ? (
-          <>
-            <Label className="mb-2 block text-sm">{t("bytecodeLabel")}</Label>
-            <Textarea
-              value={bytecode}
-              onChange={(e) => setBytecode(e.target.value)}
-              placeholder="0x608060405234801561001057600080fd5b50..."
-              className="font-mono text-sm min-h-[120px] mb-2"
-            />
-          </>
-        ) : (
-          <>
-            <Label className="mb-2 block text-sm">{t("solidityLabel")}</Label>
-            <Textarea
-              value={solidityCode}
-              onChange={(e) => setSolidityCode(e.target.value)}
-              placeholder="pragma solidity ^0.8.0;&#10;&#10;contract MyContract {&#10;    // Your contract code here&#10;}"
-              className="font-mono text-sm min-h-[200px] mb-2"
-            />
-            <p className="text-xs text-muted-foreground mb-2">
-              {t("solidityNote")}
-            </p>
-          </>
-        )}
+        <Label className="mb-2 block text-sm">{t("bytecodeLabel")}</Label>
+        <Textarea
+          value={bytecode}
+          onChange={(e) => setBytecode(e.target.value)}
+          placeholder="0x608060405234801561001057600080fd5b50..."
+          className="font-mono text-sm min-h-[120px] mb-2"
+        />
 
         <div className="flex gap-2">
           <Button onClick={calculateSize} variant="primary" className="flex-1">
@@ -318,18 +253,18 @@ export function ContractSizeCalculatorTool() {
           <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
             <Label className="mb-2 block text-sm">{t("getBytecodeLabel")}</Label>
             <Code language="javascript">
-{`// Using Hardhat
-const MyContract = await ethers.getContractFactory("MyContract");
-const bytecode = MyContract.bytecode;
-console.log("Size:", bytecode.length / 2, "bytes");
+{`// Using Hardhat: measure the runtime code (deployedBytecode),
+// not the creation code in "bytecode"
+import hre from "hardhat";
+const artifact = await hre.artifacts.readArtifact("MyContract");
+const runtime = artifact.deployedBytecode.replace(/^0x/, "");
+console.log("Size:", runtime.length / 2, "bytes");
 
 // Using Foundry
-forge build
-// Check out/MyContract.sol/MyContract.json
-// Look for "deployedBytecode" field
+forge build --sizes
+// Or read "deployedBytecode.object" in out/MyContract.sol/MyContract.json
 
-// Using web3.js
-const contract = new web3.eth.Contract(abi, address);
+// Using web3.js (deployed contract)
 const code = await web3.eth.getCode(address);
 console.log("Size:", (code.length - 2) / 2, "bytes");`}
             </Code>
@@ -392,7 +327,7 @@ export const contractSizeCalculatorConfig: ToolConfig = {
       content: (
         <>
           <p className="text-sm mb-4">
-            Contract size is measured in bytes of deployed bytecode. Each pair of hexadecimal characters represents one byte. The size includes compiled Solidity code, constructor logic, and metadata. The tool divides hex string length by 2 to get byte count, then compares against the 24KB (24,576 bytes) limit.
+            Contract size is measured in bytes of deployed bytecode. Each pair of hexadecimal characters represents one byte. The runtime code includes the compiled functions and the appended metadata, but not the constructor, which only runs during deployment. The tool divides hex string length by 2 to get byte count, then compares against the 24KB (24,576 bytes) limit.
           </p>
 
           <h4 className="text-base font-semibold mb-2">Why was this limit introduced?</h4>
@@ -481,20 +416,25 @@ function calculateContractSize(bytecode: string): SizeResult {
     throw new Error('Bytecode must be valid hexadecimal');
   }
 
+  // Each byte is two hex digits; an odd count means a truncated copy
+  if (cleanBytecode.length % 2 !== 0) {
+    throw new Error('Bytecode has an odd number of hex digits');
+  }
+
   // Each pair of hex characters = 1 byte
   const bytes = cleanBytecode.length / 2;
   const kilobytes = bytes / 1024;
   const percentage = (bytes / MAX_CONTRACT_SIZE) * 100;
   const remainingBytes = MAX_CONTRACT_SIZE - bytes;
 
-  // Determine status
+  // Determine status. The EIP-170 limit is inclusive: 24,576 bytes deploys.
   let status: 'safe' | 'warning' | 'danger';
-  if (bytes < 20480) {
-    status = 'safe'; // < 20 KB
-  } else if (bytes <= 23552) {
-    status = 'warning'; // 20-23 KB
+  if (bytes > MAX_CONTRACT_SIZE) {
+    status = 'danger'; // over the limit, creation fails
+  } else if (bytes >= 20480) {
+    status = 'warning'; // 20 KB up to the limit
   } else {
-    status = 'danger'; // > 23 KB
+    status = 'safe'; // < 20 KB
   }
 
   return { bytes, kilobytes, percentage, status, remainingBytes };
@@ -512,7 +452,7 @@ console.log('Remaining space:', result.remainingBytes, 'bytes');
 
 // Check if deployment will succeed
 if (result.status === 'danger') {
-  console.log('WARNING: Contract may exceed EIP-170 24KB limit!');
+  console.log('Contract exceeds the EIP-170 limit and will fail to deploy');
 }
 
 // Calculate how many bytes to optimize

@@ -6,23 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
+import { parseCssColor } from "@/lib/css-color";
 
 interface ColorFormats {
   hex: string;
   rgb: string;
   hsl: string;
   hsv: string;
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
-      }
-    : null;
 }
 
 function rgbToHex(r: number, g: number, b: number): string {
@@ -108,100 +98,41 @@ function rgbToHsv(r: number, g: number, b: number): { h: number; s: number; v: n
   };
 }
 
-function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
-  s /= 100;
-  l /= 100;
+/** Rounds to at most two decimals and drops trailing zeros: 9.5, 0.25, 60. */
+function formatNumber(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
 
-  const c = (1 - Math.abs(2 * l - 1)) * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = l - c / 2;
+export function parseColor(input: string): ColorFormats | null {
+  const color = parseCssColor(input);
+  if (!color) return null;
 
-  let r = 0, g = 0, b = 0;
+  const r = Math.round(color.r);
+  const g = Math.round(color.g);
+  const b = Math.round(color.b);
+  const hsv = rgbToHsv(color.r, color.g, color.b);
+  // HSL input is echoed as typed (hue normalized); other inputs are converted.
+  const hsl = color.hsl
+    ? { h: formatNumber(color.hsl.h), s: formatNumber(color.hsl.s), l: formatNumber(color.hsl.l) }
+    : (({ h, s, l }) => ({ h: String(h), s: String(s), l: String(l) }))(rgbToHsl(color.r, color.g, color.b));
 
-  if (h >= 0 && h < 60) {
-    r = c; g = x; b = 0;
-  } else if (h >= 60 && h < 120) {
-    r = x; g = c; b = 0;
-  } else if (h >= 120 && h < 180) {
-    r = 0; g = c; b = x;
-  } else if (h >= 180 && h < 240) {
-    r = 0; g = x; b = c;
-  } else if (h >= 240 && h < 300) {
-    r = x; g = 0; b = c;
-  } else {
-    r = c; g = 0; b = x;
+  if (color.alpha < 1) {
+    const alpha = formatNumber(color.alpha);
+    const alphaHex = Math.round(color.alpha * 255).toString(16).padStart(2, "0").toUpperCase();
+    return {
+      hex: rgbToHex(r, g, b) + alphaHex,
+      rgb: `rgba(${r}, ${g}, ${b}, ${alpha})`,
+      hsl: `hsla(${hsl.h}, ${hsl.s}%, ${hsl.l}%, ${alpha})`,
+      hsv: `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`,
+    };
   }
 
   return {
-    r: Math.round((r + m) * 255),
-    g: Math.round((g + m) * 255),
-    b: Math.round((b + m) * 255),
+    hex: rgbToHex(r, g, b),
+    rgb: `rgb(${r}, ${g}, ${b})`,
+    hsl: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`,
+    hsv: `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`,
   };
-}
-
-function parseColor(input: string): ColorFormats | null {
-  input = input.trim();
-
-  // Try HEX
-  if (/^#?[0-9A-Fa-f]{6}$/.test(input)) {
-    const hex = input.startsWith("#") ? input : "#" + input;
-    const rgb = hexToRgb(hex);
-    if (!rgb) return null;
-
-    const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-    const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-
-    return {
-      hex: hex.toUpperCase(),
-      rgb: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
-      hsl: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`,
-      hsv: `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`,
-    };
-  }
-
-  // Try RGB
-  const rgbMatch = input.match(/rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i);
-  if (rgbMatch) {
-    const r = parseInt(rgbMatch[1]);
-    const g = parseInt(rgbMatch[2]);
-    const b = parseInt(rgbMatch[3]);
-
-    if (r > 255 || g > 255 || b > 255) return null;
-
-    const hex = rgbToHex(r, g, b);
-    const hsl = rgbToHsl(r, g, b);
-    const hsv = rgbToHsv(r, g, b);
-
-    return {
-      hex,
-      rgb: `rgb(${r}, ${g}, ${b})`,
-      hsl: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`,
-      hsv: `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`,
-    };
-  }
-
-  // Try HSL
-  const hslMatch = input.match(/hsl\s*\(\s*(\d+)\s*,\s*(\d+)%?\s*,\s*(\d+)%?\s*\)/i);
-  if (hslMatch) {
-    const h = parseInt(hslMatch[1]);
-    const s = parseInt(hslMatch[2]);
-    const l = parseInt(hslMatch[3]);
-
-    if (h > 360 || s > 100 || l > 100) return null;
-
-    const rgb = hslToRgb(h, s, l);
-    const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-    const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
-
-    return {
-      hex,
-      rgb: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,
-      hsl: `hsl(${h}, ${s}%, ${l}%)`,
-      hsv: `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`,
-    };
-  }
-
-  return null;
 }
 
 export function ColorConverterTool() {
@@ -241,7 +172,7 @@ export function ColorConverterTool() {
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="e.g., #FF5733, rgb(255, 87, 51), hsl(9, 100%, 60%)"
+          placeholder="e.g., #FF5733, rgb(255, 87, 51), hsl(11, 100%, 60%)"
           className="text-sm mb-2"
         />
         <div className="flex gap-2">
@@ -336,10 +267,11 @@ export const colorConverterConfig: ToolConfig = {
 
           <h4 className="text-base font-semibold mb-2">Supported Formats</h4>
           <ul className="list-disc list-inside space-y-1 text-sm">
-            <li><strong>HEX:</strong> Hexadecimal format (e.g., #FF5733)</li>
-            <li><strong>RGB:</strong> Red, Green, Blue (e.g., rgb(255, 87, 51))</li>
-            <li><strong>HSL:</strong> Hue, Saturation, Lightness (e.g., hsl(9, 100%, 60%))</li>
-            <li><strong>HSV:</strong> Hue, Saturation, Value (e.g., hsv(9, 80%, 100%))</li>
+            <li><strong>HEX:</strong> Hexadecimal format, 3, 4, 6 or 8 digits (e.g., #FF5733, #F53, #FF573380)</li>
+            <li><strong>RGB:</strong> Red, Green, Blue, with optional alpha (e.g., rgb(255, 87, 51), rgba(255, 87, 51, 0.5), rgb(255 87 51 / 50%))</li>
+            <li><strong>HSL:</strong> Hue, Saturation, Lightness, with optional alpha (e.g., hsl(11, 100%, 60%), hsla(11, 100%, 60%, 0.5))</li>
+            <li><strong>Named colors:</strong> the 148 CSS color names (e.g., tomato, rebeccapurple)</li>
+            <li><strong>HSV:</strong> Hue, Saturation, Value, output only (e.g., hsv(11, 80%, 100%))</li>
           </ul>
         </>
       ),
@@ -348,7 +280,7 @@ export const colorConverterConfig: ToolConfig = {
   examples: [
     {
       title: "HEX to all formats",
-      content: "#FF5733 → rgb(255, 87, 51) / hsl(9, 100%, 60%) / hsv(9, 80%, 100%)",
+      content: "#FF5733 → rgb(255, 87, 51) / hsl(11, 100%, 60%) / hsv(11, 80%, 100%)",
       type: "code",
     },
     {
@@ -480,8 +412,8 @@ if (rgb) {
 // Output:
 // Converting HEX: #FF5733
 // RGB: rgb(255, 87, 51)
-// HSL: hsl(9, 100%, 60%)
-// HSV: hsv(9, 80%, 100%)
+// HSL: hsl(11, 100%, 60%)
+// HSV: hsv(11, 80%, 100%)
 // HEX: #FF5733`,
   references: [
     {

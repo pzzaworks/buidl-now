@@ -1,30 +1,91 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToolConfig } from "@/types/tool";
-import { parseTransaction, formatEther, formatGwei } from "viem";
-import type { Transaction } from "viem";
+import {
+  formatEther,
+  formatGwei,
+  getAddress,
+  keccak256,
+  parseTransaction,
+  recoverTransactionAddress,
+  serializeTransaction,
+  type TransactionSerialized,
+} from "viem";
 import { MdCheck } from "react-icons/md";
 
 interface DecodedTransaction {
-  to?: string;
-  from?: string;
-  value?: string;
-  valueInEth?: string;
-  data?: string;
-  nonce?: string;
-  gasLimit?: string;
+  to: string;
+  value: string;
+  valueInEth: string;
+  data: string;
+  nonce: string;
+  gasLimit: string;
+  /** Legacy and EIP-2930 transactions price gas with a single gas price. */
   gasPrice?: string;
   gasPriceInGwei?: string;
+  /** EIP-1559 and later transactions use a max fee and a priority fee. */
   maxFeePerGas?: string;
   maxPriorityFeePerGas?: string;
-  chainId?: string;
-  type?: string;
-  hash?: string;
+  chainId: string;
+  type: string;
+  /** Present only for signed transactions. */
+  signature?: {
+    hash: string;
+    /** The recovered sender, or undefined when recovery failed. */
+    from?: string;
+    recoveryError?: string;
+  };
+}
+
+/**
+ * Decodes a serialized transaction. For signed transactions the sender is recovered
+ * from the signature and the transaction hash is computed.
+ */
+async function decodeRawTransaction(raw: TransactionSerialized): Promise<DecodedTransaction> {
+  const tx = parseTransaction(raw);
+
+  // viem leaves zero-valued RLP fields (empty strings) out of the parsed object, so a
+  // missing fee, gas or value of a field that belongs to the type means 0.
+  const decoded: DecodedTransaction = {
+    type: tx.type ?? "legacy",
+    chainId: tx.chainId?.toString() ?? "",
+    to: tx.to ? getAddress(tx.to) : "",
+    value: (tx.value ?? 0n).toString(),
+    valueInEth: formatEther(tx.value ?? 0n),
+    data: tx.data ?? "0x",
+    nonce: (tx.nonce ?? 0).toString(),
+    gasLimit: (tx.gas ?? 0n).toString(),
+  };
+
+  if (tx.type === "legacy" || tx.type === "eip2930") {
+    const gasPrice = tx.gasPrice ?? 0n;
+    decoded.gasPrice = gasPrice.toString();
+    decoded.gasPriceInGwei = formatGwei(gasPrice);
+  } else {
+    decoded.maxFeePerGas = `${formatGwei(tx.maxFeePerGas ?? 0n)} gwei`;
+    decoded.maxPriorityFeePerGas = `${formatGwei(tx.maxPriorityFeePerGas ?? 0n)} gwei`;
+  }
+
+  if (tx.r !== undefined && tx.s !== undefined) {
+    // The hash covers the signed transaction without the EIP-4844 network wrapper
+    // (blobs, commitments and proofs), so a wrapped blob transaction is re-serialized
+    // without its sidecars first.
+    const hasSidecars = tx.type === "eip4844" && (tx.sidecars?.length ?? 0) > 0;
+    const hash = keccak256(hasSidecars ? serializeTransaction({ ...tx, sidecars: undefined }) : raw);
+    try {
+      const from = await recoverTransactionAddress({ serializedTransaction: raw });
+      decoded.signature = { hash, from };
+    } catch (e) {
+      decoded.signature = { hash, recoveryError: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  return decoded;
 }
 
 export function TransactionDecoderTool() {
@@ -32,51 +93,32 @@ export function TransactionDecoderTool() {
   const [rawTx, setRawTx] = useState("");
   const [decoded, setDecoded] = useState<DecodedTransaction | null>(null);
   const [error, setError] = useState("");
+  // Recovery is async; only the latest decode request may update the result.
+  const requestId = useRef(0);
 
-  const handleDecode = () => {
-    if (!rawTx) {
+  const handleDecode = async () => {
+    const id = ++requestId.current;
+    const raw = rawTx.trim();
+    if (!raw) {
       setError(t("errorEmpty"));
       setDecoded(null);
       return;
     }
 
     try {
-      const tx = parseTransaction(rawTx as `0x${string}`);
-
-      const decodedTx: DecodedTransaction = {
-        to: tx.to || undefined,
-        from: undefined, // From address cannot be extracted from raw transaction
-        value: tx.value?.toString() || "0",
-        valueInEth: tx.value ? formatEther(tx.value) : "0",
-        data: tx.data || "0x",
-        nonce: tx.nonce?.toString() || undefined,
-        gasLimit: tx.gas?.toString() || undefined,
-        type: tx.type || "legacy",
-        chainId: tx.chainId?.toString() || undefined,
-        hash: undefined, // Hash is calculated separately, not part of the transaction object
-      };
-
-      // Handle different gas pricing models
-      if (tx.gasPrice) {
-        decodedTx.gasPrice = tx.gasPrice.toString();
-        decodedTx.gasPriceInGwei = formatGwei(tx.gasPrice);
-      }
-      if (tx.maxFeePerGas) {
-        decodedTx.maxFeePerGas = formatGwei(tx.maxFeePerGas) + " gwei";
-      }
-      if (tx.maxPriorityFeePerGas) {
-        decodedTx.maxPriorityFeePerGas = formatGwei(tx.maxPriorityFeePerGas) + " gwei";
-      }
-
-      setDecoded(decodedTx);
+      const result = await decodeRawTransaction(raw as TransactionSerialized);
+      if (id !== requestId.current) return;
+      setDecoded(result);
       setError("");
     } catch (e) {
+      if (id !== requestId.current) return;
       setError(e instanceof Error ? e.message : t("decodeFailed"));
       setDecoded(null);
     }
   };
 
   const handleReset = () => {
+    requestId.current++;
     setRawTx("");
     setDecoded(null);
     setError("");
@@ -90,6 +132,7 @@ export function TransactionDecoderTool() {
           label={t("rawTxLabel")}
           value={rawTx}
           onChange={(e) => {
+            requestId.current++;
             setRawTx(e.target.value);
             setError("");
             setDecoded(null);
@@ -121,14 +164,18 @@ export function TransactionDecoderTool() {
             {t("decodedFields")}
           </div>
 
-          {decoded.hash && (
+          {decoded.signature ? (
             <Input
               label={t("txHash")}
-              value={decoded.hash}
+              value={decoded.signature.hash}
               readOnly
               showCopy
               className="font-mono text-sm bg-[var(--color-gray-0)]"
             />
+          ) : (
+            <div className="p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)] text-sm text-muted-foreground">
+              {t("unsignedNote")}
+            </div>
           )}
 
           <div className="grid grid-cols-2 gap-4">
@@ -147,13 +194,22 @@ export function TransactionDecoderTool() {
             />
           </div>
 
-          <Input
-            label={t("fromAddress")}
-            value={decoded.from}
-            readOnly
-            showCopy
-            className="font-mono text-sm bg-[var(--color-gray-0)]"
-          />
+          {decoded.signature && (
+            <div>
+              <Input
+                label={t("fromAddress")}
+                value={decoded.signature.from ?? ""}
+                readOnly
+                showCopy
+                className="font-mono text-sm bg-[var(--color-gray-0)]"
+              />
+              {decoded.signature.recoveryError && (
+                <p className="mt-2 text-sm text-[var(--color-red-500)]">
+                  {t("recoverFailed", { message: decoded.signature.recoveryError })}
+                </p>
+              )}
+            </div>
+          )}
 
           <Input
             label={t("toAddress")}
@@ -205,7 +261,7 @@ export function TransactionDecoderTool() {
             />
           </div>
 
-          {decoded.gasPrice && (
+          {decoded.gasPrice !== undefined && (
             <div className="grid grid-cols-2 gap-4">
               <Input
                 label={t("gasPriceWei")}
@@ -223,7 +279,7 @@ export function TransactionDecoderTool() {
             </div>
           )}
 
-          {decoded.maxFeePerGas && (
+          {decoded.maxFeePerGas !== undefined && (
             <div className="grid grid-cols-2 gap-4">
               <Input
                 label={t("maxFeePerGas")}
@@ -232,14 +288,12 @@ export function TransactionDecoderTool() {
                 className="font-mono text-sm bg-[var(--color-gray-0)]"
               />
 
-              {decoded.maxPriorityFeePerGas && (
-                <Input
-                  label={t("maxPriorityFee")}
-                  value={decoded.maxPriorityFeePerGas}
-                  readOnly
-                  className="font-mono text-sm bg-[var(--color-gray-0)]"
-                />
-              )}
+              <Input
+                label={t("maxPriorityFee")}
+                value={decoded.maxPriorityFeePerGas}
+                readOnly
+                className="font-mono text-sm bg-[var(--color-gray-0)]"
+              />
             </div>
           )}
         </div>
@@ -263,34 +317,45 @@ export const transactionDecoderConfig: ToolConfig = {
   component: TransactionDecoderTool,
   codeSnippet: `// npm install viem
 
-import { parseTransaction, formatEther, formatGwei } from 'viem';
+import {
+  formatEther,
+  formatGwei,
+  getAddress,
+  keccak256,
+  parseTransaction,
+  recoverTransactionAddress,
+  type TransactionSerialized,
+} from 'viem';
 
-// Decode raw transaction hex
-const rawTx = "0xf86c808504a817c800825208944592d8f8d7b001e72cb26a73e4fa1806a51ac79d880de0b6b3a7640000801ca0...";
+// A signed raw transaction (the EIP-155 example transaction)
+const rawTx: TransactionSerialized =
+  "0xf86c098504a817c800825208943535353535353535353535353535353535353535880de0b6b3a76400008025a028ef61340bd939bc2195fe537567866003e1a15d3c71ff63e1590620aa636276a067cbe9d8997f761aecb703304b3800ccf555c9f3dc64214b297fb1966a3b6d83";
 
-const tx = parseTransaction(rawTx as \`0x\${string}\`);
+const tx = parseTransaction(rawTx);
 
-console.log("Transaction Details:");
-console.log("To:", tx.to);
-console.log("Value (ETH):", formatEther(tx.value || 0n));
-console.log("Gas Limit:", tx.gas?.toString());
-console.log("Nonce:", tx.nonce);
 console.log("Type:", tx.type);
 console.log("Chain ID:", tx.chainId);
-console.log("Data:", tx.data);
+console.log("To:", tx.to ? getAddress(tx.to) : "(contract creation)");
+console.log("Value (ETH):", formatEther(tx.value ?? 0n));
+// viem omits zero-valued fields, so fall back to 0
+console.log("Nonce:", tx.nonce ?? 0);
+console.log("Gas Limit:", (tx.gas ?? 0n).toString());
+console.log("Data:", tx.data ?? "0x");
 
-// Handle different transaction types
-if (tx.type === "legacy") {
-  console.log("Gas Price (Gwei):", formatGwei(tx.gasPrice || 0n));
-} else if (tx.type === "eip1559") {
-  console.log("Max Fee (Gwei):", formatGwei(tx.maxFeePerGas || 0n));
-  console.log("Max Priority Fee (Gwei):", formatGwei(tx.maxPriorityFeePerGas || 0n));
+if (tx.type === "legacy" || tx.type === "eip2930") {
+  console.log("Gas Price (Gwei):", formatGwei(tx.gasPrice ?? 0n));
+} else {
+  console.log("Max Fee (Gwei):", formatGwei(tx.maxFeePerGas ?? 0n));
+  console.log("Max Priority Fee (Gwei):", formatGwei(tx.maxPriorityFeePerGas ?? 0n));
 }
 
-// Extract signature components
-console.log("Signature v:", tx.v);
-console.log("Signature r:", tx.r);
-console.log("Signature s:", tx.s);
+// Signed transactions carry r, s and v / yParity
+if (tx.r && tx.s) {
+  console.log("Hash:", keccak256(rawTx));
+  console.log("From:", await recoverTransactionAddress({ serializedTransaction: rawTx }));
+  // Hash: 0x33469b22e9f636356c4160a87eb19df52b7412e8eac32a4a55ffe88ea8350788
+  // From: 0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F
+}
 `,
   sections: [
     {
@@ -302,7 +367,7 @@ console.log("Signature s:", tx.s);
       title: "How does it work?",
       content: (
         <>
-          <p className="text-sm mb-4">The decoder parses RLP-encoded transaction data by deserializing the hex string into its component fields. It extracts the transaction type, then decodes each field according to the transaction schema (legacy, EIP-2930, or EIP-1559). The signature components (v, r, s) are used to recover the sender address.</p>
+          <p className="text-sm mb-4">The decoder parses RLP-encoded transaction data by deserializing the hex string into its component fields. It extracts the transaction type, then decodes each field according to the transaction schema (legacy, EIP-2930, EIP-1559, EIP-4844 or EIP-7702). For a signed transaction, the signature components (v or yParity, r, s) are used to recover the sender address, and the transaction hash is the Keccak-256 hash of the signed bytes.</p>
 
           <h4 className="text-base font-semibold mb-2">Transaction Structure</h4>
           <p className="text-sm">An Ethereum transaction contains: nonce (transaction count), gasPrice, gasLimit, to (recipient), value (ETH amount), data (contract call data), and signature components (v, r, s) for authentication.</p>
@@ -312,7 +377,12 @@ console.log("Signature s:", tx.s);
   ],
   examples: [
     {
-      title: "EIP-1559 Transaction (Type 2)",
+      title: "Signed legacy transaction (EIP-155 example)",
+      content: "0xf86c098504a817c800825208943535353535353535353535353535353535353535880de0b6b3a76400008025a028ef61340bd939bc2195fe537567866003e1a15d3c71ff63e1590620aa636276a067cbe9d8997f761aecb703304b3800ccf555c9f3dc64214b297fb1966a3b6d83",
+      type: "code",
+    },
+    {
+      title: "Unsigned EIP-1559 transaction (type 2, no sender or hash)",
       content: "0x02ef0182031184773594008477359400809470997970c51812dc3a010c7d01b50e0d17dc79c8880de0b6b3a764000080c0",
       type: "code",
     },

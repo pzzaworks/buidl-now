@@ -12,22 +12,15 @@ describe('ContractSizeCalculatorTool', () => {
     expect(screen.getByText('Calculate Size')).toBeInTheDocument()
   })
 
-  it('renders input mode toggle buttons', () => {
+  it('has no Solidity source estimate', () => {
     render(<ContractSizeCalculatorTool />)
-    expect(screen.getByRole('button', { name: /Bytecode/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Solidity Code/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Solidity Code/i })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
   })
 
   it('shows bytecode input by default', () => {
     render(<ContractSizeCalculatorTool />)
     expect(screen.getByPlaceholderText(/0x608060405234801561001057600080fd5b50.../i)).toBeInTheDocument()
-  })
-
-  it('switches to solidity code input', () => {
-    render(<ContractSizeCalculatorTool />)
-    const solidityButton = screen.getByRole('button', { name: /Solidity Code/i })
-    fireEvent.click(solidityButton)
-    expect(screen.getByPlaceholderText(/pragma solidity/i)).toBeInTheDocument()
   })
 
   it('handles bytecode input change', () => {
@@ -138,31 +131,6 @@ describe('ContractSizeCalculatorTool', () => {
     fireEvent.click(resetButton)
 
     expect(input).toHaveValue('')
-  })
-
-  it('estimates size for solidity code', async () => {
-    render(<ContractSizeCalculatorTool />)
-
-    // Switch to Solidity mode
-    const solidityButton = screen.getByRole('button', { name: /Solidity Code/i })
-    fireEvent.click(solidityButton)
-
-    const input = screen.getByPlaceholderText(/pragma solidity/i)
-    const solidityCode = `pragma solidity ^0.8.0;
-contract Test {
-    uint256 public value;
-    function setValue(uint256 _value) public {
-        value = _value;
-    }
-}`
-    fireEvent.change(input, { target: { value: solidityCode } })
-
-    const calculateButton = screen.getByRole('button', { name: /Calculate Size/i })
-    fireEvent.click(calculateButton)
-
-    await waitFor(() => {
-      expect(screen.getByText(/This is a rough estimation/i)).toBeInTheDocument()
-    })
   })
 
   it('displays progress bar correctly', async () => {

@@ -10,6 +10,8 @@ export const guide: ToolGuide = {
     "Line and paragraph count",
     "Total and unique word count",
     "Average word length and average sentence length",
+    "Type-token ratio (vocabulary variety)",
+    "Counts words in any language, including accented letters and text without spaces",
     "Longest and shortest word",
     "Reading time at 200 words per minute",
     "Top 15 letter and digit frequencies",
@@ -30,7 +32,7 @@ export const guide: ToolGuide = {
           </Item>
           <Item>
             <strong>Word Statistics</strong>: Total Words, Unique Words, Average Word Length,
-            Lexical Density, Longest Word, Shortest Word, Average Sentence Length and Reading
+            Type-Token Ratio, Longest Word, Shortest Word, Average Sentence Length and Reading
             Time.
           </Item>
           <Item>
@@ -53,7 +55,7 @@ A second paragraph.`}</Pre>
             ["Total Words", "15"],
             ["Unique Words", "12"],
             ["Average Word Length", "4.20"],
-            ["Lexical Density", "80.0%"],
+            ["Type-Token Ratio", "80.0%"],
             ["Longest Word", "paragraph (9 characters)"],
             ["Shortest Word", "a (1 character)"],
             ["Average Sentence Length", "5.0 words"],
@@ -68,56 +70,61 @@ A second paragraph.`}</Pre>
           caption="Counting rules"
           head={["Metric", "Rule"]}
           rows={[
-            ["Characters", "Every character, including spaces and line breaks"],
+            ["Characters", "Every character as you see it, including spaces and line breaks; an emoji counts as 1"],
             ["Characters (no spaces)", "Characters minus spaces, tabs and line breaks"],
             ["Lines", "Line breaks plus one, so a trailing line break adds an empty line"],
             ["Paragraphs", "Blocks separated by at least one empty line"],
-            ["Words", <>Runs of the letters <C>a-z</C> and digits <C>0-9</C>, after lowercasing</>],
+            ["Words", "Unicode word segmentation: letters and digits in any script, with apostrophes, hyphens and decimal points kept inside the word"],
             ["Unique Words", "Distinct words, ignoring case: The and the are one word"],
-            ["Sentences", <>Text split at <C>.</C>, <C>!</C> and <C>?</C></>],
+            ["Sentences", "Unicode sentence segmentation, so 3.14, e.g. and titles such as Mr. and Dr. do not end a sentence"],
             ["Reading Time", "Total words divided by 200, rounded up to whole minutes"],
-            ["Character frequency", "Letters a-z and digits 0-9 only, case folded, top 15"],
+            ["Character frequency", "Letters and digits in any script, case folded, top 15"],
           ]}
         />
         <P>
-          <strong>Lexical Density</strong> in this tool is the number of unique words divided by
-          the total, as a percentage. Linguists call that measure the{" "}
-          <Ext href="https://en.wikipedia.org/wiki/Lexical_diversity">type-token ratio</Ext>, a
-          measure of lexical diversity. It is not{" "}
-          <Ext href="https://en.wikipedia.org/wiki/Lexical_density">lexical density</Ext> in the
-          linguistic sense, which counts content words (nouns, verbs, adjectives) against all
-          words. The ratio drops as a text gets longer, because common words repeat: 201 copies of
+          <strong>Type-Token Ratio</strong> is the number of unique words (types) divided by the
+          total number of words (tokens), as a percentage. It is a simple measure of{" "}
+          <Ext href="https://en.wikipedia.org/wiki/Lexical_diversity">lexical diversity</Ext>, and
+          not the same as{" "}
+          <Ext href="https://en.wikipedia.org/wiki/Lexical_density">lexical density</Ext>, which
+          counts content words (nouns, verbs, adjectives) against all words. The ratio drops as a text gets longer, because common words repeat: 201 copies of
           the same word give 0.5%. Compare it only between texts of similar length.
         </P>
       </Section>
 
-      <Section title="Limits of the word counter">
+      <Section title="Words, sentences and characters in any language">
         <P>
-          Words are found by keeping only <C>a-z</C> and <C>0-9</C> and treating everything else as
-          a separator. That works well for plain English, but it changes the counts in some
-          common cases:
+          Words and sentences are found with the{" "}
+          <Ext href="https://www.unicode.org/reports/tr29/">Unicode text segmentation</Ext>{" "}
+          rules that browsers use for word selection and line breaking, through{" "}
+          <Ext href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter">
+            Intl.Segmenter
+          </Ext>
+          . Characters are counted the same way, as the characters a reader sees. Some examples:
         </P>
         <Table
-          caption="Inputs that count differently than you might expect"
+          caption="How common inputs are counted"
           head={["Input", "Result", "Why"]}
           rows={[
-            [<C key="i">{"don't e-mail"}</C>, "Total Words 4, Shortest Word t", "Apostrophes and hyphens split words"],
-            [<C key="i">café</C>, "Total Words 1, Longest Word caf", "Accented letters are dropped"],
-            [<C key="i">Привет мир</C>, "Total Words 0, Reading Time 0 minutes", "Only Latin letters a-z count"],
-            [<C key="i">Pi is 3.14 e.g. here</C>, "Total Words 7, Average Sentence Length 1.8 words", "Every dot ends a sentence and splits 3.14"],
-            [<C key="i">😀</C>, "Characters 2", "Emoji are two UTF-16 code units"],
+            [<C key="i">{"don't e-mail"}</C>, "Total Words 2, Longest Word e-mail", "Apostrophes and hyphens inside a word keep it whole"],
+            [<C key="i">café</C>, "Total Words 1, Longest Word café (4 characters)", "Accented letters are letters, typed precomposed or with a combining accent"],
+            [<C key="i">Привет мир</C>, "Total Words 2, Reading Time 1 minute", "Any script counts"],
+            [<C key="i">你好世界，我是学生</C>, "Total Words 4", "Chinese, Japanese and Thai are split into words without spaces"],
+            [<C key="i">Pi is 3.14 e.g. here</C>, "Total Words 5, Average Sentence Length 5.0 words", "A decimal point or an abbreviation does not end a sentence"],
+            [<C key="i">Mr. Smith met Dr. Jones. They talked.</C>, "Total Words 7, Average Sentence Length 3.5 words", "Titles such as Mr. and Dr. do not end a sentence"],
+            [<C key="i">😀 👍🏽</C>, "Characters 3, Characters (no spaces) 2", "An emoji, even with a skin tone, is one character"],
             [<C key="i">{"one\\ntwo\\n"}</C>, "Lines 3", "The trailing line break starts a third line"],
           ]}
         />
         <P>
-          So the word statistics suit English prose, code comments and documentation. For text in
-          other scripts, or with many accents, rely on the character and line counts instead.
-          Characters are counted in UTF-16 code units, the unit behind JavaScript&apos;s{" "}
+          Because characters are counted as they appear on screen, the numbers can be lower than
+          JavaScript&apos;s{" "}
           <Ext href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length">
             String length
-          </Ext>
-          , which is why an emoji counts as 2. The HTML <C>maxlength</C> attribute counts
-          characters the same way.
+          </Ext>{" "}
+          or an HTML <C>maxlength</C> limit, which count UTF-16 code units, where an emoji takes 2
+          or more. Sentence detection knows common English abbreviations; an unusual abbreviation
+          followed by a capital letter may still start a new sentence.
         </P>
       </Section>
 
@@ -176,19 +183,19 @@ A second paragraph.`}</Pre>
         "The total word count is divided by 200 words per minute and rounded up to a whole minute, so any text from 1 to 200 words reads in 1 minute.",
     },
     {
-      question: "What does lexical density mean here?",
+      question: "What is the type-token ratio?",
       answer:
-        "It is the number of unique words divided by the total number of words, shown as a percentage. This is the type-token ratio, a measure of vocabulary variety. It falls as a text gets longer, so compare it only between texts of similar length.",
+        "It is the number of unique words divided by the total number of words, shown as a percentage, a measure of vocabulary variety. It falls as a text gets longer, so compare it only between texts of similar length.",
     },
     {
       question: "Why is my word count different from my word processor's?",
       answer:
-        "This tool counts only runs of the letters a-z and digits 0-9, so don't counts as two words, e-mail as two, and accented or non-Latin letters are not counted as word characters. Word processors usually split on spaces only.",
+        "This tool uses Unicode word segmentation rather than splitting on spaces, so punctuation, dashes and symbols standing alone are not words, while don't and e-mail count as one word each. Chinese and Japanese text is split into dictionary words, where some word processors count every character as a word.",
     },
     {
-      question: "Why does an emoji count as two characters?",
+      question: "How are emoji counted?",
       answer:
-        "Characters are counted in UTF-16 code units, like JavaScript's String length. Emoji and other characters outside the Basic Multilingual Plane take two code units each.",
+        "As one character each. The tool counts the characters you see (grapheme clusters), so an emoji, a flag or an emoji with a skin tone counts once, even though JavaScript's String length counts it as two or more.",
     },
   ],
 };

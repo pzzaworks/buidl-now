@@ -107,35 +107,49 @@ describe('RandomStringGeneratorTool', () => {
     expect(screen.getByRole('button', { name: /generate strings$/i })).toBeInTheDocument()
   })
 
-  it('clamps length to minimum of 1', () => {
+  it('rejects a length of 0 with a visible error and generates nothing', () => {
     render(<RandomStringGeneratorTool />)
     const lengthInput = screen.getByPlaceholderText('32')
-    const generateButton = screen.getByRole('button', { name: /generate string/i })
 
     fireEvent.change(lengthInput, { target: { value: '0' } })
-    fireEvent.click(generateButton)
+    fireEvent.click(screen.getByRole('button', { name: /generate string/i }))
 
-    expect(screen.getByText('Generated String')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Length must be a whole number from 1 to 512.')
+    expect(lengthInput).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText('Generated String')).not.toBeInTheDocument()
   })
 
-  it('clamps length to maximum of 512', () => {
+  it('rejects an empty or too large length', () => {
     render(<RandomStringGeneratorTool />)
     const lengthInput = screen.getByPlaceholderText('32')
-    const generateButton = screen.getByRole('button', { name: /generate string/i })
+
+    fireEvent.change(lengthInput, { target: { value: '' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Length must be a whole number from 1 to 512.')
 
     fireEvent.change(lengthInput, { target: { value: '1000' } })
-    fireEvent.click(generateButton)
-
-    expect(screen.getByText('Generated String')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /generate string/i }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Length must be a whole number from 1 to 512.')
+    expect(screen.queryByText('Generated String')).not.toBeInTheDocument()
   })
 
-  it('clamps count to maximum of 100', () => {
+  it('rejects a count of 0 or above 100', () => {
     render(<RandomStringGeneratorTool />)
     const countInput = screen.getByPlaceholderText('1')
 
+    fireEvent.change(countInput, { target: { value: '0' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Number of strings must be a whole number from 1 to 100.')
+
     fireEvent.change(countInput, { target: { value: '200' } })
-    const generateButton = screen.getByRole('button', { name: /generate strings/i })
-    fireEvent.click(generateButton)
+    fireEvent.click(screen.getByRole('button', { name: /generate string/i }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Number of strings must be a whole number from 1 to 100.')
+    expect(screen.queryByText(/Generated Strings/)).not.toBeInTheDocument()
+  })
+
+  it('generates the maximum of 100 strings of 512 characters', () => {
+    render(<RandomStringGeneratorTool />)
+    fireEvent.change(screen.getByPlaceholderText('32'), { target: { value: '512' } })
+    fireEvent.change(screen.getByPlaceholderText('1'), { target: { value: '100' } })
+    fireEvent.click(screen.getByRole('button', { name: /generate strings/i }))
 
     expect(screen.getByText('Generated Strings (100)')).toBeInTheDocument()
   })
@@ -151,15 +165,24 @@ describe('RandomStringGeneratorTool', () => {
     expect(screen.getByText('Include Characters')).toBeInTheDocument()
   })
 
-  it('generates empty string when all custom options are disabled', () => {
+  it('shows a message and generates nothing when no custom set is ticked', () => {
     render(<RandomStringGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: /custom/i }))
+    fireEvent.change(screen.getByPlaceholderText('1'), { target: { value: '3' } })
+    for (const label of ['Lowercase (a-z)', 'Uppercase (A-Z)', 'Numbers (0-9)']) {
+      fireEvent.click(screen.getByLabelText(label))
+    }
 
-    // Switch to custom mode
-    const customButton = screen.getByRole('button', { name: /custom/i })
-    fireEvent.click(customButton)
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Select at least one character set to generate a string.',
+    )
+    fireEvent.click(screen.getByRole('button', { name: /generate strings/i }))
+    expect(screen.queryByText(/Generated String/)).not.toBeInTheDocument()
 
-    // Just verify custom mode is active
-    expect(screen.getByText('Include Characters')).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('Symbols (!@#$%...)'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /generate strings/i }))
+    expect(screen.getByText('Generated Strings (3)')).toBeInTheDocument()
   })
 
   it('has copy functionality for generated string', () => {

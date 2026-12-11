@@ -15,7 +15,12 @@ function convert(value: string): { status: string; result: string | null } {
   fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value } })
   fireEvent.click(screen.getByRole('button', { name: 'Convert to Checksum' }))
   const status =
-    ['Already in correct checksum format (EIP-55)', 'Converted to checksum format (EIP-55)', 'Invalid Ethereum Address'].find(
+    [
+      'Already in correct checksum format (EIP-55)',
+      'Converted to checksum format (EIP-55)',
+      'Invalid checksum: the letter case does not match EIP-55',
+      'Invalid Ethereum Address',
+    ].find(
       (text) => screen.queryByText(text) !== null,
     ) ?? ''
   const inputs = Array.from(document.querySelectorAll('input')).map((input) => input.value)
@@ -53,20 +58,27 @@ describe('address checksum guide', () => {
     })
   })
 
-  it('converts a mixed-case address with a wrong checksum instead of rejecting it', () => {
+  it('flags a mixed-case address with a wrong checksum and still shows the EIP-55 form', () => {
     // Last letter flipped from d to D.
     expect(convert('0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD')).toEqual({
-      status: 'Converted to checksum format (EIP-55)',
+      status: 'Invalid checksum: the letter case does not match EIP-55',
       result: checksummed,
     })
-    // viem's strict isAddress, by contrast, rejects it.
+    // viem's strict isAddress agrees, while getAddress silently returns the corrected form.
     expect(isAddress('0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD')).toBe(false)
+    expect(getAddress('0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD')).toBe(checksummed)
     expect(isAddress('0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed')).toBe(true)
+  })
+
+  it('trims spaces and line breaks around the address', () => {
+    expect(convert(' 0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed\n')).toEqual({
+      status: 'Already in correct checksum format (EIP-55)',
+      result: checksummed,
+    })
   })
 
   it.each([
     '5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
-    ' 0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
     '0X5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
     '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeA',
     'vitalik.eth',

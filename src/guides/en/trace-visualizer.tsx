@@ -11,7 +11,7 @@ export const guide: ToolGuide = {
     "Collapsible call tree with CALL, DELEGATECALL, STATICCALL, CREATE and CREATE2 frames",
     "Function selector, gas used and gas limit, value and error for every frame",
     "Failed frames marked FAILED",
-    "Total calls and maximum call depth",
+    "Value in ETH, total calls, maximum call depth and the transaction's execution gas",
     "Copy addresses, input and output data",
   ],
   body: (
@@ -29,10 +29,11 @@ export const guide: ToolGuide = {
 `}</Pre>
         <P>
           The result is a tree with one box per call frame, all expanded at first. Click a frame that has
-          children to collapse or expand it. Each box shows the call type, the first four bytes of the
+          children to collapse or expand it; <strong>Refresh</strong> above the tree expands every frame again,
+          in both input modes. Each box shows the call type, the first four bytes of the
           input as the function selector, shortened <strong>From:</strong> and <strong>To:</strong>{" "}
           addresses with copy buttons, <strong>Gas:</strong> as gas used / gas limit in decimal, the value
-          when it is not zero, and the input and output data. A frame with an <C>error</C> field turns
+          in ETH when it is not zero (hover it to see the raw hex wei), and the input and output data. A frame with an <C>error</C> field turns
           red, gets a <strong>FAILED</strong> badge and shows the error text.
         </P>
       </Section>
@@ -72,8 +73,9 @@ export const guide: ToolGuide = {
         />
         <P>
           For this sample the root box reads <C>0xa9059cbb</C>, <C>Gas: 50000 / 200000</C> and{" "}
-          <C>Value: 0xde0b6b3a7640000</C>. The value is printed as the raw hex wei amount (here 1 ETH);
-          convert it with the <ToolLink id="eth-unit-converter">ETH unit converter</ToolLink>. To name a
+          <C>Value: 1 ETH</C>. The hex wei amount <C>0xde0b6b3a7640000</C> is converted exactly, with no
+          rounding, so even very large or very small amounts keep every digit; for other units use the{" "}
+          <ToolLink id="eth-unit-converter">ETH unit converter</ToolLink>. To name a
           selector, look it up in the <ToolLink id="method-id-finder">method ID finder</ToolLink>; to
           read the arguments, decode the input after the first four bytes with the{" "}
           <ToolLink id="abi-encoder">ABI decoder</ToolLink>.
@@ -90,15 +92,15 @@ export const guide: ToolGuide = {
           rows={[
             ["Total Calls", "4", "Every frame, the root included"],
             ["Max Depth", "2", "Nesting level of the deepest frame; the root is depth 0"],
-            ["Total Gas", "67,600", "The sum of gasUsed over every frame"],
+            ["Total Gas", "50,000", "The root frame's gasUsed"],
           ]}
         />
         <P>
-          <strong>Total Gas is not the gas the transaction used.</strong> A frame&apos;s{" "}
-          <C>gasUsed</C> already includes the gas of the calls it made, so adding the children again
-          counts nested gas twice: here 50000 + 2600 + 10000 + 5000. The transaction&apos;s gas is the
-          root frame&apos;s <C>gasUsed</C>, 50000; on Geth the root value is the receipt&apos;s{" "}
-          <C>gasUsed</C>. Use the root box&apos;s <strong>Gas:</strong> line, not the Total Gas tile.
+          Total Gas is the root frame&apos;s <C>gasUsed</C>, the gas used by the whole transaction. A
+          frame&apos;s <C>gasUsed</C> already includes the gas of the calls it made, so the tool does not add
+          the nested frames again: summing them here would give 50000 + 2600 + 10000 + 5000 and count
+          nested gas twice. On Geth the root value is the receipt&apos;s <C>gasUsed</C>. To see what one
+          nested call cost, read the <strong>Gas:</strong> line of its box.
         </P>
       </Section>
 
@@ -121,11 +123,6 @@ export const guide: ToolGuide = {
           <Item>
             <strong>Invalid JSON.</strong> The browser&apos;s parser message is shown after{" "}
             <C>Error:</C>. Paste the <C>result</C> object, not the whole JSON-RPC response.
-          </Item>
-          <Item>
-            <strong>Refresh in Transaction Hash mode.</strong> <strong>Refresh</strong> re-parses the
-            pasted JSON. After a fetch there is no pasted JSON, so the tree disappears; press{" "}
-            <strong>Fetch &amp; Visualize</strong> again.
           </Item>
           <Item>
             <strong>No decoded revert reason.</strong> A failed frame shows the tracer&apos;s{" "}
@@ -162,7 +159,7 @@ export const guide: ToolGuide = {
     {
       question: "Is Total Gas the gas my transaction used?",
       answer:
-        "No. The tool adds gasUsed over every frame, but each frame's gasUsed already includes its children, so nested gas is counted more than once. The gas used by the transaction is the root frame's gasUsed, shown on the first box's Gas line.",
+        "Yes. Total Gas is the root frame's gasUsed, which already includes the gas of every nested call, so nested gas is not counted twice. On Geth it equals the receipt's gasUsed. Each box's Gas line shows what that call and its children used.",
     },
     {
       question: "What does a red FAILED frame mean?",

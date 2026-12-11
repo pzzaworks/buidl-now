@@ -29,8 +29,9 @@ export const guide: ToolGuide = {
   features: [
     "Decodes signed or unsigned serialized Ethereum transactions with viem's parseTransaction",
     "Legacy (with or without EIP-155 chain id), EIP-2930, EIP-1559, EIP-4844 and EIP-7702 envelopes",
-    "Shows type, chain id, recipient, value in wei and ETH, calldata, nonce and gas limit",
-    "Gas price in wei and gwei for legacy and EIP-2930, max fee and priority fee in gwei for EIP-1559 and later",
+    "Recovers the sender (From Address) and computes the transaction hash of signed transactions",
+    "Shows type, chain id, EIP-55 checksummed recipient, value in wei and ETH, calldata, nonce and gas limit",
+    "Gas price in wei and gwei for legacy and EIP-2930, max fee and priority fee in gwei for EIP-1559 and later, including zero fees",
     "Shows viem's parse error when the input is not a valid transaction",
   ],
   body: (
@@ -41,8 +42,9 @@ export const guide: ToolGuide = {
           <C>eth_sendRawTransaction</C>, or the raw transaction a block explorer or wallet
           exports) into <strong>Raw Transaction (Hex)</strong> and press{" "}
           <strong>Decode Transaction</strong>. Under <strong>Decoded Transaction Fields</strong>{" "}
-          the tool shows the type, chain ID, recipient, value in wei and in ETH, the calldata,
-          the nonce, the gas limit and the fee fields that belong to the transaction type.
+          the tool shows the transaction hash, the type, the chain ID, the sender, the recipient,
+          the value in wei and in ETH, the calldata, the nonce, the gas limit and the fee fields
+          that belong to the transaction type.
         </P>
         <P>
           Use it to check what a wallet or script is about to broadcast before you send it, or
@@ -52,10 +54,12 @@ export const guide: ToolGuide = {
           mined or whether it will succeed.
         </P>
         <P>
-          Two fields stay empty. <strong>From Address</strong> is always blank: the tool does
-          not recover the sender from the signature, although a signed transaction contains
-          enough to do so (see below). The transaction hash is not shown either. Calldata is
-          shown as raw hex, not decoded into a function call.
+          A serialized transaction has no sender field. For a signed transaction the tool
+          recovers the sender from the signature and shows it as <strong>From Address</strong>,
+          and it shows the <strong>Transaction Hash</strong>, the Keccak-256 hash of the signed
+          bytes (see below). An unsigned transaction has neither, so the tool says{" "}
+          <C>Unsigned transaction: without a signature there is no sender to recover and no
+          transaction hash.</C> Calldata is shown as raw hex, not decoded into a function call.
         </P>
       </Section>
 
@@ -67,8 +71,10 @@ export const guide: ToolGuide = {
         </P>
         <Pre label="Input">{eip155Tx}</Pre>
         <Pre label="Decoded">{`
+Transaction Hash   0x33469b22e9f636356c4160a87eb19df52b7412e8eac32a4a55ffe88ea8350788
 Type               legacy
 Chain ID           1
+From Address       0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F
 To Address         0x3535353535353535353535353535353535353535
 Value (Wei)        1000000000000000000
 Value (ETH)        1
@@ -84,9 +90,15 @@ Gas Price (Gwei)   20
           guessable demo key that must never hold funds) decodes with type <C>eip1559</C>,
           value{" "}
           <C>10000000000000000</C> wei, <strong>Max Fee Per Gas</strong> <C>30 gwei</C> and{" "}
-          <strong>Max Priority Fee</strong> <C>1.5 gwei</C>:
+          <strong>Max Priority Fee</strong> <C>1.5 gwei</C>. The sender is the demo key&apos;s
+          address and the recipient is shown with its EIP-55 checksum:
         </P>
         <Pre label="EIP-1559 input">{eip1559Tx}</Pre>
+        <Pre label="Decoded (excerpt)">{`
+Transaction Hash   0xfb6310730614acb27f9395a142d9b1af6883b1ecb060691f40ecb5b0ab11ee76
+From Address       0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf
+To Address         0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+`}</Pre>
       </Section>
 
       <Section title="Transaction types and their encoding">
@@ -112,7 +124,8 @@ Gas Price (Gwei)   20
         <P>
           Only the fields common to all types are displayed. The access list (EIP-2930 and
           later), blob fee and blob hashes (EIP-4844), the authorization list (EIP-7702) and the
-          signature values <C>v</C>, <C>r</C> and <C>s</C> are parsed but not shown.
+          signature values <C>v</C>, <C>r</C> and <C>s</C> are parsed but not shown; the
+          signature is used to recover the sender.
         </P>
         <SubSection title="Chain ID and EIP-155">
           <P>
@@ -128,8 +141,9 @@ Gas Price (Gwei)   20
       <Section title="Edge cases and errors">
         <List>
           <Item>
-            <strong>Zero fees are hidden.</strong> A gas price, max fee or priority fee of 0
-            leaves that field out instead of showing 0.
+            <strong>Zero fees are shown.</strong> viem leaves a zero fee out of the parsed
+            transaction, but the tool still shows every fee field of the type: a priority fee of
+            0 reads <C>0 gwei</C> and a legacy gas price of 0 reads <C>0</C>.
           </Item>
           <Item>
             <strong>Contract creation.</strong> A transaction without a recipient deploys a
@@ -137,9 +151,9 @@ Gas Price (Gwei)   20
             init code.
           </Item>
           <Item>
-            <strong>Lowercase recipient.</strong> The address is shown as encoded, in lowercase.
-            Paste it into the <ToolLink id="address-checksum">address checksum tool</ToolLink>{" "}
-            for the EIP-55 form.
+            <strong>Checksummed recipient.</strong> The recipient is encoded in lowercase, and
+            the tool shows it in its EIP-55 checksummed form, the same as the{" "}
+            <ToolLink id="address-checksum">address checksum tool</ToolLink>.
           </Item>
           <Item>
             <strong>Not a transaction.</strong> Input that does not parse shows viem&apos;s own
@@ -151,16 +165,28 @@ Gas Price (Gwei)   20
             <strong>A transaction hash is not a transaction.</strong> The 32-byte hash shown on
             explorers cannot be decoded; you need the full serialized bytes.
           </Item>
+          <Item>
+            <strong>Blob transactions with sidecars.</strong> An EIP-4844 transaction in its
+            network form carries blobs, commitments and proofs after the signed payload. The hash
+            covers only the signed transaction, so the tool hashes it without the sidecars.
+          </Item>
+          <Item>
+            <strong>Invalid signature.</strong> If the signature values cannot be recovered,
+            for example an <C>r</C> outside the curve order, the hash is still shown and{" "}
+            <strong>From Address</strong> stays empty with <C>Could not recover the sender:</C>{" "}
+            followed by the reason.
+          </Item>
         </List>
       </Section>
 
-      <Section title="Get the sender and hash yourself">
+      <Section title="How the sender and hash are derived">
         <P>
-          The transaction hash is keccak256 of the serialized signed bytes. Paste the raw
-          transaction into the <ToolLink id="keccak-hash">Keccak-256 hash</ToolLink> tool in Hex
-          mode: for the EIP-155 example it gives{" "}
+          The transaction hash is keccak256 of the serialized signed bytes. The{" "}
+          <ToolLink id="keccak-hash">Keccak-256 hash</ToolLink> tool in Hex mode gives the same
+          value for the EIP-155 example,{" "}
           <C>0x33469b22e9f636356c4160a87eb19df52b7412e8eac32a4a55ffe88ea8350788</C>. The sender
-          is recovered from the signature:
+          is recovered from the signature over the unsigned payload, which is what the tool does
+          with viem:
         </P>
         <Pre label="TypeScript (viem)">{`
 import { keccak256, parseTransaction, recoverTransactionAddress } from "viem";
@@ -195,12 +221,12 @@ const from = await recoverTransactionAddress({ serializedTransaction: raw });
     {
       question: "How do I decode a raw Ethereum transaction?",
       answer:
-        "Paste the 0x hex string into the decoder and press Decode Transaction. It parses the RLP or typed envelope with viem's parseTransaction and shows the type, chain id, recipient, value, calldata, nonce, gas limit and fee fields. In code, viem's parseTransaction or ethers' Transaction.from do the same.",
+        "Paste the 0x hex string into the decoder and press Decode Transaction. It parses the RLP or typed envelope with viem's parseTransaction and shows the type, chain id, recipient, value, calldata, nonce, gas limit and fee fields, plus the sender and the transaction hash for a signed transaction. In code, viem's parseTransaction or ethers' Transaction.from do the same.",
     },
     {
-      question: "Why is the From address empty?",
+      question: "How does the decoder know the From address?",
       answer:
-        "A serialized transaction has no from field: the sender is recovered from the signature. The decoder does not do that recovery, so the field stays blank. Use viem's recoverTransactionAddress or ethers' Transaction.from(raw).from to get it.",
+        "A serialized transaction has no from field: the sender is recovered from the signature with viem's recoverTransactionAddress, the same as ethers' Transaction.from(raw).from. An unsigned transaction has no signature, so the decoder shows no sender or hash for it.",
     },
     {
       question: "How do I tell which transaction type a raw transaction is?",
@@ -210,7 +236,7 @@ const from = await recoverTransactionAddress({ serializedTransaction: raw });
     {
       question: "How do I get the transaction hash from raw transaction hex?",
       answer:
-        "The hash is keccak256 of the full serialized signed transaction. Paste the hex into a Keccak-256 tool in hex mode, or call keccak256(raw) in viem.",
+        "The hash is keccak256 of the full serialized signed transaction. The decoder shows it as Transaction Hash for any signed transaction; in code, call keccak256(raw) in viem.",
     },
     {
       question: "Does the transaction decoder send my transaction anywhere?",

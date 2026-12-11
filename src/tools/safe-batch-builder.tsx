@@ -9,30 +9,63 @@ import { Code } from "@/components/ui/code";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 import { MdClose, MdContentCopy, MdCheck } from "react-icons/md";
+import {
+  buildSafeBatchFile,
+  isValidAddress,
+  isValidCalldata,
+  isValidChainId,
+  isValidWei,
+} from "@/lib/web3/safe-batch";
 
 interface Transaction {
   id: string;
   to: string;
   value: string;
   data: string;
-  operation: "0" | "1"; // 0 = Call, 1 = DelegateCall
 }
+
+// Networks with a Safe deployment, by decimal chain ID. Names are proper nouns
+// and stay untranslated; the custom option takes any other chain ID.
+const networks: { chainId: string; name: string }[] = [
+  { chainId: "1", name: "Ethereum" },
+  { chainId: "10", name: "OP Mainnet" },
+  { chainId: "56", name: "BNB Smart Chain" },
+  { chainId: "100", name: "Gnosis Chain" },
+  { chainId: "137", name: "Polygon" },
+  { chainId: "324", name: "zkSync Era" },
+  { chainId: "8453", name: "Base" },
+  { chainId: "42161", name: "Arbitrum One" },
+  { chainId: "42220", name: "Celo" },
+  { chainId: "43114", name: "Avalanche C-Chain" },
+  { chainId: "59144", name: "Linea" },
+  { chainId: "534352", name: "Scroll" },
+  { chainId: "11155111", name: "Sepolia" },
+  { chainId: "84532", name: "Base Sepolia" },
+];
+
+const CUSTOM_NETWORK = "custom";
+
+const BATCH_NAME = "Custom Transaction Batch";
+const BATCH_DESCRIPTION = "Generated with BUIDL NOW Safe Batch Builder";
+
+const selectClassName =
+  "flex h-11 w-full rounded-[var(--radius-12)] bg-[var(--color-gray-0)] px-4 text-sm text-[var(--color-gray-950)] border border-[var(--color-gray-200)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue-500)]/20 focus-visible:border-[var(--color-blue-500)]";
+
+const newTransaction = (id: string): Transaction => ({ id, to: "", value: "0", data: "0x" });
 
 export function SafeBatchBuilderTool() {
   const t = useTranslations("toolUI.safe-batch-builder");
-  const [transactions, setTransactions] = useState<Transaction[]>([
-    { id: "1", to: "", value: "0", data: "0x", operation: "0" },
-  ]);
+  const [network, setNetwork] = useState("1");
+  const [customChainId, setCustomChainId] = useState("");
+  const [transactions, setTransactions] = useState<Transaction[]>([newTransaction("1")]);
   const [jsonOutput, setJsonOutput] = useState("");
+  const [outputChainId, setOutputChainId] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
   const addTransaction = () => {
     const newId = (Math.max(...transactions.map((t) => parseInt(t.id))) + 1).toString();
-    setTransactions([
-      ...transactions,
-      { id: newId, to: "", value: "0", data: "0x", operation: "0" },
-    ]);
+    setTransactions([...transactions, newTransaction(newId)]);
   };
 
   const removeTransaction = (id: string) => {
@@ -41,7 +74,7 @@ export function SafeBatchBuilderTool() {
     }
   };
 
-  const updateTransaction = (id: string, field: keyof Transaction, value: string) => {
+  const updateTransaction = (id: string, field: "to" | "value" | "data", value: string) => {
     setTransactions(
       transactions.map((t) => (t.id === id ? { ...t, [field]: value } : t))
     );
@@ -49,43 +82,37 @@ export function SafeBatchBuilderTool() {
 
   const generateBatch = () => {
     try {
+      const chainId = network === CUSTOM_NETWORK ? customChainId.trim() : network;
+      if (!isValidChainId(chainId)) {
+        throw new Error(t("errorInvalidChainId", { chainId }));
+      }
+
       // Validate all transactions
       for (const tx of transactions) {
         if (!tx.to) {
           throw new Error(t("errorNoToAddress"));
         }
-        if (!tx.to.match(/^0x[a-fA-F0-9]{40}$/)) {
+        if (!isValidAddress(tx.to)) {
           throw new Error(t("errorInvalidAddress", { address: tx.to }));
         }
-        if (!tx.data.startsWith("0x")) {
-          throw new Error(t("errorDataPrefix", { data: tx.data }));
-        }
-        if (isNaN(Number(tx.value)) || Number(tx.value) < 0) {
+        if (!isValidWei(tx.value)) {
           throw new Error(t("errorInvalidValue", { value: tx.value }));
+        }
+        if (!isValidCalldata(tx.data)) {
+          throw new Error(t("errorDataPrefix", { data: tx.data }));
         }
       }
 
-      // Generate Safe batch JSON
-      const batch = {
-        version: "1.0",
-        chainId: "1", // User should update this
+      const batch = buildSafeBatchFile({
+        chainId,
         createdAt: Date.now(),
-        meta: {
-          name: "Custom Transaction Batch",
-          description: "Generated with BUIDL NOW Safe Batch Builder",
-          txBuilderVersion: "1.16.3",
-        },
-        transactions: transactions.map((tx) => ({
-          to: tx.to,
-          value: tx.value,
-          data: tx.data,
-          contractMethod: null,
-          contractInputsValues: null,
-          operation: parseInt(tx.operation),
-        })),
-      };
+        name: BATCH_NAME,
+        description: BATCH_DESCRIPTION,
+        transactions: transactions.map(({ to, value, data }) => ({ to, value, data })),
+      });
 
       setJsonOutput(JSON.stringify(batch, null, 2));
+      setOutputChainId(chainId);
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errorGenerateFailed"));
@@ -101,14 +128,65 @@ export function SafeBatchBuilderTool() {
     }
   };
 
+  // The Transaction Builder imports a file (drag and drop or file picker), so
+  // offer the batch as a .json download.
+  const handleDownload = () => {
+    if (!jsonOutput) return;
+    const url = URL.createObjectURL(new Blob([jsonOutput], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `safe-batch-${outputChainId}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
   const handleReset = () => {
-    setTransactions([{ id: "1", to: "", value: "0", data: "0x", operation: "0" }]);
+    setNetwork("1");
+    setCustomChainId("");
+    setTransactions([newTransaction("1")]);
     setJsonOutput("");
+    setOutputChainId("");
     setError("");
   };
 
   return (
     <div className="space-y-6">
+      {/* Network Section */}
+      <div className="space-y-3">
+        <div>
+          <Label htmlFor="safe-batch-network" className="mb-2 block text-sm">{t("networkLabel")}</Label>
+          <select
+            id="safe-batch-network"
+            value={network}
+            onChange={(e) => setNetwork(e.target.value)}
+            className={selectClassName}
+          >
+            {networks.map((n) => (
+              <option key={n.chainId} value={n.chainId}>
+                {n.name} ({n.chainId})
+              </option>
+            ))}
+            <option value={CUSTOM_NETWORK}>{t("customNetworkOption")}</option>
+          </select>
+        </div>
+        {network === CUSTOM_NETWORK && (
+          <div>
+            <Label htmlFor="safe-batch-chain-id" className="mb-2 block text-sm">{t("chainIdLabel")}</Label>
+            <Input
+              id="safe-batch-chain-id"
+              value={customChainId}
+              onChange={(e) => setCustomChainId(e.target.value)}
+              placeholder="11155111"
+              inputMode="numeric"
+              className="font-mono text-sm"
+            />
+          </div>
+        )}
+        <div className="text-xs text-muted-foreground">{t("networkHelp")}</div>
+      </div>
+
       {/* Transactions Section */}
       <div className="space-y-4">
         {transactions.map((tx, index) => (
@@ -131,7 +209,7 @@ export function SafeBatchBuilderTool() {
               <Input
                 value={tx.to}
                 onChange={(e) => updateTransaction(tx.id, "to", e.target.value)}
-                placeholder="0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0"
+                placeholder="0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
                 className="font-mono text-sm"
               />
             </div>
@@ -142,30 +220,10 @@ export function SafeBatchBuilderTool() {
                 value={tx.value}
                 onChange={(e) => updateTransaction(tx.id, "value", e.target.value)}
                 placeholder="0"
+                inputMode="numeric"
                 className="font-mono text-sm"
               />
-            </div>
-
-            <div>
-              <Label className="mb-2 block text-xs">{t("operationLabel")}</Label>
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => updateTransaction(tx.id, "operation", "0")}
-                  variant={tx.operation === "0" ? "primary" : "secondary"}
-                  size="sm"
-                  className="flex-1"
-                >
-                  {t("callOption")}
-                </Button>
-                <Button
-                  onClick={() => updateTransaction(tx.id, "operation", "1")}
-                  variant={tx.operation === "1" ? "primary" : "secondary"}
-                  size="sm"
-                  className="flex-1"
-                >
-                  {t("delegateCallOption")}
-                </Button>
-              </div>
+              <div className="text-xs text-muted-foreground mt-1">{t("valueHelp")}</div>
             </div>
 
             <div>
@@ -194,7 +252,7 @@ export function SafeBatchBuilderTool() {
       </div>
 
       {error && (
-        <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
+        <div role="alert" className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
           <div className="text-sm font-medium flex items-center gap-2"><MdClose className="w-5 h-5" /> {error}</div>
         </div>
       )}
@@ -223,11 +281,9 @@ export function SafeBatchBuilderTool() {
             </div>
           </div>
 
-          <div className="p-4 rounded-[12px] border border-yellow-500/30 bg-yellow-500/10 text-yellow-200">
-            <div className="text-sm">
-              <strong>{t("noteLabel")}</strong> {t("chainIdNoteBefore")} <code className="bg-[var(--color-gray-100)] px-1 py-0.5 rounded-[12px]">chainId</code> {t("chainIdNoteAfter")}
-            </div>
-          </div>
+          <Button onClick={handleDownload} variant="primary" className="w-full">
+            {t("downloadJson")}
+          </Button>
 
           <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
             <Label className="mb-2 block text-sm">{t("howToUseLabel")}</Label>
@@ -251,52 +307,64 @@ export const safeBatchBuilderConfig: ToolConfig = {
   description: "Build and export batch transactions for Safe (Gnosis Safe) multi-sig wallets",
   category: "web3",
   component: SafeBatchBuilderTool,
-  codeSnippet: `// Build Safe batch transaction JSON
+  codeSnippet: `// npm install viem
+// Build a batch file for Safe's Transaction Builder, with the same
+// meta.checksum the app writes (apps/tx-builder/src/lib/checksum.ts).
 
-interface SafeTransaction {
-  to: string;
-  value: string;
-  data: string;
-  operation: 0 | 1; // 0 = Call, 1 = DelegateCall
+import { encodeFunctionData, erc20Abi, keccak256, parseEther, stringToBytes } from "viem";
+
+type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+
+// Sorted keys, every object value followed by ",", like the app's serializeJSONObject.
+function serialize(json: Json): string {
+  if (Array.isArray(json)) return \`[\${json.map(serialize).join(",")}]\`;
+  if (typeof json === "object" && json !== null) {
+    const keys = Object.keys(json).sort();
+    return \`{\${JSON.stringify(keys)}\${keys.map((k) => serialize(json[k]) + ",").join("")}}\`;
+  }
+  return JSON.stringify(json);
 }
 
-function buildSafeBatch(transactions: SafeTransaction[]) {
-  return {
+function buildSafeBatch(chainId: string, transactions: { to: string; value: string; data: string }[]) {
+  const batch = {
     version: "1.0",
-    chainId: "1", // Update to your chain
+    chainId,
     createdAt: Date.now(),
     meta: {
       name: "Batch Transaction",
-      description: "Multiple operations in one Safe transaction",
-      txBuilderVersion: "1.16.3"
+      description: "",
+      txBuilderVersion: "1.18.3",
+      createdFromSafeAddress: "",
+      createdFromOwnerAddress: "",
     },
-    transactions: transactions.map(tx => ({
+    transactions: transactions.map((tx) => ({
       to: tx.to,
-      value: tx.value,
+      value: tx.value, // wei, as a decimal string
       data: tx.data,
       contractMethod: null,
       contractInputsValues: null,
-      operation: tx.operation
-    }))
+    })),
   };
+  // The checksum ignores meta.name.
+  const checksum = keccak256(stringToBytes(serialize({ ...batch, meta: { ...batch.meta, name: null } })));
+  return { ...batch, meta: { ...batch.meta, checksum } };
 }
 
-// Example: Approve and swap on Uniswap
-const batch = buildSafeBatch([
+// Example: send 0.01 ETH and 1 USDC in one Safe transaction on Ethereum
+const batch = buildSafeBatch("1", [
+  { to: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8", value: parseEther("0.01").toString(), data: "0x" },
   {
     to: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", // USDC
     value: "0",
-    data: "0x095ea7b3000000000000000000000000E592427A0AEce92De3Edee1F18E0157C05861564", // approve
-    operation: 0
+    data: encodeFunctionData({
+      abi: erc20Abi,
+      functionName: "transfer",
+      args: ["0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC", 1_000_000n],
+    }),
   },
-  {
-    to: "0xE592427A0AEce92De3Edee1F18E0157C05861564", // Uniswap Router
-    value: "0",
-    data: "0x414bf389...", // exactInputSingle
-    operation: 0
-  }
 ]);
 
+// Save as a .json file and drop it onto the Transaction Builder
 console.log(JSON.stringify(batch, null, 2));
 `,
   sections: [
@@ -315,25 +383,13 @@ console.log(JSON.stringify(batch, null, 2));
           </p>
           <ul className="list-disc list-inside space-y-1 text-sm mb-4">
             <li>Add multiple transactions with different recipients and data</li>
-            <li>Specify value (ETH/native token) to send with each transaction</li>
-            <li>Choose between Call (0) and DelegateCall (1) operations</li>
-            <li>Export as JSON to import directly into Safe UI</li>
+            <li>Specify value (ETH/native token, in wei) to send with each transaction</li>
+            <li>Pick the network the batch is for, or enter any chain ID</li>
+            <li>Download the batch as a .json file and drop it onto the Transaction Builder</li>
           </ul>
           <p className="text-sm text-muted-foreground mb-4">
-            The generated JSON follows Safe&apos;s transaction batch format v1.0, ensuring compatibility with the Safe Transaction Builder.
+            The generated JSON follows Safe&apos;s transaction batch format v1.0, including the meta.checksum the Transaction Builder computes, so it imports without a modified-file warning.
           </p>
-
-          <h4 className="text-base font-semibold mb-2">Transaction Operations</h4>
-          <div className="space-y-2 mb-4">
-            <div>
-              <strong className="text-sm">Call (0):</strong>
-              <p className="text-sm text-muted-foreground">Standard external call to another contract. Most common operation type.</p>
-            </div>
-            <div>
-              <strong className="text-sm">DelegateCall (1):</strong>
-              <p className="text-sm text-muted-foreground">Executes code from another contract in the context of the Safe. Use with extreme caution as it can modify Safe storage.</p>
-            </div>
-          </div>
         </>
       ),
     },
@@ -341,8 +397,8 @@ console.log(JSON.stringify(batch, null, 2));
   examples: [
     {
       title: "Multi-token transfer (USDC + DAI)",
-      content: `Transfer 1000 USDC to 0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0
-and 500 DAI to 0x8ba1f109551bd432803012645Ac136ddd64DBA720
+      content: `Transfer 1000 USDC to 0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+and 500 DAI to 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC
 via Safe proxy batch`,
       type: "code",
     },
@@ -367,6 +423,10 @@ and execute swap in one Safe batch`,
     {
       title: "Safe Transaction Builder",
       url: "https://help.safe.global/en/articles/40841-transaction-builder",
+    },
+    {
+      title: "Transaction Builder source (batch file format)",
+      url: "https://github.com/safe-global/safe-react-apps/tree/main/apps/tx-builder",
     },
     {
       title: "Safe Contracts Documentation",

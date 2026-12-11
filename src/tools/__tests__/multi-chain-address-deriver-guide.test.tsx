@@ -4,7 +4,7 @@ import { validateMnemonic } from '@scure/bip39'
 import { wordlist } from '@scure/bip39/wordlists/english'
 import { toHex, type Hex } from 'viem'
 import { mnemonicToAccount, privateKeyToAccount } from 'viem/accounts'
-import { MultiChainAddressDeriverTool } from '../multi-chain-address-deriver'
+import { MultiChainAddressDeriverTool, multiChainAddressDeriverConfig } from '../multi-chain-address-deriver'
 
 // Every phrase, path, address and message quoted in
 // src/guides/en/multi-chain-address-deriver.tsx. The phrase is the public
@@ -56,6 +56,20 @@ function deriveFromKey(value: string): Outcome {
 }
 
 const sevenTimes = (address: string) => Array.from({ length: 7 }, () => address)
+
+const account0 = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266'
+const checksumError =
+  'Invalid BIP-39 checksum: every word is in the word list, but the phrase does not check out. Look for a mistyped, swapped or missing word.'
+
+// The all-zero-entropy BIP-39 test vectors at m/44'/60'/0'/0/0. The 12-word
+// address is the widely published one for "abandon ... about".
+const abandonVectors: Array<[number, string, string]> = [
+  [12, `${'abandon '.repeat(11)}about`, '0x9858EfFD232B4033E47d90003D41EC34EcaEda94'],
+  [15, `${'abandon '.repeat(14)}address`, '0x54bE88525B024a20229Fe7f6F62DC0884e4aAA0a'],
+  [18, `${'abandon '.repeat(17)}agent`, '0x197A1bEE163923815Ba58EaD0F14B3Fcd8C5926d'],
+  [21, `${'abandon '.repeat(20)}admit`, '0x15cc2210a0AFbb1A2d80Dd3D585aA94eBa6c10E0'],
+  [24, `${'abandon '.repeat(23)}art`, '0xF278cF59F82eDcf871d630F28EcC8056f25C1cdb'],
+]
 
 describe('multi-chain address deriver guide', () => {
   it.each([
@@ -110,34 +124,74 @@ describe('multi-chain address deriver guide', () => {
     expect(screen.getByRole('button', { name: 'Reset & Clear Data' })).toBeInTheDocument()
   })
 
-  it('does not check the BIP-39 checksum', () => {
+  it('checks the BIP-39 checksum', () => {
     const twelveTests = 'test test test test test test test test test test test test'
     expect(validateMnemonic(twelveTests, wordlist)).toBe(false)
     expect(validateMnemonic(phrase, wordlist)).toBe(true)
-    expect(deriveFromPhrase(twelveTests)).toEqual({
-      addresses: sevenTimes('0x72e37d393c70823113a7176aC1F7C579d2C5623E'),
-      error: null,
+    expect(deriveFromPhrase(twelveTests)).toEqual({ addresses: [], error: checksumError })
+  })
+
+  it('names the words that are not in the BIP-39 English word list', () => {
+    expect(deriveFromPhrase(phrase.replace('junk', 'junky'))).toEqual({
+      addresses: [],
+      error: 'Not in the BIP-39 English word list: junky',
     })
   })
 
-  it('derives a different wallet when the case of a word changes', () => {
-    const capitalised = `Test${phrase.slice(4)}`
-    expect(deriveFromPhrase(capitalised).addresses[0]).toBe('0xE8E86D6e7F415C801b5E67AA5f02fCCc09BF4Ab2')
-    expect(deriveFromPhrase(phrase.toUpperCase()).addresses[0]).toBe('0x7916e0161697D23Df97090ad559A858EDF5d1A2e')
+  it.each([
+    ['a capital first word', `Test${phrase.slice(4)}`],
+    ['all capitals', phrase.toUpperCase()],
+    ['a trailing space', `${phrase} `],
+    ['one word per line', phrase.replace(/ /g, '\n')],
+    ['double spaces', phrase.replace(/ /g, '  ')],
+    ['full-width letters', phrase.replace('junk', '\uFF4A\uFF55\uFF4E\uFF4B')],
+  ])('normalizes a phrase with %s to account #0', (_, value) => {
+    expect(deriveFromPhrase(value)).toEqual({ addresses: sevenTimes(account0), error: null })
+  })
+
+  it.each(abandonVectors)('accepts the %i-word abandon vector', (words, value, address) => {
+    expect(value.split(' ')).toHaveLength(words)
+    expect(validateMnemonic(value, wordlist)).toBe(true)
+    expect(mnemonicToAccount(value).address).toBe(address)
+    expect(deriveFromPhrase(value)).toEqual({ addresses: sevenTimes(address), error: null })
   })
 
   it.each([
     ['', 'Mnemonic phrase is required'],
-    ['test test test', 'Mnemonic must be 12 or 24 words'],
+    ['test test test', 'Mnemonic must have 12, 15, 18, 21 or 24 words (got 3)'],
     [
       'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
-      'Mnemonic must be 12 or 24 words',
+      'Mnemonic must have 12, 15, 18, 21 or 24 words (got 16)',
     ],
-    [`${phrase} `, 'Invalid mnemonic'],
-    [phrase.replace(/ /g, '\n'), 'Invalid mnemonic'],
-    [phrase.replace(/ /g, '  '), 'Invalid mnemonic'],
   ])('rejects the phrase %j', (value, error) => {
     expect(deriveFromPhrase(value)).toEqual({ addresses: [], error })
+  })
+
+  it('quotes real, viem-derived values in the tool config samples', () => {
+    const text = [
+      ...(multiChainAddressDeriverConfig.examples ?? []).map((example) => String(example.content)),
+      multiChainAddressDeriverConfig.codeSnippet ?? '',
+    ].join('\n')
+    for (const address of text.match(/0x[0-9a-fA-F]{40,}/g) ?? []) {
+      // Every quoted hex value is a 20-byte address or the 32-byte demo key.
+      expect([42, 66]).toContain(address.length)
+    }
+    const abandon12 = abandonVectors[0][1]
+    expect(text).toContain(abandon12)
+    for (const [index, address] of [
+      '0x9858EfFD232B4033E47d90003D41EC34EcaEda94',
+      '0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0',
+      '0xb6716976A3ebe8D39aCEB04372f22Ff8e6802D7A',
+    ].entries()) {
+      expect(text).toContain(address)
+      expect(mnemonicToAccount(abandon12, { addressIndex: index }).address).toBe(address)
+      expect(deriveFromPhrase(abandon12, `m/44'/60'/0'/0/${index}`).addresses[0]).toBe(address)
+    }
+    const demoKey = `0x${'0'.repeat(63)}1` as const
+    expect(text).toContain(demoKey)
+    expect(text).toContain('0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf')
+    expect(privateKeyToAccount(demoKey).address).toBe('0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf')
+    expect(deriveFromKey(demoKey).addresses[0]).toBe('0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf')
   })
 
   it('rejects a path that does not start with m', () => {

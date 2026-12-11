@@ -103,6 +103,24 @@ shadow-[0px_4px_6px_-1px_rgba(0,_0,_0,_0.1),_0px_2px_4px_-2px_rgba(0,_0,_0,_0.1)
         </P>
       </Section>
 
+      <Section title="Color formats">
+        <P>
+          The color field takes the four CSS HEX forms, with or without the leading{" "}
+          <C>#</C>: <C>#rgb</C>, <C>#rgba</C>, <C>#rrggbb</C> and <C>#rrggbbaa</C>. Short codes
+          are expanded, so <C>#f00</C> on the Outline preset gives{" "}
+          <C>0px 0px 0px 3px rgba(255, 0, 0, 0.5)</C>, the same as <C>#ff0000</C>. An alpha in
+          the code is multiplied by the Opacity slider: <C>#ff000080</C> (about 50% alpha) at
+          50% opacity gives <C>rgba(255, 0, 0, 0.251)</C>.
+        </P>
+        <P>
+          Anything else, such as a color name like <C>red</C> or an <C>rgb()</C> value, shows
+          an error under the field and leaves the CSS Code and Tailwind fields empty until the
+          color is fixed, so you never copy a shadow in the wrong color. Convert other formats
+          to HEX with the <ToolLink id="color-converter">color converter</ToolLink>. The
+          Preview Background field accepts the same forms.
+        </P>
+      </Section>
+
       <Section title="Using the Tailwind value">
         <P>
           Tailwind class names cannot contain spaces, so the tool replaces every space with an
@@ -118,13 +136,6 @@ shadow-[0px_4px_6px_-1px_rgba(0,_0,_0,_0.1),_0px_2px_4px_-2px_rgba(0,_0,_0,_0.1)
 
       <Section title="Common mistakes">
         <List>
-          <Item>
-            <strong>Short HEX codes.</strong> The color field reads only six-digit HEX codes, with
-            or without <C>#</C>. Anything else, including the short form <C>#f00</C> or a color
-            name, is output as black: <C>#f00</C> on the Outline preset gives{" "}
-            <C>0px 0px 0px 3px rgba(0, 0, 0, 0.5)</C>. Write <C>#ff0000</C> instead, or use the
-            picker.
-          </Item>
           <Item>
             <strong>Shadows that look dirty.</strong> High opacity with a large blur turns into a
             grey haze. Two layers at low opacity, as in the presets, usually look cleaner than one
@@ -178,9 +189,9 @@ shadow-[0px_4px_6px_-1px_rgba(0,_0,_0,_0.1),_0px_2px_4px_-2px_rgba(0,_0,_0,_0.1)
         "Copy the Tailwind Arbitrary Value field, for example shadow-[0px_0px_0px_3px_rgba(59,_130,_246,_0.5)] for the Outline preset. The underscores stand for spaces and Tailwind converts them back when it generates the CSS.",
     },
     {
-      question: "Why is my shadow black when I typed a different color?",
+      question: "Which color formats can I type for a shadow?",
       answer:
-        "The color field only understands six-digit HEX codes such as #ff0000. Short codes like #f00 and color names fall back to black, so type the full code or use the color picker.",
+        "Any CSS HEX form: #rgb, #rgba, #rrggbb or #rrggbbaa, with or without the #. An alpha in the code is multiplied by the Opacity slider. Color names and rgb() values show an error and the CSS fields stay empty until you enter a HEX code.",
     },
   ],
 };

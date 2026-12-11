@@ -18,8 +18,8 @@ export const guide: ToolGuide = {
       <Section title="Escape or unescape Unicode text">
         <P>
           Choose <strong>Encode</strong> or <strong>Decode</strong>, pick an{" "}
-          <strong>Escape Format</strong> (<strong>Javascript</strong>, <strong>Python</strong>,{" "}
-          <strong>Css</strong> or <strong>Html</strong>), paste your text and press the{" "}
+          <strong>Escape Format</strong> (<strong>JavaScript</strong>, <strong>Python</strong>,{" "}
+          <strong>CSS</strong> or <strong>HTML</strong>), paste your text and press the{" "}
           <strong>Encode</strong> or <strong>Decode</strong> button under the input. The line
           below the format buttons shows the syntax of the selected format. The result appears
           in <strong>Escaped Output</strong> or <strong>Decoded Text</strong> with a copy button.
@@ -33,10 +33,10 @@ export const guide: ToolGuide = {
           caption="The text café 😀 followed by a line break, escaped in each format"
           head={["Format", "Escaped Output"]}
           rows={[
-            ["Javascript", <C key="o">{"caf\\u00e9 \\ud83d\\ude00\\u000a"}</C>],
+            ["JavaScript", <C key="o">{"caf\\u00e9 \\ud83d\\ude00\\u000a"}</C>],
             ["Python", <C key="o">{"caf\\u00e9 \\U0001f600\\u000a"}</C>],
-            ["Css", <C key="o">{"caf\\e9  \\1f600 \\a "}</C>],
-            ["Html", <C key="o">{"caf&#xe9; &#x1f600;&#xa;"}</C>],
+            ["CSS", <C key="o">{"caf\\e9  \\1f600 \\a "}</C>],
+            ["HTML", <C key="o">{"caf&#xe9; &#x1f600;&#xa;"}</C>],
           ]}
         />
         <P>
@@ -92,10 +92,10 @@ export const guide: ToolGuide = {
           caption="Decoding examples"
           head={["Format", "Escaped Input", "Decoded Text"]}
           rows={[
-            ["Javascript", <C key="i">{"\\u0048\\u0069 \\ud83d\\ude00"}</C>, <C key="o">Hi 😀</C>],
+            ["JavaScript", <C key="i">{"\\u0048\\u0069 \\ud83d\\ude00"}</C>, <C key="o">Hi 😀</C>],
             ["Python", <C key="i">{"\\U0001f600 caf\\u00e9"}</C>, <C key="o">😀 café</C>],
-            ["Css", <C key="i">{"caf\\e9 \\1F600 !"}</C>, <C key="o">café😀!</C>],
-            ["Html", <C key="i">{"&#x48;&#105; &#x1F600;"}</C>, <C key="o">Hi 😀</C>],
+            ["CSS", <C key="i">{"caf\\e9 \\1F600 !"}</C>, <C key="o">café😀!</C>],
+            ["HTML", <C key="i">{"&#x48;&#105; &#x1F600;"}</C>, <C key="o">Hi 😀</C>],
           ]}
         />
         <P>
@@ -178,7 +178,7 @@ export const guide: ToolGuide = {
     {
       question: "How do I convert text to \\u escape sequences?",
       answer:
-        "Choose Encode and the Javascript format, paste the text and press Encode. Characters outside printable ASCII become \\uXXXX, for example é becomes \\u00e9.",
+        "Choose Encode and the JavaScript format, paste the text and press Encode. Characters outside printable ASCII become \\uXXXX, for example é becomes \\u00e9.",
     },
     {
       question: "How are emoji escaped in JavaScript?",
@@ -188,7 +188,7 @@ export const guide: ToolGuide = {
     {
       question: "How do I decode \\u0048\\u0069?",
       answer:
-        "Choose Decode and the Javascript or Python format, paste the escaped text and press Decode. \\u0048\\u0069 decodes to Hi.",
+        "Choose Decode and the JavaScript or Python format, paste the escaped text and press Decode. \\u0048\\u0069 decodes to Hi.",
     },
     {
       question: "Why does the CSS output have a space after each escape?",

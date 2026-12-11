@@ -14,71 +14,145 @@ interface PermissionSet {
   execute: boolean;
 }
 
+// The optional leading octal digit: setuid (4), setgid (2) and sticky (1).
+interface SpecialBits {
+  setuid: boolean;
+  setgid: boolean;
+  sticky: boolean;
+}
+
 interface Permissions {
   owner: PermissionSet;
   group: PermissionSet;
   other: PermissionSet;
+  special: SpecialBits;
+}
+
+type Role = "owner" | "group" | "other";
+
+const ROLES: readonly Role[] = ["owner", "group", "other"];
+
+const DEFAULT_PERMISSIONS: Permissions = {
+  owner: { read: true, write: true, execute: true },
+  group: { read: true, write: false, execute: true },
+  other: { read: true, write: false, execute: true },
+  special: { setuid: false, setgid: false, sticky: false },
+};
+
+// Each special bit shows in the execute position of one role: setuid on the owner,
+// setgid on the group, sticky on other.
+const SPECIAL_SLOTS: Record<Role, { bit: keyof SpecialBits; letter: "s" | "t" }> = {
+  owner: { bit: "setuid", letter: "s" },
+  group: { bit: "setgid", letter: "s" },
+  other: { bit: "sticky", letter: "t" },
+};
+
+// 3 digits, or 4 with the special bits in front (4755, 2755, 1777).
+const NUMERIC_PATTERN = /^[0-7]{3,4}$/;
+
+// Each position takes only its own letter or "-". The execute positions also take
+// s or S (owner and group) and t or T (other): lowercase when execute is set too,
+// uppercase when only the special bit is.
+const SYMBOLIC_PATTERN = /^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/;
+
+function permissionToNumber(perm: PermissionSet): number {
+  return (perm.read ? 4 : 0) + (perm.write ? 2 : 0) + (perm.execute ? 1 : 0);
+}
+
+function numberToPermission(num: number): PermissionSet {
+  return {
+    read: (num & 4) !== 0,
+    write: (num & 2) !== 0,
+    execute: (num & 1) !== 0,
+  };
+}
+
+function specialToNumber(special: SpecialBits): number {
+  return (special.setuid ? 4 : 0) + (special.setgid ? 2 : 0) + (special.sticky ? 1 : 0);
+}
+
+function numberToSpecial(num: number): SpecialBits {
+  return {
+    setuid: (num & 4) !== 0,
+    setgid: (num & 2) !== 0,
+    sticky: (num & 1) !== 0,
+  };
+}
+
+function roleToSymbolic(perms: Permissions, role: Role): string {
+  const perm = perms[role];
+  const { bit, letter } = SPECIAL_SLOTS[role];
+  let execute = perm.execute ? "x" : "-";
+  if (perms.special[bit]) execute = perm.execute ? letter : letter.toUpperCase();
+  return (perm.read ? "r" : "-") + (perm.write ? "w" : "-") + execute;
+}
+
+// The special digit is only written when one of its bits is set, so 755 stays 755.
+function toNumeric(perms: Permissions): string {
+  const special = specialToNumber(perms.special);
+  const modes = ROLES.map((role) => permissionToNumber(perms[role])).join("");
+  return special === 0 ? modes : `${special}${modes}`;
+}
+
+function toSymbolic(perms: Permissions): string {
+  return ROLES.map((role) => roleToSymbolic(perms, role)).join("");
+}
+
+function parseNumeric(value: string): Permissions | null {
+  if (!NUMERIC_PATTERN.test(value)) return null;
+  const [special, owner, group, other] = value.padStart(4, "0").split("").map(Number);
+  return {
+    owner: numberToPermission(owner),
+    group: numberToPermission(group),
+    other: numberToPermission(other),
+    special: numberToSpecial(special),
+  };
+}
+
+function parseSymbolic(value: string): Permissions | null {
+  if (!SYMBOLIC_PATTERN.test(value)) return null;
+  const triplet = (start: number): { perm: PermissionSet; special: boolean } => {
+    const execute = value[start + 2];
+    return {
+      perm: {
+        read: value[start] === "r",
+        write: value[start + 1] === "w",
+        execute: execute === "x" || execute === "s" || execute === "t",
+      },
+      special: execute !== "x" && execute !== "-",
+    };
+  };
+  const owner = triplet(0);
+  const group = triplet(3);
+  const other = triplet(6);
+  return {
+    owner: owner.perm,
+    group: group.perm,
+    other: other.perm,
+    special: { setuid: owner.special, setgid: group.special, sticky: other.special },
+  };
 }
 
 export function ChmodCalculatorTool() {
   const t = useTranslations("toolUI.chmod-calculator");
-  const [permissions, setPermissions] = useState<Permissions>({
-    owner: { read: true, write: true, execute: true },
-    group: { read: true, write: false, execute: true },
-    other: { read: true, write: false, execute: true },
-  });
-  const [numericInput, setNumericInput] = useState("755");
-  const [symbolicInput, setSymbolicInput] = useState("rwxr-xr-x");
-
-  const permissionToNumber = (perm: PermissionSet): number => {
-    return (perm.read ? 4 : 0) + (perm.write ? 2 : 0) + (perm.execute ? 1 : 0);
-  };
-
-  const numberToPermission = (num: number): PermissionSet => {
-    return {
-      read: (num & 4) !== 0,
-      write: (num & 2) !== 0,
-      execute: (num & 1) !== 0,
-    };
-  };
-
-  const permissionToSymbolic = (perm: PermissionSet): string => {
-    return (
-      (perm.read ? "r" : "-") +
-      (perm.write ? "w" : "-") +
-      (perm.execute ? "x" : "-")
-    );
-  };
-
-  const symbolicToPermission = (sym: string): PermissionSet => {
-    return {
-      read: sym[0] === "r",
-      write: sym[1] === "w",
-      execute: sym[2] === "x",
-    };
-  };
-
-  const numericValue = (perms: Permissions): string =>
-    permissionToNumber(perms.owner).toString() +
-    permissionToNumber(perms.group).toString() +
-    permissionToNumber(perms.other).toString();
-
-  const symbolicValue = (perms: Permissions): string =>
-    permissionToSymbolic(perms.owner) + permissionToSymbolic(perms.group) + permissionToSymbolic(perms.other);
+  const [permissions, setPermissions] = useState<Permissions>(DEFAULT_PERMISSIONS);
+  const [numericInput, setNumericInput] = useState(toNumeric(DEFAULT_PERMISSIONS));
+  const [symbolicInput, setSymbolicInput] = useState(toSymbolic(DEFAULT_PERMISSIONS));
+  // Set while the text in a field cannot be read; the other views keep the last valid value.
+  const [numericError, setNumericError] = useState(false);
+  const [symbolicError, setSymbolicError] = useState(false);
 
   // Permissions and both text forms change together, in the handler: an effect copying them
   // into the inputs rendered every toggle twice.
   const applyPermissions = (next: Permissions) => {
     setPermissions(next);
-    setNumericInput(numericValue(next));
-    setSymbolicInput(symbolicValue(next));
+    setNumericInput(toNumeric(next));
+    setSymbolicInput(toSymbolic(next));
+    setNumericError(false);
+    setSymbolicError(false);
   };
 
-  const handleCheckboxChange = (
-    role: "owner" | "group" | "other",
-    permission: "read" | "write" | "execute",
-    checked: boolean
-  ) => {
+  const handleCheckboxChange = (role: Role, permission: keyof PermissionSet, checked: boolean) => {
     applyPermissions({
       ...permissions,
       [role]: {
@@ -88,45 +162,33 @@ export function ChmodCalculatorTool() {
     });
   };
 
-  const handleNumericChange = (value: string) => {
-    setNumericInput(value);
-
-    // Validate input: should be 3 digits, each 0-7
-    if (/^[0-7]{3}$/.test(value)) {
-      const owner = parseInt(value[0]);
-      const group = parseInt(value[1]);
-      const other = parseInt(value[2]);
-
-      applyPermissions({
-        owner: numberToPermission(owner),
-        group: numberToPermission(group),
-        other: numberToPermission(other),
-      });
-    }
-  };
-
-  const handleSymbolicChange = (value: string) => {
-    setSymbolicInput(value);
-
-    // Validate input: should be 9 characters like rwxr-xr-x
-    if (/^[rwx-]{9}$/.test(value)) {
-      applyPermissions({
-        owner: symbolicToPermission(value.slice(0, 3)),
-        group: symbolicToPermission(value.slice(3, 6)),
-        other: symbolicToPermission(value.slice(6, 9)),
-      });
-    }
-  };
-
-  const handleReset = () => {
+  const handleSpecialChange = (bit: keyof SpecialBits, checked: boolean) => {
     applyPermissions({
-      owner: { read: true, write: true, execute: true },
-      group: { read: true, write: false, execute: true },
-      other: { read: true, write: false, execute: true },
+      ...permissions,
+      special: { ...permissions.special, [bit]: checked },
     });
   };
 
-  const roleLabels: Record<"owner" | "group" | "other", string> = {
+  // The field being typed in keeps its text (a leading 0 in 0755 is not rewritten away).
+  const handleNumericChange = (value: string) => {
+    const next = parseNumeric(value);
+    if (next) applyPermissions(next);
+    setNumericInput(value);
+    setNumericError(next === null);
+  };
+
+  const handleSymbolicChange = (value: string) => {
+    const next = parseSymbolic(value);
+    if (next) applyPermissions(next);
+    setSymbolicInput(value);
+    setSymbolicError(next === null);
+  };
+
+  const handleReset = () => {
+    applyPermissions(DEFAULT_PERMISSIONS);
+  };
+
+  const roleLabels: Record<Role, string> = {
     owner: t("roleOwner"),
     group: t("roleGroup"),
     other: t("roleOther"),
@@ -144,7 +206,7 @@ export function ChmodCalculatorTool() {
   // A plain render helper, not a component defined during render: a nested
   // component gets a new identity each render, remounting the checkboxes and
   // dropping keyboard focus on every toggle.
-  const renderPermissionCheckboxes = (role: "owner" | "group" | "other", label: string) => (
+  const renderPermissionCheckboxes = (role: Role, label: string) => (
     <div className="space-y-2">
       <Label className="text-sm font-medium">{label}</Label>
       <div className="flex gap-4">
@@ -174,6 +236,26 @@ export function ChmodCalculatorTool() {
         {renderPermissionCheckboxes("owner", t("ownerLabel"))}
         {renderPermissionCheckboxes("group", t("groupLabel"))}
         {renderPermissionCheckboxes("other", t("otherLabel"))}
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">{t("specialLabel")}</Label>
+          <div className="flex flex-wrap gap-4">
+            <Checkbox
+              checked={permissions.special.setuid}
+              onChange={(e) => handleSpecialChange("setuid", e.target.checked)}
+              label={`${t("setuid")} (4)`}
+            />
+            <Checkbox
+              checked={permissions.special.setgid}
+              onChange={(e) => handleSpecialChange("setgid", e.target.checked)}
+              label={`${t("setgid")} (2)`}
+            />
+            <Checkbox
+              checked={permissions.special.sticky}
+              onChange={(e) => handleSpecialChange("sticky", e.target.checked)}
+              label={`${t("sticky")} (1)`}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Numeric Input */}
@@ -183,13 +265,19 @@ export function ChmodCalculatorTool() {
           value={numericInput}
           onChange={(e) => handleNumericChange(e.target.value)}
           placeholder="755"
-          maxLength={3}
+          maxLength={4}
           showCopy
+          aria-invalid={numericError}
           className="font-mono text-lg"
         />
         <p className="text-xs text-muted-foreground mt-1">
           {t("numericHelp")}
         </p>
+        {numericError && (
+          <p role="alert" className="text-xs font-medium text-[var(--color-red-500)] mt-1">
+            {t("numericError")}
+          </p>
+        )}
       </div>
 
       {/* Symbolic Input */}
@@ -201,18 +289,24 @@ export function ChmodCalculatorTool() {
           placeholder="rwxr-xr-x"
           maxLength={9}
           showCopy
+          aria-invalid={symbolicError}
           className="font-mono text-lg"
         />
         <p className="text-xs text-muted-foreground mt-1">
           {t("symbolicHelp")}
         </p>
+        {symbolicError && (
+          <p role="alert" className="text-xs font-medium text-[var(--color-red-500)] mt-1">
+            {t("symbolicError")}
+          </p>
+        )}
       </div>
 
       {/* chmod Command */}
       <div>
         <Input
           label={`chmod ${t("command")}`}
-          value={`chmod ${numericValue(permissions)} filename`}
+          value={`chmod ${toNumeric(permissions)} filename`}
           readOnly
           showCopy
           className="font-mono bg-[var(--color-gray-0)]"
@@ -257,7 +351,7 @@ export function ChmodCalculatorTool() {
             </tr>
           </thead>
           <tbody>
-            {(["owner", "group", "other"] as const).map((role) => (
+            {ROLES.map((role) => (
               <tr key={role}>
                 <td className="px-3 py-2 border-b border-border">{roleLabels[role]}</td>
                 <td className="px-3 py-2 text-center border-b border-border">
@@ -273,7 +367,7 @@ export function ChmodCalculatorTool() {
                   {permissionToNumber(permissions[role])}
                 </td>
                 <td className="px-3 py-2 text-center border-b border-border font-mono">
-                  {permissionToSymbolic(permissions[role])}
+                  {roleToSymbolic(permissions, role)}
                 </td>
               </tr>
             ))}

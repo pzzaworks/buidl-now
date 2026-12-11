@@ -11,6 +11,7 @@ const r = "0x7b994b87f3ce1d0be4082d5303642836b33df8ffcd3e112342792f99a1dd05c4";
 const s = "0x56bd61e2fd85d656c73505a737e01fe2d3c66c93253f91bf125f5db051f18157";
 const signature = `${r}${s.slice(2)}1c`;
 const compactS = "0xd6bd61e2fd85d656c73505a737e01fe2d3c66c93253f91bf125f5db051f18157";
+const highS = `${r}a9429e1d027a29a938cafa58c81fe01be6e870538a090e7cad7300dc7e44bfea1b`;
 
 const vRows = [
   ["1b / 1c", "27 / 28", "0 (even) / 1 (odd)", "personal_sign, EIP-712 and what Solidity's ecrecover expects"],
@@ -22,8 +23,10 @@ export const guide: ToolGuide = {
   heading: "ECDSA signature parser: split r, s and v",
   features: [
     "Splits a 65-byte Ethereum signature into r, s and v",
-    "Shows y parity for v of 27/28 and 0/1, and the chain id for EIP-155 v values",
-    "Accepts 64-byte signatures and shows their r and s halves",
+    "Shows y parity for v of 27/28 and 0/1, and the chain id for EIP-155 v values of 35 and above",
+    "Flags any other v value as invalid instead of guessing a chain id",
+    "Decodes 64-byte EIP-2098 compact signatures into r, s, v and y parity",
+    "Warns about high-s (EIP-2) signatures and shows the equivalent low-s signature",
     "Optional 0x prefix, surrounding whitespace ignored",
     "Parses as you type, without a network request",
   ],
@@ -54,9 +57,9 @@ Y Parity      1 (odd)
           The <C>0x</C> prefix is optional and surrounding spaces and line breaks are ignored. A
           capital <C>0X</C> or any non-hex character gives <C>Invalid hex string</C>; any length
           other than 128 or 130 hex characters gives{" "}
-          <C>Signature must be 64 or 65 bytes (128 or 130 hex characters)</C>. The tool only
-          slices bytes: it does not check that r and s are valid curve values or that the
-          signature belongs to any message.
+          <C>Signature must be 64 or 65 bytes (128 or 130 hex characters)</C>. The tool checks
+          that r and s are between 1 and n - 1 and flags a high s, but it does not check that
+          the signature belongs to any message.
         </P>
       </Section>
 
@@ -75,33 +78,36 @@ Y Parity      1 (odd)
         <Table head={["v byte", "Decimal", "Y Parity shown", "Where you see it"]} rows={vRows} />
         <P>
           <Ext href="https://eips.ethereum.org/EIPS/eip-155">EIP-155</Ext> sets{" "}
-          <C>v = chainId × 2 + 35 + yParity</C> for legacy transactions, and the tool applies
-          that formula to every v other than 0, 1, 27 and 28. A single byte can only hold chain
-          ids up to 110 (v = 255), so EIP-155 values for most networks never appear in a 65-byte
-          signature. For values that are not EIP-155 at all, the formula gives meaningless
-          output: v = 29 shows <C>0 (Chain ID: -3)</C> and v = 2 shows{" "}
-          <C>1 (Chain ID: -17)</C>. Treat any v outside 0, 1, 27 and 28 in a message signature
-          as a sign of a corrupted or misassembled signature.
+          <C>v = chainId × 2 + 35 + yParity</C> for legacy transactions, so only v of 35 or more
+          carries a chain id: <C>chainId = (v - 35) &gt;&gt; 1</C> and the y parity is the lowest
+          bit of <C>v - 35</C>. A single byte can only hold chain ids up to 110 (v = 255), so
+          EIP-155 values for most networks never appear in a 65-byte signature. Any other v (2 to
+          26 and 29 to 34) is not a valid recovery value. The tool shows Y Parity as{" "}
+          <C>Unknown (invalid v)</C> and warns, for v = 29:{" "}
+          <C>
+            v = 29 is not a valid recovery value. Expected 27 or 28, 0 or 1, or an EIP-155 value of
+            35 or more (chainId × 2 + 35 + y parity).
+          </C>{" "}
+          Such a v in a message signature usually means a corrupted or misassembled signature.
         </P>
       </Section>
 
       <Section title="64-byte compact signatures (EIP-2098)">
         <P>
           <Ext href="https://eips.ethereum.org/EIPS/eip-2098">EIP-2098</Ext> drops the v byte by
-          storing the y parity in the top bit of s, which is always 0 in a canonical signature.
-          The second 32 bytes are then called <C>yParityAndS</C>. The compact form of the example
-          signature is r followed by:
+          storing the y parity in the top bit of s, which is always 0 in a canonical (low-s)
+          signature. The second 32 bytes are then called <C>yParityAndS</C>. Do not confuse this
+          with a v of 0 or 1: that is a 65-byte signature carrying the raw y parity, not a compact
+          one. The compact form of the example signature is r followed by:
         </P>
         <Pre label="yParityAndS">{compactS}</Pre>
         <P>
-          The tool accepts 64-byte input but does not decode EIP-2098. It shows the second half
-          as <strong>Component: s</strong> unchanged, here <C>0xd6bd...</C>, with v as{" "}
-          <C>Not present (64-byte signature)</C> and Y Parity as{" "}
-          <C>Not present (requires 65-byte signature)</C>. To decode by hand: if the first hex
-          digit of that half is 8 or higher, the y parity is 1 and you subtract 8 from that digit
-          to get s (<C>d</C> becomes <C>5</C>, giving <C>0x56bd...</C>); otherwise the y parity
-          is 0 and s is unchanged. A 64-byte value may also be plain r and s with the v simply
-          lost, in which case try both parities.
+          The tool decodes 64-byte input as EIP-2098. The top bit of the second word is the y
+          parity, and clearing it gives s: here the first hex digit <C>d</C> becomes <C>5</C>, so{" "}
+          <strong>Component: s</strong> shows <C>{s}</C>, <strong>Component: v</strong> shows{" "}
+          <C>0x1c (28)</C> (27 + y parity, since a compact signature stores no v) and{" "}
+          <strong>Y Parity</strong> shows <C>1 (odd)</C>: the same values as the 65-byte
+          signature. A note above the fields repeats the raw <C>yParityAndS</C> word.
         </P>
         <Pre label="TypeScript (viem)">{`
 import {
@@ -129,11 +135,19 @@ const signature65again = serializeSignature(
           <C>ecrecover</C> does not.
         </P>
         <P>
-          The tool does not flag a high s. The flipped twin of the example signature parses
-          without a warning, showing s as{" "}
+          The tool flags a high s. The flipped twin of the example signature,{" "}
+          <C>{highS}</C>, shows s as{" "}
           <C>0xa9429e1d027a29a938cafa58c81fe01be6e870538a090e7cad7300dc7e44bfea</C>, v as{" "}
-          <C>0x1b (27)</C> and Y Parity as <C>0 (even)</C>. A quick check by eye: an s whose
-          first hex digit is 8 or higher is always high.
+          <C>0x1b (27)</C> and Y Parity as <C>0 (even)</C>, with the warning{" "}
+          <C>
+            High s: s is greater than n/2. EIP-2 rejects this form in transactions, and libraries
+            such as OpenZeppelin&apos;s ECDSA reject it too. The low-s twin (n - s with the opposite
+            y parity) recovers the same signer.
+          </C>{" "}
+          Below the fields, <strong>Normalized low-s signature</strong> shows the twin in the same
+          format as the input, which here is the original signature again. The v byte flips within
+          its style: 27 and 28 swap, 0 and 1 swap, and an EIP-155 v moves by one. With an invalid
+          v the parity is unknown, so only the warning appears.
         </P>
       </Section>
 
@@ -181,12 +195,12 @@ const signature65again = serializeSignature(
     {
       question: "What is an EIP-2098 compact signature?",
       answer:
-        "A 64-byte signature that stores the y parity in the top bit of s instead of a separate v byte. This tool shows a 64-byte input as r and s halves without decoding that bit; if the first hex digit of s is 8 or higher, the parity is 1 and the real s starts with that digit minus 8.",
+        "A 64-byte signature that stores the y parity in the top bit of s instead of a separate v byte. The tool decodes it: the top bit gives the y parity, clearing it gives s, and v is shown as 27 plus the parity. A v of 0 or 1 in a 65-byte signature is the raw y parity, not EIP-2098.",
     },
     {
       question: "Does this tool check for high-s or invalid signatures?",
       answer:
-        "No. It only splits the bytes and interprets v. It does not check that s is in the lower half of the curve order, that r and s are valid, or that the signature matches any message.",
+        "Partly. It warns when s is above n/2 (forbidden by EIP-2) and shows the equivalent low-s signature, flags r or s outside 1 to n - 1, and flags a v that is not 0, 1, 27, 28 or 35 and above. It does not check that the signature matches any message; use the signature verifier for that.",
     },
   ],
 };

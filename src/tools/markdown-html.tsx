@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import DOMPurify from "dompurify";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
@@ -14,6 +15,21 @@ const turndownService = new TurndownService({
   codeBlockStyle: "fenced",
   emDelimiter: "*",
 });
+// Script and style bodies are code, not content; without this their source text ends up in the
+// Markdown as a paragraph.
+turndownService.remove(["script", "style"]);
+
+/**
+ * Markdown allows raw HTML, so marked passes `<script>`, `onerror=` handlers and `javascript:`
+ * links straight through. The result is meant to be pasted into a page, so it is sanitized with
+ * DOMPurify before it is shown. Without a DOM (server render) nothing can be sanitized, and the
+ * inputs are empty there anyway. The result is trimmed so that the field's trim-on-blur does not
+ * count as an edit and convert the HTML back over the Markdown the user typed.
+ */
+function markdownToSafeHtml(markdown: string): string {
+  if (!DOMPurify.isSupported) return "";
+  return DOMPurify.sanitize(marked.parse(markdown, { async: false })).trim();
+}
 
 export function MarkdownHtmlTool() {
   const t = useTranslations("toolUI.markdown-html");
@@ -21,28 +37,35 @@ export function MarkdownHtmlTool() {
   const [htmlInput, setHtmlInput] = useState("");
   const [error, setError] = useState("");
   // Each side converts the other inside its change handler; an effect on both inputs rendered
-  // every keystroke twice.
+  // every keystroke twice. Clearing a side, or a failed conversion, clears the other side too, so
+  // it never shows a result that no longer matches.
 
   const handleMarkdownChange = (value: string) => {
     setMarkdownInput(value);
-    if (!value) return;
+    setError("");
+    if (!value.trim()) {
+      setHtmlInput("");
+      return;
+    }
     try {
-      const html = marked.parse(value, { async: false }) as string;
-      setHtmlInput(html);
-      setError("");
+      setHtmlInput(markdownToSafeHtml(value));
     } catch (e) {
+      setHtmlInput("");
       setError(e instanceof Error ? e.message : t("invalidMarkdown"));
     }
   };
 
   const handleHtmlChange = (value: string) => {
     setHtmlInput(value);
-    if (!value) return;
+    setError("");
+    if (!value.trim()) {
+      setMarkdownInput("");
+      return;
+    }
     try {
-      const markdown = turndownService.turndown(value);
-      setMarkdownInput(markdown);
-      setError("");
+      setMarkdownInput(turndownService.turndown(value));
     } catch (e) {
+      setMarkdownInput("");
       setError(e instanceof Error ? e.message : t("invalidHtml"));
     }
   };
@@ -85,14 +108,17 @@ export function MarkdownHtmlTool() {
       )}
 
       {/* HTML Input */}
-      <Textarea
-        label="HTML"
-        value={htmlInput}
-        onChange={(e) => handleHtmlChange(e.target.value)}
-        placeholder="<h1>Hello World</h1>&#10;<p>This is <strong>bold</strong> and this is <em>italic</em>.</p>"
-        className="font-mono text-sm"
-        rows={8}
-      />
+      <div>
+        <Textarea
+          label="HTML"
+          value={htmlInput}
+          onChange={(e) => handleHtmlChange(e.target.value)}
+          placeholder="<h1>Hello World</h1>&#10;<p>This is <strong>bold</strong> and this is <em>italic</em>.</p>"
+          className="font-mono text-sm"
+          rows={8}
+        />
+        <p className="mt-2 text-xs text-muted-foreground">{t("sanitizedNote")}</p>
+      </div>
     </div>
   );
 }
@@ -152,11 +178,12 @@ export const markdownHtmlConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// npm install marked turndown
+  codeSnippet: `// npm install marked turndown dompurify
 // npm install @types/turndown --save-dev
 
 import { marked } from 'marked';
 import TurndownService from 'turndown';
+import DOMPurify from 'dompurify';
 
 // Initialize Turndown service
 const turndownService = new TurndownService({
@@ -164,9 +191,12 @@ const turndownService = new TurndownService({
   codeBlockStyle: 'fenced',
   emDelimiter: '*',
 });
+// Leave script and style bodies out of the Markdown
+turndownService.remove(['script', 'style']);
 
+// Markdown allows raw HTML, so sanitize the result before using it in a page
 function markdownToHtml(markdown: string): string {
-  return marked.parse(markdown, { async: false }) as string;
+  return DOMPurify.sanitize(marked.parse(markdown, { async: false })).trim();
 }
 
 function htmlToMarkdown(html: string): string {
@@ -232,9 +262,9 @@ console.log(markdownOutput);
 //
 // ## Features
 //
-// - Item 1
-// - Item 2
-// - Item 3
+// *   Item 1
+// *   Item 2
+// *   Item 3
 //
 // [Visit Google](https://google.com)`,
   references: [

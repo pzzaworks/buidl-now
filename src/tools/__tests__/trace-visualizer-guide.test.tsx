@@ -62,22 +62,24 @@ afterEach(() => {
 })
 
 describe('Trace visualizer guide examples', () => {
-  it('computes the statistics, summing gasUsed over every frame', () => {
+  it('computes the statistics, taking Total Gas from the root frame', () => {
     render(<TraceVisualizerTool />)
     parse(JSON.stringify(sampleTrace))
     expect(stat('Total Calls')).toBe('4')
     expect(stat('Max Depth')).toBe('2')
-    // 50000 + 2600 + 10000 + 5000: nested gas is counted twice.
-    expect(stat('Total Gas')).toBe('67,600')
+    // The root's gasUsed (0xc350) already includes its nested frames.
+    expect(stat('Total Gas')).toBe('50,000')
   })
 
-  it('labels each node with its type, selector, gas, raw value and error', () => {
+  it('labels each node with its type, selector, gas, value in ETH and error', () => {
     render(<TraceVisualizerTool />)
     parse(JSON.stringify(sampleTrace))
     expect(screen.getByText('0xa9059cbb')).toBeInTheDocument()
     expect(screen.getByText('0x70a08231')).toBeInTheDocument()
     expect(screen.getByText('50000 / 200000')).toBeInTheDocument()
-    expect(screen.getByText('0xde0b6b3a7640000')).toBeInTheDocument()
+    expect(screen.getByText('1 ETH')).toBeInTheDocument()
+    expect(screen.getByText('1 ETH')).toHaveAttribute('title', '0xde0b6b3a7640000')
+    expect(screen.getAllByText('Value:').length).toBe(1)
     expect(screen.getAllByText('0x111111...111111').length).toBe(1)
     expect(screen.getByText('Error: execution reverted')).toBeInTheDocument()
     expect(screen.getAllByText('FAILED').length).toBeGreaterThan(0)
@@ -116,7 +118,7 @@ describe('Trace visualizer guide examples', () => {
     })
   })
 
-  it('clears a fetched tree when Refresh is pressed in Transaction Hash mode', async () => {
+  it('keeps a fetched tree and re-expands every frame when Refresh is pressed', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ jsonrpc: '2.0', id: 1, result: sampleTrace }) })))
     render(<TraceVisualizerTool />)
     fireEvent.click(screen.getAllByText('Transaction Hash')[0])
@@ -124,8 +126,28 @@ describe('Trace visualizer guide examples', () => {
     fireEvent.change(screen.getByPlaceholderText(/alchemy/), { target: { value: 'https://rpc.example.com' } })
     fireEvent.click(screen.getByRole('button', { name: 'Fetch & Visualize' }))
     await waitFor(() => expect(screen.getByText('Total Calls')).toBeInTheDocument())
+    expect(screen.getByText('Error: execution reverted')).toBeInTheDocument()
+    // Collapse the root frame: its nested frames disappear.
+    fireEvent.click(screen.getByText('0xa9059cbb'))
+    expect(screen.queryByText('Error: execution reverted')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
-    await new Promise((resolve) => setTimeout(resolve, 10))
-    expect(screen.queryByText('Total Calls')).not.toBeInTheDocument()
+    expect(screen.getByText('Total Calls')).toBeInTheDocument()
+    expect(screen.getByText('Error: execution reverted')).toBeInTheDocument()
+  })
+
+  it('collapses and re-expands a pasted trace with Refresh', () => {
+    render(<TraceVisualizerTool />)
+    parse(JSON.stringify(sampleTrace))
+    fireEvent.click(screen.getByText('0xa9059cbb'))
+    expect(screen.queryByText('0x70a08231')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    expect(screen.getByText('0x70a08231')).toBeInTheDocument()
+  })
+
+  it('formats values in ETH exactly with bigint precision', () => {
+    render(<TraceVisualizerTool />)
+    parse(JSON.stringify({ ...sampleTrace, value: '0x1234567890abcdef1234', calls: [] }))
+    // 0x1234567890abcdef1234 = 85968058272638546416180 wei, beyond Number precision
+    expect(screen.getByText('85968.05827263854641618 ETH')).toBeInTheDocument()
   })
 })

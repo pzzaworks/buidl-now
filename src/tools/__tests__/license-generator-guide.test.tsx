@@ -9,6 +9,11 @@ function output(): string {
   return area?.value ?? ''
 }
 
+function notice(): string | null {
+  const areas = document.querySelectorAll('textarea[readonly]')
+  return areas.length > 1 ? (areas[1] as HTMLTextAreaElement).value : null
+}
+
 function setup(license: string, year?: string, author?: string) {
   render(<LicenseGeneratorTool />)
   fireEvent.change(screen.getByRole('combobox'), { target: { value: license } })
@@ -39,17 +44,27 @@ describe('license generator guide examples', () => {
     expect(output().split('\n').slice(0, 3)).toEqual(['MIT License', '', 'Copyright (c) 2024 Example Labs'])
   })
 
-  it('BSD and ISC put a comma after the year', () => {
-    setup('isc', '2024', 'Example Labs')
-    expect(output()).toContain('Copyright (c) 2024, Example Labs')
+  it('BSD puts a comma after the year', () => {
+    setup('bsd-3-clause', '2024', 'Example Labs')
+    expect(output()).toContain('Copyright (c) 2024, Example Labs\n')
   })
 
-  it('Apache puts the notice at the end, with all nine sections', () => {
+  it('ISC has no comma after the year', () => {
+    setup('isc', '2024', 'Example Labs')
+    expect(output()).toContain('Copyright (c) 2024 Example Labs\n')
+  })
+
+  it('Apache keeps the appendix and fills in its copyright line', () => {
     setup('apache-2.0', '2024', 'Example Labs')
     const text = output()
     expect(text).toContain('   9. Accepting Warranty or Additional Liability.')
-    expect(text).toContain('   Copyright 2024 Example Labs')
-    expect(text).not.toContain('APPENDIX')
+    expect(text).toContain('   APPENDIX: How to apply the Apache License to your work.')
+    expect(text).toContain('   Copyright 2024 Example Labs\n')
+    expect(notice()?.split('\n').slice(0, 3)).toEqual([
+      'Copyright 2024 Example Labs',
+      '',
+      'Licensed under the Apache License, Version 2.0 (the "License");',
+    ])
   })
 
   it('empty author falls back to a placeholder', () => {
@@ -67,15 +82,42 @@ describe('license generator guide examples', () => {
     expect(output()).toContain('Copyright (c) 2019-2024 Example Labs')
   })
 
-  it('GPL-3.0 is abbreviated', () => {
+  it('GPL-3.0 is the full text, with the year and author only in the notice', () => {
     setup('gpl-3.0', '2024', 'Example Labs')
-    expect(output()).toContain('[Full GPL-3.0 text would go here - abbreviated for space]')
-    expect(output()).toContain('\nCopyright 2024 Example Labs\n')
+    const text = output()
+    expect(text.split('\n').slice(0, 2)).toEqual([
+      '                    GNU GENERAL PUBLIC LICENSE',
+      '                       Version 3, 29 June 2007',
+    ])
+    expect(text).toContain('  17. Interpretation of Sections 15 and 16.')
+    expect(text).toContain('                     END OF TERMS AND CONDITIONS')
+    expect(text.split('\n')).toHaveLength(675)
+    expect(text).not.toContain('Example Labs')
+    expect(notice()?.split('\n').slice(0, 4)).toEqual([
+      "<one line to give the program's name and a brief idea of what it does.>",
+      'Copyright (C) 2024  Example Labs',
+      '',
+      'This program is free software: you can redistribute it and/or modify',
+    ])
   })
 
-  it('MPL-2.0 is abbreviated', () => {
+  it('MPL-2.0 is the full text, with Exhibit A as the notice', () => {
     setup('mpl-2.0', '2024', 'Example Labs')
-    expect(output()).toContain('[Full MPL-2.0 text would go here - abbreviated for space]')
+    const text = output()
+    expect(text.split('\n').slice(0, 2)).toEqual(['Mozilla Public License Version 2.0', '=================================='])
+    expect(text).toContain('10.4. Distributing Source Code Form that is Incompatible With Secondary\nLicenses')
+    expect(text).toContain('Exhibit B - "Incompatible With Secondary Licenses" Notice')
+    expect(text).not.toContain('Example Labs')
+    expect(notice()).toBe(`Copyright 2024 Example Labs
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.`)
+  })
+
+  it('the short licenses have no notice field', () => {
+    setup('mit', '2024', 'Example Labs')
+    expect(notice()).toBeNull()
   })
 
   it('Unlicense ignores year and author', () => {

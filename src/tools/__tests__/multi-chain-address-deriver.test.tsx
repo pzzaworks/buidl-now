@@ -1,11 +1,20 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { mnemonicToAccount } from 'viem/accounts'
 import { MultiChainAddressDeriverTool } from '../multi-chain-address-deriver'
 
-// Mock next/image
-vi.mock('next/image', () => ({
-  default: ({ src, alt, ...props }: any) => <img src={src} alt={alt} {...props} />,
-}))
+// The public BIP-39 test vector (entropy of all zeros). Never use it for real funds.
+const ABANDON_12 = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'
+
+function deriveMnemonic(value: string) {
+  render(<MultiChainAddressDeriverTool />)
+  fireEvent.change(screen.getByPlaceholderText(/word1 word2 word3/i), { target: { value } })
+  fireEvent.click(screen.getByRole('button', { name: /derive addresses/i }))
+}
+
+function firstAddress(): string | undefined {
+  return document.querySelector<HTMLInputElement>('input[readonly]')?.value
+}
 
 describe('MultiChainAddressDeriverTool', () => {
   it('renders without crashing', () => {
@@ -18,7 +27,7 @@ describe('MultiChainAddressDeriverTool', () => {
 
   it('shows mnemonic input by default', () => {
     render(<MultiChainAddressDeriverTool />)
-    expect(screen.getByText('Mnemonic Phrase (12 or 24 words)')).toBeInTheDocument()
+    expect(screen.getByText('Mnemonic Phrase (12, 15, 18, 21 or 24 words)')).toBeInTheDocument()
     expect(screen.getByText('Derivation Path')).toBeInTheDocument()
   })
 
@@ -30,7 +39,7 @@ describe('MultiChainAddressDeriverTool', () => {
 
     // There will be multiple "Private Key" elements (button + label)
     expect(screen.getAllByText('Private Key').length).toBeGreaterThan(0)
-    expect(screen.queryByText('Mnemonic Phrase (12 or 24 words)')).not.toBeInTheDocument()
+    expect(screen.queryByText('Mnemonic Phrase (12, 15, 18, 21 or 24 words)')).not.toBeInTheDocument()
   })
 
   it('has derive addresses button', () => {
@@ -47,7 +56,7 @@ describe('MultiChainAddressDeriverTool', () => {
     const deriveButton = screen.getByRole('button', { name: /derive addresses/i })
     fireEvent.click(deriveButton)
 
-    expect(screen.getByText(/mnemonic must be 12 or 24 words/i)).toBeInTheDocument()
+    expect(screen.getByText('Mnemonic must have 12, 15, 18, 21 or 24 words (got 2)')).toBeInTheDocument()
   })
 
   it('shows error for empty mnemonic', () => {
@@ -105,8 +114,8 @@ describe('MultiChainAddressDeriverTool', () => {
     const privateKeyButton = screen.getByRole('button', { name: /private key/i })
     fireEvent.click(privateKeyButton)
 
-    // Valid 64-character private key (without 0x)
-    const privateKey = 'ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80'
+    // Low-entropy demo key 0x00...01, without the 0x prefix
+    const privateKey = '0'.repeat(63) + '1'
 
     const privateKeyInput = screen.getByPlaceholderText(/0x1234567890abcdef/i)
     fireEvent.change(privateKeyInput, { target: { value: privateKey } })
@@ -118,5 +127,34 @@ describe('MultiChainAddressDeriverTool', () => {
     expect(screen.getByText('Ethereum')).toBeInTheDocument()
     expect(screen.getByText('Polygon')).toBeInTheDocument()
     expect(screen.getByText('Arbitrum')).toBeInTheDocument()
+    expect(firstAddress()).toBe('0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf')
+  })
+
+  it('derives the abandon ... about test vector like viem', () => {
+    deriveMnemonic(ABANDON_12)
+    expect(firstAddress()).toBe('0x9858EfFD232B4033E47d90003D41EC34EcaEda94')
+    expect(firstAddress()).toBe(mnemonicToAccount(ABANDON_12).address)
+  })
+
+  it('rejects words that are not in the BIP-39 English word list', () => {
+    deriveMnemonic(ABANDON_12.replace('about', 'abuot').replace('abandon', 'abandn'))
+    expect(screen.getByText('Not in the BIP-39 English word list: abandn, abuot')).toBeInTheDocument()
+    expect(firstAddress()).toBeUndefined()
+  })
+
+  it('rejects a phrase with a bad checksum', () => {
+    deriveMnemonic(ABANDON_12.replace('about', 'abandon'))
+    expect(screen.getByText(/Invalid BIP-39 checksum/)).toBeInTheDocument()
+    expect(firstAddress()).toBeUndefined()
+  })
+
+  it('normalizes case and whitespace before deriving', () => {
+    deriveMnemonic(`  ${ABANDON_12.toUpperCase().replace(/ /g, ' \n\t ')}  `)
+    expect(firstAddress()).toBe('0x9858EfFD232B4033E47d90003D41EC34EcaEda94')
+  })
+
+  it('treats a whitespace-only phrase as empty', () => {
+    deriveMnemonic('   ')
+    expect(screen.getByText(/mnemonic phrase is required/i)).toBeInTheDocument()
   })
 })

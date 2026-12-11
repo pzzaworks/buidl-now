@@ -150,9 +150,14 @@ State-Changing        transferOwnership() setFee() withdraw()
           <Item>
             <strong>Privileged functions detected but no access control found</strong>: a
             function with <C>mint</C>, <C>burn</C>, <C>pause</C>, <C>upgrade</C> or{" "}
-            <C>withdraw</C> in its name exists and no role or owner was found. Since the first
-            four names already create a conventional role group, in practice this shows only for
-            contracts whose privileged function is a <C>withdraw</C>.
+            <C>withdraw</C> in its name exists, but nothing guards it: no <C>owner</C>,{" "}
+            <C>hasRole</C>, <C>getRoleAdmin</C> or <C>defaultAdmin</C>, no function that takes a
+            role argument, no <C>onlyX</C> helper and no OpenZeppelin 2.x role function such as{" "}
+            <C>isMinter</C>. The conventional role groups (MINTER_ROLE for <C>mint</C> and so on)
+            are only name groupings and do not count as access control, so an ABI with a lone{" "}
+            <C>mint</C> gets the warning. The standard <C>burn(uint256)</C> and{" "}
+            <C>burnFrom(address,uint256)</C> of ERC20Burnable are not counted as privileged, since
+            they only burn the caller&apos;s own or approved tokens.
           </Item>
           <Item>
             <strong>State-changing functions</strong>: more than five functions with{" "}

@@ -6,6 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToolConfig } from "@/types/tool";
 
+// Fee tiers in percent. Uniswap V2 always charges 0.3%; 0.01%, 0.05% and 1% are
+// V3 tiers. Every tier is applied to the same V2 constant-product formula.
+const FEE_TIERS = ["0.01", "0.05", "0.3", "1.0"] as const;
+
 export function UniswapPriceCalculatorTool() {
   const t = useTranslations("toolUI.uniswap-price-calculator");
   const [reserve0, setReserve0] = useState("");
@@ -16,6 +20,7 @@ export function UniswapPriceCalculatorTool() {
   // Calculated outputs
   const [price, setPrice] = useState("");
   const [amountOut, setAmountOut] = useState("");
+  const [feeAmount, setFeeAmount] = useState("");
   const [priceImpact, setPriceImpact] = useState("");
   const [impermanentLoss, setImpermanentLoss] = useState("");
 
@@ -30,33 +35,38 @@ export function UniswapPriceCalculatorTool() {
         throw new Error("Invalid input");
       }
 
-      // Initial price (Token1 per Token0)
-      const initialPrice = r1 / r0;
-      setPrice(initialPrice.toFixed(6));
+      // Mid (spot) price before the trade, token1 per token0
+      const midPrice = r1 / r0;
+      setPrice(midPrice.toFixed(6));
 
-      // Uniswap V2 formula: amountOut = (amountIn * (1 - fee) * reserve1) / (reserve0 + amountIn * (1 - fee))
-      const feeMultiplier = 1 - (fee / 100);
-      const amountInWithFee = aIn * feeMultiplier;
-      const numerator = amountInWithFee * r1;
-      const denominator = r0 + amountInWithFee;
-      const aOut = numerator / denominator;
+      // The fee is taken from the input before it reaches the curve.
+      const feeTaken = aIn * (fee / 100);
+      const amountInAfterFee = aIn - feeTaken;
+      setFeeAmount(feeTaken.toFixed(6));
+
+      // Constant product (x * y = k) on the input after the fee:
+      // amountOut = amountInAfterFee * reserve1 / (reserve0 + amountInAfterFee)
+      const aOut = (amountInAfterFee * r1) / (r0 + amountInAfterFee);
       setAmountOut(aOut.toFixed(6));
 
-      // Price impact calculation
-      const executionPrice = aOut / aIn;
-      const impact = ((initialPrice - executionPrice) / initialPrice) * 100;
-      setPriceImpact(Math.abs(impact).toFixed(4));
+      // Price impact excludes the fee: it compares the execution price of the
+      // input that reached the pool, amountOut / amountInAfterFee, with the mid
+      // price. For x * y = k that is 1 - reserve0 / (reserve0 + amountInAfterFee),
+      // computed in the simplified form so it never goes negative from rounding.
+      const impact = (amountInAfterFee / (r0 + amountInAfterFee)) * 100;
+      setPriceImpact(impact.toFixed(4));
 
       // Impermanent Loss calculation
       // IL = 2 * sqrt(price_ratio) / (1 + price_ratio) - 1
       const newPrice = (r1 - aOut) / (r0 + aIn);
-      const priceRatio = newPrice / initialPrice;
+      const priceRatio = newPrice / midPrice;
       const il = (2 * Math.sqrt(priceRatio) / (1 + priceRatio) - 1) * 100;
       setImpermanentLoss(Math.abs(il).toFixed(4));
 
-    } catch (e) {
+    } catch {
       setPrice("");
       setAmountOut("");
+      setFeeAmount("");
       setPriceImpact("");
       setImpermanentLoss("");
     }
@@ -69,6 +79,7 @@ export function UniswapPriceCalculatorTool() {
     setPoolFee("0.3");
     setPrice("");
     setAmountOut("");
+    setFeeAmount("");
     setPriceImpact("");
     setImpermanentLoss("");
   };
@@ -122,7 +133,7 @@ export function UniswapPriceCalculatorTool() {
         <div>
           <label className="text-sm mb-2 block">{t("poolFeeLabel")}</label>
           <div className="flex gap-2">
-            {["0.05", "0.3", "1.0"].map((fee) => (
+            {FEE_TIERS.map((fee) => (
               <Button
                 key={fee}
                 onClick={() => setPoolFee(fee)}
@@ -137,6 +148,10 @@ export function UniswapPriceCalculatorTool() {
           <div className="text-xs text-muted-foreground mt-1">
             {t("poolFeeHelp")}
           </div>
+        </div>
+
+        <div className="text-xs text-muted-foreground p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
+          {t("modelNote")}
         </div>
       </div>
 
@@ -176,6 +191,19 @@ export function UniswapPriceCalculatorTool() {
 
           <div>
             <Input
+              label={t("feeAmountLabel")}
+              value={feeAmount}
+              readOnly
+              showCopy
+              className="font-mono text-sm bg-[var(--color-gray-0)]"
+            />
+            <div className="text-xs text-muted-foreground mt-1">
+              {t("feeAmountHelp", { fee: poolFee })}
+            </div>
+          </div>
+
+          <div>
+            <Input
               label={t("priceImpactLabel")}
               value={priceImpact}
               readOnly
@@ -209,9 +237,16 @@ export function UniswapPriceCalculatorTool() {
               </div>
             </div>
             <div>
-              <div className="text-xs font-semibold text-blue-400 mb-1">{t("priceImpactFormulaTitle")}</div>
+              <div className="text-xs font-semibold text-blue-400 mb-1">{t("feeFormulaTitle")}</div>
               <div className="text-xs font-mono text-muted-foreground">
-                priceImpact = |((initialPrice - executionPrice) / initialPrice)| × 100
+                fee = amountIn × fee%, amountInAfterFee = amountIn - fee
+              </div>
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-blue-400 mb-1">{t("priceImpactFormulaTitle")}</div>
+              <div className="text-xs font-mono text-muted-foreground space-y-1">
+                <div>priceImpact = (midPrice - amountOut / amountInAfterFee) / midPrice × 100</div>
+                <div>= amountInAfterFee / (reserve0 + amountInAfterFee) × 100</div>
               </div>
             </div>
             <div>
@@ -234,10 +269,10 @@ export function UniswapPriceCalculatorTool() {
 export const uniswapPriceCalculatorConfig: ToolConfig = {
   id: "uniswap-price-calculator",
   name: "Uniswap AMM Calculator",
-  description: "Calculate swap prices, slippage, and impermanent loss for Uniswap V2/V3/V4 pools",
+  description: "Calculate swap output, fee, price impact and impermanent loss for a constant product (Uniswap V2 style) pool",
   category: "web3",
   component: UniswapPriceCalculatorTool,
-  codeSnippet: `// Calculate Uniswap V2 swap output using constant product formula
+  codeSnippet: `// Calculate a Uniswap V2 swap with the constant product formula (x * y = k)
 
 function calculateUniswapV2Swap(
   reserve0: number,
@@ -245,48 +280,33 @@ function calculateUniswapV2Swap(
   amountIn: number,
   feePercent: number = 0.3
 ) {
-  // Initial price (Token1 per Token0)
-  const initialPrice = reserve1 / reserve0;
+  // Mid (spot) price before the trade, token1 per token0
+  const midPrice = reserve1 / reserve0;
 
-  // Apply fee (0.3% default)
-  const feeMultiplier = 1 - (feePercent / 100);
-  const amountInWithFee = amountIn * feeMultiplier;
+  // The fee is taken from the input before it reaches the curve
+  const fee = amountIn * (feePercent / 100);
+  const amountInAfterFee = amountIn - fee;
 
-  // Uniswap V2 formula: x * y = k
-  // amountOut = (amountIn * reserve1) / (reserve0 + amountIn)
-  const numerator = amountInWithFee * reserve1;
-  const denominator = reserve0 + amountInWithFee;
-  const amountOut = numerator / denominator;
+  // amountOut = amountInAfterFee * reserve1 / (reserve0 + amountInAfterFee)
+  const amountOut = (amountInAfterFee * reserve1) / (reserve0 + amountInAfterFee);
 
-  // Calculate price impact
-  const executionPrice = amountOut / amountIn;
-  const priceImpact = Math.abs((initialPrice - executionPrice) / initialPrice) * 100;
+  // Price impact without the fee: execution price of the input that reached
+  // the pool against the mid price
+  const executionPrice = amountOut / amountInAfterFee;
+  const priceImpact = ((midPrice - executionPrice) / midPrice) * 100;
 
-  // Calculate new reserves after swap
-  const newReserve0 = reserve0 + amountIn;
-  const newReserve1 = reserve1 - amountOut;
-  const newPrice = newReserve1 / newReserve0;
+  // New reserves after the swap; the fee stays in the pool
+  const newPrice = (reserve1 - amountOut) / (reserve0 + amountIn);
 
-  return {
-    amountOut,
-    priceImpact,
-    initialPrice,
-    executionPrice,
-    newPrice
-  };
+  return { amountOut, fee, priceImpact, midPrice, executionPrice, newPrice };
 }
 
-// Example: Swap in ETH/USDC pool
-const result = calculateUniswapV2Swap(
-  10000,  // 10,000 ETH reserve
-  20000000, // 20M USDC reserve
-  100     // Swap 100 ETH
-);
+// Example: 100 token0 into a pool of 10,000 token0 and 20,000 token1 at 0.3%
+const result = calculateUniswapV2Swap(10000, 20000, 100);
 
-console.log("Amount out:", result.amountOut.toFixed(2), "USDC");
-console.log("Price impact:", result.priceImpact.toFixed(4), "%");
-console.log("Initial price:", result.initialPrice.toFixed(2), "USDC/ETH");
-console.log("Execution price:", result.executionPrice.toFixed(2), "USDC/ETH");
+console.log("Amount out:", result.amountOut.toFixed(6));     // 197.431607
+console.log("Fee:", result.fee.toFixed(6), "token0");       // 0.300000
+console.log("Price impact:", result.priceImpact.toFixed(4), "%"); // 0.9872
 `,
   sections: [
     {
@@ -299,12 +319,12 @@ console.log("Execution price:", result.executionPrice.toFixed(2), "USDC/ETH");
       content: (
         <>
           <p className="mb-4">
-            Uniswap V2 uses the constant product formula (x * y = k), where x and y are the reserve amounts of two tokens. When you swap, the product remains constant, automatically adjusting prices based on supply and demand. V3 introduced concentrated liquidity for better capital efficiency, and V4 added customizable hooks.
+            This calculator uses the Uniswap V2 constant product formula (x * y = k), where x and y are the reserve amounts of two tokens. When you swap, the product stays constant after the fee is taken from the input, which moves the price along the curve. It does not model Uniswap V3 or V4 concentrated liquidity, ticks or hooks: the 0.01%, 0.05% and 1% buttons are V3 fee tiers applied to the same V2 formula, so results for V3 and V4 pools are rough estimates only.
           </p>
           <div className="mb-4">
-            <h4 className="text-base font-semibold mb-2">Understanding Price Impact</h4>
+            <h4 className="text-base font-semibold mb-2">Fee and Price Impact</h4>
             <p className="text-sm">
-              Price impact is the difference between the market price and the estimated execution price due to trade size. Larger trades relative to pool size result in higher price impact.
+              The fee is the part of the input the pool keeps for liquidity providers. Price impact is shown separately and excludes the fee: it compares the execution price of the input that reached the pool with the mid price before the trade. Larger trades relative to pool size result in higher price impact.
             </p>
           </div>
           <div>
@@ -319,24 +339,24 @@ console.log("Execution price:", result.executionPrice.toFixed(2), "USDC/ETH");
   ],
   examples: [
     {
-      title: "V2: USDC/ETH Pool",
-      content: `Reserve0: 45000000 USDC, Reserve1: 15000 ETH
-Swap 100000 USDC with 0.3% fee
-(typical V2 pool state)`,
+      title: "Standard pool at 0.3%",
+      content: `Reserve0: 10000, Reserve1: 20000, Amount In: 100, fee 0.3%
+→ Amount Out: 197.431607
+→ Fee: 0.300000 token0, Price Impact: 0.9872%`,
       type: "code",
     },
     {
-      title: "V2/V3: DAI/USDC Stable Pair",
-      content: `Reserve0: 25000000 DAI, Reserve1: 25000000 USDC
-Swap 50000 DAI with minimal slippage
-(0.01% fee on V3, 0.3% on V2)`,
+      title: "Deep stable pair at the 0.01% tier",
+      content: `Reserve0: 1000000, Reserve1: 1000000, Amount In: 1000, fee 0.01%
+→ Amount Out: 998.901199
+→ Fee: 0.100000 token0, Price Impact: 0.0999%`,
       type: "code",
     },
     {
-      title: "V3: WETH/USDT Concentrated Liquidity",
-      content: `Reserve0: 8000 WETH, Reserve1: 28000000 USDT
-Swap 50 WETH (~0.6% of pool)
-V3 allows liquidity concentration for better capital efficiency`,
+      title: "Trade as large as the pool",
+      content: `Reserve0: 1000, Reserve1: 1000, Amount In: 1000, fee 0.3%
+→ Amount Out: 499.248873
+→ Fee: 3.000000 token0, Price Impact: 49.9249%`,
       type: "code",
     },
   ],

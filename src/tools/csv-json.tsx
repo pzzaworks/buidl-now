@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import { MdSwapVert } from "react-icons/md";
+import { CsvUnclosedQuoteError, parseCsv, recordsToCsv } from "@/lib/csv";
 
 type DelimiterType = "comma" | "semicolon" | "tab";
 
@@ -17,69 +18,53 @@ class CsvJsonError extends Error {
   }
 }
 
-// CSV to JSON converter
-function csvToJson(
-  csv: string,
-  delimiter: DelimiterType,
-  hasHeaders: boolean
-): string {
+function delimiterChar(delimiter: DelimiterType): string {
+  return delimiter === "comma" ? "," : delimiter === "semicolon" ? ";" : "\t";
+}
+
+// Name for a cell beyond the header row: column3 for the third cell, made unique if the
+// header already uses that name.
+function extraColumnName(index: number, taken: Set<string>): string {
+  const base = `column${index + 1}`;
+  let name = base;
+  for (let n = 2; taken.has(name); n++) name = `${base}_${n}`;
+  taken.add(name);
+  return name;
+}
+
+// CSV to JSON converter. Every value stays a string, because CSV has no types.
+function csvToJson(csv: string, delimiter: DelimiterType, hasHeaders: boolean): string {
   if (!csv.trim()) {
     throw new CsvJsonError("errorCsvEmpty");
   }
 
-  const delimiterChar =
-    delimiter === "comma" ? "," : delimiter === "semicolon" ? ";" : "\t";
-
-  const lines = csv.trim().split("\n");
-  if (lines.length === 0) {
+  const rows = parseCsv(csv, delimiterChar(delimiter));
+  if (rows.length === 0) {
     throw new CsvJsonError("errorCsvEmpty");
   }
 
-  // Parse a CSV line (handles quoted values)
-  function parseCsvLine(line: string): string[] {
-    const result: string[] = [];
-    let current = "";
-    let inQuotes = false;
-
-    for (let i = 0; i < line.length; i++) {
-      const char = line[i];
-      const nextChar = line[i + 1];
-
-      if (char === '"') {
-        if (inQuotes && nextChar === '"') {
-          // Escaped quote
-          current += '"';
-          i++; // Skip next quote
-        } else {
-          // Toggle quote state
-          inQuotes = !inQuotes;
-        }
-      } else if (char === delimiterChar && !inQuotes) {
-        result.push(current.trim());
-        current = "";
-      } else {
-        current += char;
-      }
-    }
-
-    result.push(current.trim());
-    return result;
-  }
-
-  const firstLine = parseCsvLine(lines[0]);
+  const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
   const headers = hasHeaders
-    ? firstLine
-    : firstLine.map((_, i) => `column${i + 1}`);
+    ? rows[0]
+    : Array.from({ length: width }, (_, i) => `column${i + 1}`);
+  const taken = new Set(headers);
+  // Cells past the header keep their data under generated names instead of being dropped.
+  const extraNames: string[] = [];
 
-  const dataLines = hasHeaders ? lines.slice(1) : lines;
-  const jsonArray = dataLines.map((line) => {
-    const values = parseCsvLine(line);
+  const dataRows = hasHeaders ? rows.slice(1) : rows;
+  const jsonArray = dataRows.map((row) => {
     const obj: Record<string, string> = {};
-
     headers.forEach((header, index) => {
-      obj[header] = values[index] || "";
+      obj[header] = row[index] ?? "";
     });
-
+    // Trailing empty cells (a row ending in a delimiter) carry no data.
+    let last = row.length - 1;
+    while (last >= headers.length && row[last] === "") last--;
+    for (let index = headers.length; index <= last; index++) {
+      const slot = index - headers.length;
+      extraNames[slot] ??= extraColumnName(index, taken);
+      obj[extraNames[slot]] = row[index];
+    }
     return obj;
   });
 
@@ -88,7 +73,7 @@ function csvToJson(
 
 // JSON to CSV converter
 function jsonToCsv(json: string, delimiter: DelimiterType): string {
-  const data = JSON.parse(json);
+  const data: unknown = JSON.parse(json);
 
   if (!Array.isArray(data)) {
     throw new CsvJsonError("errorJsonNotArray");
@@ -98,48 +83,7 @@ function jsonToCsv(json: string, delimiter: DelimiterType): string {
     throw new CsvJsonError("errorJsonArrayEmpty");
   }
 
-  const delimiterChar =
-    delimiter === "comma" ? "," : delimiter === "semicolon" ? ";" : "\t";
-
-  // Get all unique keys from all objects
-  const allKeys = new Set<string>();
-  data.forEach((item) => {
-    if (typeof item === "object" && item !== null) {
-      Object.keys(item).forEach((key) => allKeys.add(key));
-    }
-  });
-
-  const headers = Array.from(allKeys);
-
-  // Escape CSV value if needed
-  function escapeCsvValue(value: any): string {
-    const str = String(value ?? "");
-    if (
-      str.includes(delimiterChar) ||
-      str.includes('"') ||
-      str.includes("\n")
-    ) {
-      return '"' + str.replace(/"/g, '""') + '"';
-    }
-    return str;
-  }
-
-  // Build CSV
-  const csvLines: string[] = [];
-
-  // Add headers
-  csvLines.push(headers.map(escapeCsvValue).join(delimiterChar));
-
-  // Add data rows
-  data.forEach((item) => {
-    const row = headers.map((header) => {
-      const value = typeof item === "object" ? item[header] : "";
-      return escapeCsvValue(value);
-    });
-    csvLines.push(row.join(delimiterChar));
-  });
-
-  return csvLines.join("\n");
+  return recordsToCsv(data, delimiterChar(delimiter));
 }
 
 export function CsvJsonTool() {
@@ -150,10 +94,13 @@ export function CsvJsonTool() {
   const [hasHeaders, setHasHeaders] = useState(true);
   const [error, setError] = useState("");
   const [lastEdited, setLastEdited] = useState<"csv" | "json" | null>(null);
+  // Which field is the source on top: CSV to JSON, or JSON to CSV after a swap.
+  const [csvFirst, setCsvFirst] = useState(true);
 
   // Own validation errors are translated; parser errors (JSON.parse) pass through.
   const conversionError = (e: unknown, fallbackKey: "errorInvalidCsv" | "errorInvalidJson") => {
     if (e instanceof CsvJsonError) return t(e.code);
+    if (e instanceof CsvUnclosedQuoteError) return t("errorUnclosedQuote", { line: e.line });
     return e instanceof Error ? e.message : t(fallbackKey);
   };
 
@@ -205,13 +152,43 @@ export function CsvJsonTool() {
     convert(lastEdited, csvInput, jsonInput, delimiter, next);
   };
 
+  // Reverses the direction: the field that was below moves on top as the new source and is
+  // converted, so the field below always holds the conversion of the one above.
   const handleSwap = () => {
-    const tempCsv = csvInput;
-    const tempJson = jsonInput;
-    setCsvInput(tempJson);
-    setJsonInput(tempCsv);
-    setLastEdited(null);
+    const source = csvFirst ? "json" : "csv";
+    setCsvFirst(!csvFirst);
+    const sourceText = source === "csv" ? csvInput : jsonInput;
+    if (!sourceText) {
+      setError("");
+      return;
+    }
+    setLastEdited(source);
+    convert(source, csvInput, jsonInput, delimiter, hasHeaders);
   };
+
+  const csvField = (
+    <Textarea
+      key="csv"
+      label="CSV"
+      value={csvInput}
+      onChange={(e) => handleCsvChange(e.target.value)}
+      placeholder="name,age,city&#10;John,30,New York&#10;Jane,25,London"
+      className="font-mono text-sm"
+      rows={8}
+    />
+  );
+
+  const jsonField = (
+    <Textarea
+      key="json"
+      label="JSON"
+      value={jsonInput}
+      onChange={(e) => handleJsonChange(e.target.value)}
+      placeholder='[{"name":"John","age":"30","city":"New York"}]'
+      className="font-mono text-sm"
+      rows={8}
+    />
+  );
 
   return (
     <div className="space-y-4">
@@ -264,15 +241,7 @@ export function CsvJsonTool() {
         </div>
       </div>
 
-      {/* CSV Input */}
-      <Textarea
-        label="CSV"
-        value={csvInput}
-        onChange={(e) => handleCsvChange(e.target.value)}
-        placeholder="name,age,city&#10;John,30,New York&#10;Jane,25,London"
-        className="font-mono text-sm"
-        rows={8}
-      />
+      {csvFirst ? csvField : jsonField}
 
       {/* Swap Button */}
       <div className="flex justify-center">
@@ -292,15 +261,7 @@ export function CsvJsonTool() {
         </div>
       )}
 
-      {/* JSON Input */}
-      <Textarea
-        label="JSON"
-        value={jsonInput}
-        onChange={(e) => handleJsonChange(e.target.value)}
-        placeholder='[{"name":"John","age":"30","city":"New York"}]'
-        className="font-mono text-sm"
-        rows={8}
-      />
+      {csvFirst ? jsonField : csvField}
     </div>
   );
 }

@@ -142,9 +142,10 @@ export const guide: ToolGuide = {
           accepted and shown as empty.
         </P>
         <P>
-          Claims with non-ASCII text currently decode incorrectly. The segments are decoded byte
-          by byte without UTF-8 decoding, so a payload with <C>{`"name": "José Müller"`}</C>{" "}
-          shows <C>JosÃ© MÃ¼ller</C>. ASCII claims, which most tokens use, are not affected.
+          The header and payload are read as UTF-8, as{" "}
+          <Ext href="https://www.rfc-editor.org/rfc/rfc7519#section-7.2">RFC 7519</Ext>{" "}
+          requires, so claims with accents, other scripts or emoji show as written: a payload
+          with <C>{`"name": "José Müller"`}</C> shows <C>José Müller</C>.
         </P>
       </Section>
 

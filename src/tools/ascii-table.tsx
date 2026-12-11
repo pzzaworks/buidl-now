@@ -87,6 +87,54 @@ function generateAsciiTable(labels: {
   return table;
 }
 
+// Prefixed numbers are looked up by exact value: 0x41 or \x41 (hex), 0o101 (octal), 0b1000001 (binary).
+const PREFIXED_NUMBER = /^(?:(0x|\\x)([0-9a-f]+)|(0o)([0-7]+)|(0b)([01]+))$/i;
+
+/**
+ * Builds the row filter for a search query, or returns null when the query is blank.
+ *
+ * - A prefixed number (0x41, \x41, 0o101, 0b1000001) matches the row with exactly that value.
+ * - A single character, optionally quoted ('a' or "a"), matches that character in either case,
+ *   plus the row whose decimal value is that digit.
+ * - Anything longer matches inside the decimal value, the hex value or the name of a control
+ *   character. The "Character 'X'" label of printable rows is not searched, because the word
+ *   "Character" would otherwise match almost any short query.
+ */
+export function createAsciiMatcher(search: string): ((item: AsciiChar) => boolean) | null {
+  const query = search.trim();
+  if (query === "") return null;
+
+  const prefixed = PREFIXED_NUMBER.exec(query);
+  if (prefixed) {
+    const value = prefixed[2]
+      ? parseInt(prefixed[2], 16)
+      : prefixed[4]
+        ? parseInt(prefixed[4], 8)
+        : parseInt(prefixed[6], 2);
+    return (item) => item.decimal === value;
+  }
+
+  const quoted = /^(['"])(.)\1$/.exec(query);
+  const single = quoted ? quoted[2] : [...query].length === 1 ? query : null;
+  if (single !== null) {
+    const lower = single.toLowerCase();
+    return (item) =>
+      (item.decimal >= 32 && item.decimal < 127 && String.fromCharCode(item.decimal).toLowerCase() === lower) ||
+      item.decimal.toString() === single;
+  }
+
+  const lower = query.toLowerCase();
+  return (item) => {
+    const isPrintable = item.decimal >= 32 && item.decimal < 127;
+    return (
+      item.decimal.toString().includes(lower) ||
+      item.hex.toLowerCase().includes(lower) ||
+      // The space row is searchable by its label ("Space"); other printable rows are not.
+      ((!isPrintable || item.decimal === 32) && item.description.toLowerCase().includes(lower))
+    );
+  };
+}
+
 export function AsciiTableTool() {
   const t = useTranslations("toolUI.ascii-table");
   const [search, setSearch] = useState("");
@@ -121,15 +169,9 @@ export function AsciiTableTool() {
     }
 
     // Filter by search
-    if (search) {
-      const searchLower = search.toLowerCase();
-      filtered = filtered.filter(
-        (item) =>
-          item.decimal.toString().includes(searchLower) ||
-          item.hex.toLowerCase().includes(searchLower) ||
-          item.char.toLowerCase().includes(searchLower) ||
-          item.description.toLowerCase().includes(searchLower)
-      );
+    const matcher = createAsciiMatcher(search);
+    if (matcher) {
+      filtered = filtered.filter(matcher);
     }
 
     return filtered;

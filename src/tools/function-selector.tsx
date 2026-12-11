@@ -6,33 +6,18 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Code } from "@/components/ui/code";
-import { keccak256, toBytes } from "viem";
+import { canonicalizeSignature, type CanonicalSignatureResult } from "@/lib/abi-signature";
 import { ToolConfig } from "@/types/tool";
 
 export function FunctionSelectorTool() {
   const t = useTranslations("toolUI.function-selector");
   const [functionSig, setFunctionSig] = useState("");
-  const [selector, setSelector] = useState("");
+  const [result, setResult] = useState<CanonicalSignatureResult | null>(null);
 
+  // The input is parsed and canonicalised before hashing, so a full declaration such
+  // as "function ownerOf(uint256 tokenId)" gives the same selector as "ownerOf(uint256)".
   const calculateSelector = (signature: string) => {
-    if (!signature) {
-      setSelector("");
-      return;
-    }
-
-    try {
-      const cleanSig = signature.trim();
-      if (!cleanSig.includes("(") || !cleanSig.includes(")")) {
-        setSelector("");
-        return;
-      }
-
-      const hash = keccak256(toBytes(cleanSig));
-      const functionSelector = hash.slice(0, 10);
-      setSelector(functionSelector);
-    } catch (e) {
-      setSelector("");
-    }
+    setResult(signature.trim() ? canonicalizeSignature(signature, "function", ["function", "error"]) : null);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,8 +28,17 @@ export function FunctionSelectorTool() {
 
   const handleReset = () => {
     setFunctionSig("");
-    setSelector("");
+    setResult(null);
   };
+
+  const errorMessage = (r: CanonicalSignatureResult): string | null => {
+    if (r.ok) return null;
+    if (r.reason === "unknownType") return t("errorUnknownType", { type: r.type });
+    if (r.reason === "wrongKind") return r.kind === "event" ? t("errorEvent") : t("errorNoSelector");
+    return t("errorInvalid");
+  };
+
+  const error = result ? errorMessage(result) : null;
 
   return (
     <div className="space-y-6">
@@ -67,10 +61,26 @@ export function FunctionSelectorTool() {
         </div>
       </div>
 
+      {error && (
+        <div
+          role="alert"
+          className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)] text-sm"
+        >
+          {error}
+        </div>
+      )}
+
       {/* Output Section */}
       <Input
+        label={t("canonicalLabel")}
+        value={result?.ok ? result.canonical : ""}
+        readOnly
+        showCopy
+        className="font-mono text-sm bg-[var(--color-gray-0)]"
+      />
+      <Input
         label={t("outputLabel")}
-        value={selector}
+        value={result?.ok ? result.hash.slice(0, 10) : ""}
         readOnly
         showCopy
         className="font-mono text-sm bg-[var(--color-gray-0)]"
@@ -98,7 +108,7 @@ export const functionSelectorConfig: ToolConfig = {
         <>
           <h4 className="text-base font-semibold mb-2">How is the function selector calculated?</h4>
           <p className="text-sm mb-4">
-            The function selector is given by turning a function into a signature, hashing the signature with keccak256, and taking the first 4 bytes. An example and function follows below on how to derive the function selector.
+            The function selector is given by turning a function into its canonical signature (name and parameter types, no names or spaces), hashing the signature with keccak256, and taking the first 4 bytes. This tool parses the declaration you enter and builds the canonical signature for you. An example and function follows below on how to derive the function selector.
           </p>
           <div className="mb-4">
             <Code language="solidity">
@@ -144,7 +154,8 @@ export const functionSelectorConfig: ToolConfig = {
 
 import { keccak256, toBytes, toFunctionSelector } from 'viem';
 
-// Calculate function selector (4 bytes) from function signature
+// Calculate function selector (4 bytes) from a CANONICAL function signature
+// (name and types only, no spaces or parameter names: "transfer(address,uint256)")
 function getFunctionSelector(functionSignature: string): string {
   // Hash the function signature with keccak256
   const hash = keccak256(toBytes(functionSignature));

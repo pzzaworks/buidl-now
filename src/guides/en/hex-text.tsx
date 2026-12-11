@@ -7,9 +7,9 @@ import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/b
 export const guide: ToolGuide = {
   heading: "Text to hex and hex to text converter",
   features: [
-    "Encode text as lowercase hexadecimal, two digits per ASCII character",
-    "Decode hex back to text",
-    "Accepts a 0x prefix and spaces or line breaks between bytes",
+    "Encode text as lowercase hexadecimal UTF-8 bytes, two digits per byte",
+    "Decode hex back to UTF-8 text, with clear error messages for invalid input",
+    "Accepts a 0x or 0X prefix and spaces or line breaks between bytes",
     "Copy the result with one click",
     "Runs in your browser",
   ],
@@ -36,7 +36,7 @@ export const guide: ToolGuide = {
         <P>
           Encoded output is lowercase with no separators and no <C>0x</C> prefix. When decoding,
           spaces, tabs and line breaks are removed first, so a hex dump split into byte pairs or
-          lines decodes the same way, and a leading <C>0x</C> is accepted.
+          lines decodes the same way, and a leading <C>0x</C> or <C>0X</C> is accepted.
         </P>
       </Section>
 
@@ -56,44 +56,37 @@ export const guide: ToolGuide = {
         </P>
       </Section>
 
-      <Section title="ASCII only: what happens with other characters">
+      <Section title="Accents, other scripts and emoji">
         <P>
-          The tool converts one character at a time using its JavaScript character code, not its
-          UTF-8 bytes. For ASCII the two are the same, so English text, code, JSON and most
-          identifiers round-trip exactly. For anything else the result differs from what UTF-8
-          tools such as <C>xxd</C>, Node.js or viem produce:
+          Text is converted to its UTF-8 bytes before it is written as hex, so the output
+          matches <C>xxd</C>, Node.js and viem. ASCII characters stay one byte; other characters
+          take two to four bytes, and decoding reads the bytes back as UTF-8:
         </P>
         <Table
-          caption="Non-ASCII characters compared with UTF-8 hex"
-          head={["Input", "This tool", "UTF-8 hex"]}
+          caption="UTF-8 hex for non-ASCII characters"
+          head={["Text", "Hex"]}
           rows={[
-            [<C key="i">é</C>, <C key="t">e9</C>, <C key="u">c3a9</C>],
-            [<C key="i">€</C>, <C key="t">20ac</C>, <C key="u">e282ac</C>],
-            [<C key="i">😀</C>, <C key="t">d83d</C>, <C key="u">f09f9880</C>],
+            [<C key="i">é</C>, <C key="u">c3a9</C>],
+            [<C key="i">€</C>, <C key="u">e282ac</C>],
+            [<C key="i">😀</C>, <C key="u">f09f9880</C>],
           ]}
         />
-        <P>
-          Characters above U+00FF produce four hex digits instead of two, and emoji lose half
-          their value, so those results do not decode back to the original. Decoding works the
-          same way in reverse: each byte becomes one character, so UTF-8 hex for{" "}
-          <C>é</C>, <C>c3a9</C>, decodes to <C>Ã©</C>. Use this tool for ASCII text, and convert
-          other text with a UTF-8 aware function in code.
-        </P>
       </Section>
 
       <Section title="Input the decoder rejects">
-        <P>Decoding fails and leaves the result empty, without an error message, when:</P>
+        <P>Decoding shows an error message and leaves the result empty when:</P>
         <List>
           <Item>
             the hex has an odd number of digits, such as <C>48656c6c6</C>, usually a missing
             leading zero or a copy that was cut off;
           </Item>
           <Item>
-            it contains anything other than hex digits and whitespace, such as the colons in{" "}
-            <C>48:65</C> or the <C>G</C> in <C>4G</C>;
+            it contains anything other than hex digits, whitespace and a leading <C>0x</C> or{" "}
+            <C>0X</C>, such as the colons in <C>48:65</C> or the <C>G</C> in <C>4G</C>;
           </Item>
           <Item>
-            the prefix is an uppercase <C>0X</C>; only a lowercase <C>0x</C> is removed.
+            the bytes are not valid UTF-8 text, such as <C>e9</C> (<C>é</C> in Latin-1) or{" "}
+            <C>d83d</C> (half of a UTF-16 emoji).
           </Item>
         </List>
       </Section>
@@ -160,14 +153,14 @@ hexToString("0x48656c6c6f");   // "Hello"
       answer: "48656c6c6f. Each ASCII character is one byte, written as two hex digits: 48 65 6c 6c 6f.",
     },
     {
-      question: "Why does decoding give strange characters like Ã©?",
+      question: "Does it handle accents and emoji?",
       answer:
-        "The hex holds UTF-8 bytes for a non-ASCII character, and this tool turns each byte into a separate character. It is exact for ASCII text only.",
+        "Yes. Text is encoded as UTF-8 bytes, so é becomes c3a9, € becomes e282ac and 😀 becomes f09f9880, the same as xxd, Node.js and viem. Decoding reads the bytes back as UTF-8.",
     },
     {
-      question: "Why is the result empty when I decode?",
+      question: "Why does decoding show an error?",
       answer:
-        "The input has an odd number of hex digits, contains characters other than 0-9, a-f and whitespace, or starts with an uppercase 0X. Fix the input and decode again.",
+        "The input has an odd number of hex digits, contains characters other than 0-9, a-f, whitespace and a leading 0x, or its bytes are not valid UTF-8 text. The message under the buttons says which one.",
     },
   ],
 };

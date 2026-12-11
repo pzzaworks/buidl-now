@@ -67,18 +67,21 @@ data:image/png;base64,iVBORw0KGgo...
         </P>
         <Table
           caption="Original and encoded sizes"
-          head={["File", "Original Size", "Encoded Size"]}
+          head={["File", "Original Size", "Encoded Size", "Growth in the note"]}
           rows={[
-            ["1×1 PNG", "70 Bytes", "118 Bytes"],
-            ["Small SVG icon", "110 Bytes", "174 Bytes"],
-            ["30,000-byte PNG", "29.3 KB", "39.08 KB"],
+            ["1×1 PNG", "70 Bytes", "118 Bytes", "69%"],
+            ["Small SVG icon", "110 Bytes", "174 Bytes", "58%"],
+            ["30,000-byte PNG", "29.3 KB", "39.08 KB", "33%"],
           ]}
         />
         <P>
-          The note about the 33% increase appears only when the encoded size is more than 1.5
-          times the original. In practice that means very small files, where the prefix is a
-          large share of the result. For a normal photo the growth is close to 33% and no note is
-          shown, but the cost is the same.
+          Below the data URL, a note gives the growth for your file, for example{" "}
+          <strong>
+            Note: the data URL is 33% larger than the original file. Base64 adds about 33% to any
+            file, so consider direct file references for large images.
+          </strong>{" "}
+          For very small files the figure is higher, because the <C>data:image/png;base64,</C>{" "}
+          prefix and the padding are a large share of the result.
         </P>
       </Section>
 

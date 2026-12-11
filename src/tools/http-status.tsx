@@ -9,11 +9,13 @@ import { ToolConfig } from "@/types/tool";
 
 type StatusCategory = "1xx" | "2xx" | "3xx" | "4xx" | "5xx";
 
-// `name` is the standard reason phrase (kept in English, as servers send it);
+// `name` is the RFC 9110 reason phrase (kept in English, as servers send it) and
+// `formerly` holds an older phrase that is still searchable;
 // the description of each code lives in the catalog under `descriptions.<code>`.
 interface StatusCode {
   code: number;
   name: string;
+  formerly?: string;
   category: StatusCategory;
 }
 
@@ -60,14 +62,14 @@ const HTTP_STATUS_CODES: StatusCode[] = [
   { code: 410, name: "Gone", category: "4xx" },
   { code: 411, name: "Length Required", category: "4xx" },
   { code: 412, name: "Precondition Failed", category: "4xx" },
-  { code: 413, name: "Payload Too Large", category: "4xx" },
+  { code: 413, name: "Content Too Large", formerly: "Payload Too Large", category: "4xx" },
   { code: 414, name: "URI Too Long", category: "4xx" },
   { code: 415, name: "Unsupported Media Type", category: "4xx" },
   { code: 416, name: "Range Not Satisfiable", category: "4xx" },
   { code: 417, name: "Expectation Failed", category: "4xx" },
   { code: 418, name: "I'm a Teapot", category: "4xx" },
   { code: 421, name: "Misdirected Request", category: "4xx" },
-  { code: 422, name: "Unprocessable Entity", category: "4xx" },
+  { code: 422, name: "Unprocessable Content", formerly: "Unprocessable Entity", category: "4xx" },
   { code: 423, name: "Locked", category: "4xx" },
   { code: 424, name: "Failed Dependency", category: "4xx" },
   { code: 425, name: "Too Early", category: "4xx" },
@@ -118,12 +120,14 @@ export function HttpStatusTool() {
   const describe = (status: StatusCode) => t(`descriptions.${status.code}`);
 
   const filteredCodes = useMemo(() => {
-    const query = search.toLowerCase();
+    // Surrounding whitespace from a paste should not hide every match.
+    const query = search.trim().toLowerCase();
     return HTTP_STATUS_CODES.filter((status) => {
       const matchesSearch =
-        search === "" ||
-        status.code.toString().includes(search) ||
+        query === "" ||
+        status.code.toString().includes(query) ||
         status.name.toLowerCase().includes(query) ||
+        (status.formerly?.toLowerCase().includes(query) ?? false) ||
         t(`descriptions.${status.code}`).toLowerCase().includes(query);
 
       const matchesCategory =
@@ -216,7 +220,14 @@ export function HttpStatusTool() {
                     }`}>
                       {status.code}
                     </span>
-                    <span className="font-medium flex-1">{status.name}</span>
+                    <span className="font-medium flex-1">
+                      {status.name}
+                      {status.formerly && (
+                        <span className="ml-2 text-sm font-normal text-muted-foreground">
+                          {t("formerly", { name: status.formerly })}
+                        </span>
+                      )}
+                    </span>
                     <span className="text-muted-foreground text-sm">
                       {expandedCode === status.code ? t("collapse") : t("expand")}
                     </span>
@@ -290,6 +301,7 @@ export const httpStatusConfig: ToolConfig = {
 interface StatusCode {
   code: number;
   name: string;
+  formerly?: string;
   description: string;
   category: '1xx' | '2xx' | '3xx' | '4xx' | '5xx';
 }

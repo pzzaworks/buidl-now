@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { SqlFormatterTool } from '../sql-formatter'
+import { SqlFormatterTool, formatSql } from '../sql-formatter'
 
 describe('SqlFormatterTool', () => {
   it('renders without crashing', () => {
@@ -170,5 +170,62 @@ describe('SqlFormatterTool', () => {
 
     // Output should have normalized whitespace
     expect(screen.getByText('Formatted SQL')).toBeInTheDocument()
+  })
+
+  it('does not rewrite keywords or commas inside string literals', () => {
+    expect(formatSql("select 'select a, b from t where x' as s, \"order by\" from t", 'sql')).toBe(
+      "SELECT\n  'select a, b from t where x' AS s,\n  \"order by\"\nFROM\n  t",
+    )
+  })
+
+  it('keeps the line break after a -- comment', () => {
+    expect(formatSql('select a -- first\n, b from t', 'sql')).toBe('SELECT\n  a -- first\n,\n  b\nFROM\n  t')
+    expect(formatSql('select a from t where x = 1 -- note\nand y = 2', 'sql')).toContain('-- note\n  AND y = 2')
+  })
+
+  it('keeps multi-word joins together', () => {
+    for (const join of ['LEFT JOIN', 'RIGHT JOIN', 'INNER JOIN', 'FULL OUTER JOIN']) {
+      const sql = `select * from a ${join.toLowerCase()} b on a.id = b.id`
+      expect(formatSql(sql, 'sql')).toContain(`\n  ${join} b ON a.id = b.id`)
+    }
+  })
+
+  it('shows a parse error instead of a result and clears it on reset', () => {
+    render(<SqlFormatterTool />)
+    const textarea = screen.getByPlaceholderText('Enter SQL query to format...')
+    fireEvent.change(textarea, { target: { value: "select 'abc from t" } })
+    fireEvent.click(screen.getByRole('button', { name: /format sql/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Parse error: Unexpected "\'abc from " at line 1 column 8.')
+    expect(screen.queryByText('Formatted SQL')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /reset/i }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows only the first line of a long parser error', () => {
+    render(<SqlFormatterTool />)
+    fireEvent.change(screen.getByPlaceholderText('Enter SQL query to format...'), {
+      target: { value: 'select name from users where (active = 1' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /format sql/i }))
+    expect(screen.getByRole('alert').textContent?.trim()).toBe('Parse error at token: «EOF» at line 1 column 41')
+  })
+
+  it('clears the result when the dialect changes', () => {
+    render(<SqlFormatterTool />)
+    fireEvent.change(screen.getByPlaceholderText('Enter SQL query to format...'), {
+      target: { value: 'select id from users' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /format sql/i }))
+    expect(screen.getByText('Formatted SQL')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('SQL dialect'), { target: { value: 'postgresql' } })
+    expect(screen.queryByText('Formatted SQL')).not.toBeInTheDocument()
+  })
+
+  it('formats dialect-specific syntax with the matching dialect', () => {
+    expect(() => formatSql('select `name` from users', 'postgresql')).toThrow(/Parse error/)
+    expect(formatSql('select [name] from users', 'transactsql')).toBe('SELECT\n  [name]\nFROM\n  users')
   })
 })

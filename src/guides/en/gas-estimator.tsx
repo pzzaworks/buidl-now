@@ -5,10 +5,10 @@ import { C, Ext, Item, List, P, PageLink, Pre, Section, SubSection, Table, ToolL
 // the rendered tool, with the ETH amounts cross-checked against viem's parseGwei and formatEther.
 // ETH prices here are example inputs, not market data.
 const exampleRows = [
-  ["ETH Transfer (21,000)", "20", "$2,500", "420,000", "0.000420", "$1.05"],
-  ["ERC20 Transfer (65,000)", "50", "$2,500", "3,250,000", "0.003250", "$8.13"],
-  ["DEX Swap (150,000)", "100", "$2,500", "15,000,000", "0.015000", "$37.50"],
-  ["Contract Interaction (200,000)", "30", "$2,000", "6,000,000", "0.006000", "$12.00"],
+  ["ETH Transfer (21,000)", "20", "$2,500", "420,000", "0.00042", "$1.05"],
+  ["ERC20 Transfer (65,000)", "50", "$2,500", "3,250,000", "0.00325", "$8.13"],
+  ["DEX Swap (150,000)", "100", "$2,500", "15,000,000", "0.015", "$37.50"],
+  ["Contract Interaction (200,000)", "30", "$2,000", "6,000,000", "0.006", "$12.00"],
 ].map(([type, gwei, price, totalGwei, totalEth, totalUsd]) => [
   type,
   gwei,
@@ -25,6 +25,7 @@ export const guide: ToolGuide = {
     "Preset gas limits for ETH transfers, ERC-20 transfers, DEX swaps, NFT transfers and contract calls",
     "Gas price presets of 10, 20, 50 and 100 gwei",
     "Optional custom gas limit",
+    "Exact bigint math, so tiny L2 fees never show as zero",
     "Results update as you type",
   ],
   body: (
@@ -117,15 +118,28 @@ fee (USD)  = fee (ETH) × ETH price
       <Section title="Precision and limits">
         <List>
           <Item>
-            <strong>Total ETH has 6 decimal places.</strong> Very low gas prices, common on L2s,
-            round away: a transfer at 0.1 gwei is 2,100 gwei (0.0000021 ETH) and shows{" "}
-            <C>0.000002</C>, and at $2,000 the USD total shows <C>$0.00</C>. The dollar figure is
-            computed from the unrounded ETH value, so it can disagree slightly with the rounded ETH
-            shown: at 0.5 gwei a transfer shows <C>0.000010</C> ETH and <C>$0.03</C> at $2,500.
+            <strong>Every total comes from the exact fee in wei.</strong> The tool multiplies the
+            gas limit by the gas price as <C>bigint</C> wei, like viem&apos;s <C>parseGwei</C>, and
+            only rounds when it formats a number for display. The ETH and USD totals therefore
+            always describe the same amount: at 0.5 gwei a transfer shows <C>0.0000105</C> ETH,
+            and at $2,500 that is $0.02625, shown as <C>$0.03</C>.
           </Item>
           <Item>
-            <strong>Total Gwei keeps up to 3 decimals</strong>, with thousands separators in your
+            <strong>Total ETH is exact.</strong> It shows every digit down to the wei, so very low
+            gas prices, common on L2s, never round away: a transfer at 0.1 gwei is 2,100 gwei and
+            shows <C>0.0000021</C> ETH, and at 0.001 gwei it shows <C>0.000000021</C> ETH.
+          </Item>
+          <Item>
+            <strong>Total USD is rounded to the cent, or to 3 significant digits below one
+            cent.</strong> The 0.1 gwei transfer at $2,000 shows <C>$0.0042</C> rather than $0.00,
+            and the 0.001 gwei transfer at $2,500 shows <C>$0.0000525</C>. Amounts of a cent or more
+            round half up to two decimals.
+          </Item>
+          <Item>
+            <strong>Total Gwei keeps every decimal</strong>, with thousands separators in your
             browser&apos;s number format: 0.123456 gwei × 21,000 shows <C>2,592.576</C> in English.
+            Gas prices with more than 9 decimals are rounded to the nearest wei, as{" "}
+            <C>parseGwei</C> does.
           </Item>
           <Item>
             <strong>Custom gas limits are whole numbers.</strong> A decimal is cut off (
@@ -134,7 +148,8 @@ fee (USD)  = fee (ETH) × ETH price
           </Item>
           <Item>
             <strong>Empty prices count as zero.</strong> Clearing the gas price or the ETH price
-            gives a total of 0 rather than an error.
+            gives a total of 0 rather than an error. Negative or malformed prices count as zero
+            too.
           </Item>
           <Item>
             <strong>L1 data fees are not included.</strong> Rollups such as Optimism, Arbitrum or

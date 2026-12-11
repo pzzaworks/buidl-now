@@ -31,140 +31,150 @@ interface ParsedUserAgent {
   raw: string;
 }
 
+function matchVersion(ua: string, pattern: RegExp): string {
+  return ua.match(pattern)?.[1] ?? "";
+}
+
+// iPhone, iPad and iPod strings also say "like Mac OS X", so they are checked
+// before macOS. Apple requires every browser on them to use WebKit.
+function isAppleMobile(ua: string): boolean {
+  return /iPhone|iPad|iPod/.test(ua);
+}
+
+// Several browsers copy other browsers' tokens, so the order matters: Edge and
+// Opera also send Chrome/, Chrome also sends Safari/, and Chrome, Edge and Firefox
+// on iOS send CriOS/, EdgiOS/ and FxiOS/ next to a Safari token.
+function detectBrowser(ua: string): ParsedUserAgent["browser"] {
+  if (ua.includes("Firefox/") || ua.includes("FxiOS/")) {
+    return { name: "Firefox", version: matchVersion(ua, /(?:Firefox|FxiOS)\/(\d+\.?\d*)/) };
+  }
+  if (/Edg(?:A|iOS)?\//.test(ua)) {
+    return { name: "Microsoft Edge", version: matchVersion(ua, /Edg(?:A|iOS)?\/(\d+(?:\.\d+){0,3})/) };
+  }
+  if (ua.includes("OPR/")) {
+    return { name: "Opera", version: matchVersion(ua, /OPR\/(\d+(?:\.\d+){0,3})/) };
+  }
+  if (ua.includes("Opera/")) {
+    // Presto-era Opera froze "Opera/9.80" and put the real version in Version/.
+    const version = matchVersion(ua, /Version\/(\d+\.?\d*)/) || matchVersion(ua, /Opera\/(\d+\.?\d*)/);
+    return { name: "Opera", version };
+  }
+  if (ua.includes("CriOS/")) {
+    return { name: "Chrome", version: matchVersion(ua, /CriOS\/(\d+(?:\.\d+){0,3})/) };
+  }
+  if (ua.includes("Chrome/")) {
+    return { name: "Chrome", version: matchVersion(ua, /Chrome\/(\d+(?:\.\d+){0,3})/) };
+  }
+  if (ua.includes("Safari/") && !ua.includes("Chrome")) {
+    return { name: "Safari", version: matchVersion(ua, /Version\/(\d+\.?\d*\.?\d*)/) };
+  }
+  if (ua.includes("MSIE") || ua.includes("Trident/")) {
+    return { name: "Internet Explorer", version: matchVersion(ua, /(?:MSIE |rv:)(\d+\.?\d*)/) };
+  }
+  return { name: "", version: "" };
+}
+
+function detectOs(ua: string): ParsedUserAgent["os"] {
+  if (ua.includes("Windows NT 10")) return { name: "Windows", version: "10/11" };
+  if (ua.includes("Windows NT 6.3")) return { name: "Windows", version: "8.1" };
+  if (ua.includes("Windows NT 6.2")) return { name: "Windows", version: "8" };
+  if (ua.includes("Windows NT 6.1")) return { name: "Windows", version: "7" };
+  if (ua.includes("Windows")) return { name: "Windows", version: "" };
+  if (isAppleMobile(ua)) {
+    return { name: "iOS", version: matchVersion(ua, /OS (\d+[._]\d+[._]?\d*)/).replace(/_/g, ".") };
+  }
+  if (ua.includes("Mac OS X")) {
+    return { name: "macOS", version: matchVersion(ua, /Mac OS X (\d+[._]\d+[._]?\d*)/).replace(/_/g, ".") };
+  }
+  if (ua.includes("Android")) {
+    return { name: "Android", version: matchVersion(ua, /Android (\d+\.?\d*\.?\d*)/) };
+  }
+  if (ua.includes("Linux")) {
+    if (ua.includes("Ubuntu")) return { name: "Ubuntu", version: "" };
+    if (ua.includes("Fedora")) return { name: "Fedora", version: "" };
+    if (ua.includes("Debian")) return { name: "Debian", version: "" };
+    return { name: "Linux", version: "" };
+  }
+  if (ua.includes("CrOS")) return { name: "Chrome OS", version: "" };
+  return { name: "", version: "" };
+}
+
+// Android phones send "Mobile" and Android tablets leave it out, which is the
+// convention Google documents for telling them apart.
+function detectDevice(ua: string): ParsedUserAgent["device"] {
+  if (ua.includes("iPad")) return { type: "tablet", vendor: "Apple", model: "iPad" };
+  if (ua.includes("iPhone")) return { type: "mobile", vendor: "Apple", model: "iPhone" };
+  if (ua.includes("iPod")) return { type: "mobile", vendor: "Apple", model: "iPod" };
+  if (ua.includes("TV")) return { type: "smartTv", vendor: "", model: "" };
+  if (ua.includes("Android")) {
+    const device: ParsedUserAgent["device"] = {
+      type: ua.includes("Mobile") ? "mobile" : "tablet",
+      vendor: "",
+      model: "",
+    };
+    const match = ua.match(/;\s*([^;]+)\s*Build/);
+    if (match) {
+      device.model = match[1].trim();
+      if (match[1].includes("Samsung") || match[1].includes("SM-")) {
+        device.vendor = "Samsung";
+      } else if (match[1].includes("Pixel")) {
+        device.vendor = "Google";
+      } else if (match[1].includes("Xiaomi") || match[1].includes("Redmi")) {
+        device.vendor = "Xiaomi";
+      }
+    }
+    return device;
+  }
+  if (ua.includes("Mobile")) return { type: "mobile", vendor: "", model: "" };
+  if (ua.includes("Tablet")) return { type: "tablet", vendor: "", model: "" };
+  return { type: "desktop", vendor: "", model: "" };
+}
+
+// Chromium browsers (Chrome, Edge, Opera and others) run Blink but still send
+// AppleWebKit/537.36, so a Chrome/ token means Blink, and Blink follows the
+// Chromium version. On iOS every browser is WebKit, whatever else it says.
+function detectEngine(ua: string): ParsedUserAgent["engine"] {
+  if (ua.includes("Trident/")) {
+    return { name: "Trident", version: matchVersion(ua, /Trident\/(\d+\.?\d*)/) };
+  }
+  if (ua.includes("Presto/")) {
+    return { name: "Presto", version: matchVersion(ua, /Presto\/(\d+\.?\d*)/) };
+  }
+  const webKitVersion = matchVersion(ua, /AppleWebKit\/(\d+\.?\d*)/);
+  if (isAppleMobile(ua) && ua.includes("AppleWebKit/")) {
+    return { name: "WebKit", version: webKitVersion };
+  }
+  if (ua.includes("Gecko/")) {
+    return { name: "Gecko", version: matchVersion(ua, /rv:(\d+\.?\d*)/) };
+  }
+  if (ua.includes("Chrome/")) {
+    return { name: "Blink", version: matchVersion(ua, /Chrome\/(\d+(?:\.\d+){0,3})/) };
+  }
+  if (ua.includes("AppleWebKit/")) {
+    return { name: "WebKit", version: webKitVersion };
+  }
+  return { name: "", version: "" };
+}
+
 // Names stay empty when the parser does not recognize them; the UI shows them
 // as unknown in the visitor's language.
 function parseUserAgent(ua: string): ParsedUserAgent {
-  const result: ParsedUserAgent = {
-    browser: { name: "", version: "" },
-    os: { name: "", version: "" },
-    device: { type: "desktop", vendor: "", model: "" },
-    engine: { name: "", version: "" },
+  if (!ua) {
+    return {
+      browser: { name: "", version: "" },
+      os: { name: "", version: "" },
+      device: { type: "desktop", vendor: "", model: "" },
+      engine: { name: "", version: "" },
+      raw: ua,
+    };
+  }
+  return {
+    browser: detectBrowser(ua),
+    os: detectOs(ua),
+    device: detectDevice(ua),
+    engine: detectEngine(ua),
     raw: ua,
   };
-
-  if (!ua) return result;
-
-  // Detect Browser
-  if (ua.includes("Firefox/")) {
-    result.browser.name = "Firefox";
-    const match = ua.match(/Firefox\/(\d+\.?\d*)/);
-    if (match) result.browser.version = match[1];
-  } else if (ua.includes("Edg/")) {
-    result.browser.name = "Microsoft Edge";
-    const match = ua.match(/Edg\/(\d+\.?\d*\.?\d*\.?\d*)/);
-    if (match) result.browser.version = match[1];
-  } else if (ua.includes("Chrome/")) {
-    result.browser.name = "Chrome";
-    const match = ua.match(/Chrome\/(\d+\.?\d*\.?\d*\.?\d*)/);
-    if (match) result.browser.version = match[1];
-  } else if (ua.includes("Safari/") && !ua.includes("Chrome")) {
-    result.browser.name = "Safari";
-    const match = ua.match(/Version\/(\d+\.?\d*\.?\d*)/);
-    if (match) result.browser.version = match[1];
-  } else if (ua.includes("Opera/") || ua.includes("OPR/")) {
-    result.browser.name = "Opera";
-    const match = ua.match(/(?:Opera|OPR)\/(\d+\.?\d*)/);
-    if (match) result.browser.version = match[1];
-  } else if (ua.includes("MSIE") || ua.includes("Trident/")) {
-    result.browser.name = "Internet Explorer";
-    const match = ua.match(/(?:MSIE |rv:)(\d+\.?\d*)/);
-    if (match) result.browser.version = match[1];
-  }
-
-  // Detect OS
-  if (ua.includes("Windows NT 10")) {
-    result.os.name = "Windows";
-    result.os.version = "10/11";
-  } else if (ua.includes("Windows NT 6.3")) {
-    result.os.name = "Windows";
-    result.os.version = "8.1";
-  } else if (ua.includes("Windows NT 6.2")) {
-    result.os.name = "Windows";
-    result.os.version = "8";
-  } else if (ua.includes("Windows NT 6.1")) {
-    result.os.name = "Windows";
-    result.os.version = "7";
-  } else if (ua.includes("Windows")) {
-    result.os.name = "Windows";
-  } else if (ua.includes("Mac OS X")) {
-    result.os.name = "macOS";
-    const match = ua.match(/Mac OS X (\d+[._]\d+[._]?\d*)/);
-    if (match) result.os.version = match[1].replace(/_/g, ".");
-  } else if (ua.includes("Android")) {
-    result.os.name = "Android";
-    const match = ua.match(/Android (\d+\.?\d*\.?\d*)/);
-    if (match) result.os.version = match[1];
-  } else if (ua.includes("iPhone") || ua.includes("iPad")) {
-    result.os.name = "iOS";
-    const match = ua.match(/OS (\d+[._]\d+[._]?\d*)/);
-    if (match) result.os.version = match[1].replace(/_/g, ".");
-  } else if (ua.includes("Linux")) {
-    result.os.name = "Linux";
-    if (ua.includes("Ubuntu")) {
-      result.os.name = "Ubuntu";
-    } else if (ua.includes("Fedora")) {
-      result.os.name = "Fedora";
-    } else if (ua.includes("Debian")) {
-      result.os.name = "Debian";
-    }
-  } else if (ua.includes("CrOS")) {
-    result.os.name = "Chrome OS";
-  }
-
-  // Detect Device Type
-  if (ua.includes("Mobile") || ua.includes("Android") && !ua.includes("Tablet")) {
-    if (ua.includes("iPhone")) {
-      result.device.type = "mobile";
-      result.device.vendor = "Apple";
-      result.device.model = "iPhone";
-    } else if (ua.includes("Android")) {
-      result.device.type = "mobile";
-      const match = ua.match(/;\s*([^;]+)\s*Build/);
-      if (match) {
-        result.device.model = match[1].trim();
-        if (match[1].includes("Samsung") || match[1].includes("SM-")) {
-          result.device.vendor = "Samsung";
-        } else if (match[1].includes("Pixel")) {
-          result.device.vendor = "Google";
-        } else if (match[1].includes("Xiaomi") || match[1].includes("Redmi")) {
-          result.device.vendor = "Xiaomi";
-        }
-      }
-    } else {
-      result.device.type = "mobile";
-    }
-  } else if (ua.includes("iPad") || ua.includes("Tablet") || (ua.includes("Android") && !ua.includes("Mobile"))) {
-    result.device.type = "tablet";
-    if (ua.includes("iPad")) {
-      result.device.vendor = "Apple";
-      result.device.model = "iPad";
-    }
-  } else if (ua.includes("TV") || ua.includes("SmartTV")) {
-    result.device.type = "smartTv";
-  } else {
-    result.device.type = "desktop";
-  }
-
-  // Detect Engine
-  if (ua.includes("Gecko/")) {
-    result.engine.name = "Gecko";
-    const match = ua.match(/rv:(\d+\.?\d*)/);
-    if (match) result.engine.version = match[1];
-  } else if (ua.includes("AppleWebKit/")) {
-    result.engine.name = "WebKit";
-    const match = ua.match(/AppleWebKit\/(\d+\.?\d*)/);
-    if (match) result.engine.version = match[1];
-  } else if (ua.includes("Trident/")) {
-    result.engine.name = "Trident";
-    const match = ua.match(/Trident\/(\d+\.?\d*)/);
-    if (match) result.engine.version = match[1];
-  } else if (ua.includes("Presto/")) {
-    result.engine.name = "Presto";
-    const match = ua.match(/Presto\/(\d+\.?\d*)/);
-    if (match) result.engine.version = match[1];
-  }
-
-  return result;
 }
 
 // The user agent never changes while the page is open.
@@ -415,7 +425,7 @@ function parseUserAgent(ua: string): ParsedUserAgent {
     engine: { name: 'Unknown', version: '' },
   };
 
-  // Detect Browser
+  // Detect Browser (Edge and Opera also send Chrome/, Chrome also sends Safari/)
   if (ua.includes('Firefox/')) {
     result.browser.name = 'Firefox';
     const match = ua.match(/Firefox\\/(\\d+\\.?\\d*)/);
@@ -423,6 +433,10 @@ function parseUserAgent(ua: string): ParsedUserAgent {
   } else if (ua.includes('Edg/')) {
     result.browser.name = 'Edge';
     const match = ua.match(/Edg\\/(\\d+\\.?\\d*)/);
+    if (match) result.browser.version = match[1];
+  } else if (ua.includes('OPR/')) {
+    result.browser.name = 'Opera';
+    const match = ua.match(/OPR\\/(\\d+\\.?\\d*)/);
     if (match) result.browser.version = match[1];
   } else if (ua.includes('Chrome/')) {
     result.browser.name = 'Chrome';
@@ -434,29 +448,38 @@ function parseUserAgent(ua: string): ParsedUserAgent {
     if (match) result.browser.version = match[1];
   }
 
-  // Detect OS
+  // Detect OS (iPhone and iPad strings say "like Mac OS X", so check them first)
+  const isAppleMobile = /iPhone|iPad|iPod/.test(ua);
   if (ua.includes('Windows')) {
     result.os.name = 'Windows';
+  } else if (isAppleMobile) {
+    result.os.name = 'iOS';
   } else if (ua.includes('Mac OS X')) {
     result.os.name = 'macOS';
   } else if (ua.includes('Android')) {
     result.os.name = 'Android';
-  } else if (ua.includes('iPhone') || ua.includes('iPad')) {
-    result.os.name = 'iOS';
   } else if (ua.includes('Linux')) {
     result.os.name = 'Linux';
   }
 
-  // Detect Device Type
-  if (ua.includes('Mobile') || ua.includes('iPhone')) {
+  // Detect Device Type (Android tablets leave out "Mobile")
+  if (ua.includes('iPad')) {
+    result.device.type = 'Tablet';
+  } else if (ua.includes('Android')) {
+    result.device.type = ua.includes('Mobile') ? 'Mobile' : 'Tablet';
+  } else if (ua.includes('Mobile') || ua.includes('iPhone')) {
     result.device.type = 'Mobile';
-  } else if (ua.includes('iPad') || ua.includes('Tablet')) {
+  } else if (ua.includes('Tablet')) {
     result.device.type = 'Tablet';
   }
 
-  // Detect Engine
-  if (ua.includes('Gecko/')) {
+  // Detect Engine (every iOS browser is WebKit; Chromium browsers are Blink)
+  if (isAppleMobile) {
+    result.engine.name = 'WebKit';
+  } else if (ua.includes('Gecko/')) {
     result.engine.name = 'Gecko';
+  } else if (ua.includes('Chrome/')) {
+    result.engine.name = 'Blink';
   } else if (ua.includes('AppleWebKit/')) {
     result.engine.name = 'WebKit';
   }
@@ -474,10 +497,10 @@ console.log('Device:', parsed.device.type);
 console.log('Engine:', parsed.engine.name);
 
 // Output:
-// Browser: Chrome 120.0.0.0
+// Browser: Chrome 120.0
 // OS: Windows
 // Device: Desktop
-// Engine: WebKit`,
+// Engine: Blink`,
   references: [
     {
       title: "User-Agent - MDN Web Docs",

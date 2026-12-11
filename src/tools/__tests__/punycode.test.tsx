@@ -18,7 +18,7 @@ describe('PunycodeTool', () => {
 
   it('encodes Unicode domain to Punycode', () => {
     render(<PunycodeTool />)
-    const input = screen.getByPlaceholderText(/Enter Unicode domain/)
+    const input = screen.getByPlaceholderText(/Enter a Unicode domain/)
     const encodeButton = screen.getByRole('button', { name: 'Encode to Punycode' })
 
     fireEvent.change(input, { target: { value: 'munchen.de' } })
@@ -55,7 +55,7 @@ describe('PunycodeTool', () => {
 
   it('handles ASCII-only domains without modification', () => {
     render(<PunycodeTool />)
-    const input = screen.getByPlaceholderText(/Enter Unicode domain/)
+    const input = screen.getByPlaceholderText(/Enter a Unicode domain/)
     const encodeButton = screen.getByRole('button', { name: 'Encode to Punycode' })
 
     fireEvent.change(input, { target: { value: 'example.com' } })
@@ -68,7 +68,7 @@ describe('PunycodeTool', () => {
 
   it('resets all fields when reset button is clicked', () => {
     render(<PunycodeTool />)
-    const input = screen.getByPlaceholderText(/Enter Unicode domain/) as HTMLTextAreaElement
+    const input = screen.getByPlaceholderText(/Enter a Unicode domain/) as HTMLTextAreaElement
     const encodeButton = screen.getByRole('button', { name: 'Encode to Punycode' })
 
     fireEvent.change(input, { target: { value: 'munchen.de' } })
@@ -95,7 +95,7 @@ describe('PunycodeTool', () => {
 
   it('clears output when switching modes', () => {
     render(<PunycodeTool />)
-    const input = screen.getByPlaceholderText(/Enter Unicode domain/)
+    const input = screen.getByPlaceholderText(/Enter a Unicode domain/)
     const encodeButton = screen.getByRole('button', { name: 'Encode to Punycode' })
 
     fireEvent.change(input, { target: { value: 'munchen.de' } })
@@ -111,7 +111,7 @@ describe('PunycodeTool', () => {
 
   it('handles multi-label domains', () => {
     render(<PunycodeTool />)
-    const input = screen.getByPlaceholderText(/Enter Unicode domain/)
+    const input = screen.getByPlaceholderText(/Enter a Unicode domain/)
     const encodeButton = screen.getByRole('button', { name: 'Encode to Punycode' })
 
     fireEvent.change(input, { target: { value: 'sub.munchen.de' } })
@@ -133,8 +133,8 @@ describe('PunycodeTool', () => {
     const decodeButton = screen.getByRole('button', { name: 'Decode to Unicode' })
     fireEvent.click(decodeButton)
 
-    // Even invalid punycode should show some output (it may just return as-is)
-    const textareas = screen.getAllByRole('textbox')
-    expect(textareas.length).toBeGreaterThan(0)
+    // The error names the label and is shown instead of a result
+    expect(screen.getByRole('alert')).toHaveTextContent('Label xn--invalid!!!: Invalid Punycode: invalid digit')
+    expect(document.querySelector('textarea[readonly]')).toBeNull()
   })
 })

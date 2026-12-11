@@ -27,13 +27,26 @@ describe('YamlValidatorTool', () => {
     render(<YamlValidatorTool />)
 
     const textarea = screen.getByPlaceholderText(/name: John Doe/i)
-    // Use truly invalid YAML - array item without parent key
-    fireEvent.change(textarea, { target: { value: '- item without parent' } })
+    // A key repeated in the same mapping is an error in YAML.
+    fireEvent.change(textarea, { target: { value: 'name: a\nname: b' } })
 
     const validateButton = screen.getByRole('button', { name: /validate yaml/i })
     fireEvent.click(validateButton)
 
     expect(screen.getByText('Invalid YAML')).toBeInTheDocument()
+    expect(screen.getByText('Line 2, column 1: duplicated mapping key')).toBeInTheDocument()
+  })
+
+  it('accepts lists, including the placeholder example', () => {
+    render(<YamlValidatorTool />)
+
+    const textarea = screen.getByPlaceholderText(/name: John Doe/i) as HTMLTextAreaElement
+    fireEvent.change(textarea, { target: { value: textarea.placeholder } })
+    fireEvent.click(screen.getByRole('button', { name: /validate yaml/i }))
+
+    expect(screen.getByText('Valid YAML')).toBeInTheDocument()
+    const output = document.querySelector('textarea[readonly]') as HTMLTextAreaElement
+    expect(JSON.parse(output.value)).toEqual({ name: 'John Doe', age: 30, hobbies: ['reading', 'coding'] })
   })
 
   it('handles reset button correctly', () => {

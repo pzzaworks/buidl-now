@@ -58,13 +58,19 @@ describe('CIDR calculator guide examples', () => {
   it('IP Range to CIDR', () => {
     expect(toCidr('10.0.0.0', '10.0.3.255')).toEqual(['10.0.0.0/22 (1,024 addresses)'])
     expect(toCidr('10.0.0.5', '10.0.0.20')).toEqual([
-      '10.0.0.5/32 (1 addresses)',
+      '10.0.0.5/32 (1 address)',
       '10.0.0.6/31 (2 addresses)',
       '10.0.0.8/29 (8 addresses)',
       '10.0.0.16/30 (4 addresses)',
-      '10.0.0.20/32 (1 addresses)',
+      '10.0.0.20/32 (1 address)',
     ])
     expect(screen.getByText('CIDR Blocks (5)')).toBeInTheDocument()
+    expect(toCidr('192.168.0.0', '192.168.3.255')).toEqual(['192.168.0.0/22 (1,024 addresses)'])
+    expect(toCidr('127.255.255.254', '128.0.0.1')).toEqual([
+      '127.255.255.254/31 (2 addresses)',
+      '128.0.0.0/31 (2 addresses)',
+    ])
+    expect(toCidr('0.0.0.0', '255.255.255.255')).toEqual(['0.0.0.0/0 (4,294,967,296 addresses)'])
     toCidr('10.0.0.20', '10.0.0.5')
     expect(screen.getByText('Invalid IP range')).toBeInTheDocument()
     toCidr('10.0.0.1', '')
@@ -102,6 +108,36 @@ describe('CIDR calculator guide examples', () => {
       '10.0.0.0/25 10.0.0.0 - 10.0.0.127 (126 usable)',
       '10.0.0.128/25 10.0.0.128 - 10.0.0.255 (126 usable)',
     ])
+  })
+
+  it('pages through a large split 256 subnets at a time', () => {
+    const rows = split('10.0.0.0/8', '30')
+    expect(rows).toHaveLength(256)
+    expect(rows[0]).toBe('10.0.0.0/30 10.0.0.0 - 10.0.0.3 (2 usable)')
+    expect(rows[255]).toBe('10.0.3.252/30 10.0.3.252 - 10.0.3.255 (2 usable)')
+    expect(screen.getByText('Resulting Subnets (4,194,304)')).toBeInTheDocument()
+    expect(screen.getByText('Showing 1 to 256 of 4,194,304')).toBeInTheDocument()
+    expect(screen.getByText('of 16,384')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('Showing 257 to 512 of 4,194,304')).toBeInTheDocument()
+    expect(screen.getByText('10.0.4.0/30')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Page' }), { target: { value: '16384' } })
+    expect(screen.getByText('Showing 4,194,049 to 4,194,304 of 4,194,304')).toBeInTheDocument()
+    expect(screen.getByText('10.255.255.252/30')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+  })
+
+  it('shows no pager for 256 subnets or fewer', () => {
+    expect(split('10.0.0.0/16', '24')).toHaveLength(256)
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+  })
+
+  it('rejects addresses with extra characters', () => {
+    toRange('192.168.1.1abc/24')
+    expect(screen.getByText('Invalid CIDR notation. Use format: x.x.x.x/prefix')).toBeInTheDocument()
   })
 })
 

@@ -77,18 +77,32 @@ describe('XmlJsonTool', () => {
     expect(swapButton).toBeInTheDocument()
   })
 
-  it('swaps content on swap button click', () => {
+  it('swaps the direction on swap button click and keeps both fields converted', () => {
     render(<XmlJsonTool />)
     const xmlTextarea = screen.getByPlaceholderText(/<person><name>John<\/name>/) as HTMLTextAreaElement
-    const jsonTextarea = screen.getByPlaceholderText(/{"person":{"name":"John"/) as HTMLTextAreaElement
 
     fireEvent.change(xmlTextarea, { target: { value: '<test>value</test>' } })
-    const originalJson = jsonTextarea.value
-
     fireEvent.click(screen.getByTitle('Swap'))
 
-    // After swap, the XML textarea should have what was in JSON
-    expect(xmlTextarea.value).toBe(originalJson)
+    // JSON is now the source on top and the XML below is converted from it
+    const [top, bottom] = Array.from(document.querySelectorAll('textarea'))
+    expect(top).toHaveAttribute('placeholder', '{"person":{"name":"John","age":"30"}}')
+    expect(top.value).toBe(JSON.stringify({ test: 'value' }, null, 2))
+    expect(bottom.value).toBe('<test>value</test>')
+
+    // Editing the JSON on top still updates the XML below
+    fireEvent.change(top, { target: { value: '{"a":"b"}' } })
+    expect((document.querySelectorAll('textarea')[1] as HTMLTextAreaElement).value).toBe('<a>b</a>')
+
+    // Swapping back puts XML on top again
+    fireEvent.click(screen.getByTitle('Swap'))
+    expect(document.querySelectorAll('textarea')[0]).toHaveAttribute(
+      'placeholder',
+      '<person><name>John</name><age>30</age></person>',
+    )
+    expect((document.querySelectorAll('textarea')[1] as HTMLTextAreaElement).value).toBe(
+      JSON.stringify({ a: 'b' }, null, 2),
+    )
   })
 
   it('clears error when valid input is provided', () => {

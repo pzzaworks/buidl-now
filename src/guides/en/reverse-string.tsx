@@ -8,6 +8,7 @@ export const guide: ToolGuide = {
   heading: "Reverse string: flip text backwards online",
   features: [
     "Reverse text character by character as you type",
+    "Emoji, flags and accented letters stay intact",
     "Works on multi-line text",
     "Swap the reversed text back into the input",
     "Character and word counts for the input",
@@ -71,36 +72,34 @@ export const guide: ToolGuide = {
 
       <Section title="Emoji and accented letters">
         <P>
-          The tool reverses the string by its UTF-16 code units, the units JavaScript strings are
-          made of. Letters, digits and most symbols in common scripts are one code unit each and
-          reverse cleanly. Two kinds of character are not:
+          The tool reverses grapheme clusters, the units a reader sees as one character, as
+          defined by the{" "}
+          <Ext href="https://www.unicode.org/reports/tr29/">Unicode text segmentation</Ext>{" "}
+          rules. Many characters are stored as more than one code unit, and reversing the raw
+          code units would break them apart. Keeping clusters whole means:
         </P>
         <List>
           <Item>
-            <strong>Emoji and other characters outside the Basic Multilingual Plane</strong> are
-            stored as a pair of code units called a{" "}
-            <Ext href="https://www.unicode.org/faq/utf_bom.html#utf16-2">surrogate pair</Ext>.
-            Reversing swaps the two halves, so <C>a😀b</C> comes out as <C>b</C>, two broken
-            halves, then <C>a</C>, and usually renders as replacement boxes instead of the emoji.
-            The emoji also counts as 2 in <strong>Characters</strong>, so <C>a😀b</C> shows 4.
+            <strong>Emoji stay intact.</strong> <C>a😀b</C> reverses to <C>b😀a</C>. Flags,
+            family emoji built with joiners and emoji with skin tones are each one cluster, so{" "}
+            <C>🇹🇷 👨‍👩‍👧 👍🏽</C> becomes <C>👍🏽 👨‍👩‍👧 🇹🇷</C>.
           </Item>
           <Item>
-            <strong>Combining marks</strong> such as U+0301 (combining acute accent) follow the
-            letter they decorate. If <C>café</C> is typed as <C>e</C> plus the combining accent,
-            the accent ends up at the very start of the reversed text instead of on the{" "}
-            <C>e</C>. The precomposed <C>é</C> (U+00E9) is a single code unit and reverses to{" "}
-            <C>éfac</C> as expected.
+            <strong>Accents stay on their letter.</strong> If <C>café</C> is typed as <C>e</C>{" "}
+            plus the combining accent U+0301, the accent moves with the <C>e</C> and the result is{" "}
+            <C>éfac</C>, the same as for the precomposed <C>é</C> (U+00E9).
+          </Item>
+          <Item>
+            <strong>Characters counts what you see.</strong> An emoji counts as 1, so{" "}
+            <C>a😀b</C> shows 3 and <C>🇹🇷 👨‍👩‍👧 👍🏽</C> shows 5, spaces included.
           </Item>
         </List>
         <P>
-          If you need to keep emoji, flags or accented letters intact, reverse by grapheme
-          clusters, the units a reader sees as one character. The{" "}
-          <Ext href="https://www.unicode.org/reports/tr29/">Unicode text segmentation</Ext>{" "}
-          rules define them, and JavaScript exposes them through{" "}
+          To do the same in your own code, split the text with{" "}
           <Ext href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter">
             Intl.Segmenter
-          </Ext>
-          :
+          </Ext>{" "}
+          instead of <C>split(&quot;&quot;)</C>:
         </P>
         <Pre label="JavaScript: reverse by grapheme cluster">{`const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const reversed = Array.from(segmenter.segment(text), (s) => s.segment)
@@ -151,9 +150,9 @@ const reversed = Array.from(segmenter.segment(text), (s) => s.segment)
         "Letters. The whole text is reversed character by character, including spaces and line breaks, so both the letters inside each word and the order of the words are flipped.",
     },
     {
-      question: "Why do emoji turn into boxes when reversed?",
+      question: "Does it work with emoji and accented letters?",
       answer:
-        "Emoji are stored as two UTF-16 code units, and the tool reverses code units, so the two halves swap places and no longer form a valid character. Reversing by grapheme cluster with Intl.Segmenter keeps them intact.",
+        "Yes. The tool reverses grapheme clusters rather than UTF-16 code units, so emoji, flags, skin tones and letters with combining accents stay intact. a😀b reverses to b😀a, and the emoji counts as one character.",
     },
     {
       question: "How do I check if a word is a palindrome?",

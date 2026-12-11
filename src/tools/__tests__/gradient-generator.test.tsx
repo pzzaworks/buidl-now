@@ -90,4 +90,15 @@ describe('GradientGeneratorTool', () => {
     // Add button should be hidden or disabled when at 5
     expect(screen.queryByRole('button', { name: /add color stop/i })).not.toBeInTheDocument()
   })
+
+  it('marks only the stop with an invalid color', () => {
+    render(<GradientGeneratorTool />)
+    const first = screen.getAllByDisplayValue('#667eea').find((el) => (el as HTMLInputElement).type !== 'color')!
+    const second = screen.getAllByDisplayValue('#764ba2').find((el) => (el as HTMLInputElement).type !== 'color')!
+    fireEvent.change(second, { target: { value: '#76' } })
+    expect(second).toHaveAttribute('aria-invalid', 'true')
+    expect(first).toHaveAttribute('aria-invalid', 'false')
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: /generate random gradient/i })).toBeEnabled()
+  })
 })

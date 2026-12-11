@@ -59,7 +59,8 @@ describe('UserAgentParserTool', () => {
     fireEvent.click(parseButton)
 
     expect(screen.getAllByText('Safari').length).toBeGreaterThan(0)
-    // Note: due to parsing order, "Mac OS X" in UA string causes macOS detection, device type is Mobile with Apple/iPhone
+    expect(screen.getByText('iOS')).toBeInTheDocument()
+    expect(screen.queryByText('macOS')).not.toBeInTheDocument()
     expect(screen.getAllByText('Mobile').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Apple').length).toBeGreaterThan(0)
     expect(screen.getAllByText('iPhone').length).toBeGreaterThan(0)
@@ -96,8 +97,8 @@ describe('UserAgentParserTool', () => {
     const input = screen.getByPlaceholderText('Paste a User-Agent string to parse...')
     const parseButton = screen.getByRole('button', { name: 'Parse User-Agent' })
 
-    // Note: iPad UA without "Mobile" string gets detected as Tablet
-    const iPadUA = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/604.1'
+    // Real iPad Safari strings include "Mobile/15E148" and must still be a tablet
+    const iPadUA = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
     fireEvent.change(input, { target: { value: iPadUA } })
     fireEvent.click(parseButton)
 
@@ -114,7 +115,7 @@ describe('UserAgentParserTool', () => {
     fireEvent.click(parseButton)
 
     expect(screen.getByText('Rendering Engine')).toBeInTheDocument()
-    expect(screen.getByText('WebKit')).toBeInTheDocument()
+    expect(screen.getByText('Blink')).toBeInTheDocument()
   })
 
   it('resets parsed results when reset button is clicked', () => {

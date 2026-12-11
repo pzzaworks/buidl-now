@@ -99,12 +99,29 @@ function encodePunycode(input: string): string {
   return output.join("");
 }
 
-// A malformed Punycode label; `code` is the catalog key of its message.
-class PunycodeError extends Error {
-  constructor(readonly code: "errorNonAsciiBasic" | "errorUnexpectedEnd" | "errorInvalidDigit") {
+type PunycodeErrorCode =
+  | "errorNonAsciiBasic"
+  | "errorUnexpectedEnd"
+  | "errorInvalidDigit"
+  | "errorOverflow"
+  | "errorAsciiOnly"
+  | "errorNotCanonical"
+  | "errorDisallowedChar"
+  | "errorNoHost";
+
+// A conversion error; `code` is the catalog key of its message, `label` the
+// domain label it concerns and `codePoint` the offending character, if any.
+export class PunycodeError extends Error {
+  constructor(
+    readonly code: PunycodeErrorCode,
+    readonly label?: string,
+    readonly codePoint?: string,
+  ) {
     super(code);
   }
 }
+
+const MAX_CODE_POINT = 0x10ffff;
 
 function decodePunycode(input: string): string {
   const output: number[] = [];
@@ -137,6 +154,8 @@ function decodePunycode(input: string): string {
         throw new PunycodeError("errorInvalidDigit");
       }
       i += digit * w;
+      // RFC 3492 section 6.2: the delta must stay a safe integer and decode to a code point.
+      if (i > Number.MAX_SAFE_INTEGER) throw new PunycodeError("errorOverflow");
       const t = k <= bias ? TMIN : k >= bias + TMAX ? TMAX : k - bias;
       if (digit < t) break;
       w *= BASE - t;
@@ -144,6 +163,7 @@ function decodePunycode(input: string): string {
 
     bias = adapt(i - oldi, output.length + 1, oldi === 0);
     n += Math.floor(i / (output.length + 1));
+    if (n > MAX_CODE_POINT) throw new PunycodeError("errorOverflow");
     i = i % (output.length + 1);
 
     output.splice(i, 0, n);
@@ -153,32 +173,78 @@ function decodePunycode(input: string): string {
   return String.fromCodePoint(...output);
 }
 
-function toASCII(domain: string): string {
-  return domain
-    .split(".")
-    .map((label) => {
-      if (/^[\x00-\x7F]*$/.test(label)) {
-        return label;
-      }
-      return "xn--" + encodePunycode(label.toLowerCase());
-    })
-    .join(".");
+const ACE_PREFIX = "xn--";
+const isAscii = (text: string) => /^[\x00-\x7F]*$/.test(text);
+
+/**
+ * Characters no domain label may contain: controls (U+0080 is what `xn--a`
+ * decodes to), whitespace, lone surrogates, private-use and unassigned code points.
+ */
+function findDisallowed(label: string): string | undefined {
+  const match = label.match(/[\p{Cc}\p{Cs}\p{Co}\p{Cn}\p{White_Space}]/u);
+  if (!match) return undefined;
+  return match[0].codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
 }
 
-function toUnicode(domain: string): string {
-  return domain
-    .split(".")
-    .map((label) => {
-      if (label.toLowerCase().startsWith("xn--")) {
-        try {
-          return decodePunycode(label.slice(4));
-        } catch {
-          return label;
-        }
-      }
-      return label;
+function encodeLabel(label: string): string {
+  if (isAscii(label)) return label;
+  const codePoint = findDisallowed(label);
+  if (codePoint) throw new PunycodeError("errorDisallowedChar", label, codePoint);
+  return ACE_PREFIX + encodePunycode(label.toLowerCase());
+}
+
+/**
+ * Decodes one xn-- label and checks the result is a valid IDNA A-label: it must
+ * contain non-ASCII text, no disallowed characters, and re-encode to the input.
+ */
+function decodeLabel(label: string): string {
+  if (!label.toLowerCase().startsWith(ACE_PREFIX)) return label;
+  const encoded = label.slice(ACE_PREFIX.length).toLowerCase();
+  let decoded: string;
+  try {
+    decoded = decodePunycode(encoded);
+  } catch (e) {
+    if (e instanceof PunycodeError) throw new PunycodeError(e.code, label);
+    throw e;
+  }
+  const codePoint = findDisallowed(decoded);
+  if (codePoint) throw new PunycodeError("errorDisallowedChar", label, codePoint);
+  if (isAscii(decoded)) throw new PunycodeError("errorAsciiOnly", label);
+  if (encodePunycode(decoded) !== encoded) throw new PunycodeError("errorNotCanonical", label);
+  return decoded;
+}
+
+/**
+ * Splits one line into the parts around its hostname, so a full URL such as
+ * https://user@münchen.de:8080/path converts only `münchen.de`. The scheme,
+ * user info, port, path, query and fragment are kept exactly as typed.
+ */
+function splitHost(line: string): { before: string; host: string; after: string } {
+  const match = line.match(/^([a-z][a-z0-9+.-]*:\/\/)?([^@/?#]*@)?([^:/?#]*)([\s\S]*)$/i)!;
+  return { before: (match[1] ?? "") + (match[2] ?? ""), host: match[3], after: match[4] };
+}
+
+function convertHosts(input: string, convertLabel: (label: string) => string): string {
+  return input
+    .split("\n")
+    .map((rawLine) => {
+      const line = rawLine.trim();
+      if (!line) return line;
+      const { before, host, after } = splitHost(line);
+      if (!host) throw new PunycodeError("errorNoHost");
+      return before + host.split(".").map(convertLabel).join(".") + after;
     })
-    .join(".");
+    .join("\n");
+}
+
+/** Converts every non-ASCII label of each hostname to its xn-- form. */
+export function toASCII(input: string): string {
+  return convertHosts(input, encodeLabel);
+}
+
+/** Converts every xn-- label of each hostname back to Unicode, rejecting invalid labels. */
+export function toUnicode(input: string): string {
+  return convertHosts(input, decodeLabel);
 }
 
 export function PunycodeTool() {
@@ -202,13 +268,13 @@ export function PunycodeTool() {
         setOutput(toUnicode(input));
       }
     } catch (e) {
-      setError(
-        e instanceof PunycodeError
-          ? t(e.code)
-          : e instanceof Error
-            ? e.message
-            : t("conversionFailed"),
-      );
+      if (e instanceof PunycodeError) {
+        const reason =
+          e.code === "errorDisallowedChar" ? t(e.code, { codePoint: e.codePoint ?? "" }) : t(e.code);
+        setError(e.label ? t("labelError", { label: e.label, reason }) : reason);
+      } else {
+        setError(t("conversionFailed"));
+      }
       setOutput("");
     }
   };
@@ -273,7 +339,10 @@ export function PunycodeTool() {
 
       {/* Error Display */}
       {error && (
-        <div className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
+        <div
+          role="alert"
+          className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]"
+        >
           <div className="text-sm font-medium">{error}</div>
         </div>
       )}
@@ -314,7 +383,7 @@ export const punycodeConfig: ToolConfig = {
           <p className="text-sm mb-4">
             Punycode-encoded labels are identified by the ASCII Compatible
             Encoding (ACE) prefix &quot;xn--&quot;. For example, the German city
-            &quot;Munchen&quot; becomes &quot;xn--mnchen-3ya&quot; in Punycode.
+            &quot;München&quot; becomes &quot;xn--mnchen-3ya&quot; in Punycode.
           </p>
 
           <h4 className="text-base font-semibold mb-2">Encoding Process</h4>
@@ -339,17 +408,17 @@ export const punycodeConfig: ToolConfig = {
   examples: [
     {
       title: "German domain",
-      content: "munchen.de -> xn--mnchen-3ya.de",
+      content: "münchen.de -> xn--mnchen-3ya.de",
       type: "code",
     },
     {
       title: "Chinese domain",
-      content: "example.com -> example.xn--fiqs8s",
+      content: "example.中国 -> example.xn--fiqs8s",
       type: "code",
     },
     {
       title: "Japanese domain",
-      content: "nihon.jp -> xn--wgv71a.jp",
+      content: "日本.jp -> xn--wgv71a.jp",
       type: "code",
     },
   ],
@@ -377,16 +446,16 @@ function toUnicode(domain: string): string {
 }
 
 // Example usage
-const unicodeDomain = "munchen.de";
+const unicodeDomain = "münchen.de";
 const punycode = toASCII(unicodeDomain);
 console.log(\`Encoded: \${punycode}\`); // xn--mnchen-3ya.de
 
 const decoded = toUnicode(punycode);
-console.log(\`Decoded: \${decoded}\`); // munchen.de
+console.log(\`Decoded: \${decoded}\`); // münchen.de
 
 // International examples
-console.log(toASCII("example.cn")); // example.xn--fiqs8s
-console.log(toASCII("cafe.fr")); // xn--caf-dma.fr`,
+console.log(toASCII("example.中国")); // example.xn--fiqs8s
+console.log(toASCII("café.fr")); // xn--caf-dma.fr`,
   references: [
     {
       title: "RFC 3492 - Punycode",

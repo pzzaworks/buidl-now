@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { EthUnitConverterTool } from '../eth-unit-converter'
 
@@ -96,5 +96,18 @@ describe('EthUnitConverterTool', () => {
 
     // 20 Gwei = 20 * 10^9 Wei = 0.00000002 ETH
     expect(screen.getByDisplayValue('20000000000')).toBeInTheDocument() // Wei
+  })
+
+  it('shows an error instead of dropping invalid input', () => {
+    render(<EthUnitConverterTool />)
+    const ethInput = screen.getByPlaceholderText('1.0')
+
+    fireEvent.change(ethInput, { target: { value: '-0.5' } })
+
+    expect(ethInput).toHaveValue('-0.5')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Enter a non-negative decimal number using only digits and at most one dot.'
+    )
+    expect(screen.getByPlaceholderText('1000000000000000000')).toHaveValue('')
   })
 })

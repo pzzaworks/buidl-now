@@ -5,12 +5,15 @@ import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ToolConfig } from "@/types/tool";
+import { graphemes } from "@/lib/text-segmentation";
 
 export function ReverseStringTool() {
   const t = useTranslations("toolUI.reverse-string");
   const [input, setInput] = useState("");
-  // Reverse the string character by character (derived, not synced through an effect)
-  const output = input.split("").reverse().join("");
+  // Reverse by grapheme cluster, so emoji, flags and letters with combining accents stay
+  // intact (derived, not synced through an effect).
+  const chars = graphemes(input);
+  const output = [...chars].reverse().join("");
 
   const handleReset = () => {
     setInput("");
@@ -58,7 +61,7 @@ export function ReverseStringTool() {
       {input && (
         <div className="grid grid-cols-2 gap-4">
           <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
-            <div className="text-lg font-bold">{input.length}</div>
+            <div className="text-lg font-bold">{chars.length}</div>
             <div className="text-sm text-muted-foreground">{t("characters")}</div>
           </div>
 
@@ -103,7 +106,7 @@ export const reverseStringConfig: ToolConfig = {
           </ul>
 
           <h4 className="text-base font-semibold mb-2">Unicode Support</h4>
-          <p className="text-sm mb-4">This tool handles Unicode characters correctly, including emojis and special characters. Each character is treated as a single unit regardless of its byte length.</p>
+          <p className="text-sm mb-4">This tool reverses grapheme clusters, the characters you see, so emoji, flags and letters with combining accents are kept intact and each counts as one character.</p>
         </>
       ),
     },
@@ -125,9 +128,11 @@ export const reverseStringConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// Reverse a string character by character
+  codeSnippet: `// Reverse a string by grapheme cluster, so emoji and accented letters stay intact
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
 function reverseString(input: string): string {
-  return input.split('').reverse().join('');
+  return Array.from(segmenter.segment(input), (s) => s.segment).reverse().join('');
 }
 
 // Check if a string is a palindrome

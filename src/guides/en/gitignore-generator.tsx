@@ -9,6 +9,7 @@ export const guide: ToolGuide = {
   features: [
     "16 templates for languages, frameworks, operating systems, editors and tools",
     "Combine any number of templates into one .gitignore",
+    "Rules repeated across templates are removed",
     "Select All and Clear All shortcuts",
     "Each template keeps a comment header naming its source",
     "Copy the result with one click",
@@ -68,7 +69,8 @@ export const guide: ToolGuide = {
         <P>
           The templates are short, curated lists in the spirit of GitHub&apos;s{" "}
           <Ext href="https://github.com/github/gitignore">github/gitignore</Ext> collection, not
-          copies of it. A good combination is one language, the framework if any, the operating
+          copies of it, and they follow its choices about what stays tracked: Rust does not
+          ignore <C>Cargo.lock</C> and Go does not ignore <C>vendor/</C>. A good combination is one language, the framework if any, the operating
           systems your team uses and their editors. OS and editor files are also a good fit for a
           global ignore file (see below), so they do not need to live in every repository.
         </P>
@@ -81,17 +83,23 @@ export const guide: ToolGuide = {
         </P>
         <List>
           <Item>
-            <strong>Rust ignores <C>Cargo.lock</C>.</strong> That was the old advice for
-            libraries. The{" "}
+            <strong>Rust ignores only build output.</strong> <C>/target/</C> and{" "}
+            <C>/debug/</C> are anchored to the repository root, as <C>cargo new</C> writes them,
+            so a <C>src/debug</C> module folder is not caught. <C>Cargo.lock</C> is left tracked:
+            the{" "}
             <Ext href="https://doc.rust-lang.org/cargo/faq.html#why-have-cargolock-in-version-control">
               Cargo FAQ
             </Ext>{" "}
-            now suggests committing it by default, and applications should always commit it.
-            Delete the line if you want reproducible builds.
+            suggests committing it by default, for libraries as well as applications. A crate
+            outside a workspace with its own <C>target</C> folder needs its own rule.
           </Item>
           <Item>
-            <strong>Docker ignores <C>docker-compose*.yml</C>.</strong> Most projects commit
-            their Compose files. Remove the line unless yours are generated or local only.
+            <strong>Docker ignores only local Compose overrides</strong>:{" "}
+            <C>compose.override.yaml</C>, <C>docker-compose.override.yml</C> and their{" "}
+            <C>.yml</C>/<C>.yaml</C> twins. Compose merges an override file into{" "}
+            <C>compose.yaml</C> automatically, which makes it the usual place for per-developer
+            ports and mounts. Your <C>compose.yaml</C> or <C>docker-compose.yml</C> stays
+            tracked. If your team commits a shared override, delete those lines.
           </Item>
           <Item>
             <strong>Python ignores <C>lib/</C>, <C>build/</C> and <C>dist/</C>.</strong> If your
@@ -104,9 +112,14 @@ export const guide: ToolGuide = {
             needs.
           </Item>
           <Item>
-            <strong>Overlapping templates repeat lines.</strong> Nothing is deduplicated: with
-            Select All, <C>.idea/</C> appears three times (Java, Rust, JetBrains) and{" "}
-            <C>/build</C> three times. Duplicates are harmless to Git but you may tidy them.
+            <strong>Overlapping templates are deduplicated.</strong> A rule an earlier template
+            already added is left out, and so is a comment block whose rules were all repeated;
+            each template keeps its <C># Name</C> header. With Select All, <C>.idea/</C>,{" "}
+            <C>/build</C>, <C>.DS_Store</C> and <C>*~</C> each appear once. Because Git applies
+            the last rule that matches, a repeat is kept when a <C>!</C> rule between the two
+            copies could match the same files: with Vue and then VS Code,{" "}
+            <C>.vscode/*</C> and <C>!.vscode/extensions.json</C> both appear twice, and the
+            result is the same as if every line were kept.
           </Item>
         </List>
         <P>
@@ -193,7 +206,7 @@ git check-ignore -v path/to/file   # shows which rule matches
     {
       question: "Can I combine several templates?",
       answer:
-        "Yes. Tick as many as you need. They are joined in the order you ticked them, each with its own comment header. Overlapping lines are not removed, which does no harm.",
+        "Yes. Tick as many as you need. They are joined in the order you ticked them, each with its own comment header, and a rule that an earlier template already added is left out unless a negation in between makes the repeat matter.",
     },
   ],
 };

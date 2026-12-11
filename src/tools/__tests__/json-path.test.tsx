@@ -285,4 +285,61 @@ describe('JsonPathTool', () => {
     expect(output.value).toContain('15')
     expect(output.value).toContain('20')
   })
+
+  describe('RFC 9535 selectors', () => {
+    const books = JSON.stringify({
+      books: [
+        { title: 'A', price: 5 },
+        { title: 'B', price: 15 },
+        { title: 'C', price: 8 },
+        { title: 'D', price: 30 },
+      ],
+    })
+
+    function run(path: string) {
+      render(<JsonPathTool />)
+      fireEvent.change(screen.getByPlaceholderText(/"store":/i), { target: { value: books } })
+      fireEvent.change(screen.getByPlaceholderText(/\$.store.books\[0\].title/i), { target: { value: path } })
+      fireEvent.click(screen.getByRole('button', { name: 'Extract Values' }))
+      const output = Array.from(document.querySelectorAll('textarea')).find((t) => t.readOnly)
+      return { output: output?.value, text: document.body.textContent ?? '' }
+    }
+
+    it('returns every index of a union', () => {
+      expect(JSON.parse(run('$.books[0,2].title').output ?? '')).toEqual(['A', 'C'])
+    })
+
+    it('applies the step of a slice', () => {
+      expect(JSON.parse(run('$.books[0:4:2].title').output ?? '')).toEqual(['A', 'C'])
+    })
+
+    it('evaluates filter expressions', () => {
+      expect(JSON.parse(run('$.books[?@.price < 10].title').output ?? '')).toEqual(['A', 'C'])
+    })
+
+    it('evaluates filters wrapped in parentheses', () => {
+      expect(JSON.parse(run('$.books[?(@.price >= 15)].title').output ?? '')).toEqual(['B', 'D'])
+    })
+
+    it('accepts surrounding whitespace in the path', () => {
+      expect(run('  $.books[1].title  ').output).toBe('"B"')
+    })
+
+    it('surfaces a syntax error instead of zero matches', () => {
+      const result = run('$.books[0')
+      expect(result.output).toBeUndefined()
+      expect(result.text).toContain('Invalid path expression:')
+      expect(result.text).not.toContain('Found 0 matches')
+    })
+
+    it('surfaces an unknown filter function', () => {
+      expect(run('$.books[?nope(@.price)]').text).toContain("Invalid path expression: unknown function 'nope'")
+    })
+
+    it('surfaces a badly typed filter', () => {
+      expect(run('$.books[?length(@.title)]').text).toContain(
+        'Invalid path expression: result of length() must be compared',
+      )
+    })
+  })
 })

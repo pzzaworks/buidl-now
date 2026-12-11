@@ -10,17 +10,15 @@ export const guide: ToolGuide = {
     "Byte size of hex bytecode, with or without the 0x prefix",
     "Share of the 24,576-byte EIP-170 limit and the bytes remaining",
     "Three status levels with optimization tips near the limit",
-    "Rough size estimate from Solidity source",
     "Runs in your browser",
   ],
   body: (
     <>
       <Section title="Measure a contract's bytecode size">
         <P>
-          Keep the <strong>Bytecode</strong> tab selected, paste hex into{" "}
-          <strong>Contract Bytecode (Hex)</strong> and press <strong>Calculate Size</strong>. The
-          tool strips a leading <C>0x</C>, checks that the rest is hexadecimal and counts two hex
-          digits as one byte. You get the size in bytes and KB, a progress bar against the
+          Paste hex into <strong>Contract Bytecode (Hex)</strong> and press{" "}
+          <strong>Calculate Size</strong>. The tool strips a leading <C>0x</C>, checks that the
+          rest is hexadecimal with an even number of digits and counts two hex digits as one byte. You get the size in bytes and KB, a progress bar against the
           24,576-byte limit, the <strong>Current Size</strong> and the <strong>Remaining</strong>{" "}
           bytes.
         </P>
@@ -34,8 +32,10 @@ Contract size is within safe limits
 45 bytes (0.04 KB)   Size Limit Progress 0.2%   Remaining 24531 bytes
 `}</Pre>
         <P>
-          Everything is computed in your browser. Neither tab sends your bytecode or source code
-          anywhere, and nothing is stored.
+          Everything is computed in your browser. Your bytecode is not sent anywhere, and nothing
+          is stored. The tool measures compiled bytecode only; it does not estimate a size from
+          Solidity source, because the real size depends on the compiler version, the optimizer
+          and every inherited contract and library.
         </P>
       </Section>
 
@@ -79,27 +79,17 @@ Contract size is within safe limits
           head={["Size in bytes", "Status shown"]}
           rows={[
             ["Below 20,480", "Contract size is within safe limits"],
-            ["20,480 to 23,552", "Contract is approaching the size limit - consider optimization"],
-            ["23,553 and above", "Contract exceeds or is very close to the 24KB limit!"],
+            ["20,480 to 24,576", "Contract is approaching the size limit - consider optimization"],
+            ["24,577 and above", "Contract exceeds the 24KB limit and will fail to deploy!"],
           ]}
         />
         <P>
-          The red status covers both contracts that are close to the limit and contracts that are
-          over it, so read the byte count rather than the color: 24,576 bytes and 24,577 bytes both
-          show 100.0% and 0 bytes remaining, but only the second one fails to deploy. Outside the
-          safe range the tool also lists optimization tips and short code samples.
-        </P>
-      </Section>
-
-      <Section title="Estimating from Solidity source">
-        <P>
-          The <strong>Solidity Code</strong> tab does not compile anything. It counts the lines
-          that are neither empty nor start with <C>{"//"}</C> and multiplies them by 15 bytes. A
-          six-line file with one blank line and one comment line counts as 4 lines, so 60 bytes,
-          shown together with a warning that this is a rough estimation. Real bytecode depends on
-          the compiler version, the optimizer and inherited contracts, so a short file importing
-          a large library can be many kilobytes. Use this tab only for a first impression and
-          measure compiled bytecode before you deploy.
+          The limit is inclusive, so the red status means the contract cannot be deployed: 24,576
+          bytes shows the yellow status with 100.0% and 0 bytes remaining, and 24,577 bytes is the
+          first size shown in red. Outside the safe range the tool also lists optimization tips
+          and short code samples, including a Hardhat snippet that reads{" "}
+          <C>deployedBytecode</C> from the artifact and strips the <C>0x</C> before halving the
+          length.
         </P>
       </Section>
 
@@ -116,9 +106,10 @@ Contract size is within safe limits
             or replace the placeholder with a 20-byte address of the same length first.
           </Item>
           <Item>
-            <strong>Truncated copies.</strong> The tool does not reject an odd number of hex
-            digits: <C>0x123</C> is reported as 1.5 bytes. A fractional result means part of the
-            bytecode is missing.
+            <strong>Truncated copies.</strong> An odd number of hex digits, such as <C>0x123</C>,
+            is rejected with{" "}
+            <C>Bytecode has an odd number of hex digits</C>, because part of the bytecode is
+            probably missing.
           </Item>
           <Item>
             <strong>Trusting a local test run.</strong> Development networks can lift the limit,
@@ -171,12 +162,12 @@ if (msg.sender != owner) revert NotOwner();
     {
       question: "How does the calculator count bytes?",
       answer:
-        "It removes a leading 0x, checks that the rest is hexadecimal and divides the number of hex digits by two. The result is compared with 24,576 bytes to get the percentage and the remaining bytes.",
+        "It removes a leading 0x, checks that the rest is hexadecimal with an even number of digits and divides the number of hex digits by two. The result is compared with 24,576 bytes to get the percentage and the remaining bytes.",
     },
     {
-      question: "How accurate is the Solidity source estimate?",
+      question: "Can it estimate the size from Solidity source?",
       answer:
-        "Not very. The Solidity Code tab multiplies the number of non-empty, non-comment lines by 15 bytes and does not compile anything. Imports, inheritance and compiler settings can change the real size by a large factor, so measure compiled bytecode before you deploy.",
+        "No. The size of compiled code depends on the compiler version, optimizer settings, imports and inheritance, so any estimate from source lines would be misleading. Compile the contract and paste its runtime bytecode, or run forge build --sizes with Foundry.",
     },
     {
       question: "How do I reduce my contract size?",

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { TokenLaunchCalculatorTool } from '../token-launch-calculator'
 
@@ -123,5 +123,25 @@ describe('TokenLaunchCalculatorTool', () => {
     fireEvent.click(calculateButton)
 
     expect(screen.queryByText('Tokens for Liquidity Pool')).not.toBeInTheDocument()
+  })
+
+  it('calculates without the optional desired price', () => {
+    render(<TokenLaunchCalculatorTool />)
+
+    fireEvent.change(screen.getByPlaceholderText('1000000000'), { target: { value: '1000000000' } })
+    fireEvent.change(screen.getByPlaceholderText('30'), { target: { value: '30' } })
+    fireEvent.change(screen.getByPlaceholderText('10'), { target: { value: '10' } })
+    fireEvent.click(screen.getByRole('button', { name: /calculate launch metrics/i }))
+
+    expect(screen.getByDisplayValue('300,000,000')).toBeInTheDocument()
+    expect(screen.queryByText('ETH Needed for Desired Price')).not.toBeInTheDocument()
+  })
+
+  it('never draws a negative remainder', () => {
+    render(<TokenLaunchCalculatorTool />)
+    fireEvent.change(screen.getByPlaceholderText('30'), { target: { value: '150' } })
+
+    expect(screen.getByText('Remaining: 0.0%')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toBeInTheDocument()
   })
 })

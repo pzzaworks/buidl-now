@@ -37,14 +37,21 @@ describe('ascii-table guide examples', () => {
 
   it('applies the search tips', () => {
     const { search } = setup()
-    expect(search('0x41')).toEqual([])
+    expect(decimals(search('0x41'))).toEqual(['65'])
+    expect(decimals(search('\\x41'))).toEqual(['65'])
+    expect(decimals(search('0b1000001'))).toEqual(['65'])
+    expect(decimals(search('0o101'))).toEqual(['65'])
     expect(decimals(search('41'))).toEqual(['41', '65'])
-    expect(search('a')).toHaveLength(114)
+    expect(decimals(search('a'))).toEqual(['65', '97'])
     expect(decimals(search("'a'"))).toEqual(['65', '97'])
+    expect(decimals(search('5'))).toEqual(['5', '53'])
+    expect(decimals(search(' 65 '))).toEqual(['65', '101'])
+    expect(search('character')).toEqual([])
     expect(decimals(search('LF'))).toEqual(['10'])
     expect(decimals(search('del'))).toEqual(['127'])
     expect(decimals(search('esc'))).toEqual(['16', '27'])
     expect(search('esc')[0][5]).toBe('DLE (Data Link Escape)')
+    expect(decimals(search('space'))).toEqual(['8', '32'])
   })
 
   it('filters by range', () => {

@@ -1,16 +1,17 @@
 import type { ToolGuide } from "@/guides/types";
 import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/blocks";
 
-// The schema output and every limitation below are asserted in
+// The schema output, the messages and every limitation below are asserted in
 // src/tools/__tests__/protobuf-json-guide.test.tsx.
 
 export const guide: ToolGuide = {
   heading: "Protobuf to JSON Schema converter",
   features: [
-    "Convert .proto message definitions to a JSON Schema (draft-07)",
+    "Convert proto2, proto3 and editions .proto files to a JSON Schema (draft-07)",
+    "Nested messages and enums, map fields and oneof groups",
     "Scalar types mapped to JSON types with a format hint",
-    "Repeated fields as arrays, enums as string enums",
-    "Message and enum fields as $ref links to definitions",
+    "Well-known types such as google.protobuf.Timestamp mapped to their JSON form",
+    "Syntax errors reported with the line number",
     "Built-in example schema",
     "Runs in your browser",
   ],
@@ -18,18 +19,19 @@ export const guide: ToolGuide = {
     <>
       <Section title="Turn a .proto file into JSON Schema">
         <P>
-          Paste one or more message and enum definitions into{" "}
-          <strong>Protobuf Schema (.proto)</strong> and press <strong>Convert to JSON Schema</strong>.
-          The result appears in <strong>JSON Schema Output</strong> with a copy button.{" "}
-          <strong>Load Example</strong> fills in a sample with a <C>Person</C>, an{" "}
-          <C>Address</C> and a <C>Status</C> enum, and <strong>Reset</strong> clears everything.
-          Pressing convert on an empty field shows <strong>Please enter a protobuf schema</strong>.
+          Paste a .proto file into <strong>Protobuf Schema (.proto)</strong> and press{" "}
+          <strong>Convert to JSON Schema</strong>. The result appears in{" "}
+          <strong>JSON Schema Output</strong> with a copy button. <strong>Load Example</strong>{" "}
+          fills in a sample with a <C>Person</C>, an <C>Address</C> and a <C>Status</C> enum, and{" "}
+          <strong>Reset</strong> clears everything. Pressing convert on an empty field shows{" "}
+          <strong>Please enter a protobuf schema</strong>.
         </P>
         <P>
           The output is a{" "}
           <Ext href="https://json-schema.org/draft-07/schema">JSON Schema draft-07</Ext> document.
-          Every message and enum goes into <C>definitions</C>, and the first message in the file
-          becomes the root: its name is the <C>title</C> and a top-level <C>$ref</C> points to it.
+          Every message and enum goes into <C>definitions</C> in the order they appear in the file,
+          and the first top-level message becomes the root: its name is the <C>title</C> and a
+          top-level <C>$ref</C> points to it.
         </P>
         <Pre label="Protobuf Schema (.proto)">{`
 syntax = "proto3";
@@ -53,14 +55,6 @@ enum Status {
   "title": "User",
   "$ref": "#/definitions/User",
   "definitions": {
-    "Status": {
-      "type": "string",
-      "enum": [
-        "STATUS_UNSPECIFIED",
-        "STATUS_ACTIVE"
-      ],
-      "description": "Enum values: STATUS_UNSPECIFIED=0, STATUS_ACTIVE=1"
-    },
     "User": {
       "type": "object",
       "properties": {
@@ -83,12 +77,15 @@ enum Status {
           "type": "integer",
           "format": "int64"
         }
-      },
-      "required": [
-        "id",
-        "status",
-        "created_at"
-      ]
+      }
+    },
+    "Status": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNSPECIFIED",
+        "STATUS_ACTIVE"
+      ],
+      "description": "Enum values: STATUS_UNSPECIFIED=0, STATUS_ACTIVE=1"
     }
   }
 }
@@ -109,14 +106,207 @@ enum Status {
             [<C key="p">string</C>, <C key="j">{`"type": "string"`}</C>],
             [<C key="p">bytes</C>, <C key="j">{`"type": "string", "format": "byte"`}</C>],
             [<C key="p">repeated T</C>, <C key="j">{`"type": "array", "items": T`}</C>],
+            [<C key="p">{"map<K, V>"}</C>, <C key="j">{`"type": "object", "additionalProperties": V`}</C>],
             [<C key="p">enum or message name</C>, <C key="j">{`"$ref": "#/definitions/Name"`}</C>],
           ]}
         />
         <P>
           Numeric fields also get a <C>format</C> naming the width, such as <C>int32</C>,{" "}
           <C>uint64</C> or <C>double</C>. Enums are listed by value name, and the numbers are kept
-          in the <C>description</C>. Every plain field is listed in <C>required</C>; fields marked{" "}
-          <C>optional</C> and <C>repeated</C> fields are not.
+          in the <C>description</C>.
+        </P>
+        <P>
+          Only proto2 fields marked <C>required</C> go into the <C>required</C> list. In proto3 and
+          editions files every field is optional on the wire and ProtoJSON leaves out fields that
+          hold their default value, so no field is required, with or without the{" "}
+          <C>optional</C> keyword:
+        </P>
+        <Pre label="proto2">{`
+syntax = "proto2";
+
+message Point {
+  required int32 x = 1;
+  required int32 y = 2;
+  optional string label = 3;
+}
+
+"required": ["x", "y"]
+`}</Pre>
+      </Section>
+
+      <Section title="Nested types, maps, oneofs and packages">
+        <P>
+          The input is read by a real parser, so a full service definition file converts in one
+          go. Messages and enums declared inside a message get a dotted name such as{" "}
+          <C>Order.Line</C>, and type names are resolved with protobuf&apos;s scoping rules: the
+          innermost message first, then each enclosing scope. The <C>package</C> name is left out
+          of the definition names. <C>syntax</C>, <C>import</C>, <C>option</C>, <C>reserved</C>,{" "}
+          <C>service</C> and field options such as <C>[deprecated = true]</C> are read and
+          skipped.
+        </P>
+        <Pre label="Protobuf Schema (.proto)">{`
+syntax = "proto3";
+package shop.v1;
+
+import "google/protobuf/timestamp.proto";
+import "shop/v1/money.proto";
+
+message Order {
+  message Line {
+    string sku = 1;
+    uint32 quantity = 2;
+  }
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    STATE_PAID = 1;
+  }
+
+  string id = 1;
+  repeated Line lines = 2;
+  map<string, string> labels = 3;
+  oneof payment {
+    string card_token = 4;
+    string iban = 5;
+  }
+  State state = 6;
+  google.protobuf.Timestamp placed_at = 7;
+  Money total = 8;
+}
+`}</Pre>
+        <Pre label="JSON Schema Output">{`
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Order",
+  "$ref": "#/definitions/Order",
+  "definitions": {
+    "Order": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Order.Line"
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "card_token": {
+          "type": "string"
+        },
+        "iban": {
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/definitions/Order.State"
+        },
+        "placed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "total": {
+          "$comment": "Unresolved type Money: define it in the input to describe it"
+        }
+      },
+      "dependencies": {
+        "card_token": {
+          "not": {
+            "required": [
+              "iban"
+            ]
+          }
+        },
+        "iban": {
+          "not": {
+            "required": [
+              "card_token"
+            ]
+          }
+        }
+      }
+    },
+    "Order.Line": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer",
+          "format": "uint32"
+        }
+      }
+    },
+    "Order.State": {
+      "type": "string",
+      "enum": [
+        "STATE_UNSPECIFIED",
+        "STATE_PAID"
+      ],
+      "description": "Enum values: STATE_UNSPECIFIED=0, STATE_PAID=1"
+    }
+  }
+}
+`}</Pre>
+        <List>
+          <Item>
+            <strong>Map fields</strong> become objects whose values follow the value type. JSON
+            object keys are always strings, so integer and bool keys are written as strings too.
+          </Item>
+          <Item>
+            <strong>oneof members</strong> are ordinary optional properties. The{" "}
+            <C>dependencies</C> block says that once one member is present the others must be
+            absent, which is how protobuf treats a oneof: at most one member is set.
+          </Item>
+        </List>
+      </Section>
+
+      <Section title="Imports and well-known types">
+        <P>
+          The tool reads only the text you paste; it does not fetch imported files. Types from
+          Google&apos;s well-known <C>google/protobuf/*.proto</C> files are built in and written
+          the way the ProtoJSON format prints them:
+        </P>
+        <Table
+          caption="Well-known types and their JSON Schema"
+          head={["Protobuf", "JSON Schema"]}
+          rows={[
+            [<C key="p">google.protobuf.Timestamp</C>, <C key="j">{`"type": "string", "format": "date-time"`}</C>],
+            [<C key="p">google.protobuf.Duration</C>, <C key="j">{`"type": "string"`} with a pattern such as 1.5s</C>],
+            [<C key="p">google.protobuf.StringValue and other wrappers</C>, <C key="j">{`"type": ["string", "null"]`}</C>],
+            [<C key="p">google.protobuf.Struct</C>, <C key="j">{`"type": "object"`}</C>],
+            [<C key="p">google.protobuf.Value</C>, <C key="j">{`{}`} (any JSON value)</C>],
+            [<C key="p">google.protobuf.Any</C>, <C key="j">an object with a required @type</C>],
+          ]}
+        />
+        <P>
+          Any other type that the input does not define, such as <C>Money</C> above, is left
+          unconstrained with a <C>$comment</C> naming it, and a note under the output lists it:{" "}
+          <strong>Not defined in the input, so left unconstrained in the schema: Money</strong>.
+          Paste the imported messages into the same input to get a full schema for them.
+        </P>
+      </Section>
+
+      <Section title="Errors">
+        <P>
+          Input that is not valid .proto syntax stops with a message that names the line. A field
+          without its closing semicolon, <C>string name = 1</C> on line 2 followed by <C>{"}"}</C>,
+          gives <strong>Syntax error on line 3 near &quot;{"}"}&quot;</strong>. A message whose
+          closing brace is missing gives{" "}
+          <strong>The schema ends before a block or statement is closed</strong>, and a file with
+          only <C>syntax = &quot;proto3&quot;;</C> gives{" "}
+          <strong>No message or enum definitions found</strong>.
+        </P>
+        <P>
+          Two rarely used constructs are not converted: proto2 <C>group</C> fields stop with a
+          syntax error, and <C>extend</C> blocks are skipped, so extension fields do not appear in
+          the schema.
         </P>
       </Section>
 
@@ -131,7 +321,7 @@ enum Status {
           <Item>
             <strong>Field names.</strong> The schema keeps names as written, such as{" "}
             <C>created_at</C>. ProtoJSON prints them in lowerCamelCase, <C>createdAt</C>, unless the
-            serializer is told to keep the original names.
+            serializer is told to keep the original names. A <C>json_name</C> option is ignored.
           </Item>
           <Item>
             <strong>64-bit integers.</strong> ProtoJSON writes <C>int64</C>, <C>uint64</C> and
@@ -139,48 +329,10 @@ enum Status {
             2^53. The schema says <C>integer</C>.
           </Item>
           <Item>
-            <strong>Required fields.</strong> In proto3 every field is optional on the wire and
-            missing fields take their default value, and ProtoJSON omits fields that hold the
-            default. The <C>required</C> list here is stricter than that.
+            <strong>Enums.</strong> ProtoJSON parsers also accept the numeric value of an enum, but
+            the schema lists only the names.
           </Item>
         </List>
-      </Section>
-
-      <Section title="What the parser does not support">
-        <P>
-          The converter reads the file with pattern matching, not a full protobuf compiler, so
-          some constructs are skipped or misread without an error. These results come from the
-          tool itself:
-        </P>
-        <List>
-          <Item>
-            <strong>map fields</strong> such as <C>{"map<string, int32> quantities = 1;"}</C> are
-            dropped from the output.
-          </Item>
-          <Item>
-            <strong>Nested messages</strong> break the outer message: a message declared inside
-            another one ends it early, so the outer definition shows only the inner message&apos;s
-            fields.
-          </Item>
-          <Item>
-            <strong>oneof blocks</strong> end the message at their closing brace. Fields after the
-            block are lost and the oneof members are listed as required.
-          </Item>
-          <Item>
-            <strong>Imported or qualified types</strong> such as{" "}
-            <C>google.protobuf.Timestamp</C> become <C>{`"$ref": "#/definitions/Timestamp"`}</C>, a
-            reference to a definition that does not exist.
-          </Item>
-          <Item>
-            Text with no <C>message</C> or <C>enum</C> gives an empty schema with the title{" "}
-            <C>Schema</C> rather than an error.
-          </Item>
-        </List>
-        <P>
-          For files that use these features, flatten them first: move nested messages to the top
-          level, replace maps with a repeated entry message, and paste imported messages into the
-          same input. Then review the output by hand.
-        </P>
       </Section>
 
       <Section title="Related tools">
@@ -206,7 +358,7 @@ enum Status {
     {
       question: "How do I convert a protobuf schema to JSON Schema?",
       answer:
-        "Paste your message and enum definitions into the Protobuf Schema (.proto) field and press Convert to JSON Schema. Each message and enum becomes an entry in definitions, and the first message is used as the root.",
+        "Paste your .proto file into the Protobuf Schema (.proto) field and press Convert to JSON Schema. Each message and enum, nested ones included, becomes an entry in definitions, and the first top-level message is used as the root.",
     },
     {
       question: "How are protobuf enums represented in JSON Schema?",
@@ -216,7 +368,17 @@ enum Status {
     {
       question: "Does the converter support map, oneof and nested messages?",
       answer:
-        "No. Map fields are dropped, and nested messages and oneof blocks cut the enclosing message short. Move nested types to the top level and replace maps and oneofs before converting.",
+        "Yes. Map fields become objects with additionalProperties for the value type, oneof members become optional properties with a dependencies block that allows at most one of them, and nested messages and enums get dotted names such as Order.Line.",
+    },
+    {
+      question: "Why are no fields required in my proto3 schema?",
+      answer:
+        "In proto3 every field is optional on the wire and ProtoJSON omits fields that hold their default value, so a valid payload can leave any field out. Only proto2 fields marked required are listed in required.",
+    },
+    {
+      question: "What happens to types from imported .proto files?",
+      answer:
+        "Well-known types such as google.protobuf.Timestamp are built in. Other imported types are left unconstrained and listed in a note under the output; paste their definitions into the same input to include them.",
     },
     {
       question: "Why does my int64 field fail validation against real protobuf JSON?",

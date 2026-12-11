@@ -91,9 +91,41 @@ describe('IP calculator guide examples', () => {
     )
   })
 
-  it('labels address types', () => {
+  it.each([
+    ['10.20.30.40', 'Private (10.0.0.0/8)'],
+    ['172.31.255.255', 'Private (172.16.0.0/12)'],
+    ['172.32.0.1', 'Public'],
+    ['192.168.0.1', 'Private (192.168.0.0/16)'],
+    ['0.0.0.0', 'This network'],
+    ['0.1.2.3', 'This network'],
+    ['100.64.1.1', 'Shared address space (CGNAT)'],
+    ['100.127.255.255', 'Shared address space (CGNAT)'],
+    ['100.128.0.1', 'Public'],
+    ['127.0.0.1', 'Loopback'],
+    ['169.254.10.20', 'Link-local'],
+    ['192.0.0.9', 'IETF protocol assignments'],
+    ['192.0.2.10', 'Documentation (192.0.2.0/24)'],
+    ['198.51.100.10', 'Documentation (198.51.100.0/24)'],
+    ['203.0.113.10', 'Documentation (203.0.113.0/24)'],
+    ['198.18.0.1', 'Benchmarking'],
+    ['198.19.255.255', 'Benchmarking'],
+    ['198.20.0.1', 'Public'],
+    ['224.0.0.251', 'Multicast'],
+    ['239.255.255.250', 'Multicast'],
+    ['240.0.0.1', 'Reserved'],
+    ['255.255.255.254', 'Reserved'],
+    ['255.255.255.255', 'Limited broadcast'],
+    ['8.8.8.8', 'Public'],
+    ['1.1.1.1', 'Public'],
+    ['192.31.196.1', 'Public'],
+  ])('labels %s as %s', (ip, label) => {
+    calculate(ip)
+    expect(addressType()).toBe(label)
+  })
+
+  it('reports the CGNAT block', () => {
     calculate('100.64.1.1/10')
-    expect(addressType()).toBe('Public')
+    expect(addressType()).toBe('Shared address space (CGNAT)')
     expect(calculate('100.64.1.1/10')).toEqual(
       expect.arrayContaining([
         ['Network Address', '100.64.0.0'],
@@ -110,6 +142,19 @@ describe('IP calculator guide examples', () => {
   it('shows the error messages', () => {
     calculate('192.168.1/24')
     expect(screen.getByText('Invalid IP address format. Use format: x.x.x.x')).toBeInTheDocument()
+  })
+
+  it.each(['192.168.1.1abc', '192.168.1.300', '192.168.1.-1', '192.168.1.0x1', '192.168.1. 1', '1.2.3.4.5', '1e2.0.0.1'])(
+    'rejects %s',
+    (ip) => {
+      calculate(ip)
+      expect(screen.getByText('Invalid IP address format. Use format: x.x.x.x')).toBeInTheDocument()
+    },
+  )
+
+  it('rejects a prefix with extra characters', () => {
+    calculate('10.1.2.3/24abc')
+    expect(screen.getByText('CIDR must be between 0 and 32')).toBeInTheDocument()
   })
 
   it('rejects a prefix above 32', () => {

@@ -7,9 +7,10 @@ import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/b
 export const guide: ToolGuide = {
   heading: "GraphQL formatter: indent queries and schemas",
   features: [
-    "Indent GraphQL queries, mutations and schema definitions by brace depth",
-    "Line breaks after every opening brace, before every closing brace and at commas",
-    "Normalized spacing after colons and inside parentheses",
+    "Format GraphQL queries, mutations, fragments and schema definitions with Prettier",
+    "One field per line, indented 2 spaces per level",
+    "Strings and # comments kept exactly as written",
+    "Syntax errors reported with line and column",
     "Copy the result with one click",
     "Runs in your browser",
   ],
@@ -39,87 +40,91 @@ query GetUser($id: ID!) {
 
       <Section title="What the formatter changes">
         <P>
-          The formatter works on the text, not on a parsed syntax tree. It first collapses all
-          whitespace, including line breaks, into single spaces, then applies these rules:
-        </P>
-        <Table
-          caption="Rules the GraphQL formatter applies"
-          head={["Where", "What happens"]}
-          rows={[
-            [<C key="c">{"{"}</C>, "A line break after it, and the following lines are indented 2 more spaces"],
-            [<C key="c">{"}"}</C>, "Goes on its own line, one level less indented"],
-            [<C key="c">,</C>, "Replaced by a line break, at the same indentation"],
-            [<C key="c">:</C>, "Exactly one space after it and none before it"],
-            [<C key="c">( )</C>, "Spaces just inside the parentheses are removed"],
-          ]}
-        />
-        <P>
-          Commas are a good lever here. In GraphQL they are{" "}
-          <Ext href="https://spec.graphql.org/October2021/#sec-Insignificant-Commas">
-            insignificant
-          </Ext>
-          , treated like whitespace, so adding them between fields never changes what a query
-          means, and the formatter turns each one into a line break.
-        </P>
-      </Section>
-
-      <Section title="Limits to know">
-        <P>
-          Because the rules are textual, a few inputs come out differently than a full GraphQL
-          printer such as Prettier would produce. Check the output before you commit it.
+          The tool parses the document and prints it again with{" "}
+          <Ext href="https://prettier.io/docs/">Prettier</Ext>&apos;s GraphQL printer, so the
+          layout depends on the structure of the query, not on how it was typed:
         </P>
         <List>
           <Item>
-            <strong>Fields separated only by spaces or new lines stay on one line.</strong>{" "}
-            Line breaks are collapsed first, so an already indented query loses them, and a space
-            before <C>{"{"}</C> becomes two:
+            every field of a selection set goes on its own line, whether the input separated
+            them with spaces, line breaks or{" "}
+            <Ext href="https://spec.graphql.org/October2021/#sec-Insignificant-Commas">
+              insignificant commas
+            </Ext>
+            ;
+          </Item>
+          <Item>each level of braces is indented by 2 spaces;</Item>
+          <Item>
+            arguments and variable definitions stay on one line with <C>, </C> between them
+            while they fit in 80 characters, and get one line each when they do not;
+          </Item>
+          <Item>
+            colons get one space after them, and the opening brace one space before it.
           </Item>
         </List>
+        <Pre label="Input">{`query Search($term: String!, $first: Int = 10, $after: String, $orderBy: SearchOrder) { search(term: $term, first: $first, after: $after, orderBy: $orderBy) { id } }`}</Pre>
         <Pre label="Format GraphQL">{`
-query {
-  user(id: 1) {
-    name
-    email
-  }
-}
-
-query  {
-  user(id: 1)  {
-    name email
+query Search(
+  $term: String!
+  $first: Int = 10
+  $after: String
+  $orderBy: SearchOrder
+) {
+  search(term: $term, first: $first, after: $after, orderBy: $orderBy) {
+    id
   }
 }
 `}</Pre>
-        <List>
-          <Item>
-            <strong>Arguments split at commas too.</strong>{" "}
-            <C>{"posts(first: 5, orderBy: DATE) { title }"}</C> puts <C>orderBy: DATE)</C> on a
-            new line under <C>posts(first: 5</C>.
-          </Item>
-          <Item>
-            <strong>String values are not protected.</strong> The colon rule also applies inside
-            quotes, so <C>{'"https://example.com"'}</C> becomes{" "}
-            <C>{'"https: //example.com"'}</C>, and a comma or brace inside a string causes a line
-            break. Queries that pass URLs, JSON or prose as literal strings need a manual check, or
-            better, should pass them as variables.
-          </Item>
-          <Item>
-            <strong>Comments swallow the next line.</strong> A <C>#</C> comment runs to the end of
-            its line, and since line breaks are collapsed, <C># get user</C> followed by a query
-            becomes <C>{"# get user query  {"}</C>. Remove comments before formatting.
-          </Item>
-          <Item>
-            <strong>There is no validation.</strong> Unbalanced braces, misspelled keywords or
-            text that is not GraphQL at all are formatted without an error. Your server or a
-            GraphQL IDE reports syntax errors against the schema.
-          </Item>
-        </List>
+        <P>
+          String values and comments are kept as written. A colon or comma inside a string is
+          part of the value, and a <C>#</C> comment stays on its own line, or at the end of the
+          line it was written on:
+        </P>
+        <Pre label="Input">{`
+# get user
+query { user { id } # the id
+ name }
+`}</Pre>
+        <Pre label="Format GraphQL">{`
+# get user
+query {
+  user {
+    id
+  } # the id
+  name
+}
+`}</Pre>
+        <Pre label="Format GraphQL">{`
+mutation {
+  visit(url: "https://example.com", note: "a: b, c") {
+    id
+  }
+}
+`}</Pre>
+      </Section>
+
+      <Section title="Syntax errors">
+        <P>
+          A document that is not valid GraphQL syntax is not formatted. The error names the
+          problem with its line and column instead, for example{" "}
+          <C>{"Syntax Error: Expected Name, found <EOF>. (1:15)"}</C> for the unfinished{" "}
+          <C>{"query { user {"}</C>, or <C>{'Syntax Error: Unexpected "}". (1:32)'}</C> for an
+          extra closing brace. A field selection on its own, such as{" "}
+          <C>{"posts(first: 5) { title }"}</C>, is not a document either; wrap it in{" "}
+          <C>{"query { ... }"}</C> first.
+        </P>
+        <P>
+          The tool only checks syntax. It does not know your schema, so a misspelled field or a
+          missing argument is formatted without a warning. Your server or a GraphQL IDE checks
+          queries against the schema.
+        </P>
       </Section>
 
       <Section title="GraphQL documents in brief">
         <P>
           The{" "}
           <Ext href="https://spec.graphql.org/October2021/">GraphQL specification</Ext> defines
-          two kinds of documents that this tool can indent. Executable documents hold operations
+          two kinds of documents that this tool can format. Executable documents hold operations
           and fragments. The schema definition language (SDL) describes the types a server
           exposes.
         </P>
@@ -137,18 +142,22 @@ query  {
             [<C key="k">interface</C>, "Schema", "Fields that several object types share"],
           ]}
         />
-        <P>
-          In SDL, fields are normally written one per line without commas, so a schema pasted
-          here keeps each type&apos;s fields on one line. Add commas between them if you want one
-          field per line.
-        </P>
+        <P>Schema definitions get one field per line, like selection sets:</P>
+        <Pre label="Format GraphQL">{`
+type User {
+  id: ID!
+  name: String!
+  email: String
+  posts: [Post!]!
+}
+`}</Pre>
       </Section>
 
       <Section title="Private by default">
         <P>
-          Formatting runs in your browser with a few string operations. The tool does not send
-          your query to any GraphQL endpoint or anywhere else, and does not store it, so queries
-          that contain IDs, tokens in arguments or internal field names stay on your device.
+          Formatting runs in your browser. The tool does not send your query to any GraphQL
+          endpoint or anywhere else, and does not store it, so queries that contain IDs, tokens
+          in arguments or internal field names stay on your device.
         </P>
       </Section>
 
@@ -167,22 +176,22 @@ query  {
     {
       question: "How do I format a GraphQL query online?",
       answer:
-        "Paste the query into the input and press Format GraphQL. The tool adds a line break after each opening brace, before each closing brace and at each comma, indents by two spaces per level, and you can copy the result.",
+        "Paste the query into the input and press Format GraphQL. The tool parses it and prints one field per line, indented by two spaces per level, and you can copy the result.",
     },
     {
-      question: "Why are some of my fields still on one line?",
+      question: "Why are my arguments on one line?",
       answer:
-        "The formatter only breaks lines at braces and commas, and it collapses existing line breaks first. Fields separated by spaces or new lines stay together. Commas are insignificant in GraphQL, so you can add them between fields to get one field per line.",
+        "Arguments and variable definitions stay on one line while the line fits in 80 characters. Longer lists are split with one argument per line.",
     },
     {
       question: "Does the GraphQL formatter validate my query?",
       answer:
-        "No. It does not parse the query or check it against a schema, so syntax errors are formatted without a warning. Use your GraphQL server or IDE to validate.",
+        "It checks the syntax: invalid documents show an error with the line and column instead of a result. It does not check fields or arguments against a schema; use your GraphQL server or IDE for that.",
     },
     {
       question: "Can the formatter change my query?",
       answer:
-        "It can change string literals and comments. A space is added after every colon, even inside strings, and a # comment ends up on the same line as the code after it. Check queries with literal strings or comments after formatting.",
+        "Only its layout. Strings, comments, names and values are kept as written, so the formatted query means exactly the same as the original.",
     },
     {
       question: "Is my GraphQL query sent anywhere?",

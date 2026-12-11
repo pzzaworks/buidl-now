@@ -8,7 +8,7 @@ export const guide: ToolGuide = {
   heading: "HTML entity encoder and decoder",
   features: [
     "Escape & < > \" ' and / as HTML entities",
-    "Decode the same entities back to characters, plus &apos;",
+    "Decode the same entities back to characters, plus &apos;, one layer at a time",
     "Two editable boxes, encode and decode in either direction",
     "Non-ASCII text left unchanged",
     "Runs in your browser",
@@ -87,10 +87,10 @@ export const guide: ToolGuide = {
           </Item>
         </List>
         <P>
-          Decode also runs <C>{"&amp;"}</C> first, so double-encoded text is fully unescaped in
-          one step: <C>{"&amp;lt;b&amp;gt;"}</C> becomes <C>{"<b>"}</C>, not{" "}
-          <C>{"&lt;b&gt;"}</C>. Keep that in mind when you debug a value that was escaped twice.
-          For numeric references of any character, the{" "}
+          Decode removes exactly one layer of escaping, so it is the inverse of Encode. Text that
+          was escaped twice, <C>{"&amp;lt;b&amp;gt;"}</C>, becomes <C>{"&lt;b&gt;"}</C>;
+          decoding that result again gives <C>{"<b>"}</C>. This makes it easy to see how many
+          times a value was escaped. For numeric references of any character, the{" "}
           <ToolLink id="unicode-escape">Unicode escape tool</ToolLink> decodes{" "}
           <C>{"&#x...;"}</C> and <C>{"&#...;"}</C> forms in its HTML mode.
         </P>

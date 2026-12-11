@@ -5,19 +5,26 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { getAddress, isAddress } from "viem";
 import { ToolConfig } from "@/types/tool";
 import { MdContentCopy, MdCheck, MdSearch } from "react-icons/md";
 
 interface CheatcodeParam {
+  // Parameter name as declared in forge-std's Vm.sol or StdCheats.sol.
   name: string;
-  type: string;
+  type: "address" | "uint256" | "bytes";
   // Key under `paramDescriptions` in the tool's catalog.
   descriptionKey: string;
+  // Input hint only; empty fields are reported, never filled from it.
   placeholder?: string;
 }
 
 interface Cheatcode {
+  // Label in the list; unique, so overloads get a suffix.
   name: string;
+  // What the generated line calls: a `vm.` cheatcode or a forge-std helper
+  // inherited from Test, which has no prefix.
+  call: string;
   syntax: string;
   // Key under `cheatcodeDescriptions` in the tool's catalog.
   descriptionKey: string;
@@ -26,30 +33,35 @@ interface Cheatcode {
   category: string;
 }
 
+// Signatures follow forge-std's src/Vm.sol (cheatcodes) and src/StdCheats.sol
+// (skip, rewind and hoax).
 const cheatcodes: Cheatcode[] = [
   // Pranking
   {
     name: "vm.prank",
-    syntax: "vm.prank(address)",
+    call: "vm.prank",
+    syntax: "vm.prank(address msgSender)",
     descriptionKey: "prank",
     category: "Pranking",
     params: [
-      { name: "sender", type: "address", descriptionKey: "addressToImpersonate", placeholder: "0x..." }
+      { name: "msgSender", type: "address", descriptionKey: "addressToImpersonate", placeholder: "alice" }
     ],
     example: "vm.prank(alice);\ntoken.transfer(bob, 100);"
   },
   {
     name: "vm.startPrank",
-    syntax: "vm.startPrank(address)",
+    call: "vm.startPrank",
+    syntax: "vm.startPrank(address msgSender)",
     descriptionKey: "startPrank",
     category: "Pranking",
     params: [
-      { name: "sender", type: "address", descriptionKey: "addressToImpersonate", placeholder: "0x..." }
+      { name: "msgSender", type: "address", descriptionKey: "addressToImpersonate", placeholder: "alice" }
     ],
     example: "vm.startPrank(alice);\ntoken.transfer(bob, 100);\ntoken.approve(spender, 200);\nvm.stopPrank();"
   },
   {
     name: "vm.stopPrank",
+    call: "vm.stopPrank",
     syntax: "vm.stopPrank()",
     descriptionKey: "stopPrank",
     category: "Pranking",
@@ -57,13 +69,14 @@ const cheatcodes: Cheatcode[] = [
     example: "vm.startPrank(alice);\n// calls as alice\nvm.stopPrank();"
   },
   {
-    name: "vm.pranks with origin",
-    syntax: "vm.prank(address sender, address origin)",
+    name: "vm.prank with origin",
+    call: "vm.prank",
+    syntax: "vm.prank(address msgSender, address txOrigin)",
     descriptionKey: "prankWithOrigin",
     category: "Pranking",
     params: [
-      { name: "sender", type: "address", descriptionKey: "msgSenderAddress", placeholder: "0x..." },
-      { name: "origin", type: "address", descriptionKey: "txOriginAddress", placeholder: "0x..." }
+      { name: "msgSender", type: "address", descriptionKey: "msgSenderAddress", placeholder: "alice" },
+      { name: "txOrigin", type: "address", descriptionKey: "txOriginAddress", placeholder: "bob" }
     ],
     example: "vm.prank(alice, bob);\ncontract.requireAuth();"
   },
@@ -71,55 +84,60 @@ const cheatcodes: Cheatcode[] = [
   // Balance
   {
     name: "vm.deal",
-    syntax: "vm.deal(address, uint256)",
+    call: "vm.deal",
+    syntax: "vm.deal(address account, uint256 newBalance)",
     descriptionKey: "deal",
     category: "Balance",
     params: [
-      { name: "account", type: "address", descriptionKey: "addressToSetBalanceFor", placeholder: "0x..." },
-      { name: "amount", type: "uint256", descriptionKey: "balanceInWei", placeholder: "1000000000000000000" }
+      { name: "account", type: "address", descriptionKey: "addressToSetBalanceFor", placeholder: "alice" },
+      { name: "newBalance", type: "uint256", descriptionKey: "balanceInWei", placeholder: "100 ether" }
     ],
     example: "vm.deal(alice, 100 ether);\nassertEq(alice.balance, 100 ether);"
   },
   {
-    name: "vm.hoax",
-    syntax: "vm.hoax(address, uint256)",
+    name: "hoax",
+    call: "hoax",
+    syntax: "hoax(address msgSender, uint256 give)",
     descriptionKey: "hoax",
     category: "Balance",
     params: [
-      { name: "account", type: "address", descriptionKey: "addressToImpersonateAndFund", placeholder: "0x..." },
-      { name: "amount", type: "uint256", descriptionKey: "balanceInWei", placeholder: "1000000000000000000" }
+      { name: "msgSender", type: "address", descriptionKey: "addressToImpersonateAndFund", placeholder: "alice" },
+      { name: "give", type: "uint256", descriptionKey: "balanceInWei", placeholder: "10 ether" }
     ],
-    example: "vm.hoax(alice, 10 ether);\npayable(bob).transfer(5 ether);"
+    example: "hoax(alice, 10 ether);\nvault.deposit{value: 1 ether}();"
   },
 
   // Time
   {
     name: "vm.warp",
-    syntax: "vm.warp(uint256)",
+    call: "vm.warp",
+    syntax: "vm.warp(uint256 newTimestamp)",
     descriptionKey: "warp",
     category: "Time",
     params: [
-      { name: "timestamp", type: "uint256", descriptionKey: "newTimestamp", placeholder: "1640000000" }
+      { name: "newTimestamp", type: "uint256", descriptionKey: "newTimestamp", placeholder: "1640000000" }
     ],
     example: "vm.warp(1640000000);\nassertEq(block.timestamp, 1640000000);"
   },
   {
-    name: "vm.skip",
-    syntax: "skip(uint256)",
+    name: "skip",
+    call: "skip",
+    syntax: "skip(uint256 time)",
     descriptionKey: "skip",
     category: "Time",
     params: [
-      { name: "seconds", type: "uint256", descriptionKey: "secondsToSkip", placeholder: "86400" }
+      { name: "time", type: "uint256", descriptionKey: "secondsToSkip", placeholder: "1 days" }
     ],
     example: "skip(1 days);\n// block.timestamp is now 1 day later"
   },
   {
-    name: "vm.rewind",
-    syntax: "rewind(uint256)",
+    name: "rewind",
+    call: "rewind",
+    syntax: "rewind(uint256 time)",
     descriptionKey: "rewind",
     category: "Time",
     params: [
-      { name: "seconds", type: "uint256", descriptionKey: "secondsToRewind", placeholder: "3600" }
+      { name: "time", type: "uint256", descriptionKey: "secondsToRewind", placeholder: "1 hours" }
     ],
     example: "rewind(1 hours);\n// block.timestamp is now 1 hour earlier"
   },
@@ -127,41 +145,45 @@ const cheatcodes: Cheatcode[] = [
   // Block
   {
     name: "vm.roll",
-    syntax: "vm.roll(uint256)",
+    call: "vm.roll",
+    syntax: "vm.roll(uint256 newHeight)",
     descriptionKey: "roll",
     category: "Block",
     params: [
-      { name: "blockNumber", type: "uint256", descriptionKey: "newBlockNumber", placeholder: "15000000" }
+      { name: "newHeight", type: "uint256", descriptionKey: "newBlockNumber", placeholder: "15000000" }
     ],
     example: "vm.roll(15000000);\nassertEq(block.number, 15000000);"
   },
   {
     name: "vm.fee",
-    syntax: "vm.fee(uint256)",
+    call: "vm.fee",
+    syntax: "vm.fee(uint256 newBasefee)",
     descriptionKey: "fee",
     category: "Block",
     params: [
-      { name: "baseFee", type: "uint256", descriptionKey: "baseFeeInWei", placeholder: "20000000000" }
+      { name: "newBasefee", type: "uint256", descriptionKey: "baseFeeInWei", placeholder: "20 gwei" }
     ],
     example: "vm.fee(20 gwei);\nassertEq(block.basefee, 20 gwei);"
   },
   {
     name: "vm.chainId",
-    syntax: "vm.chainId(uint256)",
+    call: "vm.chainId",
+    syntax: "vm.chainId(uint256 newChainId)",
     descriptionKey: "chainId",
     category: "Block",
     params: [
-      { name: "chainId", type: "uint256", descriptionKey: "chainId", placeholder: "1" }
+      { name: "newChainId", type: "uint256", descriptionKey: "chainId", placeholder: "137" }
     ],
     example: "vm.chainId(137);\nassertEq(block.chainid, 137);"
   },
   {
     name: "vm.coinbase",
-    syntax: "vm.coinbase(address)",
+    call: "vm.coinbase",
+    syntax: "vm.coinbase(address newCoinbase)",
     descriptionKey: "coinbase",
     category: "Block",
     params: [
-      { name: "coinbase", type: "address", descriptionKey: "coinbaseAddress", placeholder: "0x..." }
+      { name: "newCoinbase", type: "address", descriptionKey: "coinbaseAddress", placeholder: "alice" }
     ],
     example: "vm.coinbase(alice);\nassertEq(block.coinbase, alice);"
   },
@@ -169,31 +191,34 @@ const cheatcodes: Cheatcode[] = [
   // Mock
   {
     name: "vm.mockCall",
-    syntax: "vm.mockCall(address, bytes, bytes)",
+    call: "vm.mockCall",
+    syntax: "vm.mockCall(address callee, bytes calldata data, bytes calldata returnData)",
     descriptionKey: "mockCall",
     category: "Mock",
     params: [
-      { name: "target", type: "address", descriptionKey: "contractToMock", placeholder: "0x..." },
-      { name: "callData", type: "bytes", descriptionKey: "callDataToMatch", placeholder: "0x..." },
-      { name: "returnData", type: "bytes", descriptionKey: "dataToReturn", placeholder: "0x..." }
+      { name: "callee", type: "address", descriptionKey: "contractToMock", placeholder: "address(token)" },
+      { name: "data", type: "bytes", descriptionKey: "callDataToMatch", placeholder: "abi.encodeCall(token.balanceOf, (alice))" },
+      { name: "returnData", type: "bytes", descriptionKey: "dataToReturn", placeholder: "abi.encode(1000)" }
     ],
     example: "vm.mockCall(\n  address(token),\n  abi.encodeWithSelector(token.balanceOf.selector, alice),\n  abi.encode(1000)\n);"
   },
   {
     name: "vm.mockCall with value",
-    syntax: "vm.mockCall(address, uint256, bytes, bytes)",
+    call: "vm.mockCall",
+    syntax: "vm.mockCall(address callee, uint256 msgValue, bytes calldata data, bytes calldata returnData)",
     descriptionKey: "mockCallWithValue",
     category: "Mock",
     params: [
-      { name: "target", type: "address", descriptionKey: "contractToMock", placeholder: "0x..." },
-      { name: "value", type: "uint256", descriptionKey: "ethValue", placeholder: "1000000000000000000" },
-      { name: "callData", type: "bytes", descriptionKey: "callDataToMatch", placeholder: "0x..." },
-      { name: "returnData", type: "bytes", descriptionKey: "dataToReturn", placeholder: "0x..." }
+      { name: "callee", type: "address", descriptionKey: "contractToMock", placeholder: "address(vault)" },
+      { name: "msgValue", type: "uint256", descriptionKey: "ethValue", placeholder: "1 ether" },
+      { name: "data", type: "bytes", descriptionKey: "callDataToMatch", placeholder: "abi.encodeCall(vault.deposit, ())" },
+      { name: "returnData", type: "bytes", descriptionKey: "dataToReturn", placeholder: "abi.encode(true)" }
     ],
     example: "vm.mockCall(\n  address(vault),\n  1 ether,\n  abi.encodeWithSelector(vault.deposit.selector),\n  abi.encode(true)\n);"
   },
   {
     name: "vm.clearMockedCalls",
+    call: "vm.clearMockedCalls",
     syntax: "vm.clearMockedCalls()",
     descriptionKey: "clearMockedCalls",
     category: "Mock",
@@ -202,16 +227,51 @@ const cheatcodes: Cheatcode[] = [
   },
   {
     name: "vm.expectCall",
-    syntax: "vm.expectCall(address, bytes)",
+    call: "vm.expectCall",
+    syntax: "vm.expectCall(address callee, bytes calldata data)",
     descriptionKey: "expectCall",
     category: "Mock",
     params: [
-      { name: "target", type: "address", descriptionKey: "expectedCallTarget", placeholder: "0x..." },
-      { name: "callData", type: "bytes", descriptionKey: "expectedCallData", placeholder: "0x..." }
+      { name: "callee", type: "address", descriptionKey: "expectedCallTarget", placeholder: "address(token)" },
+      { name: "data", type: "bytes", descriptionKey: "expectedCallData", placeholder: "abi.encodeCall(token.transfer, (bob, 100))" }
     ],
     example: "vm.expectCall(\n  address(token),\n  abi.encodeWithSelector(token.transfer.selector, bob, 100)\n);\ncontract.transferTokens();"
   },
 ];
+
+type ArgumentError = "invalidAddress" | "badChecksum" | "invalidHex";
+
+/**
+ * Turns a typed value into a Solidity argument. Values are Solidity
+ * expressions (`alice`, `100 ether`, `abi.encode(1)`) and are kept as typed,
+ * except for two kinds of literals that would not compile as written:
+ * a hex address is written with its EIP-55 checksum (Solidity rejects address
+ * literals without it), and a 0x hex value for a `bytes` parameter becomes a
+ * hex"..." literal (a bare 0x... is a number, not bytes).
+ */
+export function formatArgument(
+  type: CheatcodeParam["type"],
+  raw: string,
+): { value: string } | { error: ArgumentError } {
+  const value = raw.trim();
+  const isHexLiteral = /^0x/i.test(value);
+
+  if (type === "address" && isHexLiteral) {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(value)) return { error: "invalidAddress" };
+    const digits = value.slice(2);
+    const singleCase = digits === digits.toLowerCase() || digits === digits.toUpperCase();
+    if (!singleCase && !isAddress(value, { strict: true })) return { error: "badChecksum" };
+    return { value: getAddress(`0x${digits.toLowerCase()}`) };
+  }
+
+  if (type === "bytes" && isHexLiteral) {
+    const digits = value.slice(2);
+    if (!/^[0-9a-fA-F]*$/.test(digits) || digits.length % 2 !== 0) return { error: "invalidHex" };
+    return { value: `hex"${digits.toLowerCase()}"` };
+  }
+
+  return { value };
+}
 
 const categories = ["All", "Pranking", "Balance", "Time", "Block", "Mock"];
 
@@ -231,6 +291,7 @@ export function FoundryCheatcodeGeneratorTool() {
   const [paramValues, setParamValues] = useState<Record<string, string>>({});
   const [generatedCode, setGeneratedCode] = useState("");
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
 
   const filteredCheatcodes = cheatcodes.filter(cheat => {
     const matchesCategory = selectedCategory === "All" || cheat.category === selectedCategory;
@@ -243,27 +304,48 @@ export function FoundryCheatcodeGeneratorTool() {
     setSelectedCheatcode(cheatcode);
     setParamValues({});
     setGeneratedCode("");
+    setError("");
   };
 
   const handleParamChange = (paramName: string, value: string) => {
     setParamValues(prev => ({ ...prev, [paramName]: value }));
+    setError("");
+  };
+
+  const argumentErrorMessage = (error: ArgumentError, param: string) => {
+    switch (error) {
+      case "invalidAddress":
+        return t("errInvalidAddress", { param });
+      case "badChecksum":
+        return t("errBadChecksum", { param });
+      case "invalidHex":
+        return t("errInvalidHex", { param });
+    }
   };
 
   const generateCode = () => {
     if (!selectedCheatcode) return;
+    setGeneratedCode("");
 
-    let code = selectedCheatcode.name + "(";
-
-    if (selectedCheatcode.params.length > 0) {
-      const paramStrings = selectedCheatcode.params.map(param => {
-        const value = paramValues[param.name] || param.placeholder || `<${param.name}>`;
-        return value;
-      });
-      code += paramStrings.join(", ");
+    // Every parameter is required: there is no default that would compile.
+    const missing = selectedCheatcode.params.filter(param => !(paramValues[param.name] ?? "").trim());
+    if (missing.length > 0) {
+      setError(t("errMissingParams", { params: missing.map(param => param.name).join(", ") }));
+      return;
     }
 
-    code += ");";
-    setGeneratedCode(code);
+    const args: string[] = [];
+    for (const param of selectedCheatcode.params) {
+      const formatted = formatArgument(param.type, paramValues[param.name] ?? "");
+      if ("error" in formatted) {
+        setError(argumentErrorMessage(formatted.error, param.name));
+        return;
+      }
+      args.push(formatted.value);
+    }
+
+    setError("");
+    setGeneratedCode(`${selectedCheatcode.call}(${args.join(", ")});`);
   };
 
   const handleCopy = async (text: string) => {
@@ -278,6 +360,7 @@ export function FoundryCheatcodeGeneratorTool() {
     setGeneratedCode("");
     setSearchQuery("");
     setSelectedCategory("All");
+    setError("");
   };
 
   return (
@@ -375,6 +458,15 @@ export function FoundryCheatcodeGeneratorTool() {
           <Button onClick={generateCode} className="w-full" variant="primary">
             {t("generateCode")}
           </Button>
+
+          {error && (
+            <div
+              role="alert"
+              className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-sm text-[var(--color-red-500)]"
+            >
+              {error}
+            </div>
+          )}
 
           {/* Generated Code */}
           {generatedCode && (
@@ -571,10 +663,10 @@ contract CheatcodeExamples is Test {
         token.transfer(recipient, 100);
     }
 
-    // Combined: Hoax (prank + deal)
+    // Combined: hoax (prank + deal), a forge-std helper without the vm. prefix
     function testHoax() public {
         address alice = address(0x1);
-        vm.hoax(alice, 10 ether);
+        hoax(alice, 10 ether);
         // Next call is from alice with 10 ETH balance
         payable(bob).transfer(5 ether);
     }

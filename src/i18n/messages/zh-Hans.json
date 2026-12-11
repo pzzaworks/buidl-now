@@ -1753,7 +1753,7 @@
       "story": [
         {
           "title": "什么是出块时间？",
-          "body": "出块时间是向区块链添加一个新区块平均所需的时间。不同的链有不同的出块时间：Ethereum（~12s）、Polygon（~2s）、BSC（~3s）、Arbitrum（~0.25s）、Optimism（~2s）。"
+          "body": "出块时间是向区块链添加一个新区块平均所需的时间。不同的链有不同的出块时间：Ethereum（~12s）、Polygon（~1.5s）、BSC（~0.45s）、Arbitrum（~0.25s）、Optimism（~2s）。"
         },
         {
           "title": "它是如何工作的？",
@@ -2077,7 +2077,12 @@
       "functionLabel": "函数",
       "convert": "转换",
       "reset": "重置",
-      "outputLabel": "函数选择器（4 字节编码）"
+      "outputLabel": "函数选择器（4 字节编码）",
+      "canonicalLabel": "规范签名",
+      "errorInvalid": "不是有效的函数签名。请使用 transfer(address,uint256) 或 function transfer(address to, uint256 amount) 这样的格式。",
+      "errorUnknownType": "未知类型“{type}”。请把结构体写成其成员类型组成的元组，例如 (address,uint256)，把枚举写成 uint8。",
+      "errorEvent": "事件没有 4 字节选择器：它们的 topic0 是完整的 32 字节哈希。请使用事件主题计算器。",
+      "errorNoSelector": "只有函数和自定义错误才有选择器。"
     },
     "abi-encoder": {
       "encodeHeading": "编码 ABI 参数",
@@ -2091,7 +2096,10 @@
       "encodedDataInputLabel": "编码数据（hex）",
       "decode": "解码",
       "decodingFailed": "解码失败",
-      "decodedValuesLabel": "解码后的值"
+      "decodedValuesLabel": "解码后的值",
+      "valuesNotArray": "值必须是一个 JSON 数组，每个类型对应一个元素，例如 [\"0x...\", 1]。",
+      "invalidJson": "值不是有效的 JSON（第 {position} 个字符处有问题）。字符串和地址需要使用双引号。",
+      "invalidNumber": "{value} 不是能放入 ABI 整数类型的整数。"
     },
     "access-control-visualizer": {
       "errorAddressRpc": "请提供合约地址和 RPC URL",
@@ -2146,7 +2154,9 @@
       "alreadyChecksum": "已是正确的校验和格式（EIP-55）",
       "converted": "已转换为校验和格式（EIP-55）",
       "invalidAddress": "无效的 Ethereum 地址",
-      "resultLabel": "校验和地址（EIP-55）"
+      "resultLabel": "校验和地址（EIP-55）",
+      "checksumMismatch": "校验和无效：大小写与 EIP-55 不符",
+      "checksumMismatchHint": "这个大小写混合的地址带有错误的校验和，可能存在输入错误。下方显示的是你输入字符的 EIP-55 形式；使用前请向来源确认该地址。"
     },
     "ascii-art": {
       "textInputLabel": "文本输入",
@@ -2184,7 +2194,9 @@
       "reset": "重置",
       "text": "文本",
       "encodePlaceholder": "输入要编码的文本...",
-      "decodePlaceholder": "输入要解码的 Base64..."
+      "decodePlaceholder": "输入要解码的 Base64...",
+      "invalidBase64": "无效的 Base64。只能使用 A-Z、a-z、0-9、+ 和 /，末尾可带 = 填充。",
+      "invalidUtf8": "该 Base64 解码后的字节不是有效的 UTF-8 文本，可能是图片或其他二进制数据。"
     },
     "binary-text": {
       "encode": "编码",
@@ -2212,7 +2224,7 @@
       "timestampToBlock": "时间戳 → 区块",
       "timestampToBlockDesc": "将日期/时间转换为区块号",
       "referencePointTitle": "参考点（可选 - 用于提高准确性）",
-      "referencePointDesc": "提供一个已知的区块号和时间戳以获得更准确的计算。不提供时，估算结果可能较粗略。",
+      "referencePointDesc": "输入一个接近目标的已知区块号及其时间戳，可获得最准确的结果。两者都留空时，将使用所选链内置的近期区块。",
       "referenceBlock": "参考区块",
       "referenceTimestamp": "参考时间戳",
       "useNow": "使用当前时间",
@@ -2231,12 +2243,14 @@
       "isoPrefix": "ISO：",
       "blocksPerDay": "每天区块数",
       "blockTime": "区块时间",
-      "estimateNote": "注意：这是一个估算值。若需准确结果，请提供参考区块和时间戳。",
+      "estimateNote": "注意：基于内置的 {chain} 参考点估算，区块 {block}，时间戳 {timestamp}。如需更准确的结果，请输入接近目标的参考点。",
       "howItWorksTitle": "工作原理：",
       "howItWorksBody": "区块时间因链而异。此工具基于平均区块时间计算时间戳。为获得最佳准确性，请提供一个参考点（已知的区块号及其时间戳）。",
       "blockTimesTitle": "区块时间：",
       "examplePlaceholder": "例如 {value}",
-      "blockTimeValue": "约 {seconds} 秒/区块"
+      "blockTimeValue": "约 {seconds} 秒/区块",
+      "errIncompleteReference": "请同时输入参考区块和参考时间戳，或将两者都留空以使用内置参考点。",
+      "errBeforeFirstBlock": "该时间早于这条链的第一个区块。"
     },
     "border-radius-generator": {
       "unit": "单位",
@@ -2275,7 +2289,8 @@
       "previewBackground": "预览背景",
       "preview": "预览",
       "cssCode": "CSS 代码",
-      "tailwindArbitraryValue": "Tailwind 任意值"
+      "tailwindArbitraryValue": "Tailwind 任意值",
+      "invalidColor": "请输入 HEX 颜色：#rgb、#rgba、#rrggbb 或 #rrggbbaa。"
     },
     "bytecode-differ": {
       "inputMode": "输入模式",
@@ -2322,9 +2337,9 @@
       "groupLabel": "组（Group）",
       "otherLabel": "其他（World）",
       "numericLabel": "数字（八进制）",
-      "numericHelp": "输入 3 位数字（0-7），例如 755、644、777",
+      "numericHelp": "输入 3 位或 4 位数字（0-7），例如 755、644、4755、1777",
       "symbolicLabel": "符号",
-      "symbolicHelp": "使用 r（读取）、w（写入）、x（执行）、-（无）",
+      "symbolicHelp": "使用 r（读取）、w（写入）、x（执行）、-（无）；setuid 和 setgid 用 s 或 S，粘滞位用 t 或 T",
       "command": "命令",
       "commonPresets": "常用预设",
       "resetDefault": "恢复默认",
@@ -2334,7 +2349,13 @@
       "colSymbolic": "符号",
       "roleOwner": "所有者",
       "roleGroup": "组",
-      "roleOther": "其他"
+      "roleOther": "其他",
+      "specialLabel": "特殊权限位",
+      "setuid": "Setuid",
+      "setgid": "Setgid",
+      "sticky": "粘滞位",
+      "numericError": "模式无效：请输入 3 位或 4 位八进制数字（0-7），例如 755 或 4755。",
+      "symbolicError": "权限无效：请输入 9 个字符，例如 rwxr-xr-x。每个位置只能是对应的字母（r、w、x）或 -，所有者和组的执行位置还可以是 s 或 S，最后一个位置还可以是 t 或 T。"
     },
     "cidr-calculator": {
       "errInvalidCidr": "无效的 CIDR 表示法。请使用格式：x.x.x.x/prefix",
@@ -2352,7 +2373,6 @@
       "rangeToCidrTitle": "IP 范围转 CIDR",
       "convertToCidr": "转换为 CIDR",
       "cidrBlocks": "CIDR 块",
-      "addresses": "个地址",
       "splitTitle": "将 CIDR 拆分为更小的子网",
       "cidrToSplitLabel": "要拆分的 CIDR",
       "newPrefixLabel": "新前缀",
@@ -2363,11 +2383,17 @@
       "quickReference": "快速参考",
       "note31": "* /31 用于点对点链路（RFC 3021）",
       "hostCount": "{count, plural, other {# 个主机}}",
-      "hostCountMillions": "{value}M 个主机"
+      "hostCountMillions": "{value}M 个主机",
+      "addressCount": "{count, plural, other {# 个地址}}",
+      "showingSubnets": "显示第 {from, number} 至 {to, number} 个，共 {total, number} 个",
+      "previousPage": "上一页",
+      "nextPage": "下一页",
+      "pageLabel": "页码",
+      "pageOf": "/ {pages, number}"
     },
     "color-converter": {
       "errorEmpty": "请输入颜色值",
-      "errorInvalid": "无效的颜色格式。请使用 HEX、RGB 或 HSL 格式。",
+      "errorInvalid": "颜色无效。请使用 HEX（#RGB、#RRGGBB，可带透明度）、rgb()、rgba()、hsl()、hsla() 或 CSS 颜色名称。",
       "inputLabel": "颜色输入",
       "convert": "转换",
       "reset": "重置",
@@ -2384,22 +2410,16 @@
       "generatedPalette": "生成的配色",
       "copyAllHexCodes": "复制所有 hex 代码",
       "copied": "已复制！",
-      "copyToClipboard": "复制到剪贴板"
+      "copyToClipboard": "复制到剪贴板",
+      "countError": "请输入 {min} 到 {max} 之间的整数。"
     },
     "contract-size-calculator": {
       "errorNoBytecode": "请提供合约字节码",
-      "errorNoSolidity": "请提供 Solidity 代码",
-      "estimationWarning": "⚠️ 这是一个粗略估算。请编译您的合约以获得准确的字节码大小。",
       "errorInvalidHex": "字节码必须是有效的十六进制",
-      "errorCalculationFailed": "计算失败",
       "statusSafe": "合约大小在安全范围内",
       "statusWarning": "合约接近大小上限 - 建议进行优化",
-      "statusDanger": "合约超过或非常接近 24KB 上限！",
-      "tabBytecode": "字节码",
-      "tabSolidity": "Solidity 代码",
+      "statusDanger": "合约超出 24KB 上限，部署将会失败！",
       "bytecodeLabel": "合约字节码（Hex）",
-      "solidityLabel": "Solidity 源代码（估算）",
-      "solidityNote": "注意：这提供的是粗略估算。若需准确大小，请编译并使用字节码。",
       "calculateButton": "计算大小",
       "reset": "重置",
       "sizeLimitProgress": "大小上限进度",
@@ -2428,7 +2448,8 @@
       "hardhatConfigLabel": "用于优化的 Hardhat 配置",
       "customErrorsLabel": "示例：使用自定义错误（节省空间）",
       "sizeSummary": "{bytes} 字节（{kilobytes} KB）",
-      "byteValue": "{bytes} 字节"
+      "byteValue": "{bytes} 字节",
+      "errorOddLength": "字节码的十六进制位数为奇数。每个字节是两位十六进制数字，因此字节码可能缺失了一部分。"
     },
     "contract-storage-slot": {
       "calcFailed": "计算失败",
@@ -2558,7 +2579,9 @@
       "onWeekends": "在周末",
       "onDayOfWeek": "在{day}",
       "onDayOfWeekNumber": "在一周的第 {day} 天",
-      "dayOfWeekRange": "0-6，周日-周六"
+      "dayOfWeekRange": "0-6，周日-周六",
+      "fromTimeToTime": "从 {start} 到 {end}",
+      "dayOfMonthOrWeek": "{dayOfMonth}或{dayOfWeek}"
     },
     "cron-parser": {
       "errorEmpty": "请输入 cron 表达式",
@@ -2638,7 +2661,9 @@
       "errorFieldCount": "crontab 调度必须恰好包含 5 个字段（分钟 小时 日 月 星期），或使用 @daily 等宏。",
       "errorInvalid": "无效的 cron 表达式",
       "fullerToolText": "需要更多执行时间、秒字段或完整的字段参考？",
-      "fullerToolLink": "打开 CRON 表达式解析器"
+      "fullerToolLink": "打开 CRON 表达式解析器",
+      "dayRuleEither": "两个日期字段都已设置，因此只要日期或星期之一匹配，cron 就会在当天运行。",
+      "dayRuleBoth": "其中一个日期字段以 * 开头，因此 cron 只在日期和星期都匹配的日子运行。"
     },
     "css-formatter": {
       "format": "格式化",
@@ -2648,7 +2673,8 @@
       "minifyPlaceholder": "输入要压缩的 CSS...",
       "reset": "重置",
       "formattedLabel": "格式化后的 CSS",
-      "minifiedLabel": "压缩后的 CSS"
+      "minifiedLabel": "压缩后的 CSS",
+      "failedToProcess": "处理 CSS 失败"
     },
     "csv-json": {
       "errorInvalidCsv": "无效的 CSV",
@@ -2663,7 +2689,8 @@
       "swap": "交换",
       "errorCsvEmpty": "CSV 输入为空",
       "errorJsonNotArray": "JSON 必须是由对象组成的数组",
-      "errorJsonArrayEmpty": "JSON 数组为空"
+      "errorJsonArrayEmpty": "JSON 数组为空",
+      "errorUnclosedQuote": "引号未闭合：从第 {line} 行开始的带引号字段没有结束"
     },
     "delegatecall-analyzer": {
       "collisionDescription": "存储冲突，槽 {slot}：{proxyName}（代理）与 {implName}（实现）冲突",
@@ -2698,7 +2725,8 @@
       "implementationContract": "实现合约",
       "noStorage": "无存储变量",
       "slotDetails": "类型：{type} | 偏移：{offset} | 大小：{size}",
-      "recommendations": "建议"
+      "recommendations": "建议",
+      "unsupportedDeclarations": "未能布局：{names}。此处无法确定它们的大小，因此其后的槽位可能不正确。"
     },
     "diff-viewer": {
       "originalLabel": "原始文本",
@@ -2723,8 +2751,6 @@
       "parityEven": "0（偶）",
       "parityOdd": "1（奇）",
       "parityChainId": "{parity}（Chain ID：{chainId}）",
-      "vNotPresent": "不存在（64 字节签名）",
-      "parityNotPresent": "不存在（需要 65 字节签名）",
       "parseFailed": "解析失败",
       "signatureLabel": "签名（hex 字符串）",
       "parse": "解析",
@@ -2743,9 +2769,19 @@
       "aboutV": "帮助恢复公钥的恢复 ID（1 字节，可选）",
       "commonVValues": "常见 v 值：",
       "vLegacy": "27 或 28：传统 Ethereum 签名",
-      "vCompact": "0 或 1：现代 EIP-2098 紧凑签名",
       "vChainId": "35+：带 chain ID 的 EIP-155 签名",
-      "signaturePlaceholder": "0xabcdef...1b（65 字节为 130 个 hex 字符，64 字节为 128 个）"
+      "signaturePlaceholder": "0xabcdef...1b（65 字节为 130 个 hex 字符，64 字节为 128 个）",
+      "parityUnknown": "未知（无效的 v）",
+      "invalidVWarning": "v = {v} 不是有效的恢复值。应为 27 或 28、0 或 1，或不小于 35 的 EIP-155 值（chainId × 2 + 35 + Y 奇偶性）。",
+      "rangeWarning": "r 和 s 都必须介于 1 和 n - 1（secp256k1 群的阶）之间。这不是有效的签名。",
+      "highSWarning": "高 s：s 大于 n/2。EIP-2 在交易中拒绝这种形式，OpenZeppelin 的 ECDSA 等库也会拒绝。其低 s 孪生签名（n - s，Y 奇偶性相反）可恢复出相同的签名者。",
+      "lowSLabel": "规范化的低 s 签名",
+      "descLowS": "将 s 替换为 n - s 并翻转 Y 奇偶性后的同一签名，格式与输入相同",
+      "compactNote": "已按 64 字节 EIP-2098 紧凑签名解码。后 32 字节为 yParityAndS = {yParityAndS}：最高位是 Y 奇偶性，其余位是 s。",
+      "descSCompact": "清除最高位后的 yParityAndS",
+      "descVCompact": "紧凑签名中不存储：27 + 取自 yParityAndS 最高位的 Y 奇偶性",
+      "vRawParity": "0 或 1：原始 Y 奇偶性（recovery id），用于类型化交易",
+      "aboutCompact": "64 字节签名是 EIP-2098 紧凑格式：r 后跟 yParityAndS，第二个字的最高位是 Y 奇偶性。"
     },
     "eip712-hasher": {
       "allFieldsRequired": "所有字段均为必填",
@@ -2783,7 +2819,9 @@
       "liveDataLabel": "实时数据：",
       "liveDataDesc": "此工具直接在 Ethereum 主网上查询 ENS Registry 和 Resolver 合约。使用 3 个公共 RPC 之间的自动回退以保证可靠性。",
       "tipLabel": "提示：",
-      "tipDesc": "为保证正常运行时间且无速率限制，请在高级设置中添加您自己的 RPC URL（Infura、Alchemy、Ankr，使用您的 API 密钥）。"
+      "tipDesc": "为保证正常运行时间且无速率限制，请在高级设置中添加您自己的 RPC URL（Infura、Alchemy、Ankr，使用您的 API 密钥）。",
+      "errInvalidName": "无效的 ENS 名称，未通过 ENSIP-15 规范化：{reason}",
+      "errTooLong": "ENS 名称过长（最多 253 个字符）"
     },
     "epoch-converter": {
       "invalid": "无效",
@@ -2851,16 +2889,28 @@
       "escape": "转义",
       "unescape": "反转义",
       "reset": "重置",
-      "output": "输出"
+      "output": "输出",
+      "modeJson": "JSON 字符串",
+      "modeJs": "JavaScript 字符串",
+      "modeJsonHint": "用于 JSON 字符串值：转义反斜杠、双引号和控制字符。单引号和其他所有字符保持不变。",
+      "modeJsHint": "用于单引号或双引号包裹的 JavaScript 字符串字面量：转义反斜杠、两种引号和控制字符。",
+      "invalidEscape": "第 {position} 个位置的转义序列 {sequence} 无效。"
     },
     "eth-unit-converter": {
-      "reset": "重置"
+      "reset": "重置",
+      "invalidNumber": "请输入非负的十进制数，只能使用数字和最多一个小数点。",
+      "invalidWei": "Wei 必须是仅由数字组成的非负整数。",
+      "tooManyDecimals": "小数位过多：{unit} 最多 {max} 位。更小的数量无法用 wei 表示。"
     },
     "event-topic": {
       "eventSignatureLabel": "事件签名",
       "calculate": "计算",
       "reset": "重置",
-      "outputLabel": "事件主题（Topic0 - 32 字节）"
+      "outputLabel": "事件主题（Topic0 - 32 字节）",
+      "canonicalLabel": "规范签名",
+      "errorInvalid": "不是有效的事件签名。请使用 Transfer(address,address,uint256) 或 event Transfer(address indexed from, address indexed to, uint256 value) 这样的格式。",
+      "errorUnknownType": "未知类型“{type}”。请把结构体写成其成员类型组成的元组，例如 (address,uint256)，把枚举写成 uint8。",
+      "errorNotEvent": "只有事件才有主题。函数或自定义错误请使用函数选择器工具。"
     },
     "favicon-generator": {
       "textOrEmoji": "文本或 Emoji",
@@ -2924,7 +2974,7 @@
       "exampleUsage": "用法示例",
       "resetAll": "全部重置",
       "infoBoxTitle": "Foundry Cheatcode：",
-      "infoBoxText": "用于操纵 EVM 状态的特殊测试函数。在您的 Foundry 测试中使用它们来控制时间、伪装账户、mock 调用等等。所有 cheatcode 都以此为前缀",
+      "infoBoxText": "用于操纵 EVM 状态的特殊测试函数。在您的 Foundry 测试中使用它们来控制时间、伪装账户、mock 调用等等。forge-std 辅助函数 skip、rewind 和 hoax 继承自 Test，调用时不带前缀；cheatcode 以此为前缀",
       "cheatcodeDescriptions": {
         "prank": "仅为下一次调用设置 msg.sender",
         "startPrank": "为之后的所有调用设置 msg.sender，直到调用 stopPrank",
@@ -2964,7 +3014,11 @@
         "ethValue": "ETH 金额",
         "expectedCallTarget": "预期的调用目标",
         "expectedCallData": "预期的调用数据"
-      }
+      },
+      "errMissingParams": "请填写所有参数：{params}",
+      "errInvalidAddress": "{param} 必须是 20 字节地址（0x 后跟 40 位十六进制数字），或 alice、address(token) 这样的 Solidity 表达式。",
+      "errBadChecksum": "{param} 的大小写与其 EIP-55 校验和不符。请检查地址是否有拼写错误，或改用小写输入。",
+      "errInvalidHex": "{param} 在 0x 之后必须有偶数位十六进制数字。"
     },
     "gas-estimator": {
       "presetLow": "低",
@@ -3017,7 +3071,8 @@
       "gradientPreview": "渐变预览",
       "cssCode": "CSS 代码",
       "cssPropertyValue": "CSS 属性值",
-      "backgroundImage": "背景图像"
+      "backgroundImage": "背景图像",
+      "invalidColor": "请输入 HEX 颜色：#rgb、#rgba、#rrggbb 或 #rrggbbaa。"
     },
     "graphql-formatter": {
       "inputLabel": "GraphQL 查询 / Schema",
@@ -3044,7 +3099,10 @@
       "decodeButton": "解码为文本",
       "reset": "重置",
       "hexOutputLabel": "Hex 输出",
-      "textOutputLabel": "文本输出"
+      "textOutputLabel": "文本输出",
+      "invalidHex": "无效的十六进制。只能使用数字 0-9 和 a-f，可以包含空格和开头的 0x。",
+      "oddLength": "十六进制的位数必须是偶数：每个字节用两位表示。",
+      "invalidUtf8": "该十六进制解码后的字节不是有效的 UTF-8 文本。"
     },
     "html-encoder": {
       "plainTextLabel": "纯文本",
@@ -3143,7 +3201,8 @@
       "category2xx": "2xx 成功",
       "category3xx": "3xx 重定向",
       "category4xx": "4xx 客户端错误",
-      "category5xx": "5xx 服务器错误"
+      "category5xx": "5xx 服务器错误",
+      "formerly": "旧称 {name}"
     },
     "image-base64": {
       "errorInvalidImage": "请选择有效的图像文件",
@@ -3156,7 +3215,7 @@
       "originalSize": "原始大小",
       "encodedSize": "编码后大小",
       "base64DataUrl": "Base64 Data URL",
-      "sizeWarning": "注意：Base64 编码会使文件大小增加约 33%。对于大图像，建议使用直接文件引用。",
+      "sizeWarning": "注意：数据 URL 比原始文件大 {percent}%。Base64 会让任何文件增大约 33%，因此大图片建议直接引用文件。",
       "reset": "重置",
       "bytesUnit": "字节"
     },
@@ -3173,7 +3232,9 @@
       "dominantColors": "主色调",
       "copied": "已复制！",
       "copyToClipboard": "复制到剪贴板",
-      "reset": "重置"
+      "reset": "重置",
+      "errorCanvas": "浏览器无法读取图片像素。请重试，或换用其他浏览器。",
+      "errorNoVisiblePixels": "图片没有可见像素：它完全或几乎完全透明。"
     },
     "ip-calculator": {
       "errEnterIp": "请输入 IP 地址",
@@ -3205,7 +3266,13 @@
       "ipTypeMulticast": "组播",
       "ipTypeReserved": "保留",
       "ipTypePublic": "公共",
-      "ipPlaceholder": "192.168.1.100 或 192.168.1.100/24"
+      "ipPlaceholder": "192.168.1.100 或 192.168.1.100/24",
+      "ipTypeThisNetwork": "本网络",
+      "ipTypeSharedAddressSpace": "共享地址空间（CGNAT）",
+      "ipTypeIetfProtocol": "IETF 协议分配",
+      "ipTypeDocumentation": "文档示例（{range}）",
+      "ipTypeBenchmarking": "基准测试",
+      "ipTypeBroadcast": "受限广播"
     },
     "js-formatter": {
       "format": "格式化",
@@ -3242,7 +3309,8 @@
       "reset": "重置",
       "matchesFound": "找到 {count, plural, one {# 个匹配} other {# 个匹配}}",
       "extractedValues": "提取的值",
-      "pathPlaceholder": "$.store.books[0].title 或 store.books[*].price"
+      "pathPlaceholder": "$.store.books[0].title 或 store.books[*].price",
+      "pathError": "无效的路径表达式：{detail}"
     },
     "json-to-table": {
       "errorNotArray": "输入必须是 JSON 数组",
@@ -3262,13 +3330,13 @@
       "aboutTabular": "表格数组：只声明一次键，以行的形式流式传输数据",
       "aboutIndentation": "基于缩进：类似 YAML，使用空白字符而非花括号",
       "aboutMinimal": "极简语法：移除冗余的标点符号",
-      "errorToonFormat": "无效的 TOON 格式",
       "errorParseToon": "解析 TOON 失败：{detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "无效的 JSON",
       "errorInvalidYaml": "无效的 YAML",
-      "swap": "交换"
+      "swap": "交换",
+      "errorAt": "第 {line} 行第 {column} 列：{reason}"
     },
     "jwt-decoder": {
       "invalidBase64": "无效的 base64 编码",
@@ -3300,7 +3368,9 @@
       "textPlaceholder": "输入要哈希的文本...",
       "hash": "哈希",
       "reset": "重置",
-      "outputLabel": "Keccak-256 哈希"
+      "outputLabel": "Keccak-256 哈希",
+      "errorInvalidHex": "无效的十六进制。只能使用 0-9 和 a-f，0x 前缀可选，不能有空格。如需按字符串计算哈希，请切换到“文本”。",
+      "errorOddLength": "无效的十六进制：输入的位数为奇数，无法构成完整的字节。如果本意如此，请在前面补一个 0。"
     },
     "license-generator": {
       "selectLicense": "选择许可证",
@@ -3336,7 +3406,8 @@
       "descBsd2": "一种宽松许可证，有 BSD 2-Clause 和 BSD 3-Clause 两种变体。两者对软件的再分发方式要求都极少。",
       "descIsc": "一种宽松许可证，允许他人在适当署名且不提供担保的前提下对你的代码做任何事情。ISC 许可证在功能上等同于 BSD 2-Clause 和 MIT 许可证。",
       "descUnlicense": "一种没有任何条件的许可证，将作品贡献给公有领域。采用 Unlicense 的作品、其修改版本以及包含它们的更大作品可以按不同条款分发，且无需提供源代码。",
-      "descMpl2": "这种弱 copyleft 许可证授予的权限，以按相同许可证公开受许可文件及其修改版本的源代码为条件。"
+      "descMpl2": "这种弱 copyleft 许可证授予的权限，以按相同许可证公开受许可文件及其修改版本的源代码为条件。",
+      "noticeLabel": "放在每个源文件开头的声明"
     },
     "line-sorter": {
       "inputLabel": "输入文本（每行一项）",
@@ -3371,12 +3442,14 @@
       "words": "单词",
       "startWithLorem": "以 \"Lorem ipsum dolor sit amet\" 开头",
       "generate": "生成 Lorem Ipsum",
-      "generatedText": "生成的文本"
+      "generatedText": "生成的文本",
+      "countRange": "请输入 {min} 到 {max} 之间的整数。"
     },
     "markdown-html": {
       "invalidMarkdown": "无效的 Markdown",
       "invalidHtml": "无效的 HTML",
-      "swap": "交换"
+      "swap": "交换",
+      "sanitizedNote": "由 Markdown 生成的 HTML 会经过清理：脚本、事件处理属性和 javascript: 链接都会被移除。"
     },
     "markdown-preview": {
       "inputLabel": "Markdown 输入",
@@ -3444,7 +3517,7 @@
       "errPrivateKeyRequired": "需要私钥",
       "errInvalidPrivateKeyLength": "私钥长度无效（应为 64 个十六进制字符）",
       "errMnemonicRequired": "需要助记词短语",
-      "errMnemonicWordCount": "助记词必须为 12 或 24 个单词",
+      "errMnemonicWordCount": "助记词必须为 12、15、18、21 或 24 个单词（当前 {count} 个）",
       "errDeriveFailed": "派生地址失败",
       "securityWarningTitle": "安全警告",
       "securityWarning1": "此工具完全在你的浏览器中运行。你的密钥绝不会离开你的设备。",
@@ -3453,7 +3526,7 @@
       "inputTypeLabel": "输入类型",
       "mnemonicButton": "助记词短语",
       "privateKeyButton": "私钥",
-      "mnemonicFieldLabel": "助记词短语（12 或 24 个单词）",
+      "mnemonicFieldLabel": "助记词（12、15、18、21 或 24 个单词）",
       "mnemonicFieldHelp": "你的恢复短语（种子短语）",
       "derivationPathLabel": "派生路径",
       "derivationPathHelp": "BIP44 派生路径（默认：m/44'/60'/0'/0/0）",
@@ -3476,7 +3549,9 @@
       "bip44FirstAccount": "第一个账户",
       "bip44ExternalChain": "外部链",
       "bip44AddressNumber": "地址编号",
-      "mnemonicPlaceholder": "单词1 单词2 单词3 ... 单词12"
+      "mnemonicPlaceholder": "单词1 单词2 单词3 ... 单词12",
+      "errMnemonicUnknownWords": "不在 BIP-39 英文词表中：{words}",
+      "errMnemonicChecksum": "BIP-39 校验和无效：所有单词都在词表中，但整个短语校验不通过。请检查是否有拼错、顺序颠倒或缺失的单词。"
     },
     "nanoid-generator": {
       "length": "长度（1-128）",
@@ -3484,7 +3559,11 @@
       "generateNanoid": "生成 Nanoid",
       "generateNanoids": "生成 Nanoid",
       "generatedNanoid": "生成的 Nanoid",
-      "generatedNanoids": "生成的 Nanoid（{count}）"
+      "generatedNanoids": "生成的 Nanoid（{count}）",
+      "lengthError": "长度必须是 {min} 到 {max} 之间的整数。",
+      "countError": "ID 数量必须是 {min} 到 {max} 之间的整数。",
+      "collisionEstimate": "生成约 {ids} 个 ID 时，发生碰撞的概率为 1%。以每秒 100 万个 ID 的速度，需要 {time}。",
+      "lessThanOneSecond": "不到 1 秒"
     },
     "nft-metadata-validator": {
       "errorEmptyMetadata": "元数据为空或 JSON 无效",
@@ -3497,7 +3576,7 @@
       "errorImageString": "'image' 必须是字符串（URI）",
       "errorImageProtocol": "'image' 应使用 ipfs://、https://、ar:// 或 data: URI",
       "warnImageHttp": "image 使用了 http://（出于安全考虑推荐使用 https://）",
-      "errorImageMissing": "缺少必填字段：'image'",
+      "errorImageMissing": "缺少必填字段：'image'（或 'image_data'）",
       "warnAttrTraitType": "属性 {idx} 缺少 'trait_type'",
       "warnAttrValue": "属性 {idx} 缺少 'value'",
       "warnAttrDisplayType": "属性 {idx} 的 'display_type' 无效：{displayType}",
@@ -3510,7 +3589,7 @@
       "errorBackgroundColorString": "'background_color' 必须是字符串",
       "warnBackgroundColorHex": "'background_color' 应为 6 位十六进制颜色（不含 #）",
       "warnPropertiesField": "发现 'properties' 字段（某些平台更倾向使用 'attributes'）",
-      "warnUnknownField": "未知字段：'{key}'（可能无法在所有平台上显示）",
+      "warnUnknownField": "未知字段：''{key}''（可能无法在所有平台上显示）",
       "errorInvalidJson": "无效的 JSON 格式",
       "errorEnterUri": "请输入 URI",
       "errorFetchFailed": "获取元数据失败",
@@ -3531,18 +3610,20 @@
       "unnamedNft": "未命名 NFT",
       "noDescription": "无描述",
       "propertiesLabel": "属性",
-      "unnamedTrait": "未命名"
+      "unnamedTrait": "未命名",
+      "errorImageDataString": "'image_data' 必须是字符串（原始 SVG）"
     },
     "number-base": {
       "decimalLabel": "十进制（Base 10）",
       "decimalDigits": "数字：0-9",
       "binaryLabel": "二进制（Base 2）",
-      "binaryDigits": "数字：0-1",
+      "binaryDigits": "数字：0-1，可选前缀 0b",
       "octalLabel": "八进制（Base 8）",
-      "octalDigits": "数字：0-7",
+      "octalDigits": "数字：0-7，可选前缀 0o",
       "hexLabel": "十六进制（Base 16）",
-      "hexDigits": "数字：0-9, A-F",
-      "reset": "重置"
+      "hexDigits": "数字：0-9, A-F，可选前缀 0x",
+      "reset": "重置",
+      "invalidDigit": "“{char}”不是有效的 {base} 进制数字"
     },
     "password-generator": {
       "passwordLength": "密码长度（4-128）",
@@ -3582,7 +3663,11 @@
       "convert": "转换为 JSON Schema",
       "reset": "重置",
       "jsonSchemaOutput": "JSON Schema 输出",
-      "typeMappingTitle": "Protobuf 到 JSON 类型映射"
+      "typeMappingTitle": "Protobuf 到 JSON 类型映射",
+      "syntaxError": "第 {line} 行 \"{token}\" 附近有语法错误",
+      "unexpectedEnd": "在代码块或语句闭合之前，架构就已结束",
+      "noDefinitions": "未找到任何 message 或 enum 定义",
+      "unresolvedTypes": "以下类型未在输入中定义，因此在架构中不受约束：{types}"
     },
     "proxy-implementation-checker": {
       "errorMissingInput": "请同时提供代理地址和 RPC URL",
@@ -3619,14 +3704,20 @@
       "decodeTab": "解码（Punycode 转 Unicode）",
       "unicodeDomainLabel": "Unicode 域名",
       "punycodeDomainLabel": "Punycode 域名",
-      "unicodePlaceholder": "输入 Unicode 域名（例如 munchen.de 或 example.com）",
+      "unicodePlaceholder": "输入 Unicode 域名或 URL（例如 münchen.de 或 https://bücher.example/path）",
       "punycodePlaceholder": "输入 Punycode 域名（例如 xn--mnchen-3ya.de）",
       "encodeButton": "编码为 Punycode",
       "decodeButton": "解码为 Unicode",
       "reset": "重置",
       "errorNonAsciiBasic": "无效的 Punycode：基本部分包含非 ASCII 字符",
       "errorUnexpectedEnd": "无效的 Punycode：输入意外结束",
-      "errorInvalidDigit": "无效的 Punycode：无效的数字"
+      "errorInvalidDigit": "无效的 Punycode：无效的数字",
+      "labelError": "标签 {label}：{reason}",
+      "errorOverflow": "无效的 Punycode：编码值超出了 Unicode 范围",
+      "errorAsciiOnly": "无效的 Punycode：该标签解码后是纯 ASCII，不能带 xn-- 前缀",
+      "errorNotCanonical": "无效的 Punycode：这不是解码文本的标准编码",
+      "errorDisallowedChar": "域名中不允许使用 U+{codePoint}（控制字符、空白、私用或未分配字符）",
+      "errorNoHost": "未找到主机名。请输入 münchen.de 这样的域名，或 https://münchen.de/path 这样的 URL。"
     },
     "qr-code-generator": {
       "enterTextOrUrl": "请输入文本或 URL",
@@ -3636,7 +3727,9 @@
       "qrCodeSize": "二维码尺寸（128-1024）",
       "generateQrCode": "生成二维码",
       "qrCodeAlt": "二维码",
-      "downloadQrCode": "下载二维码"
+      "downloadQrCode": "下载二维码",
+      "sizeError": "尺寸必须是 {min} 到 {max} 之间的整数像素值。",
+      "sizeTooSmall": "此文本需要至少 {min} 像素的尺寸，才能让每个模块占满一个像素。请增大尺寸或缩短文本。"
     },
     "random-string-generator": {
       "characterType": "字符类型",
@@ -3654,7 +3747,10 @@
       "generateString": "生成字符串",
       "generateStrings": "生成字符串",
       "generatedString": "生成的字符串",
-      "generatedStrings": "生成的字符串（{count}）"
+      "generatedStrings": "生成的字符串（{count}）",
+      "lengthError": "长度必须是 {min} 到 {max} 之间的整数。",
+      "countError": "字符串数量必须是 {min} 到 {max} 之间的整数。",
+      "noCharacterSetError": "请至少选择一个字符集来生成字符串。"
     },
     "readme-generator": {
       "templateStyle": "模板样式",
@@ -3688,7 +3784,7 @@
       "generatedLabel": "生成的正则模式",
       "explanationLabel": "模式说明",
       "testStringLabel": "测试字符串",
-      "testPlaceholder": "输入文本以测试该模式...",
+      "testPlaceholder": "输入要测试的值，每行一个...",
       "test": "测试模式",
       "matches": "匹配项（{count}）",
       "noMatches": "未找到匹配项",
@@ -3749,7 +3845,11 @@
       "explainPositiveLookahead": "(?=...) - 正向先行断言",
       "explainNegativeLookahead": "(?!...) - 负向先行断言",
       "explainAlternation": "| - 选择（或）",
-      "explainLiteral": "此模式匹配字面字符"
+      "explainLazy": "? - 惰性：尽可能少地重复",
+      "explainPositiveLookbehind": "(?<=...) - 正向后行断言",
+      "explainNegativeLookbehind": "(?<!...) - 负向后行断言",
+      "explainBackreference": "{token} - 反向引用：与第 {group} 组匹配的相同文本",
+      "explainLiteralChars": "{token} - 按字面匹配“{text}”"
     },
     "regex-tester": {
       "invalidRegex": "无效的正则表达式",
@@ -3764,7 +3864,9 @@
       "match": "匹配",
       "position": "位置：",
       "groups": "分组：",
-      "noMatches": "未找到匹配项"
+      "noMatches": "未找到匹配项",
+      "groupNotMatched": "（未匹配）",
+      "showingFirst": "仅显示前 {count, number} 个匹配项。"
     },
     "remove-duplicates": {
       "caseSensitive": "区分大小写",
@@ -3859,16 +3961,13 @@
     "safe-batch-builder": {
       "errorNoToAddress": "所有交易都必须有 'to' 地址",
       "errorInvalidAddress": "无效地址：{address}",
-      "errorDataPrefix": "Data 必须以 0x 开头：{data}",
+      "errorDataPrefix": "Data 必须是 0x 后跟偶数个 hex 数字:{data}",
       "errorInvalidValue": "无效值：{value}",
       "errorGenerateFailed": "生成批处理失败",
       "transactionHeading": "交易 #{number}",
       "remove": "移除",
       "toAddressLabel": "To 地址",
       "valueLabel": "值（以 Wei 为单位）",
-      "operationLabel": "操作",
-      "callOption": "Call (0)",
-      "delegateCallOption": "DelegateCall (1)",
       "dataLabel": "Data（Hex）",
       "addTransaction": "+ 添加交易",
       "generateBatch": "生成批处理",
@@ -3876,25 +3975,37 @@
       "outputLabel": "批处理 JSON 输出",
       "copied": "已复制！",
       "copyToClipboard": "复制到剪贴板",
-      "noteLabel": "注意：",
-      "chainIdNoteBefore": "更新",
-      "chainIdNoteAfter": "字段以匹配你的目标网络，然后再导入到 Safe UI。",
       "howToUseLabel": "如何配合 Safe UI 使用",
-      "step1": "复制上方的 JSON 输出",
-      "step2": "前往 Safe UI 中的 Safe Transaction Builder",
-      "step3": "点击 \"Import transactions\" 或 \"Load from JSON\"",
-      "step4": "粘贴 JSON 并检查交易",
-      "step5": "签名并执行批处理"
+      "step1": "下载 JSON 文件",
+      "step2": "在该链 ID 对应的网络上,打开 Safe 中的 Transaction Builder 应用",
+      "step3": "将文件拖放到 Transaction Builder 上,或点击上传区域选择文件",
+      "step4": "检查载入的交易",
+      "step5": "创建批次,然后签名并执行",
+      "networkLabel": "网络",
+      "customNetworkOption": "其他(输入链 ID)",
+      "chainIdLabel": "链 ID",
+      "networkHelp": "写入 chainId 字段。如果与 Safe 所在网络不同,Transaction Builder 会发出警告。",
+      "errorInvalidChainId": "链 ID 无效:{chainId}。请输入正整数,例如 11155111",
+      "valueHelp": "原生代币数量,以 wei 为单位的整数(1 ETH = 1000000000000000000)",
+      "downloadJson": "下载 JSON 文件"
     },
     "signature-verifier": {
       "messageLabel": "原始消息",
-      "signatureLabel": "签名（65 字节 hex）",
+      "signatureLabel": "签名（65 或 64 字节 hex）",
       "expectedAddressLabel": "期望的签名者地址（可选）",
       "verify": "验证签名",
       "reset": "重置",
       "recoveredLabel": "恢复出的签名者地址",
       "matchSuccess": "签名与期望地址匹配",
-      "matchFail": "签名与期望地址不匹配"
+      "matchFail": "签名与期望地址不匹配",
+      "messageRequired": "请输入被签名的消息。",
+      "signatureRequired": "请输入签名。",
+      "signatureNotHex": "签名不是 hex 字符串。",
+      "signatureLength": "签名必须是 65 字节（130 个 hex 字符）或 64 字节的 EIP-2098 紧凑签名（128 个 hex 字符），但当前有 {count} 个 hex 字符。",
+      "signatureInvalidV": "不支持的 v 值 {v}：消息签名使用 27 或 28（或 0 或 1）。",
+      "expectedAddressInvalid": "期望的签名者地址不是有效地址。请使用 0x 加 40 个 hex 字符；如果大小写混合，EIP-55 校验和必须正确。",
+      "recoverFailed": "无法恢复签名者：{message}",
+      "compactNote": "已按 64 字节 EIP-2098 紧凑签名读取：Y 奇偶性取自后 32 字节的最高位。"
     },
     "slug-generator": {
       "inputLabel": "文本输入",
@@ -3913,7 +4024,9 @@
       "placeholder": "输入要格式化的 SQL 查询...",
       "formatSql": "格式化 SQL",
       "reset": "重置",
-      "formattedLabel": "格式化后的 SQL"
+      "formattedLabel": "格式化后的 SQL",
+      "dialectLabel": "SQL 方言",
+      "standardSql": "标准 SQL"
     },
     "string-truncator": {
       "inputLabel": "文本输入",
@@ -3933,7 +4046,7 @@
     },
     "svg-viewer": {
       "emptyError": "请输入 SVG 代码",
-      "mustContainSvg": "无效的 SVG：必须包含 <svg> 标签",
+      "mustContainSvg": "无效的 SVG：必须包含 '<svg>' 标签",
       "svgCodeLabel": "SVG 代码",
       "placeholder": "在此粘贴你的 SVG 标记...",
       "previewWidthLabel": "预览宽度（px）",
@@ -3943,7 +4056,8 @@
       "svgPreviewLabel": "SVG 预览",
       "codeLengthLabel": "代码长度",
       "charactersUnit": "字符",
-      "fileSizeLabel": "文件大小"
+      "fileSizeLabel": "文件大小",
+      "svgTagCase": "无效的 SVG：标签名区分大小写，请用小写书写 '<svg>'"
     },
     "text-analyzer": {
       "inputLabel": "输入要分析的文本",
@@ -3957,7 +4071,7 @@
       "totalWords": "单词总数",
       "uniqueWords": "唯一单词数",
       "avgWordLength": "平均单词长度",
-      "lexicalDensity": "词汇密度",
+      "lexicalDensity": "类符/形符比",
       "longestWord": "最长单词",
       "shortestWord": "最短单词",
       "charUnitSingular": "字符",
@@ -3970,8 +4084,8 @@
       "readingTimeBasis": "基于每分钟 200 个单词",
       "charFreqDist": "字符频率分布",
       "aboutMetrics": "关于这些指标",
-      "lexicalDensityTermLabel": "词汇密度：",
-      "lexicalDensityTermDesc": "唯一单词与总单词的比率。数值越高表示词汇越丰富。",
+      "lexicalDensityTermLabel": "类符/形符比：",
+      "lexicalDensityTermDesc": "不重复词数除以总词数。数值越高表示词汇越丰富。文本越长该比值越低，因此请比较长度相近的文本。",
       "charFreqTermLabel": "字符频率：",
       "charFreqTermDesc": "显示你文本中最常见的字母/数字。"
     },
@@ -3995,38 +4109,76 @@
       "errInvalidTargetAddress": "无效的目标地址",
       "errDelayPositive": "延迟必须大于 0",
       "targetAddressLabel": "目标合约地址",
-      "targetAddressHelp": "要调用的合约地址",
+      "targetAddressHelp": "时间锁将要调用的合约地址",
       "functionSignatureLabel": "函数签名",
-      "functionSignatureHelp": "不含 'function' 关键字的函数签名",
+      "functionSignatureHelp": "函数名和参数类型,例如 transfer(address,uint256)。可以包含参数名和 'function' 关键字;实际使用规范形式。",
       "parametersLabel": "参数（逗号分隔）",
-      "parametersHelp": "以逗号分隔的函数参数",
+      "parametersHelp": "按签名顺序填写的值,用逗号分隔。数组用 [ ] 包裹,元组用 ( ) 包裹,含逗号的字符串用双引号括起来。",
       "valueLabel": "值（ETH）",
-      "valueHelp": "随交易发送的 ETH 数量（通常为 0）",
+      "valueHelp": "随调用发送的 ETH(通常为 0),填写普通十进制数,如 0.5。会转换为 wei。",
       "delayDaysLabel": "延迟（天）",
       "delayHoursLabel": "延迟（小时）",
-      "delayHelp": "交易可被执行前的最短延迟（通常为 2-7 天）",
+      "delayHelp": "时间锁的延迟,以整数天和小时计。不得小于合约的最小延迟。",
       "generateButton": "生成 Timelock 数据",
       "calldataLabel": "函数 Calldata",
-      "calldataHelp": "编码后的函数调用数据",
+      "calldataHelp": "选择器加上 ABI 编码的参数:时间锁对目标合约发起的调用",
       "etaTimestampLabel": "ETA 时间戳（Unix）",
-      "etaTimestampHelp": "以 Unix 时间戳表示的最早执行时间",
+      "etaTimestampHelp": "当前时间 + 延迟 + 安全余量(Unix 秒):即 eta 参数",
       "executionTimeLabel": "执行时间（可读格式）",
-      "executionTimeHelp": "交易可被执行的时间",
+      "executionTimeHelp": "按浏览器时区显示的最早执行时间",
       "queueDataLabel": "排队交易数据",
-      "queueDataHelp": "在 Timelock 合约上调用 queueTransaction() 的数据",
+      "queueDataHelp": "Timelock 上 queueTransaction() 的参数",
       "executeDataLabel": "执行交易数据",
-      "executeDataHelp": "在 ETA 之后调用 executeTransaction() 的数据",
+      "executeDataHelp": "executeTransaction() 的参数:与排队时完全相同的值",
       "workflowTitle": "Timelock 工作流",
-      "workflowStep1": "使用 Queue 数据调用 queueTransaction()",
-      "workflowStep2": "等待延迟期结束（直到 ETA）",
-      "workflowStep3": "使用 Execute 数据调用 executeTransaction()",
-      "workflowStep4": "交易必须在宽限期内执行（通常为 14 天）",
+      "workflowStep1": "使用排队 calldata 调用 Timelock 的 queueTransaction()(仅限 admin)",
+      "workflowStep2": "等待延迟期结束(直到 ETA)",
+      "workflowStep3": "使用执行 calldata 调用 executeTransaction(),并以 wei 发送对应数值",
+      "workflowStep4": "交易必须在宽限期内执行(Compound 的 Timelock 为 14 天)",
       "parametersTitle": "Timelock 参数",
-      "resetButton": "重置构建器"
+      "resetButton": "重置构建器",
+      "errInvalidSignature": "函数签名无效。请使用 name(type1,type2) 形式,例如 transfer(address,uint256)",
+      "errUnbalancedParameters": "参数中的方括号、圆括号或引号没有闭合",
+      "errArgumentCount": "签名需要 {expected} 个参数,但提供了 {actual} 个",
+      "errInvalidArgument": "第 {index} 个参数({type})无效:{value}",
+      "errUnsupportedType": "第 {index} 个参数的类型不受支持:{type}",
+      "errInvalidValue": "Value (ETH) 必须是非负十进制数,最多 18 位小数,例如 0.5",
+      "errInvalidDelay": "延迟的天数和小时数必须是非负整数",
+      "errInvalidMargin": "安全余量必须是非负整数分钟",
+      "errInvalidPredecessor": "Predecessor 必须是 32 字节的 hex(0x 后跟 64 个 hex 字符)",
+      "errInvalidSalt": "Salt 必须是 32 字节的 hex(0x 后跟 64 个 hex 字符)",
+      "errBuildFailed": "无法构建时间锁交易",
+      "timelockTypeLabel": "时间锁类型",
+      "timelockTypeCompound": "Compound Timelock",
+      "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta):data 只包含编码后的参数,eta 是绝对时间",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay):data 是完整的 calldata,延迟是相对值",
+      "marginLabel": "ETA 安全余量(分钟)",
+      "marginHelp": "会加到 ETA 上。Compound 的 Timelock 要求 eta >= block.timestamp + delay,因此如果 ETA 恰好等于当前时间 + 延迟,排队交易稍后上链时就会回滚。如果排队交易需要先收集多签签名,请调大此值。",
+      "predecessorLabel": "Predecessor (bytes32)",
+      "predecessorHelp": "必须先执行的操作的 ID。留空表示没有(bytes32 零值)。",
+      "saltLabel": "Salt (bytes32)",
+      "saltHelp": "用于区分其他方面完全相同的操作。留空表示 bytes32 零值。",
+      "argsDataLabel": "data 参数(编码后的参数)",
+      "argsDataHelp": "queueTransaction 的 data 参数接收的内容。签名的选择器由时间锁自己加在前面,所以这里不含选择器。",
+      "readyTimestampLabel": "就绪时间戳(Unix)",
+      "readyTimestampHelp": "当前时间 + 延迟:如果 schedule() 现在上链,操作可执行的时间。合约从 schedule 交易所在区块开始计算。",
+      "scheduleDataLabel": "schedule 交易数据",
+      "scheduleDataHelp": "TimelockController 上 schedule() 的参数",
+      "executeOzDataHelp": "execute() 的参数:与安排时相同的 target、value、data、predecessor 和 salt",
+      "queueCalldataLabel": "queueTransaction Calldata",
+      "scheduleCalldataLabel": "schedule Calldata",
+      "queueCalldataHelp": "不附带数值发送到时间锁地址,即可将调用加入队列",
+      "executeCalldataLabel": "executeTransaction Calldata",
+      "executeOzCalldataLabel": "execute Calldata",
+      "executeCalldataHelp": "就绪后发送到时间锁地址,并附带 {value} wei",
+      "workflowOzStep1": "使用 schedule calldata 调用 TimelockController 的 schedule()(proposer 角色)",
+      "workflowOzStep2": "等待延迟结束",
+      "workflowOzStep3": "使用执行 calldata 调用 execute(),并以 wei 发送对应数值(executor 角色)",
+      "workflowOzStep4": "没有宽限期:就绪的操作在被执行或取消之前一直可以执行"
     },
     "token-decimals-converter": {
       "invalidDecimals": "无效的 decimals（0-77）",
-      "invalidInput": "无效输入",
       "decimalsLabel": "Decimals",
       "decimalsHelp": "小数位数（0-77）。常见：ETH 为 18，USDC 为 6",
       "humanToRaw": "可读格式 → 原始值",
@@ -4036,7 +4188,10 @@
       "rawToHuman": "原始值 → 可读格式",
       "convertToHuman": "转换为可读格式",
       "humanAmountLabel": "可读格式数量",
-      "reset": "重置"
+      "reset": "重置",
+      "invalidAmount": "请输入非负的十进制数，只能使用数字和最多一个小数点，例如 1.5。",
+      "tooManyDecimals": "小数位过多：此代币有 {decimals} 位小数。请删除多余的数字；转换器不会四舍五入。",
+      "invalidRawAmount": "请以仅由数字组成的非负整数输入原始数量。"
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "代币分配",
@@ -4049,7 +4204,7 @@
       "ethAmountLabel": "用于流动性的 ETH 数量",
       "ethAmountHelp": "与代币配对的 ETH 数量",
       "desiredPriceLabel": "期望的初始价格（每代币 ETH）",
-      "desiredPriceHelp": "上线时的目标单价（可选参考）",
+      "desiredPriceHelp": "可选。上线时每个代币的目标价格；填写后，结果会显示以该价格起步所需的 ETH",
       "calculateButton": "计算上线指标",
       "tokensForPoolLabel": "用于流动性池的代币",
       "tokensForPoolHelp": "添加到池中的代币数量",
@@ -4068,7 +4223,11 @@
       "checklistLock": "考虑锁定流动性以增强信任",
       "checklistMarketing": "准备营销和社区公告",
       "checklistDoubleCheck": "仔细核对所有计算和代币分配",
-      "resetButton": "重置计算器"
+      "resetButton": "重置计算器",
+      "allocationOutOfRange": "流动性池分配必须大于 0% 且不超过 100%。条形图限制在 0-100%。",
+      "ethForDesiredPriceLabel": "达到期望价格所需的 ETH",
+      "ethForDesiredPriceHelp": "与池中代币配对、使池子以期望价格起步所需的 ETH",
+      "desiredPriceInvalid": "期望的初始价格必须是正数。其他结果不依赖于它。"
     },
     "token-uri-generator": {
       "errorInvalidJson": "无效的 JSON 格式",
@@ -4078,16 +4237,14 @@
       "metadataJsonLabel": "NFT 元数据 JSON",
       "generateButton": "生成 URI",
       "resetButton": "重置",
-      "infoNote": "注意：CID 和 Arweave ID 为演示模拟值。在生产环境中，请将你的元数据上传到 IPFS/Arweave 以获取真实标识符。",
+      "infoNote": "在你的浏览器中本地计算：不会上传或固定任何内容。请自行上传元数据，并使用存储服务返回的标识符。",
       "ipfsSectionTitle": "IPFS URI（标准格式）",
       "ipfsUriLabel": "ipfs:// URI",
       "cidLabel": "内容标识符（CID）",
       "ipfsHelp": "在你智能合约的 tokenURI 中使用此格式",
       "gatewaySectionTitle": "IPFS 网关 URL",
       "ipfsIoGateway": "IPFS.io 网关",
-      "cloudflareGateway": "Cloudflare IPFS 网关",
       "pinataGateway": "Pinata 网关",
-      "infuraGateway": "Infura IPFS 网关",
       "dwebGateway": "Dweb.link 网关",
       "gatewayHelp": "网关 URL 允许浏览器通过 HTTP 获取 IPFS 内容",
       "arweaveSectionTitle": "Arweave URI（永久存储）",
@@ -4105,12 +4262,17 @@
       "arweavePros": "优点：永久存储，一次付费",
       "arweaveCons": "缺点：前期成本较高，生态系统不够成熟",
       "dataUriPros": "优点：完全链上、不可变、无外部依赖",
-      "dataUriCons": "缺点：gas 成本非常高，存在大小限制"
+      "dataUriCons": "缺点：gas 成本非常高，存在大小限制",
+      "cidNote": "下方元数据预览文本的 CIDv1（raw，SHA-256）。对于不超过 256 KiB 的文件，ipfs add --cid-version=1 会得到相同的 CID；使用 CIDv0 或其他分块设置的服务会为同一文件返回不同的 CID。文件被固定后网关才能提供它。",
+      "arweaveIdNote": "Arweave ID 格式（43 个 base64url 字符）的占位值，由元数据的 SHA-256 派生。真实的 Arweave 交易 ID 在上传时分配，请将其替换为你获得的 ID。",
+      "fourEverlandGateway": "4EVERLAND 网关"
     },
     "toml-json": {
       "invalidToml": "无效的 TOML",
       "invalidJson": "无效的 JSON",
-      "swap": "交换"
+      "swap": "交换",
+      "notTable": "TOML 文档是一个表，因此 JSON 必须是对象。",
+      "nullValue": "TOML 没有 null 值。请删除 {path} 或为其赋值。"
     },
     "trace-visualizer": {
       "failed": "FAILED",
@@ -4177,7 +4339,9 @@
       "maxFeePerGas": "Max Fee Per Gas",
       "maxPriorityFee": "Max Priority Fee",
       "infoTitle": "真实的 RLP 解码：",
-      "infoBody": "此工具使用 viem 的 parseTransaction 来正确解码已签名的交易。它支持所有交易类型（legacy、EIP-2930、EIP-1559）并提取所有交易字段。"
+      "infoBody": "此工具使用 viem 的 parseTransaction 解码各种类型（legacy、EIP-2930、EIP-1559、EIP-4844 和 EIP-7702）的序列化交易。对于已签名的交易，它还会从签名中恢复发送者并计算交易哈希。",
+      "unsignedNote": "未签名的交易：没有签名，就无法恢复发送者，也没有交易哈希。",
+      "recoverFailed": "无法恢复发送者：{message}"
     },
     "unicode-escape": {
       "invalidInput": "错误：无效输入",
@@ -4191,7 +4355,11 @@
       "escapedPlaceholder": "输入转义文本（例如 \\u0048\\u0065\\u006c\\u006c\\u006f）",
       "reset": "重置",
       "escapedOutputLabel": "转义输出",
-      "decodedTextLabel": "解码后的文本"
+      "decodedTextLabel": "解码后的文本",
+      "formatJavascript": "JavaScript",
+      "formatPython": "Python",
+      "formatCss": "CSS",
+      "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
       "reserve0Label": "储备量 Token0",
@@ -4201,20 +4369,24 @@
       "amountInLabel": "输入数量（Token0）",
       "amountInHelp": "要兑换的 Token0 数量",
       "poolFeeLabel": "池费率",
-      "poolFeeHelp": "V3：0.05%（稳定），0.3%（标准），1%（波动）",
+      "poolFeeHelp": "在兑换前从输入中扣除。Uniswap V2 收取 0.3%；0.01%、0.05% 和 1% 是 V3 的费率档位，这里套用 V2 公式。",
       "calculateButton": "计算价格与输出",
       "priceLabel": "价格（每 Token0 对应 Token1）",
       "priceHelp": "当前兑换率",
       "amountOutLabel": "输出数量（Token1）",
       "amountOutHelp": "兑换后的预期输出",
       "priceImpactLabel": "价格影响 (%)",
-      "priceImpactHelp": "你的交易对价格的移动幅度",
+      "priceImpactHelp": "不含手续费时，成交价格低于中间价格的幅度",
       "impermanentLossLabel": "无常损失 (%)",
       "impermanentLossHelp": "由价格变化估算的无常损失",
       "priceImpactFormulaTitle": "价格影响",
       "impermanentLossFormulaTitle": "无常损失",
       "resetButton": "重置计算器",
-      "v2FormulaTitle": "Uniswap V2 公式（x * y = k）"
+      "v2FormulaTitle": "Uniswap V2 公式（x * y = k）",
+      "modelNote": "对你输入的储备使用 Uniswap V2 恒定乘积公式 (x * y = k)。不模拟 Uniswap V3 和 V4 的集中流动性，因此这些池的结果仅为估算。",
+      "feeAmountLabel": "手续费 (Token0)",
+      "feeAmountHelp": "输入数量中被池子作为 {fee}% 流动性提供者手续费收取的部分",
+      "feeFormulaTitle": "手续费"
     },
     "url-encoder": {
       "decodedLabel": "解码后的文本",
@@ -4307,10 +4479,9 @@
       "valid": "有效的 YAML",
       "invalid": "无效的 YAML",
       "parsedAsJsonLabel": "解析为 JSON",
-      "infoText": "此验证器会解析 YAML 并将结果显示为 JSON。它支持基本的 YAML 特性，包括嵌套对象、数组、字符串、数字、布尔值和 null 值。",
-      "errorArrayWithoutParent": "第 {line} 行：数组项缺少父键",
-      "errorMissingKey": "第 {line} 行：冒号前缺少键",
-      "errorExpectedPair": "第 {line} 行：无效的 YAML 语法 - 应为 key:value 键值对或数组项"
+      "infoText": "此验证器解析 YAML 1.2（核心 schema，支持合并键）并以 JSON 显示结果。语法错误和重复键会附带行号和列号报告。",
+      "errorAt": "第 {line} 行第 {column} 列：{reason}",
+      "multipleDocuments": "共 {count} 个文档，以 JSON 数组显示"
     }
   },
   "seo": {

@@ -8,7 +8,7 @@ export const guide: ToolGuide = {
   heading: "CSS border-radius generator for rounded corners",
   features: [
     "A slider for each corner, or all four linked",
-    "px, % and rem units",
+    "px, % and rem units, converted when you switch",
     "12 presets, from square corners to blob and leaf shapes",
     "Shortest border-radius shorthand, from one to four values",
     "Individual corner properties and a Tailwind class",
@@ -22,7 +22,9 @@ export const guide: ToolGuide = {
           <strong>Top Right</strong>, <strong>Bottom Left</strong> and{" "}
           <strong>Bottom Right</strong> sliders. While <strong>Link all corners</strong> is ticked,
           moving any slider sets all four corners to that value; untick it to shape each corner on
-          its own. The sliders go up to 100 for px, 50 for % and 10 for rem, in whole numbers.
+          its own. The sliders go up to 100 for px and %, in whole numbers, and up to 10 for rem
+          in steps of 0.125rem, so values such as <C>0.375rem</C> and <C>0.5rem</C> are on the
+          slider.
         </P>
         <P>
           The <strong>Preview</strong> shows a square in the <strong>Preview Color</strong>, from
@@ -73,24 +75,30 @@ rounded-[12px]
 
       <Section title="Presets">
         <Table
-          caption="Presets and the CSS they give in px"
+          caption="Presets and the CSS they give"
           head={["Preset", "border-radius"]}
           rows={[
             ["none, sm, md, lg, xl, 2xl", <C key="v">0px, 4px, 8px, 12px, 16px, 24px</C>],
             ["full", <C key="v">9999px</C>],
-            ["pill", <C key="v">50%</C>],
-            ["blob-1", <C key="v">30px 70px</C>],
-            ["blob-2", <C key="v">60px 40px</C>],
+            ["pill", <C key="v">9999px</C>],
+            ["blob-1", <C key="v">30% 70%</C>],
+            ["blob-2", <C key="v">60% 40%</C>],
             ["ticket", <C key="v">8px 8px 0px 0px</C>],
-            ["leaf", <C key="v">0px 50px</C>],
+            ["leaf", <C key="v">0% 50%</C>],
           ]}
         />
         <P>
-          Presets set the numbers but keep the current unit; only pill switches to %. Applying{" "}
-          ticket after pill therefore gives <C>8% 8% 0% 0%</C>, and blob-1 needs % to look like a
-          blob on large elements. Every preset also ticks Link all corners again, so the next
-          slider move sets all four corners to one value. Untick it before fine-tuning a blob,
-          ticket or leaf shape.
+          Each preset sets its own unit as well as its values, whatever unit was selected before,
+          so ticket always gives <C>8px 8px 0px 0px</C>. The blob and leaf shapes use % so they
+          keep their proportions at any element size; the others use px. Full and pill give the
+          same CSS: full matches the name of Tailwind&apos;s <C>rounded-full</C>, pill names the
+          shape it makes on a wide element.
+        </P>
+        <P>
+          Presets with four equal corners leave <strong>Link all corners</strong> as you set it.
+          Blob-1, blob-2, ticket and leaf have unequal corners, so they untick it: the next slider
+          move then changes only that corner instead of flattening the shape to one value. After
+          ticket, moving Top Left to 16 gives <C>16px 8px 0px 0px</C>.
         </P>
       </Section>
 
@@ -99,25 +107,37 @@ rounded-[12px]
           A percentage radius is measured against the element&apos;s own size: horizontally against
           its width and vertically against its height. On the square preview, <C>50%</C> makes a
           circle, but on a wide button it makes an ellipse, not a pill. For a true pill shape with
-          straight sides and round ends, use a very large length such as <C>9999px</C> (the full
-          preset). When the curves of adjacent corners would overlap, browsers scale all radii
-          down until they fit, as described in the spec&apos;s{" "}
+          straight sides and round ends, the pill preset uses a very large length,{" "}
+          <C>9999px</C>. When the curves of adjacent corners would overlap, browsers scale all
+          radii down until they fit, as described in the spec&apos;s{" "}
           <Ext href="https://www.w3.org/TR/css-backgrounds-3/#corner-overlap">corner overlap</Ext>{" "}
           rules, so each end becomes a half circle.
+        </P>
+      </Section>
+
+      <Section title="Switching units">
+        <P>
+          Changing the unit converts the radius so the corner keeps its size. px and rem convert
+          with the default 16px root font size: the starting <C>12px</C> becomes{" "}
+          <C>0.75rem</C> and back again. A percentage depends on the element&apos;s size, which
+          the tool cannot know, so % is converted against the preview square:{" "}
+          <C>12px</C> is <C>8%</C> of the default 150px preview, and <C>6%</C> when{" "}
+          <strong>Preview Size</strong> is 200px. Set Preview Size to your element&apos;s size
+          before switching to or from % if you want an exact match.
+        </P>
+        <P>
+          Percentages are capped at the 100% slider maximum, so the pill preset&apos;s{" "}
+          <C>9999px</C> becomes <C>100%</C>, which draws a circle or ellipse rather than a pill.
+          Keep pills in px or rem.
         </P>
       </Section>
 
       <Section title="Common mistakes">
         <List>
           <Item>
-            <strong>Switching units keeps the numbers.</strong> Changing from px to rem turns{" "}
-            <C>12px</C> into <C>12rem</C>, which is 192px at the default 16px root font size.
-            Values above the new slider maximum are kept as they are, so check the output after
-            switching.
-          </Item>
-          <Item>
-            <strong>Half rem values.</strong> The rem slider moves in whole steps, so values such
-            as <C>0.5rem</C> have to be typed into your stylesheet by hand.
+            <strong>rem and a custom root size.</strong> The px and rem conversion assumes a 16px
+            root font size. If your site sets a different <C>font-size</C> on <C>html</C>, a rem
+            radius will be larger or smaller than the px value it came from.
           </Item>
           <Item>
             <strong>Elliptical corners.</strong> The slash syntax, such as{" "}
@@ -163,7 +183,7 @@ rounded-[12px]
     {
       question: "How do I make a pill-shaped button with border-radius?",
       answer:
-        "Use a very large length such as 9999px, the full preset. Browsers shrink radii that would overlap, so the ends become half circles. 50% gives an ellipse on a wide element, not a pill.",
+        "Use a very large length such as 9999px, which is what the pill preset gives. Browsers shrink radii that would overlap, so the ends become half circles. 50% gives an ellipse on a wide element, not a pill.",
     },
     {
       question: "Can I copy the border radius as a Tailwind class?",

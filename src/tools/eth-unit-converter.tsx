@@ -1,77 +1,85 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { formatEther, formatGwei, parseEther, parseGwei } from "viem";
+import { formatEther, formatGwei } from "viem";
+import { parseDecimalAmount, parseRawAmount } from "@/lib/web3/unit-amount";
 import { ToolConfig } from "@/types/tool";
+
+type Unit = "wei" | "gwei" | "eth";
+
+// Decimal places of each unit relative to wei, as in viem's parseGwei and parseEther.
+const unitDecimals = { gwei: 9, eth: 18 } as const;
+const unitNames = { gwei: "Gwei", eth: "ETH" } as const;
+
+function FieldError({ id, message }: { id: string; message: string }) {
+  return (
+    <div id={id} role="alert" className="text-xs text-[var(--color-red-500)] mt-1">
+      {message}
+    </div>
+  );
+}
 
 export function EthUnitConverterTool() {
   const t = useTranslations("toolUI.eth-unit-converter");
   const [wei, setWei] = useState("");
   const [gwei, setGwei] = useState("");
   const [eth, setEth] = useState("");
+  const [error, setError] = useState<{ unit: Unit; message: string } | null>(null);
+  const idPrefix = useId();
 
-  const updateFromWei = (value: string) => {
-    if (!value || value === "0") {
-      setWei("0");
-      setGwei("0");
-      setEth("0");
-      return;
-    }
-
-    try {
-      const weiBigInt = BigInt(value);
-      setWei(value);
-      setGwei(formatGwei(weiBigInt));
-      setEth(formatEther(weiBigInt));
-    } catch (e) {
-      // Invalid input
-    }
+  const setAll = (weiValue: bigint) => {
+    setWei(weiValue.toString());
+    setGwei(formatGwei(weiValue));
+    setEth(formatEther(weiValue));
   };
 
-  const updateFromGwei = (value: string) => {
-    if (!value || value === "0") {
-      setWei("0");
-      setGwei("0");
-      setEth("0");
+  // The field being typed in keeps the text as entered; the other two are
+  // derived from its exact wei value, or cleared when the text is invalid.
+  const update = (unit: Unit, value: string) => {
+    if (!value) {
+      setError(null);
+      setAll(0n);
       return;
     }
 
-    try {
-      const weiBigInt = parseGwei(value);
-      setWei(weiBigInt.toString());
-      setGwei(value);
-      setEth(formatEther(weiBigInt));
-    } catch (e) {
-      // Invalid input
+    let weiValue: bigint | null = null;
+    let message = "";
+    if (unit === "wei") {
+      weiValue = parseRawAmount(value);
+      if (weiValue === null) message = t("invalidWei");
+    } else {
+      const result = parseDecimalAmount(value, unitDecimals[unit]);
+      if (result.ok) weiValue = result.value;
+      else if (result.error === "tooManyDecimals")
+        message = t("tooManyDecimals", { unit: unitNames[unit], max: unitDecimals[unit] });
+      else message = t("invalidNumber");
     }
-  };
 
-  const updateFromEth = (value: string) => {
-    if (!value || value === "0") {
-      setWei("0");
-      setGwei("0");
-      setEth("0");
+    if (weiValue === null) {
+      setWei(unit === "wei" ? value : "");
+      setGwei(unit === "gwei" ? value : "");
+      setEth(unit === "eth" ? value : "");
+      setError({ unit, message });
       return;
     }
 
-    try {
-      const weiBigInt = parseEther(value);
-      setWei(weiBigInt.toString());
-      setGwei(formatGwei(weiBigInt));
-      setEth(value);
-    } catch (e) {
-      // Invalid input
-    }
+    setError(null);
+    setAll(weiValue);
+    if (unit === "gwei") setGwei(value);
+    if (unit === "eth") setEth(value);
+    if (unit === "wei") setWei(value);
   };
 
   const handleReset = () => {
-    setWei("0");
-    setGwei("0");
-    setEth("0");
+    setError(null);
+    setAll(0n);
   };
+
+  const errorFor = (unit: Unit) =>
+    error?.unit === unit ? <FieldError id={`${idPrefix}-${unit}-error`} message={error.message} /> : null;
 
   return (
     <div className="space-y-6">
@@ -80,11 +88,15 @@ export function EthUnitConverterTool() {
         <Input
           label="Wei"
           value={wei}
-          onChange={(e) => updateFromWei(e.target.value)}
+          onChange={(e) => update("wei", e.target.value)}
           placeholder="1000000000000000000"
+          inputMode="numeric"
+          aria-invalid={error?.unit === "wei"}
+          aria-describedby={error?.unit === "wei" ? `${idPrefix}-wei-error` : undefined}
           showCopy
           className="font-mono text-sm"
         />
+        {errorFor("wei")}
         <div className="text-xs text-muted-foreground mt-1">
           1 Wei = 10⁻¹⁸ ETH
         </div>
@@ -95,11 +107,15 @@ export function EthUnitConverterTool() {
         <Input
           label="Gwei (Shannon)"
           value={gwei}
-          onChange={(e) => updateFromGwei(e.target.value)}
+          onChange={(e) => update("gwei", e.target.value)}
           placeholder="1"
+          inputMode="decimal"
+          aria-invalid={error?.unit === "gwei"}
+          aria-describedby={error?.unit === "gwei" ? `${idPrefix}-gwei-error` : undefined}
           showCopy
           className="font-mono text-sm"
         />
+        {errorFor("gwei")}
         <div className="text-xs text-muted-foreground mt-1">
           1 Gwei = 10⁻⁹ ETH = 10⁹ Wei
         </div>
@@ -110,11 +126,15 @@ export function EthUnitConverterTool() {
         <Input
           label="ETH (Ether)"
           value={eth}
-          onChange={(e) => updateFromEth(e.target.value)}
+          onChange={(e) => update("eth", e.target.value)}
           placeholder="1.0"
+          inputMode="decimal"
+          aria-invalid={error?.unit === "eth"}
+          aria-describedby={error?.unit === "eth" ? `${idPrefix}-eth-error` : undefined}
           showCopy
           className="font-mono text-sm mb-2"
         />
+        {errorFor("eth")}
         <div className="text-xs text-muted-foreground mb-2">
           1 ETH = 10⁹ Gwei = 10¹⁸ Wei
         </div>

@@ -20,7 +20,8 @@ export const guide: ToolGuide = {
     "Convert human-readable token amounts to raw integer units",
     "Convert raw units back to a human-readable amount",
     "Any decimals value from 0 to 77",
-    "Exact string-based conversion, no floating point",
+    "Exact bigint conversion with viem's parseUnits and formatUnits, no floating point",
+    "Clear errors for invalid input and for more decimal places than the token has",
     "Copy buttons on both results",
   ],
   body: (
@@ -46,8 +47,9 @@ export const guide: ToolGuide = {
         <P>
           Results do not update on their own when you change the decimals; press the button again.{" "}
           <strong>Reset</strong> empties the amounts and sets the decimals back to 18. The
-          conversion shifts the decimal point on the digits as text, so it is exact for any length
-          of number. It runs in your browser with no network request.
+          conversion uses viem&apos;s <C>parseUnits</C> and <C>formatUnits</C> on <C>bigint</C>{" "}
+          values, so it is exact for any length of number. Invalid input shows an error message
+          below the button instead of a result. It runs in your browser with no network request.
         </P>
       </Section>
 
@@ -82,10 +84,22 @@ human = raw ÷ 10^decimals
       <Section title="How the converter handles edge cases">
         <List>
           <Item>
-            <strong>Extra decimal places are cut off, not rounded.</strong> <C>1.2345678</C> with 6
-            decimals gives <C>1234567</C>. viem&apos;s <C>parseUnits</C> rounds the same input to{" "}
-            <C>1234568</C>, so the two can differ by one unit when you type more digits than the
-            token has. With 0 decimals, <C>1.9</C> becomes <C>1</C>.
+            <strong>Only plain, non-negative decimal numbers.</strong> Use digits and at most one
+            dot; partial forms such as <C>1.</C> and <C>.5</C> are fine. Anything else, such as{" "}
+            <C>1,5</C>, <C>1e3</C>, <C>1.2.3</C> or <C>-0.5</C>, shows the error{" "}
+            <C>Enter a non-negative decimal number using only digits and at most one dot, for example 1.5.</C>{" "}
+            and leaves the result empty. The raw field takes digits only, so <C>1.5</C>,{" "}
+            <C>-1</C> or <C>0x10</C> there show{" "}
+            <C>Enter the raw amount as a non-negative whole number using only digits.</C>
+          </Item>
+          <Item>
+            <strong>Extra decimal places are an error, never silently cut.</strong>{" "}
+            <C>1.2345678</C> with 6 decimals shows{" "}
+            <C>Too many decimal places: this token has 6 decimals. Remove the extra digits; the converter does not round.</C>{" "}
+            instead of a result, and so does <C>1.9</C> with 0 decimals. viem&apos;s{" "}
+            <C>parseUnits</C> would round the same input to <C>1234568</C>; the converter makes you
+            choose the digits yourself. Trailing zeros do not count: <C>1.50000000</C> with 6
+            decimals is <C>1500000</C>.
           </Item>
           <Item>
             <strong>Zeros are trimmed.</strong> Converting to human form drops trailing zeros in
@@ -93,18 +107,10 @@ human = raw ÷ 10^decimals
             <C>1</C>, and raw <C>000123</C> with 2 decimals is <C>1.23</C>.
           </Item>
           <Item>
-            <strong>Decimals from 0 to 77.</strong> Anything else shows{" "}
-            <C>Invalid decimals (0-77)</C>. A fractional value such as <C>6.5</C> is read as 6. The
-            limit of 77 follows from <C>uint256</C>: its maximum, 2^256 - 1, has 78 digits (about
-            1.16 × 10^77), so at 77 decimals a token could hold at most about 1.16 whole tokens.
-          </Item>
-          <Item>
-            <strong>Characters are not validated.</strong> Use plain digits and at most one dot.
-            The converter does not reject other characters, so <C>1,5</C> becomes{" "}
-            <C>1,5000000000000000000</C> and <C>1e3</C> becomes <C>1e3000000000000000000</C>, which
-            are not valid amounts. Text after a second dot is dropped (<C>1.2.3</C> with 6 decimals
-            gives <C>1200000</C>). Negative amounts are not handled correctly either:{" "}
-            <C>-0.5</C> gives <C>-0500000000000000000</C>.
+            <strong>Decimals are whole numbers from 0 to 77.</strong> Anything else, including a
+            fraction such as <C>6.5</C>, shows <C>Invalid decimals (0-77)</C>. The limit of 77
+            follows from <C>uint256</C>: its maximum, 2^256 - 1, has 78 digits (about 1.16 ×
+            10^77), so at 77 decimals a token could hold at most about 1.16 whole tokens.
           </Item>
         </List>
       </Section>
@@ -148,7 +154,7 @@ const decimals = await client.readContract({
 
 parseUnits("100", 6);          // 100000000n
 formatUnits(1234567n, 6);      // "1.234567"
-parseUnits("1.2345678", 6);    // 1234568n (viem rounds; this tool truncates)
+parseUnits("1.2345678", 6);    // 1234568n (viem rounds; this tool shows an error)
 `}</Pre>
         <P>In Solidity, scale with the token&apos;s decimals, multiplying first:</P>
         <Pre label="Solidity">{`
@@ -193,7 +199,7 @@ uint256 raw = 100 * 10 ** IERC20Metadata(token).decimals();
     {
       question: "What happens if I enter more decimal places than the token has?",
       answer:
-        "This converter cuts the extra digits off, so 1.2345678 with 6 decimals becomes 1234567. Some libraries round instead; viem's parseUnits gives 1234568 for the same input.",
+        "This converter shows an error instead of a result, so 1.2345678 with 6 decimals is rejected rather than cut to 1234567 or rounded. viem's parseUnits silently rounds the same input to 1234568, so check the digits before you convert.",
     },
   ],
 };

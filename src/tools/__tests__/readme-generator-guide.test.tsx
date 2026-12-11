@@ -76,7 +76,7 @@ MIT
     generate()
     const text = output()
     expect(text).toContain('## Features\n\n- Backfills from any block\n- Live mode\n')
-    expect(text).toContain('This project is licensed under the Apache-2.0 License.')
+    expect(text).toContain('This project is licensed under the Apache License 2.0.')
     expect(text).toContain('## Author\n\nYour Name\n')
     const headings = text.split('\n').filter((l) => l.startsWith('## '))
     expect(headings).toEqual([
@@ -105,7 +105,7 @@ MIT
     expect(text).toContain('git clone https://github.com/username/transfer-indexer.git')
     expect(text).toContain('cd transfer-indexer')
     expect(text).toContain(
-      '[![License](https://img.shields.io/badge/license-Apache-2.0-blue.svg)](LICENSE)',
+      '[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)',
     )
     const headings = text.split('\n').filter((l) => l.startsWith('## '))
     expect(headings).toEqual([
@@ -132,6 +132,20 @@ MIT
     expect(output()).toContain('https://img.shields.io/badge/license-MIT-blue.svg')
   })
 
+  it.each([
+    ['GPL-3.0', 'license-GPL--3.0-blue.svg', 'GNU General Public License v3.0 - see'],
+    ['BSD-3-Clause', 'license-BSD--3--Clause-blue.svg', 'BSD 3-Clause License - see'],
+    ['ISC', 'license-ISC-blue.svg', 'ISC License - see'],
+    ['Unlicense', 'license-Unlicense-blue.svg', 'licensed under the Unlicense - see'],
+  ])('detailed README badge and sentence for %s', (license, badge, sentence) => {
+    render(<ReadmeGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'Detailed' }))
+    fill({ name: 'A', license })
+    generate()
+    expect(output()).toContain(`https://img.shields.io/badge/${badge}`)
+    expect(output()).toContain(sentence)
+  })
+
   it('license options', () => {
     render(<ReadmeGeneratorTool />)
     const options = screen.getAllByRole('option').map((o) => (o as HTMLOptionElement).value)
@@ -142,7 +156,8 @@ MIT
     render(<ReadmeGeneratorTool />)
     fill({ name: 'A', license: 'Unlicense' })
     generate()
-    expect(output()).toContain('This project is licensed under the Unlicense License.')
+    expect(output()).toContain('This project is licensed under the Unlicense.')
+    expect(output()).not.toContain('Unlicense License')
   })
 
   it('empty project name clears output and style change needs regenerate', () => {

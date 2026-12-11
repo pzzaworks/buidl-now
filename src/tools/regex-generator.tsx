@@ -8,6 +8,29 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
 
+// Every pattern validates one whole value, so it is anchored with ^ and $. The
+// tester runs it with the m flag, which makes each line of the test text a
+// separate value.
+const PATTERNS = {
+  email: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+  phone: "^\\(?\\d{3}\\)?[- ]?\\d{3}[- ]?\\d{4}$",
+  url: "^https?:\\/\\/[\\w\\-\\.]+\\.[a-zA-Z]{2,}(?::\\d{1,5})?(?:[\\/?#]\\S*)?$",
+  ipv4: "^(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)$",
+  ipv6: "^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$",
+  dateIso: "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$",
+  dateUs: "^(?:0[1-9]|1[0-2])\\/(?:0[1-9]|[12]\\d|3[01])\\/\\d{4}$",
+  time: "^(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?$",
+  creditCard: "^(?:\\d{4}[- ]?){3}\\d{4}$",
+  hexColor: "^#(?:[0-9a-fA-F]{3}){1,2}$",
+  username: "^[a-zA-Z][a-zA-Z0-9_]{2,15}$",
+  password: "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$",
+  slug: "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+  htmlTag: "^<([a-z][a-z0-9]*)\\b([^<>]*)(?:>(.*)<\\/\\1>|\\/>)$",
+  zip: "^\\d{5}(?:-\\d{4})?$",
+  number: "^\\d+$",
+  word: "^\\w+$",
+} as const;
+
 interface CommonPattern {
   nameKey: string;
   pattern: string;
@@ -15,85 +38,268 @@ interface CommonPattern {
 }
 
 const commonPatterns: CommonPattern[] = [
-  { nameKey: "patternEmailName", pattern: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}", descKey: "patternEmailDesc" },
-  { nameKey: "patternPhoneName", pattern: "\\(?\\d{3}\\)?[-\\s]?\\d{3}[-\\s]?\\d{4}", descKey: "patternPhoneDesc" },
-  { nameKey: "patternUrlName", pattern: "https?:\\/\\/[\\w\\-\\.]+\\.[a-zA-Z]{2,}(\\/[\\w\\-\\.\\/\\?\\=\\&\\%]*)?", descKey: "patternUrlDesc" },
-  { nameKey: "patternIpv4Name", pattern: "\\b(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b", descKey: "patternIpv4Desc" },
-  { nameKey: "patternIpv6Name", pattern: "([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}", descKey: "patternIpv6Desc" },
-  { nameKey: "patternDateIsoName", pattern: "\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])", descKey: "patternDateIsoDesc" },
-  { nameKey: "patternDateUsName", pattern: "(?:0[1-9]|1[0-2])\\/(?:0[1-9]|[12]\\d|3[01])\\/\\d{4}", descKey: "patternDateUsDesc" },
-  { nameKey: "patternTimeName", pattern: "(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?", descKey: "patternTimeDesc" },
-  { nameKey: "patternCreditCardName", pattern: "\\b(?:\\d{4}[- ]?){3}\\d{4}\\b", descKey: "patternCreditCardDesc" },
-  { nameKey: "patternHexColorName", pattern: "#(?:[0-9a-fA-F]{3}){1,2}\\b", descKey: "patternHexColorDesc" },
-  { nameKey: "patternUsernameName", pattern: "[a-zA-Z][a-zA-Z0-9_]{2,15}", descKey: "patternUsernameDesc" },
-  { nameKey: "patternPasswordName", pattern: "(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}", descKey: "patternPasswordDesc" },
-  { nameKey: "patternSlugName", pattern: "[a-z0-9]+(?:-[a-z0-9]+)*", descKey: "patternSlugDesc" },
-  { nameKey: "patternHtmlTagName", pattern: "<([a-z]+)([^<]+)*(?:>(.*)<\\/\\1>|\\s+\\/>)", descKey: "patternHtmlTagDesc" },
-  { nameKey: "patternZipName", pattern: "\\b\\d{5}(?:-\\d{4})?\\b", descKey: "patternZipDesc" },
+  { nameKey: "patternEmailName", pattern: PATTERNS.email, descKey: "patternEmailDesc" },
+  { nameKey: "patternPhoneName", pattern: PATTERNS.phone, descKey: "patternPhoneDesc" },
+  { nameKey: "patternUrlName", pattern: PATTERNS.url, descKey: "patternUrlDesc" },
+  { nameKey: "patternIpv4Name", pattern: PATTERNS.ipv4, descKey: "patternIpv4Desc" },
+  { nameKey: "patternIpv6Name", pattern: PATTERNS.ipv6, descKey: "patternIpv6Desc" },
+  { nameKey: "patternDateIsoName", pattern: PATTERNS.dateIso, descKey: "patternDateIsoDesc" },
+  { nameKey: "patternDateUsName", pattern: PATTERNS.dateUs, descKey: "patternDateUsDesc" },
+  { nameKey: "patternTimeName", pattern: PATTERNS.time, descKey: "patternTimeDesc" },
+  { nameKey: "patternCreditCardName", pattern: PATTERNS.creditCard, descKey: "patternCreditCardDesc" },
+  { nameKey: "patternHexColorName", pattern: PATTERNS.hexColor, descKey: "patternHexColorDesc" },
+  { nameKey: "patternUsernameName", pattern: PATTERNS.username, descKey: "patternUsernameDesc" },
+  { nameKey: "patternPasswordName", pattern: PATTERNS.password, descKey: "patternPasswordDesc" },
+  { nameKey: "patternSlugName", pattern: PATTERNS.slug, descKey: "patternSlugDesc" },
+  { nameKey: "patternHtmlTagName", pattern: PATTERNS.htmlTag, descKey: "patternHtmlTagDesc" },
+  { nameKey: "patternZipName", pattern: PATTERNS.zip, descKey: "patternZipDesc" },
 ];
+
+// Description keywords, checked in order; the first rule with a match wins.
+// A rule matches when every keyword of one of its groups appears as a whole
+// word or phrase, so "zip code" no longer hits the "ip" keyword.
+const KEYWORD_RULES: { groups: string[][]; pattern: string }[] = [
+  { groups: [["email"], ["e mail"]], pattern: PATTERNS.email },
+  { groups: [["phone"], ["telephone"]], pattern: PATTERNS.phone },
+  { groups: [["url"], ["link"], ["website"]], pattern: PATTERNS.url },
+  { groups: [["ipv6"], ["ip", "v6"]], pattern: PATTERNS.ipv6 },
+  { groups: [["ipv4"], ["ip"]], pattern: PATTERNS.ipv4 },
+  { groups: [["date", "iso"], ["date", "yyyy"]], pattern: PATTERNS.dateIso },
+  { groups: [["date"]], pattern: PATTERNS.dateUs },
+  { groups: [["time"]], pattern: PATTERNS.time },
+  { groups: [["hex"], ["color"]], pattern: PATTERNS.hexColor },
+  { groups: [["credit"], ["card"]], pattern: PATTERNS.creditCard },
+  { groups: [["zip"], ["zipcode"], ["postal"]], pattern: PATTERNS.zip },
+  { groups: [["username"], ["user name"]], pattern: PATTERNS.username },
+  { groups: [["password"]], pattern: PATTERNS.password },
+  { groups: [["number"], ["digit"]], pattern: PATTERNS.number },
+  { groups: [["word"]], pattern: PATTERNS.word },
+  { groups: [["slug"]], pattern: PATTERNS.slug },
+  { groups: [["html"], ["tag"]], pattern: PATTERNS.htmlTag },
+];
+
+function patternForDescription(description: string): string | null {
+  const words = description.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const text = ` ${words.join(" ")} `;
+  // A keyword also matches its plural ("emails", "addresses").
+  const hasKeyword = (keyword: string) =>
+    [keyword, `${keyword}s`, `${keyword}es`].some((form) => text.includes(` ${form} `));
+  const rule = KEYWORD_RULES.find(({ groups }) => groups.some((group) => group.every(hasKeyword)));
+  return rule ? rule.pattern : null;
+}
+
+type ExplainKey =
+  | "explainStart"
+  | "explainEnd"
+  | "explainDigit"
+  | "explainNonDigit"
+  | "explainWord"
+  | "explainNonWord"
+  | "explainWhitespace"
+  | "explainNonWhitespace"
+  | "explainWordBoundary"
+  | "explainNonWordBoundary"
+  | "explainAnyChar"
+  | "explainOneOrMore"
+  | "explainZeroOrMore"
+  | "explainOptional"
+  | "explainLazy"
+  | "explainExactly"
+  | "explainNOrMore"
+  | "explainBetween"
+  | "explainCharClass"
+  | "explainNegatedCharClass"
+  | "explainCapturingGroup"
+  | "explainNonCapturingGroup"
+  | "explainPositiveLookahead"
+  | "explainNegativeLookahead"
+  | "explainPositiveLookbehind"
+  | "explainNegativeLookbehind"
+  | "explainBackreference"
+  | "explainAlternation"
+  | "explainLiteralChars";
+
+interface ExplainLine {
+  key: ExplainKey;
+  values?: Record<string, string | number>;
+  /** Group nesting level, used to indent the line. */
+  depth: number;
+}
+
+const ESCAPE_CLASSES: Record<string, ExplainKey> = {
+  d: "explainDigit",
+  D: "explainNonDigit",
+  w: "explainWord",
+  W: "explainNonWord",
+  s: "explainWhitespace",
+  S: "explainNonWhitespace",
+  b: "explainWordBoundary",
+  B: "explainNonWordBoundary",
+};
+
+const QUANTIFIERS: Record<string, ExplainKey> = {
+  "+": "explainOneOrMore",
+  "*": "explainZeroOrMore",
+  "?": "explainOptional",
+};
+
+const GROUP_OPENERS: [string, ExplainKey][] = [
+  ["(?:", "explainNonCapturingGroup"],
+  ["(?=", "explainPositiveLookahead"],
+  ["(?!", "explainNegativeLookahead"],
+  ["(?<=", "explainPositiveLookbehind"],
+  ["(?<!", "explainNegativeLookbehind"],
+];
+
+/**
+ * Walks a JavaScript regex source left to right and returns one explanation
+ * line per construct, in order. Runs of literal characters (including escaped
+ * ones such as \.) are merged into a single line, except that a quantifier
+ * only takes the character right before it.
+ */
+function explainPattern(pattern: string): ExplainLine[] {
+  const lines: ExplainLine[] = [];
+  let depth = 0;
+  let literals: { token: string; text: string }[] = [];
+
+  const pushLiterals = (pieces: { token: string; text: string }[]) => {
+    if (pieces.length === 0) return;
+    lines.push({
+      key: "explainLiteralChars",
+      values: { token: pieces.map((p) => p.token).join(""), text: pieces.map((p) => p.text).join("") },
+      depth,
+    });
+  };
+  const flush = () => {
+    pushLiterals(literals);
+    literals = [];
+  };
+  const push = (key: ExplainKey, values?: Record<string, string | number>) => {
+    flush();
+    lines.push({ key, values, depth });
+  };
+  const pushQuantifier = (key: ExplainKey, values?: Record<string, string | number>) => {
+    // The quantifier repeats only the last literal character, so that one gets its own line.
+    pushLiterals(literals.slice(0, -1));
+    pushLiterals(literals.slice(-1));
+    literals = [];
+    lines.push({ key, values, depth });
+  };
+
+  let i = 0;
+  while (i < pattern.length) {
+    const char = pattern[i];
+
+    if (char === "\\") {
+      const next = pattern[i + 1] ?? "";
+      const rest = pattern.slice(i + 1);
+      const backreference = /^[1-9]\d*/.exec(rest) ?? /^k<([^>]+)>/.exec(rest);
+      const hex = /^(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4})/.exec(rest);
+      if (ESCAPE_CLASSES[next]) {
+        push(ESCAPE_CLASSES[next]);
+        i += 2;
+      } else if (backreference) {
+        push("explainBackreference", {
+          token: `\\${backreference[0]}`,
+          group: backreference[1] ?? backreference[0],
+        });
+        i += 1 + backreference[0].length;
+      } else if (hex) {
+        literals.push({ token: `\\${hex[0]}`, text: String.fromCharCode(parseInt(hex[0].slice(1), 16)) });
+        i += 1 + hex[0].length;
+      } else {
+        // Any other escape (\. \/ \- \( ...) stands for the character itself.
+        literals.push({ token: `\\${next}`, text: next });
+        i += 2;
+      }
+      continue;
+    }
+
+    if (char === "[") {
+      let end = i + 1;
+      while (end < pattern.length && pattern[end] !== "]") {
+        end += pattern[end] === "\\" ? 2 : 1;
+      }
+      const body = pattern.slice(i + 1, end);
+      if (body.startsWith("^")) {
+        push("explainNegatedCharClass", { chars: body.slice(1) });
+      } else {
+        push("explainCharClass", { chars: body });
+      }
+      i = end + 1;
+      continue;
+    }
+
+    if (char === "(") {
+      const opener = GROUP_OPENERS.find(([prefix]) => pattern.startsWith(prefix, i));
+      if (opener) {
+        push(opener[1]);
+        i += opener[0].length;
+      } else {
+        // Plain "(" and named "(?<name>" groups both capture.
+        const named = /^\(\?<([^>]+)>/.exec(pattern.slice(i));
+        push("explainCapturingGroup");
+        i += named ? named[0].length : 1;
+      }
+      depth += 1;
+      continue;
+    }
+
+    if (char === ")") {
+      flush();
+      depth = Math.max(0, depth - 1);
+      i += 1;
+      continue;
+    }
+
+    const braces = char === "{" ? /^\{(\d+)(,(\d*))?\}/.exec(pattern.slice(i)) : null;
+    if (char in QUANTIFIERS || braces) {
+      if (braces) {
+        const [whole, min, comma, max] = braces;
+        if (!comma) {
+          pushQuantifier("explainExactly", { count: Number(min) });
+        } else if (max === "") {
+          pushQuantifier("explainNOrMore", { count: Number(min) });
+        } else {
+          pushQuantifier("explainBetween", { min: Number(min), max: Number(max) });
+        }
+        i += whole.length;
+      } else {
+        pushQuantifier(QUANTIFIERS[char]);
+        i += 1;
+      }
+      if (pattern[i] === "?") {
+        push("explainLazy");
+        i += 1;
+      }
+      continue;
+    }
+
+    if (char === "^") push("explainStart");
+    else if (char === "$") push("explainEnd");
+    else if (char === ".") push("explainAnyChar");
+    else if (char === "|") push("explainAlternation");
+    else literals.push({ token: char, text: char });
+    i += 1;
+  }
+
+  flush();
+  return lines;
+}
 
 export function RegexGeneratorTool() {
   const t = useTranslations("toolUI.regex-generator");
 
-  // Builds a localized, human-readable explanation of a regex pattern. Kept as
-  // an inner function so it can compose the explanation from translated t()
-  // fragments while the regex tokens and matched literals stay untouched.
-  const explainRegex = (pattern: string): string[] => {
-    const explanations: string[] = [];
-
-    const tokens: { pattern: RegExp; explain: (match: string) => string }[] = [
-      { pattern: /^\^/, explain: () => t("explainStart") },
-      { pattern: /\$$/, explain: () => t("explainEnd") },
-      { pattern: /\\d/, explain: () => t("explainDigit") },
-      { pattern: /\\D/, explain: () => t("explainNonDigit") },
-      { pattern: /\\w/, explain: () => t("explainWord") },
-      { pattern: /\\W/, explain: () => t("explainNonWord") },
-      { pattern: /\\s/, explain: () => t("explainWhitespace") },
-      { pattern: /\\S/, explain: () => t("explainNonWhitespace") },
-      { pattern: /\\b/, explain: () => t("explainWordBoundary") },
-      { pattern: /\\B/, explain: () => t("explainNonWordBoundary") },
-      { pattern: /\./, explain: () => t("explainAnyChar") },
-      { pattern: /\+/, explain: () => t("explainOneOrMore") },
-      { pattern: /\*/, explain: () => t("explainZeroOrMore") },
-      { pattern: /\?/, explain: () => t("explainOptional") },
-      { pattern: /\{(\d+)\}/, explain: (m) => t("explainExactly", { count: Number(m.match(/\d+/)?.[0] ?? 0) }) },
-      { pattern: /\{(\d+),\}/, explain: (m) => t("explainNOrMore", { count: Number(m.match(/\d+/)?.[0] ?? 0) }) },
-      { pattern: /\{(\d+),(\d+)\}/, explain: (m) => { const nums = m.match(/\d+/g); return t("explainBetween", { min: Number(nums?.[0] ?? 0), max: Number(nums?.[1] ?? 0) }); } },
-      { pattern: /\[([^\]]+)\]/, explain: (m) => t("explainCharClass", { chars: m.slice(1, -1) }) },
-      { pattern: /\[^([^\]]+)\]/, explain: (m) => t("explainNegatedCharClass", { chars: m.slice(2, -1) }) },
-      { pattern: /\(([^)]+)\)/, explain: () => t("explainCapturingGroup") },
-      { pattern: /\(\?:([^)]+)\)/, explain: () => t("explainNonCapturingGroup") },
-      { pattern: /\(\?=([^)]+)\)/, explain: () => t("explainPositiveLookahead") },
-      { pattern: /\(\?!([^)]+)\)/, explain: () => t("explainNegativeLookahead") },
-      { pattern: /\|/, explain: () => t("explainAlternation") },
-    ];
-
-    for (const token of tokens) {
-      if (token.pattern.test(pattern)) {
-        const match = pattern.match(token.pattern);
-        if (match) {
-          explanations.push(token.explain(match[0]));
-        }
-      }
-    }
-
-    if (explanations.length === 0) {
-      explanations.push(t("explainLiteral"));
-    }
-
-    return explanations;
-  };
-
   const [description, setDescription] = useState("");
   const [generatedPattern, setGeneratedPattern] = useState("");
-  const [explanation, setExplanation] = useState<string[]>([]);
   const [testString, setTestString] = useState("");
   const [matches, setMatches] = useState<string[]>([]);
   const [error, setError] = useState("");
 
+  const explanation = generatedPattern ? explainPattern(generatedPattern) : [];
+
   const handleSelectPattern = (pattern: CommonPattern) => {
     setGeneratedPattern(pattern.pattern);
-    setExplanation(explainRegex(pattern.pattern));
     setError("");
   };
 
@@ -103,50 +309,13 @@ export function RegexGeneratorTool() {
       return;
     }
 
-    const desc = description.toLowerCase();
-    let pattern = "";
-
-    if (desc.includes("email")) {
-      pattern = "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}";
-    } else if (desc.includes("phone") || desc.includes("telephone")) {
-      pattern = "\\(?\\d{3}\\)?[-\\s]?\\d{3}[-\\s]?\\d{4}";
-    } else if (desc.includes("url") || desc.includes("link") || desc.includes("website")) {
-      pattern = "https?:\\/\\/[\\w\\-\\.]+\\.[a-zA-Z]{2,}(\\/[\\w\\-\\.\\/\\?\\=\\&\\%]*)?";
-    } else if (desc.includes("ip") && desc.includes("v6")) {
-      pattern = "([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}";
-    } else if (desc.includes("ip") || desc.includes("ipv4")) {
-      pattern = "\\b(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b";
-    } else if (desc.includes("date") && (desc.includes("iso") || desc.includes("yyyy"))) {
-      pattern = "\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])";
-    } else if (desc.includes("date")) {
-      pattern = "(?:0[1-9]|1[0-2])\\/(?:0[1-9]|[12]\\d|3[01])\\/\\d{4}";
-    } else if (desc.includes("time")) {
-      pattern = "(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?";
-    } else if (desc.includes("hex") || desc.includes("color")) {
-      pattern = "#(?:[0-9a-fA-F]{3}){1,2}\\b";
-    } else if (desc.includes("credit") || desc.includes("card")) {
-      pattern = "\\b(?:\\d{4}[- ]?){3}\\d{4}\\b";
-    } else if (desc.includes("zip") || desc.includes("postal")) {
-      pattern = "\\b\\d{5}(?:-\\d{4})?\\b";
-    } else if (desc.includes("username")) {
-      pattern = "[a-zA-Z][a-zA-Z0-9_]{2,15}";
-    } else if (desc.includes("password")) {
-      pattern = "(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}";
-    } else if (desc.includes("number") || desc.includes("digit")) {
-      pattern = "\\d+";
-    } else if (desc.includes("word")) {
-      pattern = "\\w+";
-    } else if (desc.includes("slug")) {
-      pattern = "[a-z0-9]+(?:-[a-z0-9]+)*";
-    } else if (desc.includes("html") || desc.includes("tag")) {
-      pattern = "<([a-z]+)([^<]+)*(?:>(.*)<\\/\\1>|\\s+\\/>)";
-    } else {
+    const pattern = patternForDescription(description);
+    if (!pattern) {
       setError(t("errorNoPattern"));
       return;
     }
 
     setGeneratedPattern(pattern);
-    setExplanation(explainRegex(pattern));
     setError("");
   };
 
@@ -157,7 +326,8 @@ export function RegexGeneratorTool() {
     }
 
     try {
-      const regex = new RegExp(generatedPattern, "g");
+      // m: ^ and $ match at line breaks, so every line is tested as one value.
+      const regex = new RegExp(generatedPattern, "gm");
       const found = testString.match(regex) || [];
       setMatches(found);
       setError("");
@@ -170,7 +340,6 @@ export function RegexGeneratorTool() {
   const handleReset = () => {
     setDescription("");
     setGeneratedPattern("");
-    setExplanation([]);
     setTestString("");
     setMatches([]);
     setError("");
@@ -239,9 +408,13 @@ export function RegexGeneratorTool() {
             <div>
               <Label className="mb-2 block text-sm">{t("explanationLabel")}</Label>
               <div className="p-3 bg-[var(--color-gray-0)] border border-[var(--color-gray-200)] rounded-[12px] space-y-1">
-                {explanation.map((exp, i) => (
-                  <div key={i} className="text-sm font-mono text-[var(--color-gray-600)]">
-                    {exp}
+                {explanation.map((line, i) => (
+                  <div
+                    key={i}
+                    className="text-sm font-mono text-[var(--color-gray-600)]"
+                    style={{ paddingLeft: `${line.depth * 1.25}rem` }}
+                  >
+                    {t(line.key, line.values)}
                   </div>
                 ))}
               </div>
@@ -311,8 +484,8 @@ export const regexGeneratorConfig: ToolConfig = {
           <h4 className="text-base font-semibold mb-2">Common Use Cases</h4>
           <ul className="list-disc list-inside space-y-1 text-sm">
             <li>Validating email addresses, phone numbers, URLs</li>
-            <li>Extracting dates, times, IP addresses from text</li>
-            <li>Matching patterns in log files or data</li>
+            <li>Checking that dates, times and IP addresses are well formed</li>
+            <li>Finding values in log files or data (remove the ^ and $ anchors first)</li>
             <li>Form input validation</li>
             <li>Search and replace operations</li>
           </ul>
@@ -323,88 +496,45 @@ export const regexGeneratorConfig: ToolConfig = {
   examples: [
     {
       title: "Email validation",
-      content: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}",
+      content: PATTERNS.email,
       type: "code",
     },
     {
       title: "US Phone number",
-      content: "\\(?\\d{3}\\)?[-\\s]?\\d{3}[-\\s]?\\d{4}",
+      content: PATTERNS.phone,
       type: "code",
     },
     {
       title: "IPv4 Address",
-      content: "\\b(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\b",
+      content: PATTERNS.ipv4,
       type: "code",
     },
   ],
   codeSnippet: `// No external dependencies needed - uses built-in RegExp
 
-interface RegexPattern {
-  pattern: string;
-  description: string;
-}
-
-// Common regex patterns library
-const patterns: Record<string, RegexPattern> = {
-  email: {
-    pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\\\.[a-zA-Z]{2,}',
-    description: 'Matches standard email addresses'
-  },
-  phone: {
-    pattern: '\\\\(?\\\\d{3}\\\\)?[-\\\\s]?\\\\d{3}[-\\\\s]?\\\\d{4}',
-    description: 'Matches US phone numbers'
-  },
-  url: {
-    pattern: 'https?:\\\\/\\\\/[\\\\w\\\\-\\\\.]+\\\\.[a-zA-Z]{2,}',
-    description: 'Matches HTTP/HTTPS URLs'
-  },
-  ipv4: {
-    pattern: '\\\\b(?:(?:25[0-5]|2[0-4]\\\\d|[01]?\\\\d\\\\d?)\\\\.){3}(?:25[0-5]|2[0-4]\\\\d|[01]?\\\\d\\\\d?)\\\\b',
-    description: 'Matches IPv4 addresses'
-  },
-  date: {
-    pattern: '\\\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\\\d|3[01])',
-    description: 'Matches ISO date format (YYYY-MM-DD)'
-  }
+// Anchored with ^ and $, so each pattern checks one whole value
+const patterns = {
+  email: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/,
+  ipv4: /^(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)$/,
+  isoDate: /^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$/,
+  zip: /^\\d{5}(?:-\\d{4})?$/,
 };
 
-function getPattern(type: string): RegexPattern | null {
-  return patterns[type] || null;
+function isValid(type: keyof typeof patterns, value: string): boolean {
+  return patterns[type].test(value);
 }
 
-function testPattern(pattern: string, text: string): string[] {
-  try {
-    const regex = new RegExp(pattern, 'g');
-    return text.match(regex) || [];
-  } catch {
-    return [];
-  }
+// To find values inside longer text, drop the anchors and add the g flag
+function findAll(pattern: RegExp, text: string): string[] {
+  const source = pattern.source.replace(/^\\^/, '').replace(/\\$$/, '');
+  return text.match(new RegExp(source, 'g')) ?? [];
 }
 
-function validatePattern(pattern: string): boolean {
-  try {
-    new RegExp(pattern);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// Example usage
-const emailPattern = getPattern('email');
-if (emailPattern) {
-  console.log('Email Pattern:', emailPattern.pattern);
-  console.log('Description:', emailPattern.description);
-
-  const testText = 'Contact us at hello@example.com or support@test.org';
-  const matches = testPattern(emailPattern.pattern, testText);
-  console.log('Matches:', matches);
-}
-
-// Output:
-// Email Pattern: [a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}
-// Description: Matches standard email addresses
-// Matches: ['hello@example.com', 'support@test.org']`,
+console.log(isValid('email', 'hello@example.com')); // true
+console.log(isValid('email', 'Contact hello@example.com')); // false
+console.log(isValid('zip', '12345-6789')); // true
+console.log(findAll(patterns.email, 'Contact hello@example.com or support@test.org'));
+// Output: ['hello@example.com', 'support@test.org']`,
   references: [
     {
       title: "MDN: Regular Expressions",

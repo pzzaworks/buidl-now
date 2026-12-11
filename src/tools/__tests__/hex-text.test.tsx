@@ -93,6 +93,7 @@ describe('HexTextTool', () => {
 
     const output = getOutputTextarea()
     expect(output).toHaveValue('')
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid hex.')
   })
 
   it('handles odd-length hex string', () => {
@@ -109,6 +110,7 @@ describe('HexTextTool', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Decode to Text' }))
     output = getOutputTextarea()
     expect(output).toHaveValue('')
+    expect(screen.getByRole('alert')).toHaveTextContent('even number of digits')
   })
 
   it('resets the form', () => {

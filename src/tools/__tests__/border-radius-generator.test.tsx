@@ -112,7 +112,7 @@ describe('BorderRadiusGeneratorTool', () => {
     expect(cssInput.value).toBe('border-radius: 9999px;')
   })
 
-  it('applies pill preset and changes unit to %', () => {
+  it('applies pill preset as a 9999px length, not 50%', () => {
     render(<BorderRadiusGeneratorTool />)
 
     const pillButton = screen.getByRole('button', { name: 'pill' })
@@ -120,7 +120,7 @@ describe('BorderRadiusGeneratorTool', () => {
 
     const readonlyInputs = document.querySelectorAll('input[readonly]')
     const cssInput = readonlyInputs[0] as HTMLInputElement
-    expect(cssInput.value).toBe('border-radius: 50%;')
+    expect(cssInput.value).toBe('border-radius: 9999px;')
   })
 
   it('changes unit to rem when rem button is clicked', () => {
@@ -172,8 +172,8 @@ describe('BorderRadiusGeneratorTool', () => {
 
     const readonlyInputs = document.querySelectorAll('input[readonly]')
     const cssInput = readonlyInputs[0] as HTMLInputElement
-    expect(cssInput.value).toContain('30px')
-    expect(cssInput.value).toContain('70px')
+    expect(cssInput.value).toContain('30%')
+    expect(cssInput.value).toContain('70%')
   })
 
   it('applies ticket preset for top-only rounded corners', () => {
@@ -201,9 +201,9 @@ describe('BorderRadiusGeneratorTool', () => {
 
     const readonlyInputs = document.querySelectorAll('input[readonly]')
     const cssInput = readonlyInputs[0] as HTMLInputElement
-    // blob-1 has topLeft=30, topRight=70, bottomRight=30, bottomLeft=70
+    // blob-1 has topLeft=30%, topRight=70%, bottomRight=30%, bottomLeft=70%
     // which is 2-value shorthand
-    expect(cssInput.value).toBe('border-radius: 30px 70px;')
+    expect(cssInput.value).toBe('border-radius: 30% 70%;')
   })
 
   it('generates individual Tailwind classes for different corners', () => {
@@ -220,5 +220,68 @@ describe('BorderRadiusGeneratorTool', () => {
     expect(tailwindInput.value).toContain('rounded-tr-')
     expect(tailwindInput.value).toContain('rounded-br-')
     expect(tailwindInput.value).toContain('rounded-bl-')
+  })
+
+  function cssValue() {
+    return (screen.getByDisplayValue(/^border-radius:/) as HTMLInputElement).value
+  }
+
+  it('presets with equal corners leave Link all corners as the user set it', () => {
+    render(<BorderRadiusGeneratorTool />)
+    const link = screen.getByLabelText('Link all corners')
+    fireEvent.click(link)
+    expect(link).not.toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'md' }))
+    expect(link).not.toBeChecked()
+    fireEvent.click(link)
+    fireEvent.click(screen.getByRole('button', { name: 'pill' }))
+    expect(link).toBeChecked()
+  })
+
+  it.each(['blob-1', 'blob-2', 'ticket', 'leaf'])('preset %s switches Link all corners off', (name) => {
+    render(<BorderRadiusGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name }))
+    expect(screen.getByLabelText('Link all corners')).not.toBeChecked()
+  })
+
+  it('presets set their own unit instead of keeping the current one', () => {
+    render(<BorderRadiusGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'leaf' }))
+    expect(cssValue()).toBe('border-radius: 0% 50%;')
+    fireEvent.click(screen.getByRole('button', { name: 'ticket' }))
+    expect(cssValue()).toBe('border-radius: 8px 8px 0px 0px;')
+    fireEvent.click(screen.getByRole('button', { name: 'rem' }))
+    fireEvent.click(screen.getByRole('button', { name: 'lg' }))
+    expect(cssValue()).toBe('border-radius: 12px;')
+  })
+
+  it('converts the value when switching between px and rem', () => {
+    render(<BorderRadiusGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'rem' }))
+    expect(cssValue()).toBe('border-radius: 0.75rem;')
+    fireEvent.click(screen.getByRole('button', { name: 'px' }))
+    expect(cssValue()).toBe('border-radius: 12px;')
+  })
+
+  it('converts to and from % against the preview size', () => {
+    render(<BorderRadiusGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: '%' }))
+    // 12px of the default 150px preview is 8%.
+    expect(cssValue()).toBe('border-radius: 8%;')
+    fireEvent.click(screen.getByRole('button', { name: 'rem' }))
+    expect(cssValue()).toBe('border-radius: 0.75rem;')
+    fireEvent.click(screen.getByRole('button', { name: 'pill' }))
+    fireEvent.click(screen.getByRole('button', { name: '%' }))
+    // Anything above the 100% slider maximum is capped.
+    expect(cssValue()).toBe('border-radius: 100%;')
+  })
+
+  it('the rem sliders move in 0.125rem steps and can be set to 0.5rem', () => {
+    render(<BorderRadiusGeneratorTool />)
+    fireEvent.click(screen.getByRole('button', { name: 'rem' }))
+    const slider = document.querySelector<HTMLInputElement>('input[type="range"]')!
+    expect(slider.step).toBe('0.125')
+    fireEvent.change(slider, { target: { value: '0.5' } })
+    expect(cssValue()).toBe('border-radius: 0.5rem;')
   })
 })

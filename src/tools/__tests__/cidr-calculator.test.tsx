@@ -83,18 +83,35 @@ describe('CidrCalculatorTool', () => {
     expect(screen.getByText('Please enter both start and end IP addresses')).toBeInTheDocument()
   })
 
-  it('handles range that requires multiple CIDR blocks', () => {
+  it('converts an aligned range at or above 128.0.0.0 to a single block', () => {
     render(<CidrCalculatorTool />)
     const startInput = screen.getByPlaceholderText('192.168.1.0')
     const endInput = screen.getByPlaceholderText('192.168.1.255')
     const convertButton = screen.getByRole('button', { name: 'Convert to CIDR' })
 
-    // This range might need multiple CIDR blocks
     fireEvent.change(startInput, { target: { value: '192.168.0.0' } })
     fireEvent.change(endInput, { target: { value: '192.168.3.255' } })
     fireEvent.click(convertButton)
 
-    expect(screen.getByText(/CIDR Blocks/)).toBeInTheDocument()
+    expect(screen.getByText('CIDR Blocks (1)')).toBeInTheDocument()
+    expect(screen.getByText('192.168.0.0/22 (1,024 addresses)')).toBeInTheDocument()
+  })
+
+  it('covers a range that crosses 128.0.0.0 with the minimal block list', () => {
+    render(<CidrCalculatorTool />)
+    fireEvent.change(screen.getByPlaceholderText('192.168.1.0'), { target: { value: '100.0.0.0' } })
+    fireEvent.change(screen.getByPlaceholderText('192.168.1.255'), { target: { value: '200.0.0.0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Convert to CIDR' }))
+
+    const blocks = Array.from(document.querySelectorAll('.font-mono.text-sm.p-2')).map((row) => row.textContent)
+    expect(blocks).toEqual([
+      '100.0.0.0/6 (67,108,864 addresses)',
+      '104.0.0.0/5 (134,217,728 addresses)',
+      '112.0.0.0/4 (268,435,456 addresses)',
+      '128.0.0.0/2 (1,073,741,824 addresses)',
+      '192.0.0.0/5 (134,217,728 addresses)',
+      '200.0.0.0/32 (1 address)',
+    ])
   })
 
   // Split CIDR tests

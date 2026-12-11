@@ -16,6 +16,51 @@ const md = new MarkdownIt({
   breaks: true,
 });
 
+// GFM task list marker: "[ ]", "[x]" or "[X]" at the start of a list item, followed by whitespace.
+const TASK_MARKER = /^\[([ xX])\](?=\s)/;
+
+// markdown-it has no task lists built in. This core rule runs after inline parsing and turns the
+// marker of a list item's first paragraph into a disabled checkbox, the way GitHub renders it,
+// tagging the item with "task-list-item" and its list with "contains-task-list".
+md.core.ruler.after("inline", "task_lists", (state) => {
+  const tokens = state.tokens;
+  for (let i = 2; i < tokens.length; i++) {
+    const inline = tokens[i];
+    const item = tokens[i - 2];
+    if (
+      inline.type !== "inline" ||
+      tokens[i - 1].type !== "paragraph_open" ||
+      item.type !== "list_item_open"
+    ) {
+      continue;
+    }
+    const first = inline.children?.[0];
+    const match = first?.type === "text" ? TASK_MARKER.exec(first.content) : null;
+    if (!first || !match) continue;
+
+    const checked = match[1] !== " ";
+    const checkbox = new state.Token("html_inline", "", 0);
+    checkbox.content = `<input type="checkbox" class="task-list-item-checkbox" disabled${checked ? " checked" : ""}>`;
+    first.content = first.content.slice(match[0].length);
+    inline.children?.unshift(checkbox);
+    item.attrJoin("class", "task-list-item");
+
+    // The enclosing list is the nearest earlier list opener one nesting level up.
+    for (let j = i - 3; j >= 0; j--) {
+      const list = tokens[j];
+      if (
+        list.level === item.level - 1 &&
+        (list.type === "bullet_list_open" || list.type === "ordered_list_open")
+      ) {
+        if (!list.attrGet("class")?.split(" ").includes("contains-task-list")) {
+          list.attrJoin("class", "contains-task-list");
+        }
+        break;
+      }
+    }
+  }
+});
+
 export function MarkdownPreviewTool() {
   const t = useTranslations("toolUI.markdown-preview");
   const [input, setInput] = useState("");
@@ -140,6 +185,14 @@ console.log(greeting);
         }
         .markdown-content ol {
           list-style-type: decimal;
+        }
+        .markdown-content .task-list-item {
+          list-style-type: none;
+        }
+        .markdown-content .task-list-item-checkbox {
+          /* Hang the checkbox where the bullet would be, as GitHub does. */
+          margin: 0 0.3em 0.2em -1.4em;
+          vertical-align: middle;
         }
         .markdown-content code {
           background-color: var(--color-gray-100);
@@ -285,9 +338,10 @@ export const markdownPreviewConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// Using markdown-it library for Markdown parsing
+  codeSnippet: `// npm install markdown-it dompurify
 
 import MarkdownIt from 'markdown-it';
+import DOMPurify from 'dompurify';
 
 // Initialize with GFM-like options
 const md = new MarkdownIt({
@@ -297,37 +351,42 @@ const md = new MarkdownIt({
   breaks: true       // Convert \\n to <br>
 });
 
-// Basic usage
+// GFM task lists: turn a leading "[ ]" or "[x]" in a list item into a disabled checkbox
+md.core.ruler.after('inline', 'task_lists', (state) => {
+  const tokens = state.tokens;
+  for (let i = 2; i < tokens.length; i++) {
+    if (tokens[i].type !== 'inline' || tokens[i - 2].type !== 'list_item_open') continue;
+    const first = tokens[i].children?.[0];
+    const match = first?.type === 'text' ? /^\\[([ xX])\\](?=\\s)/.exec(first.content) : null;
+    if (!first || !match) continue;
+    const box = new state.Token('html_inline', '', 0);
+    box.content = '<input type="checkbox" disabled' + (match[1] === ' ' ? '' : ' checked') + '>';
+    first.content = first.content.slice(match[0].length);
+    tokens[i].children?.unshift(box);
+    tokens[i - 2].attrJoin('class', 'task-list-item');
+  }
+});
+
+// Raw HTML is allowed, so sanitize before putting the result into a page
 function renderMarkdown(markdown: string): string {
-  return md.render(markdown);
+  return DOMPurify.sanitize(md.render(markdown));
 }
 
-// Example
-const markdown = \`
-# Hello World
+const html = renderMarkdown(\`
+# Release plan
 
-This is a **bold** text and *italic* text.
+- [x] Fix **task lists**
+- [ ] Write the guide
 
-## Features
-- Item 1
-- Item 2
-- Item 3
-
-\\\`\\\`\\\`javascript
-const greeting = "Hello!";
-console.log(greeting);
-\\\`\\\`\\\`
-
-[Visit Example](https://example.com)
-\`;
-
-const html = renderMarkdown(markdown);
+<img src="x" onerror="alert(1)">
+\`);
 console.log(html);
-
-// For React components, use dangerouslySetInnerHTML:
-// <div dangerouslySetInnerHTML={{ __html: html }} />
-
-// Or use a library like react-markdown for safer rendering`,
+// <h1>Release plan</h1>
+// <ul>
+// <li class="task-list-item"><input type="checkbox" disabled="" checked=""> Fix <strong>task lists</strong></li>
+// <li class="task-list-item"><input type="checkbox" disabled=""> Write the guide</li>
+// </ul>
+// <img src="x">`,
   references: [
     {
       title: "Markdown Guide",

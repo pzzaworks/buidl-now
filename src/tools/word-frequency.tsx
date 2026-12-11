@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToolConfig } from "@/types/tool";
+import { extractWords, graphemeCount } from "@/lib/text-segmentation";
 
 // Common English stop words
 const STOP_WORDS = new Set([
@@ -44,29 +45,26 @@ export function WordFrequencyTool() {
       return { wordCounts: [], totalWords: 0, uniqueWords: 0 };
     }
 
-    // Extract words
-    let text = input;
-    if (!caseSensitive) {
-      text = text.toLowerCase();
-    }
-
-    const words = text
-      .replace(/[^\w\s'-]/g, " ")
-      .split(/\s+/)
-      .filter((word) => word.length >= (parseInt(minWordLength) || 1));
+    // Unicode word segmentation: accented letters and any script belong to the word,
+    // apostrophes and hyphens inside a word keep it whole. NFC makes é typed with a
+    // combining accent the same word as the precomposed é.
+    const minLength = parseInt(minWordLength) || 1;
+    const words = extractWords(input.normalize("NFC"))
+      .map((word) => (caseSensitive ? word : word.toLowerCase()))
+      .filter((word) => graphemeCount(word) >= minLength);
 
     // Count frequencies
     const frequency = new Map<string, number>();
     let filteredTotal = 0;
 
     for (const word of words) {
-      const normalizedWord = caseSensitive ? word : word.toLowerCase();
-
-      if (ignoreStopWords && STOP_WORDS.has(normalizedWord)) {
+      // The stop word list is lowercase, so match it case-insensitively even when
+      // counting is case-sensitive: The at the start of a sentence is still a stop word.
+      if (ignoreStopWords && STOP_WORDS.has(word.toLowerCase())) {
         continue;
       }
 
-      frequency.set(normalizedWord, (frequency.get(normalizedWord) || 0) + 1);
+      frequency.set(word, (frequency.get(word) || 0) + 1);
       filteredTotal++;
     }
 

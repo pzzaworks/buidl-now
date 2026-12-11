@@ -54,8 +54,10 @@ describe('jwt-decoder guide examples', () => {
     expect(fields[4]).toBe('')
   })
 
-  it('shows non-ASCII claims without UTF-8 decoding', () => {
+  it('decodes non-ASCII claims as UTF-8', () => {
     const token = `${segment({ alg: 'HS256', typ: 'JWT' })}.${segment({ name: 'José Müller' })}.sig`
-    expect(decode(token).fields[3]).toContain('"name": "JosÃ© MÃ¼ller"')
+    expect(decode(token).fields[3]).toContain('"name": "José Müller"')
+    const other = `${segment({ alg: 'HS256', typ: 'JWT' })}.${segment({ name: '山田 😀' })}.sig`
+    expect(decode(other).fields[3]).toContain('"name": "山田 😀"')
   })
 })

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -9,16 +9,105 @@ import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
 import QRCode from "qrcode";
 
+export const QR_SIZE = { min: 128, max: 1024, default: 256 } as const;
+
+// ISO/IEC 18004 asks for a light border (quiet zone) of 4 modules on every side.
+export const QUIET_ZONE_MODULES = 4;
+
+export interface QrLayout {
+  /** Width and height of one module in whole pixels. */
+  modulePixels: number;
+  /** Pixels from the image edge to the first module, at least 4 modules wide. */
+  offset: number;
+}
+
+/**
+ * Fits a QR symbol of `moduleCount` modules plus its 4-module quiet zone into
+ * an image of exactly `size` pixels. Every module gets the same whole number
+ * of pixels, so no module is blurred or wider than its neighbours; pixels left
+ * over after the division widen the quiet zone. Returns null when the symbol
+ * needs more pixels than `size` (fewer than one pixel per module).
+ */
+export function qrLayout(moduleCount: number, size: number): QrLayout | null {
+  const modulePixels = Math.floor(size / (moduleCount + 2 * QUIET_ZONE_MODULES));
+  if (modulePixels < 1) return null;
+  return { modulePixels, offset: Math.floor((size - moduleCount * modulePixels) / 2) };
+}
+
+/** Smallest image size that gives every module of the symbol one pixel. */
+export function qrMinimumSize(moduleCount: number): number {
+  return moduleCount + 2 * QUIET_ZONE_MODULES;
+}
+
+/**
+ * Parses a number field strictly: only a whole number inside [min, max] is
+ * accepted, so 0, an empty field or a decimal is reported instead of being
+ * replaced by a default.
+ */
+function parseWholeNumber(value: string, min: number, max: number): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return parsed >= min && parsed <= max ? parsed : null;
+}
+
+type RenderResult = { dataUrl: string } | { minimumSize: number };
+
+// Draws the symbol module by module instead of using QRCode.toDataURL, whose
+// `width` option is ignored (falling back to 4 px per module) when the symbol
+// does not fit and otherwise scales modules by a fractional factor.
+function renderQrPng(text: string, size: number): RenderResult {
+  const { modules } = QRCode.create(text, { errorCorrectionLevel: "M" });
+  const layout = qrLayout(modules.size, size);
+  if (!layout) return { minimumSize: qrMinimumSize(modules.size) };
+
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D context is not available");
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#000000";
+  const { modulePixels, offset } = layout;
+  for (let row = 0; row < modules.size; row++) {
+    for (let col = 0; col < modules.size; col++) {
+      if (modules.get(row, col)) {
+        ctx.fillRect(offset + col * modulePixels, offset + row * modulePixels, modulePixels, modulePixels);
+      }
+    }
+  }
+  return { dataUrl: canvas.toDataURL("image/png") };
+}
+
+function FieldError({ id, message }: { id: string; message: string }) {
+  return (
+    <div id={id} role="alert" className="text-xs text-[var(--color-red-500)] mt-1">
+      {message}
+    </div>
+  );
+}
+
 export function QrCodeGeneratorTool() {
   const t = useTranslations("toolUI.qr-code-generator");
+  const idPrefix = useId();
   const [input, setInput] = useState("");
-  const [size, setSize] = useState("256");
+  const [size, setSize] = useState(String(QR_SIZE.default));
   const [qrDataUrl, setQrDataUrl] = useState("");
-  const [qrImageSize, setQrImageSize] = useState(256);
+  const [qrImageSize, setQrImageSize] = useState<number>(QR_SIZE.default);
   const [error, setError] = useState("");
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const handleGenerate = async () => {
+  const parsedSize = parseWholeNumber(size, QR_SIZE.min, QR_SIZE.max);
+  const sizeErrorId = `${idPrefix}-size-error`;
+
+  const handleGenerate = () => {
+    if (parsedSize === null) {
+      setError("");
+      setQrDataUrl("");
+      return;
+    }
+
     if (!input.trim()) {
       setError(t("enterTextOrUrl"));
       setQrDataUrl("");
@@ -26,19 +115,16 @@ export function QrCodeGeneratorTool() {
     }
 
     try {
-      const qrSize = Math.min(Math.max(parseInt(size) || 256, 128), 1024);
-      const dataUrl = await QRCode.toDataURL(input, {
-        width: qrSize,
-        margin: 2,
-        color: {
-          dark: "#000000",
-          light: "#FFFFFF",
-        },
-      });
-      setQrDataUrl(dataUrl);
-      setQrImageSize(qrSize);
+      const result = renderQrPng(input, parsedSize);
+      if ("minimumSize" in result) {
+        setError(t("sizeTooSmall", { min: result.minimumSize }));
+        setQrDataUrl("");
+        return;
+      }
+      setQrDataUrl(result.dataUrl);
+      setQrImageSize(parsedSize);
       setError("");
-    } catch (e) {
+    } catch {
       setError(t("failedToGenerate"));
       setQrDataUrl("");
     }
@@ -70,12 +156,20 @@ export function QrCodeGeneratorTool() {
         <Label className="mb-2 block text-sm">{t("qrCodeSize")}</Label>
         <Input
           type="number"
-          min="128"
-          max="1024"
+          min={QR_SIZE.min}
+          max={QR_SIZE.max}
           value={size}
           onChange={(e) => setSize(e.target.value)}
           placeholder="256"
+          aria-invalid={parsedSize === null}
+          aria-describedby={parsedSize === null ? sizeErrorId : undefined}
         />
+        {parsedSize === null && (
+          <FieldError
+            id={sizeErrorId}
+            message={t("sizeError", { min: QR_SIZE.min, max: QR_SIZE.max })}
+          />
+        )}
       </div>
 
       {/* Generate Button */}
@@ -85,7 +179,7 @@ export function QrCodeGeneratorTool() {
 
       {/* Error Display */}
       {error && (
-        <div className="p-3 bg-[var(--color-red-50)] border border-[var(--color-red-200)] rounded-[12px] text-[var(--color-red-500)] text-sm">
+        <div role="alert" className="p-3 bg-[var(--color-red-50)] border border-[var(--color-red-200)] rounded-[12px] text-[var(--color-red-500)] text-sm">
           {error}
         </div>
       )}
@@ -107,8 +201,6 @@ export function QrCodeGeneratorTool() {
           </Button>
         </div>
       )}
-
-      <canvas ref={canvasRef} className="hidden" />
     </div>
   );
 }
@@ -178,7 +270,7 @@ async function generateQRCodeDataURL(
 ): Promise<string> {
   const defaultOptions = {
     width: 256,
-    margin: 2,
+    margin: 4, // ISO/IEC 18004 quiet zone
     errorCorrectionLevel: 'M' as const,
     color: {
       dark: '#000000',
@@ -204,7 +296,7 @@ async function generateQRCodeToFile(
 ): Promise<void> {
   const defaultOptions = {
     width: 512,
-    margin: 2,
+    margin: 4, // ISO/IEC 18004 quiet zone
     errorCorrectionLevel: 'M' as const
   };
 

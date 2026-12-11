@@ -2,12 +2,21 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { findAll, JSONPathError, type JSONValue } from "json-p3";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
 import { MdCheck, MdClose } from "react-icons/md";
+
+// RFC 9535 queries start with "$". The tool also accepts a path written without
+// it (store.name, [0], ..price) and adds the root before evaluating.
+function toJsonPathQuery(path: string): string {
+  if (path.startsWith("$")) return path;
+  if (path.startsWith("[") || path.startsWith(".")) return `$${path}`;
+  return `$.${path}`;
+}
 
 export function JsonPathTool() {
   const t = useTranslations("toolUI.json-path");
@@ -17,157 +26,52 @@ export function JsonPathTool() {
   const [error, setError] = useState("");
   const [matchCount, setMatchCount] = useState<number | null>(null);
 
-  const evaluatePath = (obj: unknown, path: string): unknown[] => {
-    const results: unknown[] = [];
-
-    // Handle root reference
-    if (path === "$" || path === "") {
-      return [obj];
-    }
-
-    // Remove leading $ if present
-    let normalizedPath = path.startsWith("$") ? path.slice(1) : path;
-
-    // Handle dot notation at the start
-    if (normalizedPath.startsWith(".")) {
-      normalizedPath = normalizedPath.slice(1);
-    }
-
-    const traverse = (current: unknown, remainingPath: string, accumulated: unknown[]) => {
-      if (!remainingPath) {
-        accumulated.push(current);
-        return;
-      }
-
-      // Handle recursive descent (..)
-      if (remainingPath.startsWith(".")) {
-        const nextPath = remainingPath.slice(1);
-
-        if (current && typeof current === "object") {
-          // Try to match at current level
-          traverse(current, nextPath, accumulated);
-
-          // Recursively search all children
-          if (Array.isArray(current)) {
-            current.forEach(item => traverse(item, remainingPath, accumulated));
-          } else {
-            Object.values(current as Record<string, unknown>).forEach(val =>
-              traverse(val, remainingPath, accumulated)
-            );
-          }
-        }
-        return;
-      }
-
-      // Match property name or array index
-      const bracketMatch = remainingPath.match(/^\[([^\]]+)\](.*)/);
-      const dotMatch = remainingPath.match(/^([^.[]+)(.*)/);
-
-      if (bracketMatch) {
-        const [, key, rest] = bracketMatch;
-
-        // Handle wildcard [*]
-        if (key === "*") {
-          if (Array.isArray(current)) {
-            current.forEach(item => traverse(item, rest, accumulated));
-          } else if (current && typeof current === "object") {
-            Object.values(current as Record<string, unknown>).forEach(val =>
-              traverse(val, rest, accumulated)
-            );
-          }
-          return;
-        }
-
-        // Handle array slice [start:end]
-        const sliceMatch = key.match(/^(-?\d*):(-?\d*)$/);
-        if (sliceMatch && Array.isArray(current)) {
-          const [, startStr, endStr] = sliceMatch;
-          const start = startStr ? parseInt(startStr) : 0;
-          const end = endStr ? parseInt(endStr) : current.length;
-          const sliced = current.slice(start, end);
-          sliced.forEach(item => traverse(item, rest, accumulated));
-          return;
-        }
-
-        // Handle numeric index or quoted property
-        const cleanKey = key.replace(/^['"]|['"]$/g, "");
-        const numKey = parseInt(cleanKey);
-
-        if (Array.isArray(current) && !isNaN(numKey)) {
-          const index = numKey < 0 ? current.length + numKey : numKey;
-          if (current[index] !== undefined) {
-            traverse(current[index], rest, accumulated);
-          }
-        } else if (current && typeof current === "object") {
-          const obj = current as Record<string, unknown>;
-          if (obj[cleanKey] !== undefined) {
-            traverse(obj[cleanKey], rest, accumulated);
-          }
-        }
-      } else if (dotMatch) {
-        const [, key, rest] = dotMatch;
-
-        // Handle wildcard *
-        if (key === "*") {
-          if (Array.isArray(current)) {
-            current.forEach(item => traverse(item, rest.startsWith(".") ? rest.slice(1) : rest, accumulated));
-          } else if (current && typeof current === "object") {
-            Object.values(current as Record<string, unknown>).forEach(val =>
-              traverse(val, rest.startsWith(".") ? rest.slice(1) : rest, accumulated)
-            );
-          }
-          return;
-        }
-
-        if (current && typeof current === "object" && !Array.isArray(current)) {
-          const obj = current as Record<string, unknown>;
-          if (obj[key] !== undefined) {
-            const nextPath = rest.startsWith(".") ? rest.slice(1) : rest;
-            traverse(obj[key], nextPath, accumulated);
-          }
-        }
-      }
-    };
-
-    traverse(obj, normalizedPath, results);
-    return results;
+  const showError = (message: string) => {
+    setError(message);
+    setResult("");
+    setMatchCount(null);
   };
 
   const handleExtract = () => {
     if (!jsonInput) {
-      setError(t("errEnterJson"));
-      setResult("");
-      setMatchCount(null);
+      showError(t("errEnterJson"));
       return;
     }
 
-    if (!pathExpression) {
-      setError(t("errEnterPath"));
-      setResult("");
-      setMatchCount(null);
+    const path = pathExpression.trim();
+    if (!path) {
+      showError(t("errEnterPath"));
       return;
     }
 
+    let parsed: JSONValue;
     try {
-      const parsed = JSON.parse(jsonInput);
-      const matches = evaluatePath(parsed, pathExpression);
-
-      setMatchCount(matches.length);
-
-      if (matches.length === 0) {
-        setResult(t("noMatches"));
-        setError("");
-      } else if (matches.length === 1) {
-        setResult(JSON.stringify(matches[0], null, 2));
-        setError("");
-      } else {
-        setResult(JSON.stringify(matches, null, 2));
-        setError("");
-      }
+      parsed = JSON.parse(jsonInput);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("invalidJson"));
-      setResult("");
-      setMatchCount(null);
+      showError(e instanceof Error ? e.message : t("invalidJson"));
+      return;
+    }
+
+    let matches: JSONValue[];
+    try {
+      // json-p3 evaluates RFC 9535 strictly: a syntax error, an unknown function
+      // or a badly typed filter throws instead of quietly matching nothing.
+      matches = findAll(toJsonPathQuery(path), parsed);
+    } catch (e) {
+      // JSONPathError covers syntax, name and type errors as well as documents
+      // nested too deeply for recursive descent.
+      showError(t("pathError", { detail: e instanceof JSONPathError ? e.message : String(e) }));
+      return;
+    }
+
+    setMatchCount(matches.length);
+    setError("");
+    if (matches.length === 0) {
+      setResult(t("noMatches"));
+    } else if (matches.length === 1) {
+      setResult(JSON.stringify(matches[0], null, 2));
+    } else {
+      setResult(JSON.stringify(matches, null, 2));
     }
   };
 
@@ -202,7 +106,7 @@ export function JsonPathTool() {
           className="font-mono"
         />
         <p className="text-xs text-muted-foreground mt-1">
-          {t("examplesLabel")} $.property, $[0], $.array[*], $..recursive, $[0:2]
+          {t("examplesLabel")} {"$.property, $[0], $.array[*], $..recursive, $[0:2], $[0,2], $[?@.price < 10]"}
         </p>
       </div>
 
@@ -273,6 +177,9 @@ export const jsonPathConfig: ToolConfig = {
             <li><code className="bg-[var(--color-gray-100)] px-1 rounded">..</code> - Recursive descent</li>
             <li><code className="bg-[var(--color-gray-100)] px-1 rounded">[0:2]</code> - Array slice</li>
             <li><code className="bg-[var(--color-gray-100)] px-1 rounded">[-1]</code> - Last element</li>
+            <li><code className="bg-[var(--color-gray-100)] px-1 rounded">[0:4:2]</code> - Slice with a step</li>
+            <li><code className="bg-[var(--color-gray-100)] px-1 rounded">[0,2]</code> - Union of several selectors</li>
+            <li><code className="bg-[var(--color-gray-100)] px-1 rounded">[?@.price &lt; 10]</code> - Filter expression</li>
           </ul>
 
           <h4 className="text-base font-semibold mb-2">Common Use Cases</h4>
@@ -308,61 +215,9 @@ export const jsonPathConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// Simple JSON Path implementation in TypeScript
-// No external dependencies required
+  codeSnippet: `// npm install json-p3
+import { findAll, JSONPathError } from 'json-p3';
 
-type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
-
-function extractJsonPath(obj: JsonValue, path: string): JsonValue[] {
-  const results: JsonValue[] = [];
-
-  // Remove leading $ if present
-  let normalizedPath = path.startsWith('$') ? path.slice(1) : path;
-  if (normalizedPath.startsWith('.')) {
-    normalizedPath = normalizedPath.slice(1);
-  }
-
-  function traverse(current: JsonValue, remainingPath: string) {
-    if (!remainingPath) {
-      results.push(current);
-      return;
-    }
-
-    // Match property or array access
-    const match = remainingPath.match(/^([^.[]+|\\[[^\\]]+\\])(.*)/);
-    if (!match) return;
-
-    const [, segment, rest] = match;
-    const nextPath = rest.startsWith('.') ? rest.slice(1) : rest;
-
-    // Handle array index [n] or wildcard [*]
-    if (segment.startsWith('[')) {
-      const key = segment.slice(1, -1);
-
-      if (key === '*') {
-        if (Array.isArray(current)) {
-          current.forEach(item => traverse(item, nextPath));
-        } else if (current && typeof current === 'object') {
-          Object.values(current).forEach(val => traverse(val, nextPath));
-        }
-      } else {
-        const index = parseInt(key);
-        if (Array.isArray(current) && current[index] !== undefined) {
-          traverse(current[index], nextPath);
-        }
-      }
-    } else if (current && typeof current === 'object' && !Array.isArray(current)) {
-      if (current[segment] !== undefined) {
-        traverse(current[segment], nextPath);
-      }
-    }
-  }
-
-  traverse(obj, normalizedPath);
-  return results;
-}
-
-// Example usage
 const data = {
   store: {
     books: [
@@ -374,25 +229,29 @@ const data = {
   }
 };
 
-console.log('Store name:', extractJsonPath(data, '$.store.name'));
+console.log(findAll('$.store.name', data));
 // Output: ['My Bookstore']
 
-console.log('First book:', extractJsonPath(data, '$.store.books[0]'));
-// Output: [{ title: 'Book 1', price: 10 }]
+console.log(findAll('$.store.books[0,2].title', data));
+// Output: ['Book 1', 'Book 3']
 
-console.log('All titles:', extractJsonPath(data, '$.store.books[*].title'));
-// Output: ['Book 1', 'Book 2', 'Book 3']
+console.log(findAll('$.store.books[?@.price < 15].title', data));
+// Output: ['Book 1']
 
-console.log('All prices:', extractJsonPath(data, '$.store.books[*].price'));
-// Output: [10, 15, 20]`,
+// Invalid queries throw instead of returning an empty list
+try {
+  findAll('$.store.books.0', data);
+} catch (error) {
+  if (error instanceof JSONPathError) console.error(error.message);
+}`,
   references: [
     {
       title: "JSONPath - XPath for JSON",
       url: "https://goessner.net/articles/JsonPath/",
     },
     {
-      title: "JSONPath Specification",
-      url: "https://www.ietf.org/archive/id/draft-ietf-jsonpath-base-21.html",
+      title: "RFC 9535: JSONPath",
+      url: "https://www.rfc-editor.org/rfc/rfc9535",
     },
     {
       title: "JMESPath",

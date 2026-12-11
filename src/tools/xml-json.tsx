@@ -6,7 +6,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToolConfig } from "@/types/tool";
 import { MdSwapVert } from "react-icons/md";
 
-// Simple XML to JSON converter
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+type JsonObject = { [key: string]: JsonValue };
+
+const ATTRIBUTES_KEY = "@attributes";
+const TEXT_KEY = "#text";
+// Element used when the JSON has no single top-level key to serve as the XML root.
+const WRAPPER_ROOT = "root";
+const WRAPPER_ITEM = "item";
+
 // The browser parser rejected the XML; `detail` is its own (untranslated) report.
 class XmlParseError extends Error {
   constructor(readonly detail: string) {
@@ -14,6 +22,12 @@ class XmlParseError extends Error {
   }
 }
 
+function isJsonObject(value: JsonValue): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// XML to JSON: attributes go under @attributes, repeated children become arrays and text
+// next to attributes or child elements goes under #text.
 function xmlToJson(xml: string): string {
   const parser = new DOMParser();
   const xmlDoc = parser.parseFromString(xml, "text/xml");
@@ -24,16 +38,17 @@ function xmlToJson(xml: string): string {
     throw new XmlParseError(parserError.textContent ?? "");
   }
 
-  function parseNode(node: Element): any {
-    const obj: any = {};
+  function parseNode(node: Element): JsonValue {
+    const obj: JsonObject = {};
 
     // Handle attributes
     if (node.attributes.length > 0) {
-      obj["@attributes"] = {};
+      const attributes: JsonObject = {};
       for (let i = 0; i < node.attributes.length; i++) {
         const attr = node.attributes[i];
-        obj["@attributes"][attr.name] = attr.value;
+        attributes[attr.name] = attr.value;
       }
+      obj[ATTRIBUTES_KEY] = attributes;
     }
 
     // Handle child nodes
@@ -45,19 +60,30 @@ function xmlToJson(xml: string): string {
         return text;
       }
       if (text) {
-        obj["#text"] = text;
+        obj[TEXT_KEY] = text;
       }
       return obj;
     }
 
+    // Mixed content: keep the text between child elements (text and CDATA nodes, trimmed
+    // and joined with a space) instead of dropping it.
+    const text = Array.from(node.childNodes)
+      .filter((child) => child.nodeType === Node.TEXT_NODE || child.nodeType === Node.CDATA_SECTION_NODE)
+      .map((child) => child.textContent?.trim() ?? "")
+      .filter(Boolean)
+      .join(" ");
+    if (text) {
+      obj[TEXT_KEY] = text;
+    }
+
     // Group children by tag name
-    const childGroups: Record<string, any[]> = {};
+    const childGroups: Record<string, JsonValue[]> = {};
     children.forEach((child) => {
       const tagName = child.tagName;
       if (!childGroups[tagName]) {
         childGroups[tagName] = [];
       }
-      childGroups[tagName].push(parseNode(child as Element));
+      childGroups[tagName].push(parseNode(child));
     });
 
     // Convert groups to object or array
@@ -74,65 +100,85 @@ function xmlToJson(xml: string): string {
   return JSON.stringify({ [rootName]: result }, null, 2);
 }
 
-// Simple JSON to XML converter
-function jsonToXml(json: string, indent = 0): string {
-  const obj = JSON.parse(json);
-  let xml = "";
-  const spaces = "  ".repeat(indent);
+function escapeXmlText(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
-  function objectToXml(obj: any, key: string, level: number): string {
-    let result = "";
-    const currentSpaces = "  ".repeat(level);
+function escapeXmlAttribute(value: string): string {
+  return escapeXmlText(value).replace(/"/g, "&quot;");
+}
 
-    if (obj === null || obj === undefined) {
-      return `${currentSpaces}<${key} />\n`;
+function scalarText(value: JsonValue): string {
+  return value === null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
+// JSON to XML: the reverse of the mapping above, indented with 2 spaces.
+function jsonToXml(json: string): string {
+  const data = JSON.parse(json) as JsonValue;
+
+  function elementToXml(value: JsonValue, key: string, level: number): string {
+    const spaces = "  ".repeat(level);
+
+    if (value === null) {
+      return `${spaces}<${key} />\n`;
     }
 
-    if (typeof obj !== "object") {
-      return `${currentSpaces}<${key}>${obj}</${key}>\n`;
+    if (Array.isArray(value)) {
+      // An array becomes the same element repeated once per item.
+      return value.map((item) => elementToXml(item, key, level)).join("");
+    }
+
+    if (!isJsonObject(value)) {
+      return `${spaces}<${key}>${escapeXmlText(String(value))}</${key}>\n`;
     }
 
     // Handle attributes
-    let attributes = "";
-    if (obj["@attributes"]) {
-      attributes = Object.entries(obj["@attributes"])
-        .map(([k, v]) => ` ${k}="${v}"`)
-        .join("");
+    const attributeSource = value[ATTRIBUTES_KEY];
+    const attributes = isJsonObject(attributeSource)
+      ? Object.entries(attributeSource)
+          .map(([name, attr]) => ` ${name}="${escapeXmlAttribute(scalarText(attr))}"`)
+          .join("")
+      : "";
+
+    const text = value[TEXT_KEY] === undefined ? "" : scalarText(value[TEXT_KEY]);
+    const contentKeys = Object.keys(value).filter((k) => k !== ATTRIBUTES_KEY && k !== TEXT_KEY);
+
+    // Empty or attribute-only elements
+    if (contentKeys.length === 0 && !text) {
+      return `${spaces}<${key}${attributes} />\n`;
     }
 
-    // Handle text content
-    if (obj["#text"] !== undefined) {
-      return `${currentSpaces}<${key}${attributes}>${obj["#text"]}</${key}>\n`;
-    }
-
-    // Handle empty or attribute-only elements
-    const contentKeys = Object.keys(obj).filter(
-      (k) => k !== "@attributes" && k !== "#text"
-    );
+    // Text only stays on one line
     if (contentKeys.length === 0) {
-      return `${currentSpaces}<${key}${attributes} />\n`;
+      return `${spaces}<${key}${attributes}>${escapeXmlText(text)}</${key}>\n`;
     }
 
-    result += `${currentSpaces}<${key}${attributes}>\n`;
-
+    // Child elements, with any #text written before them on its own line
+    let result = `${spaces}<${key}${attributes}>\n`;
+    if (text) {
+      result += `${spaces}  ${escapeXmlText(text)}\n`;
+    }
     contentKeys.forEach((childKey) => {
-      const value = obj[childKey];
-      if (Array.isArray(value)) {
-        value.forEach((item) => {
-          result += objectToXml(item, childKey, level + 1);
-        });
-      } else {
-        result += objectToXml(value, childKey, level + 1);
-      }
+      result += elementToXml(value[childKey], childKey, level + 1);
     });
-
-    result += `${currentSpaces}</${key}>\n`;
+    result += `${spaces}</${key}>\n`;
     return result;
   }
 
-  // Process root element
-  const rootKey = Object.keys(obj)[0];
-  xml = objectToXml(obj[rootKey], rootKey, 0);
+  // XML has exactly one root element. A single top-level key that holds one element is that
+  // root; anything else (several keys, an array, a plain value) is wrapped in <root>.
+  let xml: string;
+  if (isJsonObject(data)) {
+    const keys = Object.keys(data);
+    xml =
+      keys.length === 1 && !Array.isArray(data[keys[0]])
+        ? elementToXml(data[keys[0]], keys[0], 0)
+        : elementToXml(data, WRAPPER_ROOT, 0);
+  } else if (Array.isArray(data)) {
+    xml = elementToXml({ [WRAPPER_ITEM]: data }, WRAPPER_ROOT, 0);
+  } else {
+    xml = elementToXml(data, WRAPPER_ROOT, 0);
+  }
 
   return xml.trim();
 }
@@ -142,15 +188,14 @@ export function XmlJsonTool() {
   const [xmlInput, setXmlInput] = useState("");
   const [jsonInput, setJsonInput] = useState("");
   const [error, setError] = useState("");
+  // Which field is the source on top: XML to JSON, or JSON to XML after a swap.
+  const [xmlFirst, setXmlFirst] = useState(true);
   // Each side converts the other inside its change handler; an effect on both inputs rendered
   // every keystroke twice.
 
-  const handleXmlChange = (value: string) => {
-    setXmlInput(value);
-    if (!value) return;
+  const convertXml = (value: string) => {
     try {
-      const json = xmlToJson(value);
-      setJsonInput(json);
+      setJsonInput(xmlToJson(value));
       setError("");
     } catch (e) {
       setError(
@@ -163,36 +208,66 @@ export function XmlJsonTool() {
     }
   };
 
-  const handleJsonChange = (value: string) => {
-    setJsonInput(value);
-    if (!value) return;
+  const convertJson = (value: string) => {
     try {
-      const xml = jsonToXml(value);
-      setXmlInput(xml);
+      setXmlInput(jsonToXml(value));
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errorInvalidJson"));
     }
   };
 
-  const handleSwap = () => {
-    const tempXml = xmlInput;
-    const tempJson = jsonInput;
-    setXmlInput(tempJson);
-    setJsonInput(tempXml);
+  const handleXmlChange = (value: string) => {
+    setXmlInput(value);
+    if (value) convertXml(value);
   };
+
+  const handleJsonChange = (value: string) => {
+    setJsonInput(value);
+    if (value) convertJson(value);
+  };
+
+  // Reverses the direction: the field that was below moves on top as the new source and is
+  // converted, so the field below always holds the conversion of the one above.
+  const handleSwap = () => {
+    setXmlFirst(!xmlFirst);
+    const source = xmlFirst ? jsonInput : xmlInput;
+    if (!source) {
+      setError("");
+    } else if (xmlFirst) {
+      convertJson(source);
+    } else {
+      convertXml(source);
+    }
+  };
+
+  const xmlField = (
+    <Textarea
+      key="xml"
+      label="XML"
+      value={xmlInput}
+      onChange={(e) => handleXmlChange(e.target.value)}
+      placeholder='<person><name>John</name><age>30</age></person>'
+      className="font-mono text-sm"
+      rows={8}
+    />
+  );
+
+  const jsonField = (
+    <Textarea
+      key="json"
+      label="JSON"
+      value={jsonInput}
+      onChange={(e) => handleJsonChange(e.target.value)}
+      placeholder='{"person":{"name":"John","age":"30"}}'
+      className="font-mono text-sm"
+      rows={8}
+    />
+  );
 
   return (
     <div className="space-y-4">
-      {/* XML Input */}
-      <Textarea
-        label="XML"
-        value={xmlInput}
-        onChange={(e) => handleXmlChange(e.target.value)}
-        placeholder='<person><name>John</name><age>30</age></person>'
-        className="font-mono text-sm"
-        rows={8}
-      />
+      {xmlFirst ? xmlField : jsonField}
 
       {/* Swap Button */}
       <div className="flex justify-center">
@@ -212,15 +287,7 @@ export function XmlJsonTool() {
         </div>
       )}
 
-      {/* JSON Input */}
-      <Textarea
-        label="JSON"
-        value={jsonInput}
-        onChange={(e) => handleJsonChange(e.target.value)}
-        placeholder='{"person":{"name":"John","age":"30"}}'
-        className="font-mono text-sm"
-        rows={8}
-      />
+      {xmlFirst ? jsonField : xmlField}
     </div>
   );
 }

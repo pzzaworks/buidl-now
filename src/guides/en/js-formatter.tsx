@@ -7,9 +7,10 @@ import { C, Ext, Item, List, P, Pre, Section, ToolLink } from "@/guides/blocks";
 export const guide: ToolGuide = {
   heading: "JavaScript formatter and minifier",
   features: [
-    "Break JavaScript or TypeScript onto lines at braces and semicolons",
-    "Indent blocks with 2 spaces",
-    "Minify by removing comments, line breaks and spaces around punctuation",
+    "Format JavaScript, TypeScript and JSX with Prettier's default style",
+    "Minify JavaScript with Terser: comments and whitespace removed, local names shortened",
+    "Strings, template literals, comments and semicolon-free code handled correctly",
+    "Syntax errors reported with line and column",
     "Copy the result with one click",
     "Runs in your browser",
   ],
@@ -27,119 +28,105 @@ export const guide: ToolGuide = {
 const greeting = 'Hello'; function sayHello() { console.log(greeting); }
 `}</Pre>
         <Pre label="Formatted Code">{`
-const greeting = 'Hello';
-function sayHello()  {
+const greeting = "Hello";
+function sayHello() {
   console.log(greeting);
 }
 `}</Pre>
         <Pre label="Minified Code">{`
-const greeting='Hello';function sayHello(){console.log(greeting);}
+const greeting="Hello";function sayHello(){console.log("Hello")}
 `}</Pre>
       </Section>
 
       <Section title="How Format works">
         <P>
-          Format is a quick, text-based beautifier for code that arrives on one line, such as a
-          snippet from a log, a bookmarklet or a minified config. It collapses all whitespace,
-          then:
+          Format parses the code with <Ext href="https://prettier.io/">Prettier</Ext> and prints
+          it again in Prettier&apos;s default style: 2-space indentation, double quotes,
+          semicolons at the end of statements, trailing commas where they are allowed and lines
+          wrapped at 80 characters. Code that fits on one line stays on one line, and longer
+          chains are broken up:
         </P>
-        <List>
-          <Item>starts a new line after every <C>{"{"}</C> and before every <C>{"}"}</C>;</Item>
-          <Item>
-            starts a new line after every <C>;</C>, except inside parentheses, so a{" "}
-            <C>for (let i = 0; i &lt; 3; i++)</C> header stays on one line;
-          </Item>
-          <Item>breaks after commas inside object and array literals;</Item>
-          <Item>indents each level of braces by two spaces.</Item>
-        </List>
         <Pre label="Formatted Code">{`
-const user =  {
-  name: "Ada",
-  langs: ["en",
-  "fr"]
-};
-for (let i = 0; i < 3; i++)  {
+const user = { name: "Ada", langs: ["en", "fr"] };
+for (let i = 0; i < 3; i++) {
   log(i);
 }
 `}</Pre>
+        <Pre label="Formatted Code">{`
+const items = [1, 2, 3]
+  .map((n) => n * 2)
+  .filter((n) => n > 2)
+  .reduce((sum, n) => sum + n, 0);
+`}</Pre>
         <P>
-          The formatter does not parse the code, so it treats TypeScript like JavaScript:
-          interfaces and type annotations are broken up at braces and semicolons the same way.
-          It does not change quotes, add missing semicolons or rewrap long lines, and it leaves
-          two spaces before an opening brace that follows a closing parenthesis, as in the
-          examples. Code after a closing brace stays on that line:{" "}
-          <C>{"} const total = add(1, 2);"}</C>.
+          Because the code is parsed, the text inside strings, template literals and regular
+          expressions is never changed, apart from the quote style, and comments stay where you
+          wrote them. Code that leaves out semicolons is read the way a JavaScript engine reads
+          it, so the formatted version adds them in the right places:
         </P>
+        <Pre label="Input">{`
+const url = "https://example.com/a" // home page
+const label = \`Go to \${url}\`
+let n = a
+++b
+`}</Pre>
+        <Pre label="Formatted Code">{`
+const url = "https://example.com/a"; // home page
+const label = \`Go to \${url}\`;
+let n = a;
+++b;
+`}</Pre>
+        <P>
+          TypeScript and JSX are formatted too. The TypeScript parser reads plain JavaScript as
+          well, and Babel takes over for syntax only it knows, such as Flow types or proposals
+          like the pipeline operator.
+        </P>
+        <Pre label="Formatted Code">{`
+type User = { id: number; name?: string };
+export function getName(user: User): string {
+  return user.name ?? "anonymous";
+}
+`}</Pre>
       </Section>
 
       <Section title="How Minify works">
         <P>
-          Minify removes <C>{"//"}</C> and <C>{"/* */"}</C> comments, replaces line breaks and runs of
-          whitespace with single spaces, removes the spaces around punctuation and operators
-          such as <C>{"{ } ( ) ; : , = + - * / < > ! & | ?"}</C>, and puts a space back after
-          keywords such as <C>const</C>, <C>return</C>, <C>for</C> or <C>else</C>. It does
-          not rename variables or remove dead code, so the savings come from whitespace and
-          comments only.
+          Minify runs <Ext href="https://terser.org/">Terser</Ext> with its default settings.
+          It removes comments and whitespace, renames local variables and parameters to short
+          names, and rewrites simple code into a shorter equivalent, for example joining
+          declarations or inlining a constant that is used once. Names declared at the top level
+          are kept, so other scripts can still call them. Block comments that start with{" "}
+          <C>{"/*!"}</C> or contain <C>@license</C>, <C>@preserve</C> or <C>@copyright</C> are kept.
         </P>
         <Pre label="Minified Code">{`
-function add(a,b){return a+b;}const total=add(1,2);
+function add(t,d){return t+d}const total=add(1,2);
 `}</Pre>
+        <P>
+          Strings and semicolon rules are respected, so the example with the URL and the missing
+          semicolons above minifies to working code:
+        </P>
+        <Pre label="Minified Code">{`
+const url="https://example.com/a",label=\`Go to \${url}\`;let n=a;++b;
+`}</Pre>
+        <P>
+          Minify accepts JavaScript only. TypeScript types are a syntax error there, so format
+          TypeScript, or compile it to JavaScript first, then minify the result.
+        </P>
       </Section>
 
-      <Section title="Limitations that can break code">
+      <Section title="Syntax errors">
         <P>
-          Neither mode understands strings, template literals, regular expressions or line
-          structure, and neither reports errors. Check these cases before you use the output:
-        </P>
-        <List>
-          <Item>
-            <strong>
-              <C>{"//"}</C> inside a string is taken for a comment by Minify.
-            </strong>{" "}
-            Everything after it on that line is deleted, so{" "}
-            <C>{`const url = "https://example.com/a"; const n = a - -b;`}</C> minifies to just{" "}
-            <C>{`const url="https:`}</C>.
-          </Item>
-          <Item>
-            <strong>Code without semicolons breaks when minified.</strong> Line breaks are
-            removed without inserting semicolons, so code that relies on{" "}
-            <Ext href="https://tc39.es/ecma262/#sec-automatic-semicolon-insertion">
-              automatic semicolon insertion
-            </Ext>{" "}
-            changes: two lines <C>const a = 1</C> and <C>const b = 2</C> become{" "}
-            <C>const a=1 const b=2</C>, a syntax error, and <C>a</C> followed by a line{" "}
-            <C>++b</C> becomes <C>a++b</C>.
-          </Item>
-          <Item>
-            <strong>Strings are edited too.</strong> Spaces around operators and commas inside
-            quotes are removed by Minify (<C>{`"a = b"`}</C> becomes <C>{`"a=b"`}</C>), and both
-            modes collapse runs of spaces inside strings.
-          </Item>
-          <Item>
-            <strong>Line comments swallow code in Format.</strong> Because line breaks are
-            collapsed first, a <C>{"//"}</C> comment ends up on the same line as the code that
-            followed it, which comments that code out.
-          </Item>
-          <Item>
-            <strong>Template literals get split in Format.</strong> The braces of{" "}
-            <C>{"${name}"}</C> are treated like block braces, which adds line breaks inside the
-            string.
-          </Item>
-        </List>
-        <P>
-          For anything you will run or commit, use a parser-based tool:{" "}
-          <Ext href="https://prettier.io/">Prettier</Ext> for formatting, and{" "}
-          <Ext href="https://esbuild.github.io/">esbuild</Ext> or{" "}
-          <Ext href="https://terser.org/">Terser</Ext> for minification. They understand strings
-          and semicolon rules, and they also rename local variables, which saves far more than
-          whitespace removal.
+          When the code cannot be parsed, no result is shown. Instead, an error names the
+          problem and its line and column, for example <C>Expression expected. (1:11)</C> from
+          Format or <C>Unexpected token: punc (;) (1:11)</C> from Minify for{" "}
+          <C>const x = ;</C>.
         </P>
       </Section>
 
       <Section title="Private by default">
         <P>
-          Formatting and minifying are text replacements that run in your browser. The code is
-          not sent to a server, not executed and not stored.
+          Prettier and Terser run in your browser. The code is not sent to a server, not
+          executed and not stored.
         </P>
       </Section>
 
@@ -169,22 +156,22 @@ function add(a,b){return a+b;}const total=add(1,2);
     {
       question: "How do I format minified JavaScript?",
       answer:
-        "Choose Format, paste the code and press Format Code. Lines are broken after braces and semicolons and blocks are indented with 2 spaces. Check comments, strings and template literals in the result, because the formatter does not parse the code.",
+        "Choose Format, paste the code and press Format Code. Prettier parses the code and prints it with 2-space indentation, double quotes and semicolons, wrapping lines at 80 characters. Syntax errors are reported with their line and column.",
     },
     {
       question: "How do I minify JavaScript?",
       answer:
-        "Choose Minify, paste the code and press Minify Code. Comments, line breaks and spaces around punctuation are removed. Code must end statements with semicolons and must not contain // inside strings, or the result breaks.",
+        "Choose Minify, paste the code and press Minify Code. Terser removes comments and whitespace, shortens local names and compresses simple expressions. Strings and code without semicolons are handled correctly.",
     },
     {
       question: "Does the formatter support TypeScript?",
       answer:
-        "It accepts TypeScript, but it treats all code as text, so interfaces and types are formatted with the same brace and semicolon rules as JavaScript.",
+        "Format does: it uses Prettier's TypeScript parser, which also reads JavaScript and JSX. Minify accepts JavaScript only, so compile TypeScript to JavaScript before minifying it.",
     },
     {
       question: "Does minifying rename variables?",
       answer:
-        "No. This minifier only removes comments and whitespace. Tools such as esbuild or Terser also shorten local variable names and remove unused code.",
+        "Yes, local variables and parameters get short names. Top-level names are kept, so functions and variables that other scripts use keep working.",
     },
   ],
 };

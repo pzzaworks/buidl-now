@@ -1,20 +1,25 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { GraphqlFormatterTool } from '../graphql-formatter'
 
 // Every input and output quoted in src/guides/en/graphql-formatter.tsx.
 
-function format(query: string): string {
+async function format(query: string): Promise<string> {
+  cleanup()
   render(<GraphqlFormatterTool />)
   fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: query } })
   fireEvent.click(screen.getByRole('button', { name: 'Format GraphQL' }))
-  const area = screen.getAllByRole('textbox').find((t) => t.hasAttribute('readonly')) as HTMLTextAreaElement
-  return area.value
+  await waitFor(
+    () => expect(document.querySelector('textarea[readonly]') ?? screen.queryByRole('alert')).toBeTruthy(),
+    { timeout: 10000 },
+  )
+  const area = document.querySelector('textarea[readonly]') as HTMLTextAreaElement | null
+  return area ? area.value : `error: ${screen.getByRole('alert').textContent}`
 }
 
 describe('graphql-formatter guide examples', () => {
-  it('puts comma-separated fields on their own lines', () => {
-    expect(format('query GetUser($id:ID!){user(id:$id){name,email,posts(first:5){title}}}')).toBe(
+  it('puts every field on its own line', async () => {
+    expect(await format('query GetUser($id:ID!){user(id:$id){name,email,posts(first:5){title}}}')).toBe(
       [
         'query GetUser($id: ID!) {',
         '  user(id: $id) {',
@@ -29,31 +34,45 @@ describe('graphql-formatter guide examples', () => {
     )
   })
 
-  it('keeps space-separated fields on one line', () => {
-    expect(format('query {\n  user(id: 1) {\n    name\n    email\n  }\n}')).toBe(
-      ['query  {', '  user(id: 1)  {', '    name email', '  }', '}'].join('\n'),
+  it('splits variable definitions that do not fit in 80 characters', async () => {
+    expect(
+      await format(
+        'query Search($term: String!, $first: Int = 10, $after: String, $orderBy: SearchOrder) { search(term: $term, first: $first, after: $after, orderBy: $orderBy) { id } }',
+      ),
+    ).toBe(
+      [
+        'query Search(',
+        '  $term: String!',
+        '  $first: Int = 10',
+        '  $after: String',
+        '  $orderBy: SearchOrder',
+        ') {',
+        '  search(term: $term, first: $first, after: $after, orderBy: $orderBy) {',
+        '    id',
+        '  }',
+        '}',
+      ].join('\n'),
     )
   })
 
-  it('breaks arguments at commas', () => {
-    expect(format('posts(first: 5, orderBy: DATE) { title }')).toBe(
-      ['posts(first: 5', 'orderBy: DATE)  {', '  title', '}'].join('\n'),
+  it('keeps comments and strings as written', async () => {
+    expect(await format('# get user\nquery { user { id } # the id\n name }')).toBe(
+      ['# get user', 'query {', '  user {', '    id', '  } # the id', '  name', '}'].join('\n'),
+    )
+    expect(await format('mutation { visit(url: "https://example.com", note: "a: b, c") { id } }')).toBe(
+      ['mutation {', '  visit(url: "https://example.com", note: "a: b, c") {', '    id', '  }', '}'].join('\n'),
     )
   })
 
-  it('adds a space after colons inside strings too', () => {
-    expect(format('mutation { visit(url: "https://example.com") { id } }')).toBe(
-      ['mutation  {', '  visit(url: "https: //example.com")  {', '    id', '  }', '}'].join('\n'),
-    )
+  it('reports syntax errors', async () => {
+    expect(await format('query { user {')).toBe('error: Syntax Error: Expected Name, found <EOF>. (1:15)')
+    expect(await format('query { user(id: 1) { name } } }')).toBe('error: Syntax Error: Unexpected "}". (1:32)')
+    expect(await format('posts(first: 5) { title }')).toMatch(/^error: Syntax Error: Unexpected Name "posts"\./)
   })
 
-  it('pulls the line after a comment onto the comment line', () => {
-    expect(format('# get user\nquery { user { id } }')).toBe(
-      ['# get user query  {', '  user  {', '    id', '  }', '}'].join('\n'),
+  it('formats schema definitions one field per line', async () => {
+    expect(await format('type User { id: ID! name: String! email: String posts: [Post!]! }')).toBe(
+      ['type User {', '  id: ID!', '  name: String!', '  email: String', '  posts: [Post!]!', '}'].join('\n'),
     )
-  })
-
-  it('does not validate', () => {
-    expect(format('query { user {')).toBe(['query  {', '  user  {'].join('\n'))
   })
 })

@@ -10,36 +10,46 @@ function convert(mode: 'Encode' | 'Decode', input: string) {
   fireEvent.click(screen.getAllByRole('button', { name: mode })[0])
   fireEvent.change(document.querySelector('textarea:not([readonly])')!, { target: { value: input } })
   fireEvent.click(screen.getAllByRole('button', { name: mode })[1])
-  return (document.querySelector('textarea[readonly]') as HTMLTextAreaElement).value
+  return {
+    output: (document.querySelector('textarea[readonly]') as HTMLTextAreaElement).value,
+    error: screen.queryByRole('alert')?.textContent ?? '',
+  }
 }
+
+const INVALID = 'Invalid Base64. Use only A-Z, a-z, 0-9, + and /, with optional = padding at the end.'
+const NOT_UTF8 =
+  'The Base64 decodes to bytes that are not valid UTF-8 text, such as an image or other binary data.'
 
 describe('base64-text guide examples', () => {
   it('encodes and decodes ASCII', () => {
-    expect(convert('Encode', 'Hello, World!')).toBe('SGVsbG8sIFdvcmxkIQ==')
-    expect(convert('Decode', 'SGVsbG8sIFdvcmxkIQ==')).toBe('Hello, World!')
-    expect(convert('Decode', 'SGVsbG8sIFdvcmxkIQ')).toBe('Hello, World!')
-    expect(convert('Decode', 'SGVs bG8=')).toBe('Hello')
+    expect(convert('Encode', 'Hello, World!').output).toBe('SGVsbG8sIFdvcmxkIQ==')
+    expect(convert('Decode', 'SGVsbG8sIFdvcmxkIQ==').output).toBe('Hello, World!')
+    expect(convert('Decode', 'SGVsbG8sIFdvcmxkIQ').output).toBe('Hello, World!')
+    expect(convert('Decode', 'SGVs bG8=').output).toBe('Hello')
   })
 
-  it('works on single bytes rather than UTF-8', () => {
-    expect(convert('Encode', 'é')).toBe('6Q==')
-    expect(Buffer.from('é', 'utf8').toString('base64')).toBe('w6k=')
-    expect(convert('Encode', '€')).toBe('')
-    expect(convert('Encode', '😀')).toBe('')
-    expect(convert('Decode', 'w6k=')).toBe('Ã©')
-    expect(convert('Decode', 'Y2Fmw6k=')).toBe('cafÃ©')
+  it('encodes and decodes UTF-8 text', () => {
+    expect(convert('Encode', 'é').output).toBe('w6k=')
+    expect(convert('Encode', 'café').output).toBe('Y2Fmw6k=')
+    expect(convert('Encode', '€').output).toBe('4oKs')
+    expect(convert('Encode', '😀').output).toBe('8J+YgA==')
+    expect(convert('Encode', 'Привет').output).toBe('0J/RgNC40LLQtdGC')
+    expect(convert('Decode', 'w6k=').output).toBe('é')
+    expect(convert('Decode', 'Y2Fmw6k=').output).toBe('café')
+    expect(convert('Decode', '8J+YgA==').output).toBe('😀')
   })
 
-  it('matches the UTF-8 snippets in the guide', () => {
-    const bytes = new TextEncoder().encode('café')
-    expect(btoa(String.fromCharCode(...bytes))).toBe('Y2Fmw6k=')
+  it('matches the snippets in the guide', () => {
+    expect(Buffer.from('café', 'utf8').toString('base64')).toBe('Y2Fmw6k=')
     expect(Buffer.from('Y2Fmw6k=', 'base64').toString('utf8')).toBe('café')
   })
 
-  it('rejects base64url and invalid input', () => {
-    expect(convert('Decode', 'PDw_Pz8-Pg==')).toBe('')
-    expect(convert('Decode', 'PDw/Pz8+Pg==')).toBe('<<???>>')
-    expect(convert('Decode', 'abc$')).toBe('')
-    expect(convert('Decode', 'A')).toBe('')
+  it('reports base64url, invalid input and binary data', () => {
+    expect(convert('Decode', 'PDw_Pz8-Pg==')).toEqual({ output: '', error: INVALID })
+    expect(convert('Decode', 'PDw/Pz8+Pg==').output).toBe('<<???>>')
+    expect(convert('Decode', 'abc$')).toEqual({ output: '', error: INVALID })
+    expect(convert('Decode', 'A')).toEqual({ output: '', error: INVALID })
+    expect(convert('Decode', '6Q==')).toEqual({ output: '', error: NOT_UTF8 })
+    expect(convert('Decode', 'iVBORw0KGgo=')).toEqual({ output: '', error: NOT_UTF8 })
   })
 })

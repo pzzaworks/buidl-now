@@ -176,4 +176,25 @@ describe('BoxShadowGeneratorTool', () => {
     expect(screen.getAllByText('Color').length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Opacity:/).length).toBeGreaterThan(0)
   })
+
+  it('accepts a short HEX shadow color instead of turning it black', () => {
+    render(<BoxShadowGeneratorTool />)
+    const colorText = screen.getAllByDisplayValue('#000000').find((el) => (el as HTMLInputElement).type !== 'color')!
+    fireEvent.change(colorText, { target: { value: '#0f0' } })
+    expect(screen.getByDisplayValue(/^box-shadow:/)).toHaveValue(
+      'box-shadow: 0px 4px 6px -1px rgba(0, 255, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.1);'
+    )
+  })
+
+  it('validates the preview background color', () => {
+    render(<BoxShadowGeneratorTool />)
+    const bgText = screen.getAllByDisplayValue('#f5f5f5').find((el) => (el as HTMLInputElement).type !== 'color')!
+    fireEvent.change(bgText, { target: { value: '#eee' } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    const pickers = document.querySelectorAll<HTMLInputElement>('input[type="color"]')
+    expect(pickers[pickers.length - 1].value).toBe('#eeeeee')
+    fireEvent.change(bgText, { target: { value: 'grey' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a HEX color')
+    expect(bgText).toHaveAttribute('aria-invalid', 'true')
+  })
 })

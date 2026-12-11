@@ -146,10 +146,13 @@ export function ImageBase64Tool() {
             className="font-mono text-xs bg-[var(--color-gray-0)]"
           />
 
-          {/* Size Warning */}
-          {encodedSize > originalSize * 1.5 && (
+          {/* Size note: Base64 always grows the data, so the note is shown for every
+              file, with the growth this file actually got. */}
+          {originalSize > 0 && (
             <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-[12px] text-yellow-400 text-sm">
-              {t("sizeWarning")}
+              {t("sizeWarning", {
+                percent: Math.round(((encodedSize - originalSize) / originalSize) * 100),
+              })}
             </div>
           )}
 

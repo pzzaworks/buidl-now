@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { LoremIpsumTool } from '../lorem-ipsum'
 
 // The deterministic parts of the output described in src/guides/en/lorem-ipsum.tsx
@@ -7,7 +7,10 @@ import { LoremIpsumTool } from '../lorem-ipsum'
 
 type Kind = 'Paragraphs' | 'Sentences' | 'Words'
 
+const RANGE_ERROR = 'Enter a whole number from 1 to 100.'
+
 function generate(count: string, kind: Kind, startWithLorem = true): string | null {
+  cleanup()
   render(<LoremIpsumTool />)
   fireEvent.change(screen.getByPlaceholderText('3'), { target: { value: count } })
   fireEvent.click(screen.getByRole('button', { name: kind }))
@@ -32,17 +35,23 @@ describe('lorem ipsum guide examples', () => {
     expect(screen.getByRole('checkbox')).toBeChecked()
   })
 
-  it('words: the opening is cut to the count', () => {
-    expect(generate('3', 'Words')).toBe('Lorem ipsum dolor')
+  it('words: the opening is cut to the count and ends with a period', () => {
+    expect(generate('3', 'Words')).toBe('Lorem ipsum dolor.')
+    expect(generate('1', 'Words')).toBe('Lorem.')
   })
 
-  it('words: five words keep the comma from the classic sentence', () => {
-    expect(generate('5', 'Words')).toBe('Lorem ipsum dolor sit amet,')
+  it('words: five words end with a period, not the comma of the classic sentence', () => {
+    expect(generate('5', 'Words')).toBe('Lorem ipsum dolor sit amet.')
   })
 
-  it('words: after the opening, words are lowercase with no punctuation', () => {
+  it('words: after the opening, words are lowercase', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(generate('7', 'Words')).toBe('Lorem ipsum dolor sit amet, lorem lorem')
+    expect(generate('7', 'Words')).toBe('Lorem ipsum dolor sit amet, lorem lorem.')
+  })
+
+  it('words: without the opening, the first word is capitalized', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.999)
+    expect(generate('3', 'Words', false)).toBe('Laborum laborum laborum.')
   })
 
   it('sentences: one sentence is the classic opening', () => {
@@ -82,20 +91,26 @@ describe('lorem ipsum guide examples', () => {
     expect(out.split('. ')).toHaveLength(4)
   })
 
-  it('count 0 falls back to 1', () => {
-    expect(generate('0', 'Sentences')).toBe('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')
+  it.each(['0', '', '-2', '101', '150', '2.5'])('count %j shows a range error and no output', (count) => {
+    expect(generate(count, 'Words')).toBeNull()
+    expect(screen.getByRole('alert')).toHaveTextContent(RANGE_ERROR)
   })
 
-  it('an empty count falls back to 1', () => {
-    expect(generate('', 'Words')).toBe('Lorem')
+  it('accepts the limits 1 and 100', () => {
+    expect(generate('100', 'Words')?.split(' ')).toHaveLength(100)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(generate('1', 'Sentences')).toBe('Lorem ipsum dolor sit amet, consectetur adipiscing elit.')
   })
 
-  it('a negative count gives no output', () => {
-    expect(generate('-2', 'Words')).toBeNull()
-  })
-
-  it('the upper limit of 100 is not enforced when typed', () => {
-    const out = generate('150', 'Words') ?? ''
-    expect(out.split(' ')).toHaveLength(150)
+  it('clears the error and the old output when the count becomes invalid', () => {
+    render(<LoremIpsumTool />)
+    const input = screen.getByPlaceholderText('3')
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Lorem Ipsum' }))
+    expect(screen.getByText('Generated Text')).toBeInTheDocument()
+    fireEvent.change(input, { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Lorem Ipsum' }))
+    expect(screen.queryByText('Generated Text')).toBeNull()
+    fireEvent.change(input, { target: { value: '2' } })
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

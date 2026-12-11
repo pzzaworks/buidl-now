@@ -7,10 +7,11 @@ import { C, Ext, Item, List, P, Pre, Section, Table, ToolLink } from "@/guides/b
 export const guide: ToolGuide = {
   heading: "NFT token URI generator",
   features: [
-    "Base64 data URI (data:application/json;base64) from NFT metadata JSON",
+    "IPFS CIDv1 computed from the SHA-256 of your metadata, with gateway URLs",
+    "Arweave-format ar:// placeholder and Base64 data URI (data:application/json;base64)",
+    "Storage Type buttons switch between the IPFS, Arweave and data URI outputs",
+    "UTF-8 encoding, so accented letters and emoji survive",
     "Checks that the JSON parses and has name, description and image",
-    "Example ipfs://, ar:// and gateway URL formats",
-    "Pretty-printed metadata preview",
     "Copy buttons on every output",
   ],
   body: (
@@ -20,30 +21,54 @@ export const guide: ToolGuide = {
           Paste your metadata into <strong>NFT Metadata JSON</strong> and press{" "}
           <strong>Generate URIs</strong>. The JSON must parse and contain <C>name</C>,{" "}
           <C>description</C> and <C>image</C>, otherwise you get &quot;Invalid JSON format&quot; or
-          &quot;Metadata must include at least: name, description, and image&quot;. The output has an
-          IPFS section, five gateway URLs, an Arweave section, a <strong>Base64 Data URI</strong>, a
-          pretty-printed preview and a storage comparison. All sections appear whichever{" "}
-          <strong>Storage Type</strong> button is selected.
+          &quot;Metadata must include at least: name, description, and image&quot;. The tool formats the
+          JSON with 2-space indentation, shows it as the <strong>Metadata Preview</strong> and computes
+          every output from those exact bytes (UTF-8, no trailing newline). The{" "}
+          <strong>Storage Type</strong> buttons pick which output is shown:
         </P>
+        <List>
+          <Item>
+            <strong>IPFS</strong>: the <C>ipfs://</C> URI, the CID, and gateway URLs on ipfs.io,
+            dweb.link, Pinata and 4EVERLAND.
+          </Item>
+          <Item>
+            <strong>Arweave</strong>: an <C>ar://</C> URI and its <C>https://arweave.net/</C> URL.
+          </Item>
+          <Item>
+            <strong>Data URI</strong>: the metadata itself as a <strong>Base64 Data URI</strong>.
+          </Item>
+        </List>
         <P>
-          Only the data URI is a real token URI. As the tool&apos;s own note says, the CID and the
-          Arweave ID are simulated: they come from the sum of the character codes of the formatted JSON,
-          written in base 36 and padded with zeros. For this metadata:
+          Switching after generating needs no new run. Everything is computed in your browser, and the
+          tool says so: &quot;Computed locally in your browser: nothing is uploaded or pinned.&quot; For
+          this metadata:
         </P>
         <Pre label="Input">{`
 {"name":"Example #1","description":"A sample token.","image":"ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/1.png"}
 `}</Pre>
         <Pre label="Output">{`
-ipfs:// URI       ipfs://Qm000000000000000000000000000000000000000009ip
-ar:// URI         ar://00000000000000000000000000000000000000009ip
+ipfs:// URI       ipfs://bafkreiacz6j2f3zr7m4y2q2pfqxzov5jhpbvveeop2ipb7i3zengg5z4o4
 Base64 Data URI   data:application/json;base64,ewogICJuYW1lIjogIkV4YW1wbGUgIzEiLAo...
 `}</Pre>
+      </Section>
+
+      <Section title="How the identifiers are computed">
         <P>
-          That &quot;CID&quot; has the length of a CIDv0 but contains <C>0</C>, which the base58
-          alphabet does not use, so no gateway can resolve it. Two metadata files with the same
-          characters in a different order, such as names <C>AB</C> and <C>BA</C>, even get the same
-          value. Never put the IPFS, gateway or Arweave outputs in a contract; use them only to see the
-          URI formats.
+          The CID is a CIDv1 with the <C>raw</C> codec and a SHA-256 multihash, written in base32 (it
+          starts with <C>bafkrei</C>). That is what <C>ipfs add --cid-version=1</C> returns for a file of
+          up to 256 KiB, which covers almost any metadata file: the tool gives{" "}
+          <C>bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku</C> for an empty file, the same
+          value IPFS gives. A pinning service can still return a different CID for the same file when it
+          uses CIDv0 (<C>Qm...</C>), wraps the file in a UnixFS node or chunks it differently, so put the
+          CID your service returns in the contract. A gateway URL works only after the file is pinned
+          somewhere.
+        </P>
+        <P>
+          The Arweave value is only a placeholder in the right format: 43 base64url characters of the
+          metadata&apos;s SHA-256. A real Arweave transaction ID is the hash of the signed upload
+          transaction, so it exists only after you upload; replace the placeholder with it. Because both
+          values come from a real hash, any change to the JSON, even reordering characters, gives
+          different identifiers.
         </P>
       </Section>
 
@@ -61,7 +86,7 @@ Base64 Data URI   data:application/json;base64,ewogICJuYW1lIjogIkV4YW1wbGUgIzEiL
             [
               "IPFS",
               <C key="f">ipfs://&lt;CID&gt;/&lt;path&gt;</C>,
-              <>The hash of the content: a CIDv0 starts with <C>Qm</C> (46 base58 characters), a CIDv1 usually with <C>bafy</C></>,
+              <>The hash of the content: a CIDv0 starts with <C>Qm</C> (46 base58 characters), a CIDv1 with <C>bafy</C> for a UnixFS file or directory and <C>bafkrei</C> for a raw block</>,
             ],
             ["IPFS gateway", <C key="f">https://ipfs.io/ipfs/&lt;CID&gt;</C>, "Any HTTP gateway serving the same CID"],
             ["Arweave", <C key="f">ar://&lt;transaction ID&gt;</C>, "The 43-character ID of the upload transaction; served at https://arweave.net/<ID>"],
@@ -69,10 +94,10 @@ Base64 Data URI   data:application/json;base64,ewogICJuYW1lIjogIkV4YW1wbGUgIzEiL
           ]}
         />
         <P>
-          A real CID is computed from the bytes you upload, so it only exists once you add the file with{" "}
-          <C>ipfs add</C>, a local IPFS node or a pinning service; see{" "}
+          A CID is computed from the bytes of the file, so changing one byte of the JSON changes it; see{" "}
           <Ext href="https://docs.ipfs.tech/concepts/content-addressing/">content addressing in the IPFS docs</Ext>.
-          Changing one byte of the JSON changes the CID. An Arweave ID likewise comes from the{" "}
+          The content is reachable only once you add it with <C>ipfs add</C>, a local IPFS node or a
+          pinning service. An Arweave ID comes from the{" "}
           <Ext href="https://docs.arweave.org/developers">Arweave</Ext> upload. Data URIs follow{" "}
           <Ext href="https://datatracker.ietf.org/doc/html/rfc2397">RFC 2397</Ext>.
         </P>
@@ -105,20 +130,16 @@ function tokenURI(uint256 tokenId) public view override returns (string memory) 
         </P>
       </Section>
 
-      <Section title="Edge cases and known problems">
+      <Section title="Edge cases">
         <List>
           <Item>
-            <strong>Non-ASCII text.</strong> The data URI is encoded with the browser&apos;s{" "}
-            <C>btoa</C>, which treats each character as one Latin-1 byte. A name like <C>Café</C> is
-            encoded as a single <C>0xE9</C> byte, which a UTF-8 decoder reads as <C>Caf�</C>. Characters
-            outside Latin-1, such as emoji, stop the generation with the browser&apos;s encoding error.
-            Encode such metadata as UTF-8 bytes before base64, for example with{" "}
-            <C>{'Buffer.from(json, "utf8").toString("base64")'}</C> in Node.js.
+            <strong>Non-ASCII text.</strong> The data URI encodes the JSON as UTF-8 before base64, so a
+            name like <C>Café 🚀</C> decodes back unchanged. The CID and the Arweave placeholder are
+            computed from the same UTF-8 bytes.
           </Item>
           <Item>
-            <strong>Retired gateways.</strong> The Cloudflare (<C>cloudflare-ipfs.com</C>) and Infura (
-            <C>ipfs.infura.io</C>) host names in the gateway list no longer resolve in public DNS.
-            ipfs.io and dweb.link still serve public content; pinning providers offer their own gateways.
+            <strong>Gateway rate limits.</strong> Public gateways such as ipfs.io and dweb.link throttle
+            heavy use and answer HTTP 429. Pinning providers offer their own dedicated gateways.
           </Item>
           <Item>
             <strong>Gateways in contracts.</strong> Store <C>ipfs://</C> URIs, not gateway URLs. A
@@ -145,7 +166,7 @@ function tokenURI(uint256 tokenId) public view override returns (string memory) 
     {
       question: "Is the CID from this tool a real IPFS hash?",
       answer:
-        "No. The tool says the CID and Arweave ID are simulated: they are built from a sum of character codes, contain characters that are not valid in a CIDv0, and resolve nowhere. Get a real CID by uploading the file to IPFS. The Base64 data URI is the only output you can use as a token URI.",
+        "It is a real CIDv1 (raw codec, SHA-256) of the metadata as the preview shows it, computed in your browser, and matches what ipfs add --cid-version=1 returns for a file of up to 256 KiB. Nothing is uploaded or pinned, and a pinning service using CIDv0 or other settings returns a different CID for the same file, so use the CID your service gives you. The Arweave value is only a correctly formatted placeholder until you upload.",
     },
     {
       question: "What is the format of an NFT token URI?",
@@ -158,9 +179,9 @@ function tokenURI(uint256 tokenId) public view override returns (string memory) 
         "Return a data URI from tokenURI: base64-encode the metadata JSON and prefix it with data:application/json;base64,. Contracts usually build the JSON in tokenURI and encode it with a Base64 library such as OpenZeppelin's, rather than storing a fixed string.",
     },
     {
-      question: "Why does the data URI show a broken character for accented letters?",
+      question: "Does the data URI support accented letters and emoji?",
       answer:
-        "The tool encodes with the browser's btoa, which writes characters as Latin-1 bytes instead of UTF-8. Accented Latin letters decode as a replacement character, and emoji make the generation fail. Encode the JSON as UTF-8 before base64 for metadata with such characters.",
+        "Yes. The tool encodes the JSON as UTF-8 bytes before base64, so any Unicode text decodes back unchanged. JSON text is UTF-8 by definition (RFC 8259), which is what clients decoding the URI expect.",
     },
   ],
 };

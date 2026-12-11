@@ -23,6 +23,13 @@ function stats(container: HTMLElement) {
   return container.querySelector('.grid-cols-3')?.textContent
 }
 
+function wordParts(container: HTMLElement) {
+  return [...container.querySelectorAll('.whitespace-pre-wrap span')].map((span) => [
+    span.className.includes('line-through') ? '-' : span.className.includes('green') ? '+' : '=',
+    span.textContent,
+  ])
+}
+
 describe('diff-viewer guide examples', () => {
   it('line diff of the config example', () => {
     const { container } = compare(
@@ -39,17 +46,19 @@ describe('diff-viewer guide examples', () => {
     expect(stats(container)).toBe('+ Additions: 2- Deletions: 1Unchanged: 2')
   })
 
-  it('word diff counts whitespace tokens', () => {
+  it('word diff counts words only', () => {
     const { container } = compare('the quick brown fox', 'the quick red fox', 'word')
-    const parts = [...container.querySelectorAll('.whitespace-pre-wrap span')].map((span) => [
-      span.className.includes('line-through') ? '-' : span.className.includes('green') ? '+' : '=',
-      span.textContent,
-    ])
-    expect(parts).toEqual([
+    expect(wordParts(container)).toEqual([
       ['=', 'the'], ['=', ' '], ['=', 'quick'], ['=', ' '],
       ['-', 'brown'], ['+', 'red'], ['=', ' '], ['=', 'fox'],
     ])
-    expect(stats(container)).toBe('+ Additions: 1- Deletions: 1Unchanged: 6')
+    expect(stats(container)).toBe('+ Additions: 1- Deletions: 1Unchanged: 3')
+  })
+
+  it('a spacing change is highlighted but not counted', () => {
+    const { container } = compare('a b', 'a  b', 'word')
+    expect(wordParts(container)).toEqual([['=', 'a'], ['-', ' '], ['+', '  '], ['=', 'b']])
+    expect(stats(container)).toBe('+ Additions: 0- Deletions: 0Unchanged: 2')
   })
 
   it('trailing spaces make lines differ', () => {
@@ -63,12 +72,10 @@ describe('diff-viewer guide examples', () => {
     expect(stats(container)).toBe('+ Additions: 0- Deletions: 1Unchanged: 2')
   })
 
-  it('an empty side counts as one empty line', () => {
+  it('an empty side has no lines', () => {
     const { container } = compare('', 'hello')
-    expect(lineRows(container)).toEqual([
-      ['1', '', '-', ' '],
-      ['', '1', '+', 'hello'],
-    ])
+    expect(lineRows(container)).toEqual([['', '1', '+', 'hello']])
+    expect(stats(container)).toBe('+ Additions: 1- Deletions: 0Unchanged: 0')
   })
 
   it('CRLF and LF compare as identical in the text box', () => {
@@ -76,11 +83,23 @@ describe('diff-viewer guide examples', () => {
     expect(stats(container)).toBe('+ Additions: 0- Deletions: 0Unchanged: 2')
   })
 
-  it('swap and mode change do not recompute the result', () => {
+  it('swap and mode change recompute the result', () => {
     const { container } = compare('a', 'a\nb')
-    fireEvent.click(screen.getByRole('button', { name: 'Swap' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Word by Word' }))
     expect(stats(container)).toBe('+ Additions: 1- Deletions: 0Unchanged: 1')
-    expect(container.querySelectorAll('tbody tr')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Swap' }))
+    expect(lineRows(container)).toEqual([['1', '1', '', 'a'], ['2', '', '-', 'b']])
+    expect(stats(container)).toBe('+ Additions: 0- Deletions: 1Unchanged: 1')
+    fireEvent.click(screen.getByRole('button', { name: 'Word by Word' }))
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(0)
+    expect(wordParts(container)).toEqual([['=', 'a'], ['-', '\n'], ['-', 'b']])
+    expect(stats(container)).toBe('+ Additions: 0- Deletions: 1Unchanged: 1')
+  })
+
+  it('typing does not change the result until Compare', () => {
+    const { container } = compare('a', 'b')
+    fireEvent.change(screen.getByPlaceholderText('Enter modified text...'), { target: { value: 'a' } })
+    expect(stats(container)).toBe('+ Additions: 1- Deletions: 1Unchanged: 0')
+    fireEvent.click(screen.getByRole('button', { name: 'Compare' }))
+    expect(stats(container)).toBe('+ Additions: 0- Deletions: 0Unchanged: 1')
   })
 })

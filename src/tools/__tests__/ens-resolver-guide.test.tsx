@@ -22,6 +22,7 @@ afterEach(() => {
 describe("ENS resolver guide: behaviour quoted in the copy", () => {
   it("normalizes names with ENSIP-15 before resolving", () => {
     expect(normalizeEnsName("Vitalik.eth")).toBe("vitalik.eth");
+    expect(normalizeEnsName("nick.ETH")).toBe("nick.eth");
     expect(normalizeEnsName(" vitalik.eth ")).toBe("vitalik.eth");
     expect(normalizeEnsName("_ab.eth")).toBe("_ab.eth");
     // Underscores are only valid at the start of a label; empty labels and spaces are invalid.
@@ -64,17 +65,44 @@ describe("ENS resolver guide: behaviour quoted in the copy", () => {
     await waitFor(() => expect(screen.getByText("Error: Failed to resolve ENS name")).toBeInTheDocument());
   });
 
-  it("checks the .eth suffix case-sensitively, before normalizing", () => {
+  it("checks the .eth suffix after normalizing, so nick.ETH resolves as nick.eth", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ address: VITALIK }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
     resolve("nick.ETH");
-    expect(screen.getByText("Error: ENS name must end with .eth")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByDisplayValue(VITALIK)).toBeInTheDocument());
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/ens",
+      expect.objectContaining({ body: JSON.stringify({ ensName: "nick.eth" }) }),
+    );
   });
 
-  it("rejects names that cannot be normalized without a request", () => {
+  it.each(["vitalik.com", "VITALIK.XYZ", "vitalik"])("rejects the non-.eth name %s without a request", (name) => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    resolve("a_b.eth");
-    expect(screen.getByText("Error: ENS name not found or not registered")).toBeInTheDocument();
+    resolve(name);
+    expect(screen.getByText("Error: ENS name must end with .eth")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a_b.eth", 'Invalid label "a_b": underscore allowed only at start'],
+    ["vitalik..eth", 'Invalid label "": empty label'],
+    ["abc def.eth", 'Invalid label "abc def": disallowed character: " " {20}'],
+  ])("rejects %s, which fails ENSIP-15 normalization, without a request", (name, reason) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    resolve(name);
+    expect(
+      screen.getByText(`Error: Invalid ENS name, it fails ENSIP-15 normalization: ${reason}`),
+    ).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects a name longer than 253 characters", () => {
+    resolve(`${"a".repeat(250)}.eth`);
+    expect(screen.getByText("Error: ENS name is too long (at most 253 characters)")).toBeInTheDocument();
   });
 
   it("asks for a name when the field is empty", () => {

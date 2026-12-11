@@ -27,16 +27,28 @@ const compact = `${r}d6bd61e2fd85d656c73505a737e01fe2d3c66c93253f91bf125f5db051f
 const highS = `${r}a9429e1d027a29a938cafa58c81fe01be6e870538a090e7cad7300dc7e44bfea1b` as Hex
 const n = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n
 
-function parse(value: string): { fields: string[]; error: string | null } {
+interface Parsed {
+  fields: string[]
+  error: string | null
+  warnings: string | null
+  note: string | null
+}
+
+function parse(value: string): Parsed {
   render(<EcdsaSignatureTool />)
   fireEvent.change(screen.getByPlaceholderText(/^0xabcdef/), { target: { value } })
   const fields = Array.from(document.querySelectorAll<HTMLInputElement>('input')).map((input) => input.value)
   const error = document.querySelector('div.text-sm.font-medium')?.textContent?.trim() ?? null
+  const warnings = screen.queryByTestId('ecdsa-warnings')?.textContent?.trim() ?? null
+  const note = screen.queryByTestId('ecdsa-compact-note')?.textContent?.trim() ?? null
   cleanup()
-  return { fields, error }
+  return { fields, error, warnings, note }
 }
 
 const withV = (v: string) => `${signature.slice(0, 130)}${v}`
+
+const HIGH_S_WARNING =
+  "High s: s is greater than n/2. EIP-2 rejects this form in transactions, and libraries such as OpenZeppelin's ECDSA reject it too. The low-s twin (n - s with the opposite y parity) recovers the same signer."
 
 describe('ECDSA signature guide', () => {
   it('matches viem for the example signature', async () => {
@@ -48,7 +60,7 @@ describe('ECDSA signature guide', () => {
   })
 
   it('splits the 65-byte signature into r, s, v and y parity', () => {
-    expect(parse(signature)).toEqual({ fields: [r, s, '0x1c (28)', '1 (odd)'], error: null })
+    expect(parse(signature)).toEqual({ fields: [r, s, '0x1c (28)', '1 (odd)'], error: null, warnings: null, note: null })
     // Missing 0x and surrounding whitespace are accepted.
     expect(parse(signature.slice(2)).fields).toEqual([r, s, '0x1c (28)', '1 (odd)'])
     expect(parse(`  ${signature}\n`).fields).toEqual([r, s, '0x1c (28)', '1 (odd)'])
@@ -62,25 +74,40 @@ describe('ECDSA signature guide', () => {
     ['25', '0x25 (37)', '0 (Chain ID: 1)'],
     ['26', '0x26 (38)', '1 (Chain ID: 1)'],
     ['ff', '0xff (255)', '0 (Chain ID: 110)'],
-    ['1d', '0x1d (29)', '0 (Chain ID: -3)'],
-    ['02', '0x02 (2)', '1 (Chain ID: -17)'],
   ])('reads v byte %s', (v, shownV, parity) => {
-    expect(parse(withV(v)).fields.slice(2)).toEqual([shownV, parity])
+    const result = parse(withV(v))
+    expect(result.fields.slice(2)).toEqual([shownV, parity])
+    expect(result.warnings).toBeNull()
   })
 
-  it('shows a 64-byte compact signature without decoding y parity from s', () => {
+  it.each([
+    ['1d', '0x1d (29)', 29],
+    ['02', '0x02 (2)', 2],
+    ['22', '0x22 (34)', 34],
+  ])('flags v byte %s as invalid instead of inventing a chain id', (v, shownV, decimal) => {
+    expect(parse(withV(v))).toEqual({
+      fields: [r, s, shownV, 'Unknown (invalid v)'],
+      error: null,
+      warnings: `v = ${decimal} is not a valid recovery value. Expected 27 or 28, 0 or 1, or an EIP-155 value of 35 or more (chainId × 2 + 35 + y parity).`,
+      note: null,
+    })
+  })
+
+  it('decodes a 64-byte EIP-2098 compact signature', () => {
     expect(serializeCompactSignature(signatureToCompactSignature(parseSignature(signature)))).toBe(compact)
-    expect(parse(compact).fields).toEqual([
-      r,
-      '0xd6bd61e2fd85d656c73505a737e01fe2d3c66c93253f91bf125f5db051f18157',
-      'Not present (64-byte signature)',
-      'Not present (requires 65-byte signature)',
-    ])
-    // Decoding it as EIP-2098 gives back the 65-byte signature.
+    expect(parse(compact)).toEqual({
+      fields: [r, s, '0x1c (28)', '1 (odd)'],
+      error: null,
+      warnings: null,
+      note: 'Decoded as a 64-byte EIP-2098 compact signature. The second 32 bytes are yParityAndS = 0xd6bd61e2fd85d656c73505a737e01fe2d3c66c93253f91bf125f5db051f18157: its top bit is the y parity and the remaining bits are s.',
+    })
+    // viem agrees: the compact form expands back to the 65-byte signature.
     expect(serializeSignature(compactSignatureToSignature(parseCompactSignature(compact)))).toBe(signature)
+    // A compact signature with y parity 0 keeps s unchanged.
+    expect(parse(`${r}${s.slice(2)}`).fields).toEqual([r, s, '0x1b (27)', '0 (even)'])
   })
 
-  it('parses a high-s signature without a warning', async () => {
+  it('warns about a high s and shows the low-s twin', async () => {
     const flipped = serializeSignature({
       r,
       s: `0x${(n - BigInt(s)).toString(16).padStart(64, '0')}`,
@@ -92,10 +119,30 @@ describe('ECDSA signature guide', () => {
     expect(await recoverMessageAddress({ message: 'Hello World!', signature: highS })).toBe(
       '0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf',
     )
+    // The low-s twin of the high-s signature is the original signature.
     expect(parse(highS)).toEqual({
-      fields: [r, '0xa9429e1d027a29a938cafa58c81fe01be6e870538a090e7cad7300dc7e44bfea', '0x1b (27)', '0 (even)'],
+      fields: [r, '0xa9429e1d027a29a938cafa58c81fe01be6e870538a090e7cad7300dc7e44bfea', '0x1b (27)', '0 (even)', signature],
       error: null,
+      warnings: HIGH_S_WARNING,
+      note: null,
     })
+    // Raw 0/1 and EIP-155 v values flip within their own style.
+    expect(parse(`${highS.slice(0, 130)}00`).fields[4]).toBe(`${signature.slice(0, 130)}01`)
+    expect(parse(`${highS.slice(0, 130)}25`).fields[4]).toBe(`${signature.slice(0, 130)}26`)
+  })
+
+  it('warns about a high s with an invalid v but cannot normalise it', () => {
+    const result = parse(`${highS.slice(0, 130)}1d`)
+    expect(result.fields).toHaveLength(4)
+    expect(result.warnings).toContain(HIGH_S_WARNING)
+    expect(result.warnings).toContain('v = 29 is not a valid recovery value.')
+  })
+
+  it('flags r or s outside 1 to n - 1', () => {
+    const result = parse(`0x${'00'.repeat(32)}${s.slice(2)}1b`)
+    expect(result.warnings).toBe(
+      'r and s must both be between 1 and n - 1 (the secp256k1 group order). This is not a valid signature.',
+    )
   })
 
   it.each([
@@ -104,6 +151,17 @@ describe('ECDSA signature guide', () => {
     ['63 bytes', signature.slice(0, 128), 'Signature must be 64 or 65 bytes (128 or 130 hex characters)'],
     ['66 bytes', `${signature}00`, 'Signature must be 64 or 65 bytes (128 or 130 hex characters)'],
   ])('rejects a %s', (_name, value, error) => {
-    expect(parse(value)).toEqual({ fields: [], error })
+    expect(parse(value)).toEqual({ fields: [], error, warnings: null, note: null })
+  })
+})
+
+describe('ECDSA signature guide: labels', () => {
+  it('labels the low-s field and the info list as the guide does', () => {
+    render(<EcdsaSignatureTool />)
+    fireEvent.change(screen.getByPlaceholderText(/^0xabcdef/), { target: { value: highS } })
+    expect(screen.getByText('Normalized low-s signature')).toBeInTheDocument()
+    // v = 0/1 is the raw y parity, not EIP-2098; the compact form is a 64-byte signature.
+    expect(screen.getByText('0 or 1: Raw y parity (recovery id), as in typed transactions')).toBeInTheDocument()
+    expect(screen.queryByText(/0 or 1: Modern EIP-2098/)).toBeNull()
   })
 })

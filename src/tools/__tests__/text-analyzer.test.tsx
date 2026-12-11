@@ -129,7 +129,7 @@ describe('TextAnalyzerTool', () => {
     fireEvent.change(textarea, { target: { value: 'The quick brown fox jumps over the lazy dog' } })
 
     await waitFor(() => {
-      expect(screen.getByText('Lexical Density')).toBeInTheDocument()
+      expect(screen.getByText('Type-Token Ratio')).toBeInTheDocument()
     })
   })
 })

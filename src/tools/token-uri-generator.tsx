@@ -2,49 +2,125 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { sha256 } from "viem";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { ToolConfig } from "@/types/tool";
 
+type StorageType = "ipfs" | "arweave" | "data";
+
 interface GeneratedUris {
+  /** The metadata exactly as hashed and encoded: 2-space indented JSON, UTF-8, no trailing newline. */
+  formattedJson: string;
   ipfsUri: string;
   ipfsCid: string;
   arweaveUri: string;
+  arweaveGateway: string;
   dataUri: string;
   gateways: {
-    pinata: string;
-    infura: string;
-    cloudflare: string;
     ipfsIo: string;
     dweb: string;
+    pinata: string;
+    fourEverland: string;
   };
 }
+
+const base32Alphabet = "abcdefghijklmnopqrstuvwxyz234567";
+
+/** RFC 4648 base32, lower case, without padding (the multibase "b" encoding). */
+function base32(bytes: Uint8Array): string {
+  let output = "";
+  let buffer = 0;
+  let bits = 0;
+  for (const byte of bytes) {
+    buffer = (buffer << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      output += base32Alphabet[(buffer >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+    buffer &= (1 << bits) - 1;
+  }
+  if (bits > 0) output += base32Alphabet[(buffer << (5 - bits)) & 31];
+  return output;
+}
+
+/** Standard base64 of raw bytes (btoa alone only accepts Latin-1 text). */
+function base64(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+const base64Url = (bytes: Uint8Array) =>
+  base64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+/**
+ * CIDv1 of `bytes` as a single raw block: multibase "b" + base32 of
+ * <version 0x01><codec raw 0x55><multihash sha2-256 0x12><length 0x20><digest>.
+ * `ipfs add --cid-version=1` returns this CID for a file of up to 256 KiB (one
+ * chunk, raw leaves); other settings (CIDv0, UnixFS wrapping, larger chunks)
+ * give a different CID for the same file.
+ */
+export function rawCidV1(bytes: Uint8Array): string {
+  const digest = sha256(bytes, "bytes");
+  const cid = new Uint8Array(4 + digest.length);
+  cid.set([0x01, 0x55, 0x12, 0x20]);
+  cid.set(digest, 4);
+  return `b${base32(cid)}`;
+}
+
+/**
+ * An Arweave-format ID (43 base64url characters of a 32-byte hash) derived from
+ * the content's SHA-256. A real transaction ID is the hash of the signed upload
+ * transaction, so it is only known after uploading.
+ */
+export function arweaveStyleId(bytes: Uint8Array): string {
+  return base64Url(sha256(bytes, "bytes"));
+}
+
+/** A data: URI carrying `json` as UTF-8 base64. */
+export function jsonDataUri(json: string): string {
+  return `data:application/json;base64,${base64(new TextEncoder().encode(json))}`;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function generateUris(formattedJson: string): GeneratedUris {
+  const bytes = new TextEncoder().encode(formattedJson);
+  const cid = rawCidV1(bytes);
+  const arweaveId = arweaveStyleId(bytes);
+  return {
+    formattedJson,
+    ipfsUri: `ipfs://${cid}`,
+    ipfsCid: cid,
+    arweaveUri: `ar://${arweaveId}`,
+    arweaveGateway: `https://arweave.net/${arweaveId}`,
+    dataUri: jsonDataUri(formattedJson),
+    gateways: {
+      ipfsIo: `https://ipfs.io/ipfs/${cid}`,
+      dweb: `https://dweb.link/ipfs/${cid}`,
+      pinata: `https://gateway.pinata.cloud/ipfs/${cid}`,
+      fourEverland: `https://4everland.io/ipfs/${cid}`,
+    },
+  };
+}
+
+const storageTypes: { id: StorageType; label: string }[] = [
+  { id: "ipfs", label: "IPFS" },
+  { id: "arweave", label: "Arweave" },
+  { id: "data", label: "Data URI" },
+];
 
 export function TokenUriGeneratorTool() {
   const t = useTranslations("toolUI.token-uri-generator");
   const [metadataJson, setMetadataJson] = useState("");
-  const [storageType, setStorageType] = useState<"ipfs" | "arweave" | "data">("ipfs");
+  const [storageType, setStorageType] = useState<StorageType>("ipfs");
   const [generatedUris, setGeneratedUris] = useState<GeneratedUris | null>(null);
   const [error, setError] = useState("");
-
-  // Simple CID generation (simulated) - In production, this would be actual IPFS hash
-  const generateCid = (data: string): string => {
-    // Simulated CIDv1 (base58btc)
-    // In reality, this would be the actual IPFS hash of the content
-    const hash = Array.from(data)
-      .reduce((acc, char) => acc + char.charCodeAt(0), 0)
-      .toString(36);
-    return `Qm${hash.padStart(44, "0").substring(0, 44)}`;
-  };
-
-  // Generate Arweave ID (simulated)
-  const generateArweaveId = (data: string): string => {
-    const hash = Array.from(data)
-      .reduce((acc, char) => acc + char.charCodeAt(0), 0)
-      .toString(36);
-    return hash.padStart(43, "0").substring(0, 43);
-  };
 
   const handleGenerate = () => {
     setError("");
@@ -52,71 +128,27 @@ export function TokenUriGeneratorTool() {
 
     try {
       // Validate JSON
-      let metadata: any;
+      let metadata: unknown;
       try {
         metadata = JSON.parse(metadataJson);
-      } catch (e) {
+      } catch {
         setError(t("errorInvalidJson"));
         return;
       }
 
       // Validate required fields
-      if (!metadata.name || !metadata.description || !metadata.image) {
+      if (!isRecord(metadata) || !metadata.name || !metadata.description || !metadata.image) {
         setError(t("errorRequiredFields"));
         return;
       }
 
-      // Generate formatted JSON
-      const formattedJson = JSON.stringify(metadata, null, 2);
-
-      // Generate CID and URIs based on storage type
-      const cid = generateCid(formattedJson);
-      const arweaveId = generateArweaveId(formattedJson);
-      const base64 = btoa(formattedJson);
-
-      const uris: GeneratedUris = {
-        ipfsUri: `ipfs://${cid}`,
-        ipfsCid: cid,
-        arweaveUri: `ar://${arweaveId}`,
-        dataUri: `data:application/json;base64,${base64}`,
-        gateways: {
-          pinata: `https://gateway.pinata.cloud/ipfs/${cid}`,
-          infura: `https://ipfs.infura.io/ipfs/${cid}`,
-          cloudflare: `https://cloudflare-ipfs.com/ipfs/${cid}`,
-          ipfsIo: `https://ipfs.io/ipfs/${cid}`,
-          dweb: `https://dweb.link/ipfs/${cid}`,
-        },
-      };
-
-      setGeneratedUris(uris);
+      // Every storage type is computed at once; the Storage Type buttons pick
+      // which one is shown, so switching after generating needs no new run.
+      setGeneratedUris(generateUris(JSON.stringify(metadata, null, 2)));
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errorGenerateFailed"));
     }
   };
-
-  const handleConvert = (fromFormat: string, toFormat: string) => {
-    if (!generatedUris) return;
-
-    let sourceUri = "";
-    switch (fromFormat) {
-      case "ipfs":
-        sourceUri = generatedUris.ipfsUri;
-        break;
-      case "gateway":
-        sourceUri = generatedUris.gateways.ipfsIo;
-        break;
-      case "arweave":
-        sourceUri = generatedUris.arweaveUri;
-        break;
-      case "data":
-        sourceUri = generatedUris.dataUri;
-        break;
-    }
-
-    // Copy to clipboard
-    navigator.clipboard.writeText(sourceUri);
-  };
-
 
   const handleReset = () => {
     setMetadataJson("");
@@ -131,27 +163,16 @@ export function TokenUriGeneratorTool() {
       <div>
         <div className="text-sm font-medium mb-3">{t("storageTypeHeading")}</div>
         <div className="grid grid-cols-3 gap-2">
-          <Button
-            onClick={() => setStorageType("ipfs")}
-            variant={storageType === "ipfs" ? "primary" : "secondary"}
-            size="sm"
-          >
-            IPFS
-          </Button>
-          <Button
-            onClick={() => setStorageType("arweave")}
-            variant={storageType === "arweave" ? "primary" : "secondary"}
-            size="sm"
-          >
-            Arweave
-          </Button>
-          <Button
-            onClick={() => setStorageType("data")}
-            variant={storageType === "data" ? "primary" : "secondary"}
-            size="sm"
-          >
-            Data URI
-          </Button>
+          {storageTypes.map(({ id, label }) => (
+            <Button
+              key={id}
+              onClick={() => setStorageType(id)}
+              variant={storageType === id ? "primary" : "secondary"}
+              size="sm"
+            >
+              {label}
+            </Button>
+          ))}
         </div>
       </div>
 
@@ -189,142 +210,155 @@ export function TokenUriGeneratorTool() {
             {t("infoNote")}
           </div>
 
-          {/* IPFS URI */}
-          <div className="space-y-3">
-            <div className="text-sm font-medium">{t("ipfsSectionTitle")}</div>
-            <Input
-              label={t("ipfsUriLabel")}
-              value={generatedUris.ipfsUri}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
-            <Input
-              label={t("cidLabel")}
-              value={generatedUris.ipfsCid}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
-            <div className="text-xs text-muted-foreground">
-              {t("ipfsHelp")}
-            </div>
-          </div>
+          {storageType === "ipfs" && (
+            <>
+              {/* IPFS URI */}
+              <div className="space-y-3">
+                <div className="text-sm font-medium">{t("ipfsSectionTitle")}</div>
+                <Input
+                  label={t("ipfsUriLabel")}
+                  value={generatedUris.ipfsUri}
+                  readOnly
+                  showCopy
+                  className="font-mono text-sm"
+                />
+                <Input
+                  label={t("cidLabel")}
+                  value={generatedUris.ipfsCid}
+                  readOnly
+                  showCopy
+                  className="font-mono text-sm"
+                />
+                <div className="text-xs text-muted-foreground">
+                  {t("ipfsHelp")}
+                </div>
+                <div className="text-xs text-yellow-400">
+                  {t("cidNote")}
+                </div>
+              </div>
 
-          {/* Gateway URLs */}
-          <div className="space-y-3">
-            <div className="text-sm font-medium">{t("gatewaySectionTitle")}</div>
+              {/* Gateway URLs */}
+              <div className="space-y-3">
+                <div className="text-sm font-medium">{t("gatewaySectionTitle")}</div>
 
-            <Input
-              label={t("ipfsIoGateway")}
-              value={generatedUris.gateways.ipfsIo}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
+                <Input
+                  label={t("ipfsIoGateway")}
+                  value={generatedUris.gateways.ipfsIo}
+                  readOnly
+                  showCopy
+                  className="font-mono text-sm"
+                />
 
-            <Input
-              label={t("cloudflareGateway")}
-              value={generatedUris.gateways.cloudflare}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
+                <Input
+                  label={t("dwebGateway")}
+                  value={generatedUris.gateways.dweb}
+                  readOnly
+                  showCopy
+                  className="font-mono text-sm"
+                />
 
-            <Input
-              label={t("pinataGateway")}
-              value={generatedUris.gateways.pinata}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
+                <Input
+                  label={t("pinataGateway")}
+                  value={generatedUris.gateways.pinata}
+                  readOnly
+                  showCopy
+                  className="font-mono text-sm"
+                />
 
-            <Input
-              label={t("infuraGateway")}
-              value={generatedUris.gateways.infura}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
+                <Input
+                  label={t("fourEverlandGateway")}
+                  value={generatedUris.gateways.fourEverland}
+                  readOnly
+                  showCopy
+                  className="font-mono text-sm"
+                />
 
-            <Input
-              label={t("dwebGateway")}
-              value={generatedUris.gateways.dweb}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
-
-            <div className="text-xs text-muted-foreground">
-              {t("gatewayHelp")}
-            </div>
-          </div>
+                <div className="text-xs text-muted-foreground">
+                  {t("gatewayHelp")}
+                </div>
+              </div>
+            </>
+          )}
 
           {/* Arweave URI */}
-          <div className="space-y-3">
-            <div className="text-sm font-medium">{t("arweaveSectionTitle")}</div>
-            <Input
-              label={t("arweaveUriLabel")}
-              value={generatedUris.arweaveUri}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
-            <Input
-              label={t("arweaveGatewayLabel")}
-              value={`https://arweave.net/${generatedUris.arweaveUri.replace("ar://", "")}`}
-              readOnly
-              showCopy
-              className="font-mono text-sm"
-            />
-            <div className="text-xs text-muted-foreground">
-              {t("arweaveHelp")}
+          {storageType === "arweave" && (
+            <div className="space-y-3">
+              <div className="text-sm font-medium">{t("arweaveSectionTitle")}</div>
+              <Input
+                label={t("arweaveUriLabel")}
+                value={generatedUris.arweaveUri}
+                readOnly
+                showCopy
+                className="font-mono text-sm"
+              />
+              <Input
+                label={t("arweaveGatewayLabel")}
+                value={generatedUris.arweaveGateway}
+                readOnly
+                showCopy
+                className="font-mono text-sm"
+              />
+              <div className="text-xs text-muted-foreground">
+                {t("arweaveHelp")}
+              </div>
+              <div className="text-xs text-yellow-400">
+                {t("arweaveIdNote")}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Data URI */}
-          <div className="space-y-3">
-            <div className="text-sm font-medium">{t("dataUriSectionTitle")}</div>
-            <Textarea
-              label={t("base64Label")}
-              value={generatedUris.dataUri}
-              readOnly
-              showCopy
-              className="font-mono text-xs"
-              rows={4}
-            />
-            <div className="text-xs text-muted-foreground">
-              {t("dataUriHelp")}
+          {storageType === "data" && (
+            <div className="space-y-3">
+              <div className="text-sm font-medium">{t("dataUriSectionTitle")}</div>
+              <Textarea
+                label={t("base64Label")}
+                value={generatedUris.dataUri}
+                readOnly
+                showCopy
+                className="font-mono text-xs"
+                rows={4}
+              />
+              <div className="text-xs text-muted-foreground">
+                {t("dataUriHelp")}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Format Conversion Guide */}
-          <div className="space-y-3">
-            <div className="text-sm font-medium">{t("conversionTitle")}</div>
-            <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)] space-y-2 text-xs font-mono">
-              <div>
-                <span className="text-blue-400">ipfs://</span>
-                <span className="text-muted-foreground"> → </span>
-                <span className="text-[var(--color-green-500)]">https://ipfs.io/ipfs/</span>
-              </div>
-              <div>
-                <span className="text-blue-400">ipfs://Qm...</span>
-                <span className="text-muted-foreground"> → </span>
-                <span className="text-[var(--color-green-500)]">https://gateway.pinata.cloud/ipfs/Qm...</span>
-              </div>
-              <div>
-                <span className="text-blue-400">ar://</span>
-                <span className="text-muted-foreground"> → </span>
-                <span className="text-[var(--color-green-500)]">https://arweave.net/</span>
+          {storageType !== "data" && (
+            <div className="space-y-3">
+              <div className="text-sm font-medium">{t("conversionTitle")}</div>
+              <div className="p-4 rounded-[12px] border border-border bg-[var(--color-gray-0)] space-y-2 text-xs font-mono">
+                {storageType === "ipfs" ? (
+                  <>
+                    <div>
+                      <span className="text-blue-400">ipfs://</span>
+                      <span className="text-muted-foreground"> → </span>
+                      <span className="text-[var(--color-green-500)]">https://ipfs.io/ipfs/</span>
+                    </div>
+                    <div>
+                      <span className="text-blue-400">ipfs://bafk...</span>
+                      <span className="text-muted-foreground"> → </span>
+                      <span className="text-[var(--color-green-500)]">https://gateway.pinata.cloud/ipfs/bafk...</span>
+                    </div>
+                  </>
+                ) : (
+                  <div>
+                    <span className="text-blue-400">ar://</span>
+                    <span className="text-muted-foreground"> → </span>
+                    <span className="text-[var(--color-green-500)]">https://arweave.net/</span>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
+          )}
 
           {/* Metadata Preview */}
           <div className="space-y-3">
             <div className="text-sm font-medium">{t("previewTitle")}</div>
             <Textarea
-              value={JSON.stringify(JSON.parse(metadataJson), null, 2)}
+              value={generatedUris.formattedJson}
               readOnly
               showCopy
               className="font-mono text-xs"
@@ -399,7 +433,7 @@ function generateTokenURIs(metadata: NFTMetadata) {
   // IPFS Gateway URLs (for HTTP access)
   const gateways = {
     ipfsIo: \`https://ipfs.io/ipfs/\${simulatedCID}\`,
-    cloudflare: \`https://cloudflare-ipfs.com/ipfs/\${simulatedCID}\`,
+    dweb: \`https://dweb.link/ipfs/\${simulatedCID}\`,
     pinata: \`https://gateway.pinata.cloud/ipfs/\${simulatedCID}\`
   };
 
@@ -409,7 +443,9 @@ function generateTokenURIs(metadata: NFTMetadata) {
   const arweaveGateway = \`https://arweave.net/\${arweaveId}\`;
 
   // Data URI (fully on-chain)
-  const base64 = btoa(jsonString);
+  // btoa only accepts Latin-1, so encode the JSON as UTF-8 bytes first
+  const bytes = new TextEncoder().encode(jsonString);
+  const base64 = btoa(String.fromCharCode(...bytes));
   const dataUri = \`data:application/json;base64,\${base64}\`;
 
   return { ipfsUri, gateways, arweaveUri, arweaveGateway, dataUri };
@@ -444,7 +480,7 @@ console.log("Gateway:", uris.gateways.ipfsIo);
           <p className="text-sm mb-4">IPFS (InterPlanetary File System) is the most popular decentralized storage solution for NFTs. IPFS URIs follow the format &apos;ipfs://&#123;CID&#125;&apos; where CID is a content identifier. The content is addressable by its hash, ensuring immutability. However, content must be &apos;pinned&apos; to remain available.</p>
 
           <h4 className="text-base font-semibold mb-2">Gateway URLs</h4>
-          <p className="text-sm mb-4">IPFS gateways convert IPFS content to HTTP URLs that browsers can access. Popular gateways include ipfs.io, Cloudflare IPFS, Pinata, and Infura. While convenient, gateways introduce centralization and may have availability issues. The native ipfs:// URI is preferred for on-chain storage.</p>
+          <p className="text-sm mb-4">IPFS gateways convert IPFS content to HTTP URLs that browsers can access. Popular gateways include ipfs.io, dweb.link, Pinata, and 4EVERLAND. While convenient, gateways introduce centralization and may have availability issues. The native ipfs:// URI is preferred for on-chain storage.</p>
 
           <h4 className="text-base font-semibold mb-2">Arweave URIs</h4>
           <p className="text-sm mb-4">Arweave provides permanent storage with a one-time payment. URIs follow the format &apos;ar://&#123;transaction-id&#125;&apos;. Once uploaded, content is guaranteed to be stored for at least 200 years. This makes Arweave ideal for high-value NFTs requiring permanent availability.</p>
@@ -455,7 +491,7 @@ console.log("Gateway:", uris.gateways.ipfsIo);
           <h4 className="text-base font-semibold mb-2">Best Practices</h4>
           <ul className="list-disc list-inside space-y-1">
             <li>Use ipfs:// or ar:// URIs in smart contracts, not gateway URLs</li>
-            <li>Pin IPFS content with services like Pinata, NFT.Storage, or Infura</li>
+            <li>Pin IPFS content with a pinning service such as Pinata</li>
             <li>Consider Arweave for high-value or historically important NFTs</li>
             <li>Use data URIs only for small metadata (generative art, simple data)</li>
             <li>Always validate metadata structure before uploading</li>

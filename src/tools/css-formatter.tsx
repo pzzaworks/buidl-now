@@ -1,90 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
+import { MdClose } from "react-icons/md";
+import { formatWithPrettier, prettierErrorMessage } from "@/lib/prettier";
+import { minifyCss } from "@/lib/css-minify";
+
+/** Formats CSS with Prettier, which parses it first and reports syntax errors. */
+export function formatCss(css: string): Promise<string> {
+  return formatWithPrettier(css, "css");
+}
 
 export function CssFormatterTool() {
   const t = useTranslations("toolUI.css-formatter");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
+  const [error, setError] = useState("");
   const [mode, setMode] = useState<"format" | "minify">("format");
+  // Formatting is asynchronous; a newer run, a mode switch or Reset makes older results stale.
+  const runId = useRef(0);
 
-  const formatCss = (css: string): string => {
-    if (!css.trim()) return "";
-
-    let formatted = css;
-
-    // Remove comments
-    formatted = formatted.replace(/\/\*[\s\S]*?\*\//g, "");
-
-    // Remove extra whitespace
-    formatted = formatted.replace(/\s+/g, " ");
-
-    // Add newline after opening brace
-    formatted = formatted.replace(/\{/g, " {\n  ");
-
-    // Add newline after semicolons inside rules
-    formatted = formatted.replace(/;/g, ";\n  ");
-
-    // Add newline before closing brace and remove extra spaces
-    formatted = formatted.replace(/\}/g, "\n}\n\n");
-
-    // Clean up extra spaces and newlines
-    formatted = formatted.replace(/\n\s*\n\s*\n/g, "\n\n");
-    formatted = formatted.replace(/\s*\{\s*/g, " {\n  ");
-    formatted = formatted.replace(/;\s*\}/g, ";\n}");
-    formatted = formatted.replace(/\}\s*\n\s*\}/g, "}\n}");
-
-    return formatted.trim();
+  const clearResult = () => {
+    runId.current++;
+    setOutput("");
+    setError("");
   };
 
-  const minifyCss = (css: string): string => {
-    if (!css.trim()) return "";
-
-    let minified = css;
-
-    // Remove comments
-    minified = minified.replace(/\/\*[\s\S]*?\*\//g, "");
-
-    // Remove whitespace around special characters
-    minified = minified.replace(/\s*([{}:;,])\s*/g, "$1");
-
-    // Remove extra whitespace
-    minified = minified.replace(/\s+/g, " ");
-
-    // Remove spaces after colons (keep one for readability in some cases)
-    minified = minified.replace(/:\s+/g, ":");
-
-    // Trim
-    minified = minified.trim();
-
-    return minified;
-  };
-
-  const handleConvert = () => {
-    if (!input) {
+  const handleConvert = async () => {
+    const id = ++runId.current;
+    if (!input.trim()) {
       setOutput("");
+      setError("");
       return;
     }
 
     try {
-      if (mode === "format") {
-        setOutput(formatCss(input));
-      } else {
-        setOutput(minifyCss(input));
-      }
+      const result = mode === "format" ? await formatCss(input) : minifyCss(input);
+      if (id !== runId.current) return;
+      setOutput(result);
+      setError("");
     } catch (e) {
+      if (id !== runId.current) return;
+      setError(prettierErrorMessage(e) ?? t("failedToProcess"));
       setOutput("");
     }
   };
 
   const handleReset = () => {
     setInput("");
-    setOutput("");
+    clearResult();
   };
 
   return (
@@ -95,7 +63,7 @@ export function CssFormatterTool() {
           variant={mode === "format" ? "primary" : "secondary"}
           onClick={() => {
             setMode("format");
-            setOutput("");
+            clearResult();
           }}
           className="flex-1"
         >
@@ -105,7 +73,7 @@ export function CssFormatterTool() {
           variant={mode === "minify" ? "primary" : "secondary"}
           onClick={() => {
             setMode("minify");
-            setOutput("");
+            clearResult();
           }}
           className="flex-1"
         >
@@ -137,8 +105,18 @@ export function CssFormatterTool() {
         </div>
       </div>
 
+      {/* Error Display */}
+      {error && (
+        <div role="alert" className="p-3 rounded-[12px] border bg-[var(--color-red-50)] border-red-500/30 text-[var(--color-red-500)]">
+          <div className="text-sm font-medium flex items-start gap-1 break-words">
+            <MdClose className="w-4 h-4 mt-0.5 shrink-0" />
+            <span className="min-w-0">{error}</span>
+          </div>
+        </div>
+      )}
+
       {/* Output Section */}
-      {output && (
+      {output && !error && (
         <Textarea
           label={mode === "format" ? t("formattedLabel") : t("minifiedLabel")}
           value={output}
@@ -169,12 +147,17 @@ export const cssFormatterConfig: ToolConfig = {
       content: (
         <>
           <p className="text-sm mb-4">
-            Formatting parses CSS rules and adds consistent indentation, line breaks after braces and semicolons, and spacing around selectors. Minifying does the opposite: removing comments, collapsing whitespace, and eliminating unnecessary characters to create the smallest possible file size while maintaining functionality.
+            Formatting parses the stylesheet with Prettier and prints it again with one
+            declaration per line, nested blocks indented by two spaces and a space after each
+            colon. Strings, url() values and comments are kept as written, and invalid CSS is
+            reported with the line and column of the error. Minifying walks the stylesheet token
+            by token, removing comments and the whitespace CSS ignores, while strings, url()
+            values and meaningful spaces such as the descendant combinator stay intact.
           </p>
 
           <h4 className="text-base font-semibold mb-2">Format vs Minify</h4>
           <p className="text-sm">
-            Formatting makes CSS more readable by adding proper indentation and line breaks. Minifying removes all unnecessary whitespace and comments to reduce file size for production.
+            Formatting makes CSS more readable by adding proper indentation and line breaks. Minifying removes comments and unneeded whitespace to reduce file size for production.
           </p>
         </>
       ),
@@ -197,81 +180,83 @@ export const cssFormatterConfig: ToolConfig = {
       type: "code",
     },
   ],
-  codeSnippet: `// No external dependencies needed - uses built-in string manipulation
+  codeSnippet: `// npm install prettier
 
-function formatCss(css: string): string {
-  if (!css.trim()) return '';
+import { format } from 'prettier/standalone';
+import * as postcssPlugin from 'prettier/plugins/postcss';
 
-  let formatted = css;
-
-  // Remove comments
-  formatted = formatted.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '');
-
-  // Remove extra whitespace
-  formatted = formatted.replace(/\\s+/g, ' ');
-
-  // Add newline after opening brace
-  formatted = formatted.replace(/\\{/g, ' {\\n  ');
-
-  // Add newline after semicolons inside rules
-  formatted = formatted.replace(/;/g, ';\\n  ');
-
-  // Add newline before closing brace
-  formatted = formatted.replace(/\\}/g, '\\n}\\n\\n');
-
-  // Clean up extra spaces and newlines
-  formatted = formatted.replace(/\\n\\s*\\n\\s*\\n/g, '\\n\\n');
-  formatted = formatted.replace(/\\s*\\{\\s*/g, ' {\\n  ');
-  formatted = formatted.replace(/;\\s*\\}/g, ';\\n}');
-  formatted = formatted.replace(/\\}\\s*\\n\\s*\\}/g, '}\\n}');
-
-  return formatted.trim();
+async function formatCss(css: string): Promise<string> {
+  // Parses the stylesheet first, so syntax errors are reported, not formatted.
+  return format(css, { parser: 'css', plugins: [postcssPlugin] });
 }
 
+// Minify by walking the stylesheet token by token: strings, url() values and
+// escapes are copied unchanged, comments are dropped, and whitespace is kept
+// only where it separates tokens.
 function minifyCss(css: string): string {
-  if (!css.trim()) return '';
+  const noSpaceBefore = new Set(['{', '}', ';', ',', ')', '>', '~', '!']);
+  // No ':' in noSpaceBefore: '.list :first-child' differs from '.list:first-child'.
+  const noSpaceAfter = new Set(['{', '}', ';', ',', '(', ':', '>', '~']);
+  const isWord = (ch?: string) =>
+    ch !== undefined && (/[\\w\\\\-]/.test(ch) || ch.charCodeAt(0) >= 0x80);
+  let out = '';
+  let space = false;
+  let comment = false;
+  let i = 0;
 
-  let minified = css;
+  const emit = (text: string) => {
+    const prev = out[out.length - 1];
+    if (prev !== undefined) {
+      if (space && !noSpaceAfter.has(prev) && !noSpaceBefore.has(text[0])) out += ' ';
+      else if (!space && comment && isWord(prev) && isWord(text[0])) out += ' ';
+    }
+    space = comment = false;
+    out += text;
+  };
 
-  // Remove comments
-  minified = minified.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '');
-
-  // Remove whitespace around special characters
-  minified = minified.replace(/\\s*([{}:;,])\\s*/g, '$1');
-
-  // Remove extra whitespace
-  minified = minified.replace(/\\s+/g, ' ');
-
-  // Remove spaces after colons
-  minified = minified.replace(/:\\s+/g, ':');
-
-  return minified.trim();
+  while (i < css.length) {
+    const ch = css[i];
+    if (/\\s/.test(ch)) {
+      space = true;
+      i++;
+    } else if (css.startsWith('/*', i)) {
+      const end = css.indexOf('*/', i + 2);
+      i = end === -1 ? css.length : end + 2;
+      comment = true;
+    } else if (ch === '"' || ch === "'") {
+      let j = i + 1;
+      while (j < css.length && css[j] !== ch && css[j] !== '\\n') j += css[j] === '\\\\' ? 2 : 1;
+      emit(css.slice(i, j + 1));
+      i = j + 1;
+    } else if (ch === '\\\\') {
+      emit(css.slice(i, i + 2));
+      i += 2;
+    } else if (/^url\\(\\s*[^\\s"']/i.test(css.slice(i)) && !isWord(css[i - 1])) {
+      const close = css.indexOf(')', i);
+      const end = close === -1 ? css.length : close;
+      emit(\`url(\${css.slice(i + 4, end).trim()})\`);
+      i = end + 1;
+    } else {
+      emit(ch);
+      i++;
+    }
+  }
+  return out;
 }
 
 // Example usage
-const unformattedCss = 'body{margin:0;padding:0;font-family:Arial}.header{background:blue;color:white}';
+const css = '.list :first-child { margin: 0 } a::before { content: "a;b" }';
 
-console.log('Formatted CSS:');
-console.log(formatCss(unformattedCss));
-
-console.log('\\nMinified CSS:');
-console.log(minifyCss(unformattedCss));
-
-// Output:
-// Formatted CSS:
-// body {
+console.log(await formatCss(css));
+// .list :first-child {
 //   margin: 0;
-//   padding: 0;
-//   font-family: Arial;
 // }
-//
-// .header {
-//   background: blue;
-//   color: white;
+// a::before {
+//   content: "a;b";
 // }
-//
-// Minified CSS:
-// body{margin:0;padding:0;font-family:Arial}.header{background:blue;color:white}`,
+
+console.log(minifyCss(css));
+// .list :first-child{margin:0}a::before{content:"a;b"}`,
   references: [
     {
       title: "MDN: CSS Basics",

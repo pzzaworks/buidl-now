@@ -9,6 +9,14 @@ import { ToolConfig } from "@/types/tool";
 
 type EscapeFormat = "javascript" | "python" | "css" | "html";
 
+// Catalog keys of the format buttons, so names such as "JavaScript" keep their spelling.
+const formatButtonKeys = {
+  javascript: "formatJavascript",
+  python: "formatPython",
+  css: "formatCss",
+  html: "formatHtml",
+} as const satisfies Record<EscapeFormat, string>;
+
 function encodeUnicodeEscape(text: string, format: EscapeFormat): string {
   const result: string[] = [];
 
@@ -198,7 +206,7 @@ export function UnicodeEscapeTool() {
               }}
               className="text-xs sm:text-sm"
             >
-              {fmt.charAt(0).toUpperCase() + fmt.slice(1)}
+              {t(formatButtonKeys[fmt])}
             </Button>
           ))}
         </div>

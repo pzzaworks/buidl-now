@@ -9,9 +9,9 @@ export const guide: ToolGuide = {
   heading: "Method ID Lookup: 4-Byte Selector to Function Signature",
   features: [
     "Looks up a 4-byte method ID on 4byte.directory in a new tab",
-    "Accepts the ID with or without the 0x prefix",
+    "Accepts the ID with or without a 0x or 0X prefix, in any letter case",
     "Checks that the ID is exactly 8 hex characters before searching",
-    "One-click examples for ERC-20 transfer, approve and transferFrom",
+    "One-click example searches for ERC-20 transfer, approve and transferFrom",
   ],
   body: (
     <>
@@ -24,12 +24,13 @@ export const guide: ToolGuide = {
           show the results itself; they are on the page that opens.
         </P>
         <P>
-          The ID may be written with or without <C>0x</C>, in upper or lower case, and spaces
-          around it are trimmed. <C>0xa9059cbb</C> and <C>a9059cbb</C> both open{" "}
+          The ID may be written with or without a <C>0x</C> or <C>0X</C> prefix, in upper or
+          lower case, and spaces around it are trimmed. The tool always searches the lowercase
+          form, so <C>0xa9059cbb</C>, <C>a9059cbb</C> and <C>0XA9059CBB</C> all open{" "}
           <C>https://www.4byte.directory/signatures/?bytes4_signature=0xa9059cbb</C>. The buttons
           under <strong>Common Examples</strong> fill the field with the ERC-20{" "}
-          <C>transfer</C>, <C>approve</C> and <C>transferFrom</C> IDs; press Search afterwards.{" "}
-          <strong>Reset</strong> clears the field and any error.
+          <C>transfer</C>, <C>approve</C> or <C>transferFrom</C> ID and run the same search
+          straight away. <strong>Reset</strong> clears the field and any error.
         </P>
         <SubSection title="Input errors">
           <Table
@@ -39,7 +40,7 @@ export const guide: ToolGuide = {
               ["Empty field", "Please enter a method ID"],
               [<C key="i">0xa9059cb</C>, "Invalid method ID format. Must be 4 bytes (8 hex characters)"],
               ["Full calldata (more than 8 hex characters)", "Invalid method ID format. Must be 4 bytes (8 hex characters)"],
-              [<C key="i">0XA9059CBB</C>, "Same message: only a lower-case 0x prefix is removed"],
+              [<C key="i">0x0xa9059cbb</C>, "Same message: only one prefix is removed"],
               [<C key="i">transfer(address,uint256)</C>, "Same message: use the function selector tool for this direction"],
             ]}
           />
@@ -52,7 +53,7 @@ export const guide: ToolGuide = {
 
       <Section title="What is sent, and to whom">
         <P>
-          Nothing leaves the page while you type. When you press Search, your browser opens
+          Nothing leaves the page while you type. When you press Search or an example, your browser opens
           4byte.directory with the method ID in the address, so that site receives the ID and
           sees your visit like any other page load. Nothing else from the page is included.
         </P>
@@ -177,7 +178,7 @@ const { functionName, args } = decodeFunctionData({
     {
       question: "Does this tool send my data anywhere?",
       answer:
-        "Only when you press Search: the browser opens 4byte.directory with the method ID in the URL, so that site receives the ID. Validation happens on the page and nothing is sent while you type.",
+        "Only when you press Search or an example: the browser opens 4byte.directory with the method ID in the URL, so that site receives the ID. Validation happens on the page and nothing is sent while you type.",
     },
     {
       question: "What if 4byte.directory has no match?",

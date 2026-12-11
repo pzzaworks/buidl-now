@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { ProtobufJsonTool } from '../protobuf-json'
+import { ProtoParseError, protoToJsonSchema } from '@/lib/protobuf-schema'
 
 // Ensure cleanup after each test
 afterEach(() => {
@@ -205,5 +206,120 @@ message Address {
     const outputTextarea = textareas.find(t => t.hasAttribute('readonly')) as HTMLTextAreaElement
     expect(outputTextarea?.value).toContain('"$schema"')
     expect(outputTextarea?.value).toContain('json-schema.org')
+  })
+})
+
+describe('protoToJsonSchema', () => {
+  const defs = (proto: string) => protoToJsonSchema(proto).schema.definitions as Record<string, Record<string, unknown>>
+
+  it('keeps the outer message whole around nested messages', () => {
+    expect(defs('message Outer {\n  message Inner {\n    string a = 1;\n  }\n  Inner inner = 1;\n  string b = 2;\n}')).toEqual({
+      Outer: {
+        type: 'object',
+        properties: { inner: { $ref: '#/definitions/Outer.Inner' }, b: { type: 'string' } },
+      },
+      'Outer.Inner': { type: 'object', properties: { a: { type: 'string' } } },
+    })
+  })
+
+  it('keeps fields after a oneof and forbids setting two members', () => {
+    const pay = defs('message Pay {\n  oneof method {\n    string card = 1;\n    string iban = 2;\n    string wallet = 3;\n  }\n  string id = 4;\n}').Pay
+    expect(Object.keys(pay.properties as object)).toEqual(['card', 'iban', 'wallet', 'id'])
+    expect(pay.required).toBeUndefined()
+    expect((pay.dependencies as Record<string, unknown>).card).toEqual({
+      not: { anyOf: [{ required: ['iban'] }, { required: ['wallet'] }] },
+    })
+  })
+
+  it('converts map fields with message values', () => {
+    expect(defs('message Inv {\n  map<int32, Item> items = 1;\n}\nmessage Item { string sku = 1; }').Inv.properties).toEqual({
+      items: { type: 'object', additionalProperties: { $ref: '#/definitions/Item' } },
+    })
+  })
+
+  it('resolves names through enclosing scopes and fully qualified names', () => {
+    const result = defs(`package a.b;
+message Top {
+  message Mid {
+    message Leaf { int32 v = 1; }
+    Leaf leaf = 1;
+    Top top = 2;
+    .a.b.Top.Mid self = 3;
+    Top.Mid.Leaf path = 4;
+  }
+}`)
+    expect(result['Top.Mid'].properties).toEqual({
+      leaf: { $ref: '#/definitions/Top.Mid.Leaf' },
+      top: { $ref: '#/definitions/Top' },
+      self: { $ref: '#/definitions/Top.Mid' },
+      path: { $ref: '#/definitions/Top.Mid.Leaf' },
+    })
+  })
+
+  it('maps well-known types and reports unknown imported types', () => {
+    const { schema, unresolved } = protoToJsonSchema(`import "google/protobuf/wrappers.proto";
+message M {
+  google.protobuf.StringValue nick = 1;
+  .google.protobuf.Duration ttl = 2;
+  other.pkg.Thing thing = 3;
+  repeated other.pkg.Thing things = 4;
+}`)
+    expect((schema.definitions as Record<string, Record<string, unknown>>).M.properties).toEqual({
+      nick: { type: ['string', 'null'] },
+      ttl: { type: 'string', pattern: '^-?[0-9]+(\\.[0-9]{1,9})?s$' },
+      thing: { $comment: 'Unresolved type other.pkg.Thing: define it in the input to describe it' },
+      things: { type: 'array', items: { $comment: 'Unresolved type other.pkg.Thing: define it in the input to describe it' } },
+    })
+    expect(unresolved).toEqual(['other.pkg.Thing'])
+  })
+
+  it('skips options, reserved ranges, services and comments', () => {
+    const { schema } = protoToJsonSchema(`// header
+syntax = "proto3";
+option java_package = "com.example";
+option (my.opt) = { a: 1 b: "}" };
+/* block
+   comment */
+enum Kind {
+  option allow_alias = true;
+  KIND_UNSPECIFIED = 0;
+  KIND_NEG = -1 [deprecated = true];
+  reserved 5 to 9;
+}
+message Msg {
+  reserved 2, 3;
+  reserved "old";
+  string name = 1 [deprecated = true, json_name = "n"];
+  Kind kind = 4;
+}
+service Api {
+  rpc Get(Msg) returns (Msg) { option (http) = { get: "/v1" }; }
+}`)
+    expect(schema.title).toBe('Msg')
+    expect(schema.definitions).toEqual({
+      Kind: {
+        type: 'string',
+        enum: ['KIND_UNSPECIFIED', 'KIND_NEG'],
+        description: 'Enum values: KIND_UNSPECIFIED=0, KIND_NEG=-1',
+      },
+      Msg: { type: 'object', properties: { name: { type: 'string' }, kind: { $ref: '#/definitions/Kind' } } },
+    })
+  })
+
+  it('throws located errors for invalid input', () => {
+    const error = (proto: string) => {
+      try {
+        protoToJsonSchema(proto)
+      } catch (e) {
+        return e instanceof ProtoParseError ? [e.code, e.line, e.token] : e
+      }
+      return null
+    }
+    expect(error('message M {\n  map<double, string> m = 1;\n}')).toEqual(['syntaxError', 2, 'double'])
+    expect(error('message M {\n  string a = x;\n}')).toEqual(['syntaxError', 2, 'x'])
+    expect(error('/* open\nmessage M {}')).toEqual(['syntaxError', 1, '/*'])
+    expect(error('message M { string s = 1; }}')).toEqual(['syntaxError', 1, '}'])
+    expect(error('enum E { A = 0;')).toEqual(['unexpectedEnd', 1, ''])
+    expect(error('// only a comment')).toEqual(['noDefinitions', 1, ''])
   })
 })

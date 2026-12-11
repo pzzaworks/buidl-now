@@ -5,19 +5,25 @@ import { C, Ext, Item, List, P, PageLink, Pre, Section, SubSection, Table, ToolL
 // the swap results against the rendered tool and the Uniswap V2 getAmountOut integer formula,
 // the sqrtPriceX96 and tick values against the Uniswap V3 price formulas.
 const feeRows = [
-  ["0.05%", "998.501997", "0.1498"],
-  ["0.3%", "996.006981", "0.3993"],
-  ["1.0%", "989.020869", "1.0979"],
-].map(([fee, out, impact]) => [fee, <C key="o">{out}</C>, <C key="i">{impact}</C>]);
+  ["0.01%", "998.901199", "0.100000", "0.0999"],
+  ["0.05%", "998.501997", "0.500000", "0.0999"],
+  ["0.3%", "996.006981", "3.000000", "0.0996"],
+  ["1.0%", "989.020869", "10.000000", "0.0989"],
+].map(([tier, out, fee, impact]) => [
+  tier,
+  <C key="o">{out}</C>,
+  <C key="f">{fee}</C>,
+  <C key="i">{impact}</C>,
+]);
 
 export const guide: ToolGuide = {
-  heading: "Uniswap Swap Price and Price Impact Calculator",
+  heading: "Uniswap V2 Swap Price and Price Impact Calculator",
   features: [
-    "Swap output from pool reserves with the constant product formula (x * y = k)",
-    "Spot price of token1 in token0",
-    "Price impact of the trade",
+    "Swap output from pool reserves with the Uniswap V2 constant product formula (x * y = k)",
+    "Spot (mid) price of token1 in token0",
+    "Fee and price impact shown as separate values",
     "Impermanent loss for the price move the trade causes",
-    "Pool fee of 0.05%, 0.3% or 1%",
+    "Fee tiers of 0.01%, 0.05%, 0.3% and 1%, all applied to the V2 formula",
   ],
   body: (
     <>
@@ -25,20 +31,24 @@ export const guide: ToolGuide = {
         <P>
           Enter the pool&apos;s <strong>Reserve Token0</strong> and <strong>Reserve Token1</strong>,
           the <strong>Amount In (Token0)</strong> you want to sell, pick a <strong>Pool Fee</strong>{" "}
-          (0.05%, 0.3% or 1.0%, with 0.3% selected at the start) and press{" "}
+          (0.01%, 0.05%, 0.3% or 1.0%, with 0.3% selected at the start) and press{" "}
           <strong>Calculate Price &amp; Output</strong>. The tool shows:
         </P>
         <List>
           <Item>
-            <strong>Price (Token1 per Token0)</strong>: the spot price before the trade, reserve1 ÷
-            reserve0.
+            <strong>Price (Token1 per Token0)</strong>: the mid (spot) price before the trade,
+            reserve1 ÷ reserve0.
           </Item>
           <Item>
             <strong>Amount Out (Token1)</strong>: what the swap returns after the fee.
           </Item>
           <Item>
-            <strong>Price Impact (%)</strong>: how far the average price you get is below the spot
-            price.
+            <strong>Fee (Token0)</strong>: the part of the input the pool keeps for liquidity
+            providers, amountIn × fee.
+          </Item>
+          <Item>
+            <strong>Price Impact (%)</strong>: how far the execution price is below the mid price,
+            excluding the fee.
           </Item>
           <Item>
             <strong>Impermanent Loss (%)</strong>: the loss a liquidity provider would see if the
@@ -59,65 +69,78 @@ export const guide: ToolGuide = {
         <P>
           A <Ext href="https://uniswap.org/whitepaper.pdf">Uniswap V2</Ext> pool keeps the product
           of its two reserves, <C>x * y = k</C>, constant across a swap, after taking the fee from
-          the input. The tool applies the same rule:
+          the input. The tool applies the same rule, and only this rule:
         </P>
         <Pre label="Formulas">{`
-amountInWithFee = amountIn × (1 - fee)
-amountOut       = amountInWithFee × reserve1 / (reserve0 + amountInWithFee)
-priceImpact     = |spotPrice - amountOut / amountIn| / spotPrice × 100
+fee              = amountIn × fee%
+amountInAfterFee = amountIn - fee
+amountOut        = amountInAfterFee × reserve1 / (reserve0 + amountInAfterFee)
+executionPrice   = amountOut / amountInAfterFee
+priceImpact      = (midPrice - executionPrice) / midPrice × 100
+                 = amountInAfterFee / (reserve0 + amountInAfterFee) × 100
 `}</Pre>
         <P>
-          The V2 contracts compute the same thing in integers, with the 0.3% fee written as
-          997/1000: <C>amountIn * 997 * reserveOut / (reserveIn * 1000 + amountIn * 997)</C>. For
-          the pool below, both give 197.4316 tokens out.
+          The V2 contracts compute the output in integers, with the 0.3% fee written as 997/1000:{" "}
+          <C>amountIn * 997 * reserveOut / (reserveIn * 1000 + amountIn * 997)</C>. For the pool
+          below, both give 197.4316 tokens out.
         </P>
         <SubSection title="Worked example">
           <P>
             With reserves of 10,000 token0 and 20,000 token1, a swap of 100 token0 at 0.3% gives a
-            price of <C>2.000000</C>, an output of <C>197.431607</C> token1, a price impact of{" "}
-            <C>1.2842</C>% and an impermanent loss of <C>0.0049</C>%. Without slippage, 100 token0
-            would buy 200 token1; the 2.57 missing are the fee plus the move along the curve.
+            price of <C>2.000000</C>, an output of <C>197.431607</C> token1, a fee of{" "}
+            <C>0.300000</C> token0, a price impact of <C>0.9872</C>% and an impermanent loss of{" "}
+            <C>0.0049</C>%. Without fee or slippage, 100 token0 would buy 200 token1. Of the 2.57
+            missing, 0.60 is the fee (0.3 token0 at the mid price of 2) and 1.97 is the move along
+            the curve, which is what the price impact measures: the 99.7 token0 that reach the pool
+            buy at 1.980257 instead of 2.
           </P>
           <P>
-            The fee tier matters most on deep pools. Swapping 1,000 into a pool of 1,000,000 and
-            1,000,000:
+            The fee tier matters most on deep pools, where the price impact is tiny. Swapping 1,000
+            into a pool of 1,000,000 and 1,000,000:
           </P>
-          <Table head={["Pool Fee", "Amount Out", "Price Impact (%)"]} rows={feeRows} />
+          <Table head={["Pool Fee", "Amount Out", "Fee (Token0)", "Price Impact (%)"]} rows={feeRows} />
         </SubSection>
       </Section>
 
       <Section title="How to read the results">
-        <SubSection title="Price impact here includes the fee">
+        <SubSection title="Fee and price impact are separate">
           <P>
-            The tool compares the spot price with your average execution price, amountOut ÷
-            amountIn, and the execution price is already net of the fee. In the table above, about
-            0.3 points of the 0.3993% are the fee and only about 0.1 points come from the trade
-            moving the price. Interfaces that list the fee on a separate line show a lower price
-            impact for the same trade.
+            The fee is charged on the input and shown in <strong>Fee (Token0)</strong>. The price
+            impact leaves it out: it compares the execution price of the input that reached the
+            pool, amountOut ÷ amountInAfterFee, with the mid price. In the deep pool above, the
+            price impact stays near 0.1% for every tier while the fee grows from 0.1 to 10 token0,
+            so the lower output at higher tiers comes from the fee, not from a larger move in price.
+            To see the total cost against the mid price, add the fee percentage to the price
+            impact; a slightly smaller amount reaches the pool at higher tiers, so the impact
+            itself drops a little.
           </P>
         </SubSection>
         <SubSection title="Impermanent loss of the trade's price move">
           <P>
-            After the swap the pool holds reserve0 + amountIn and reserve1 - amountOut. The tool
-            takes the ratio r of that new price to the old one and applies the standard formula{" "}
-            <C>2 × √r / (1 + r) - 1</C>, shown as a positive percentage. It is the loss against
-            simply holding both tokens, before any fees earned, if the price stayed there. A small
-            trade barely moves it (<C>0.0000</C>% in the deep pool above), while swapping 1,000 into
-            a pool of 1,000 and 1,000 returns <C>499.248873</C>, has a price impact of{" "}
-            <C>50.0751</C>% and moves the price enough for an impermanent loss of <C>19.9640</C>%.
+            After the swap the pool holds reserve0 + amountIn (the fee stays in the pool) and
+            reserve1 - amountOut. The tool takes the ratio r of that new price to the old one and
+            applies the standard formula <C>2 × √r / (1 + r) - 1</C>, shown as a positive
+            percentage. It is the loss against simply holding both tokens, before any fees earned,
+            if the price stayed there. A small trade barely moves it (<C>0.0000</C>% in the deep
+            pool above), while swapping 1,000 into a pool of 1,000 and 1,000 returns{" "}
+            <C>499.248873</C> after a fee of <C>3.000000</C>, has a price impact of{" "}
+            <C>49.9249</C>% and moves the price enough for an impermanent loss of{" "}
+            <C>19.9640</C>%.
           </P>
         </SubSection>
       </Section>
 
-      <Section title="V2 formula, V3 fee tiers">
+      <Section title="V2 math only, with V3 fee tiers">
         <P>
-          All three fee buttons use the V2 formula. A V2 pool always charges 0.3%; 0.05% and 1% are{" "}
-          <Ext href="https://docs.uniswap.org/contracts/v3/overview">Uniswap V3</Ext> fee tiers, and
-          the V3 tier of 0.01% is not offered. V3 pools concentrate liquidity in price ranges. While
-          a swap stays inside the current range, the pool behaves like a V2 pool with larger
-          &quot;virtual&quot; reserves, but the tool cannot see where that liquidity sits, so for a
-          V3 or V4 pool treat the result as a rough estimate. For an exact quote, call the
-          pool&apos;s Quoter contract or simulate the swap.
+          The calculator implements Uniswap V2 constant product math and nothing else. A V2 pool
+          always charges 0.3%; 0.01%, 0.05% and 1% are{" "}
+          <Ext href="https://docs.uniswap.org/contracts/v3/overview">Uniswap V3</Ext> fee tiers,
+          offered so you can compare fees, but they are applied to the same V2 formula. V3 and V4
+          pools concentrate liquidity in price ranges, and V4 pools can run hooks that change the
+          swap. While a V3 swap stays inside the current range, the pool behaves like a V2 pool
+          with larger &quot;virtual&quot; reserves, but the tool cannot see where that liquidity
+          sits, so for a V3 or V4 pool treat the result as a rough estimate. For an exact quote,
+          call the pool&apos;s Quoter contract or simulate the swap.
         </P>
       </Section>
 
@@ -200,12 +223,12 @@ tick 200312  →                            about 1999.84 USDC per WETH
     {
       question: "Does the price impact include the pool fee?",
       answer:
-        "In this calculator, yes. It compares the spot price with amountOut divided by amountIn, and amountOut is already net of the fee. In a deep pool at 0.3%, most of the shown price impact is the fee itself.",
+        "No. The fee is shown on its own line as an amount of token0, and the price impact compares the execution price of the input after the fee, amountOut divided by amountInAfterFee, with the mid price. With reserves of 10,000 and 20,000, a 100 token swap at 0.3% has a fee of 0.3 token0 and a price impact of 0.9872%.",
     },
     {
       question: "Does the calculator support Uniswap V3 pools?",
       answer:
-        "It offers the V3 fee tiers of 0.05% and 1%, but always uses the V2 constant product formula on the reserves you enter. It does not read concentrated liquidity, ticks or sqrtPriceX96, so V3 results are estimates.",
+        "No. It offers the V3 fee tiers of 0.01%, 0.05% and 1% next to the V2 fee of 0.3%, but always uses the V2 constant product formula on the reserves you enter. It does not model concentrated liquidity, ticks, sqrtPriceX96 or V4 hooks, so results for V3 and V4 pools are rough estimates.",
     },
     {
       question: "How do I convert sqrtPriceX96 to a price?",
