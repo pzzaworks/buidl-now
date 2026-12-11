@@ -50,7 +50,8 @@ export function AbiEncoderTool() {
     try {
       const abiParams = parseAbiParameters(decodeTypes);
       const result = decodeAbiParameters(abiParams, decodeData as `0x${string}`);
-      setDecoded(JSON.stringify(result, null, 2));
+      // uint and int values decode to bigint, which JSON.stringify cannot serialize on its own.
+      setDecoded(JSON.stringify(result, (_key, item: unknown) => (typeof item === "bigint" ? item.toString() : item), 2));
       setDecodeError("");
     } catch (e) {
       setDecodeError(e instanceof Error ? e.message : t("decodingFailed"));

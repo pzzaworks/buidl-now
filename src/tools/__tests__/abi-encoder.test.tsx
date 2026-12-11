@@ -67,8 +67,11 @@ describe('AbiEncoderTool', () => {
     const decodeButton = screen.getByRole('button', { name: /decode/i })
     fireEvent.click(decodeButton)
 
-    // Check that the decoding doesn't crash - decoded values may or may not appear depending on mock
     expect(decodeTypesTextarea).toHaveValue('address,uint256')
+    // The mock decodes a uint256 to a bigint: it must render as a decimal string, not fail to serialize.
+    expect(screen.queryByText(/serialize a BigInt/i)).not.toBeInTheDocument()
+    const output = screen.getAllByRole('textbox').find((el) => (el as HTMLTextAreaElement).value.includes('"1000"'))
+    expect(output).toBeDefined()
   })
 
   it('has reset button for encode section', () => {
