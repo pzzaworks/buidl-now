@@ -1,35 +1,31 @@
 {
   "src/app/[locale]/page.tsx": {
-    "modified": "2026-12-11T17:28:15.000Z",
-    "sha256": "273dfa59123cab29f378f3985f7110a5d0187ff066e0bc15ddcf7729472cfda9"
-  },
-  "src/app/[locale]/web3/page.tsx": {
-    "modified": "2026-12-10T19:23:13.000Z",
-    "sha256": "ccb1d33b7b43c8f4ba691d5b39dd56b1954d166e08cbaf96d259e33c04423cec"
+    "modified": "2026-12-11T18:31:38.000Z",
+    "sha256": "c40bf8e770270b293242a552fef54958ceb60044de365a9a4833cc11caec9c2c"
   },
   "src/guides/blocks.tsx": {
-    "modified": "2026-12-10T19:23:13.000Z",
-    "sha256": "5a750ff0fd514a6f7d29dd057b61a559829cc7dac5cb62415f714423a851977c"
+    "modified": "2026-12-11T18:31:38.000Z",
+    "sha256": "2866bb395e27171c9026e7f5578657a4215e42918a80afeef1b5e96d16fe7920"
   },
   "src/guides/en/binary-text.tsx": {
     "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "d8db52db7a50186911ae73ac0a4a174f162953794608f1c5e369127deaa249ca"
   },
   "src/guides/en/contract-storage-slot.tsx": {
-    "modified": "2026-12-10T19:17:24.000Z",
-    "sha256": "e41cda10d11fcf667115a63622aefb164e01d7319d54df99c3f54db1c6ecfbc7"
+    "modified": "2026-12-11T18:31:38.000Z",
+    "sha256": "61d5918dfea0220eecbed006a6251261b0df0f10731d23cc2e3821c4f8b66b27"
   },
   "src/guides/en/create2-address-predictor.tsx": {
-    "modified": "2026-12-10T19:17:24.000Z",
-    "sha256": "840e5f925a5c6ac2a900b1c5e8e1c8fdc746c8e367f8b79c7eca8a29c3025aca"
+    "modified": "2026-12-11T18:31:38.000Z",
+    "sha256": "9d2bbb21dbb64501c9a328d7ad9b10ef5b45517142a9bdd3830b5860385bf763"
   },
   "src/guides/en/cron-parser.tsx": {
     "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "7308832182af75e9beef2cf2db1c3280fe7d0b737264a688ce231a8475cba0cf"
   },
   "src/guides/en/eip712-hasher.tsx": {
-    "modified": "2026-12-10T19:17:24.000Z",
-    "sha256": "f84a1a0bd7ac464052d2049958825d97a723a895a8613756b1acb2154bc53081"
+    "modified": "2026-12-11T18:31:38.000Z",
+    "sha256": "3657b02dd9ed26e39fbc21f0d9264664390e0c5c657357a317991719fbf73193"
   },
   "src/guides/en/epoch-converter.tsx": {
     "modified": "2026-12-10T19:17:24.000Z",
@@ -48,12 +44,12 @@
     "sha256": "24c9d4dc7da7ccc6889c1d8f0520a1f846a22090ba929ff4abd83dd52d33a802"
   },
   "src/guides/en/proxy-implementation-checker.tsx": {
-    "modified": "2026-12-10T19:17:24.000Z",
-    "sha256": "d062826ca546e47bf7a2774deea0371d7d96f9099ad8050ea4f8a254fffaaac0"
+    "modified": "2026-12-11T18:31:38.000Z",
+    "sha256": "88950b181a2c914092b7b61df72a211f17230fafee96f5c6f742378de9b1ea16"
   },
   "src/guides/en/revert-reason-decoder.tsx": {
-    "modified": "2026-12-10T19:17:24.000Z",
-    "sha256": "5e382a0ab2910d7ba1896e00e245b1af0c17db95fd79c0c603d64d8da31f142f"
+    "modified": "2026-12-11T18:31:38.000Z",
+    "sha256": "fc457ea7ec0c4d29c7a978f53f8248f15a45332184d437bbd18a42aae88bbe28"
   },
   "src/guides/en/rot13.tsx": {
     "modified": "2026-12-10T19:17:24.000Z",
@@ -76,20 +72,12 @@
     "sha256": "217521b051bebf9b25e64564617e9c16f6bc2783218d2583223cd39da682dd4b"
   },
   "src/guides/index.ts": {
-    "modified": "2026-12-10T19:17:24.000Z",
-    "sha256": "748bcdb8b0ca67d3e8a83894d0b6ba742f76a8a1877c15a3791bcb4f8208b5f1"
-  },
-  "src/guides/related-links.ts": {
-    "modified": "2026-12-10T19:17:24.000Z",
-    "sha256": "74154bb130f20d8c5bc93d45a34c120266b4a672e853a909e278b18393387acb"
+    "modified": "2026-12-11T18:31:38.000Z",
+    "sha256": "8255a97081f3984f571f18ac9ee293f7f92acf5258f5e1f6439ba572462d5880"
   },
   "src/guides/types.ts": {
     "modified": "2026-12-10T19:17:24.000Z",
     "sha256": "fb8ce4fd720b6823aa224cdd4026342e4523eeee35f23739a100c8c65d43ae60"
-  },
-  "src/lib/web3-hub.ts": {
-    "modified": "2026-12-10T19:40:10.000Z",
-    "sha256": "abf31ec6482aea263fe4b8028ec163afe9fc2d7ae386e7d442c55d12f46052c6"
   },
   "src/tools/__tests__/abi-encoder.test.tsx": {
     "modified": "2026-12-11T16:25:58.000Z",
