@@ -46,7 +46,7 @@ describe("EIP-712 guide: the spec's Mail example", () => {
 
 describe("EIP-712 guide: ERC-2612 permit on mainnet USDC", () => {
   // Domain read from the USDC contract on Ethereum mainnet
-  // (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48) with eth_call on 2026-12-10:
+  // (0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48) with eth_call:
   // name() = "USD Coin", version() = "2", eth_chainId = 1,
   // DOMAIN_SEPARATOR() = 0x06c37168...e335, PERMIT_TYPEHASH() = 0x6e71edae...26c9.
   // The owner, spender, value, nonce and deadline are illustrative.

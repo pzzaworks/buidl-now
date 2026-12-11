@@ -24,7 +24,7 @@ describe("storage slot guide: mappings", () => {
 
   it("WETH9 balanceOf at slot 3 for the same address", () => {
     // WETH9 declares name, symbol, decimals, balanceOf, allowance in that order, so
-    // balanceOf is slot 3. Checked on mainnet on 2026-12-10: eth_getStorageAt at the
+    // balanceOf is slot 3. Checked on mainnet: eth_getStorageAt at the
     // slot below for a holder equals balanceOf(holder).
     expect(slotToHex(mappingValueSlot(3n, encodeMappingKey("address", vitalik)))).toBe(
       "0x3a988d762a24303c37d08f1543db6143453b579691d5c20fed39629ff1334cca",
@@ -87,7 +87,7 @@ describe("storage slot guide: EIP-1967 implementation slot", () => {
 
 describe("storage slot guide: short string encoding", () => {
   it("\"Wrapped Ether\" (13 bytes) is stored left-aligned with 13 * 2 = 0x1a in the lowest byte", () => {
-    // WETH9 slot 0 on mainnet read with eth_getStorageAt on 2026-12-10.
+    // WETH9 slot 0 on mainnet read with eth_getStorageAt.
     const data = pad(stringToHex("Wrapped Ether"), { size: 32, dir: "right" });
     const slotValue = toHex(BigInt(data) + 13n * 2n, { size: 32 });
     expect(slotValue).toBe("0x577261707065642045746865720000000000000000000000000000000000001a");

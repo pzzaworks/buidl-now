@@ -15,7 +15,7 @@ import {
 
 // Every slot below is asserted in src/lib/__tests__/storage-slot-guide.test.ts, with
 // the formulas of https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html.
-// The WETH9 values were also checked against mainnet storage on 2026-12-10.
+// The WETH9 values were also checked against mainnet storage.
 
 export const guide: ToolGuide = {
   heading: "Solidity Storage Slot Calculator",

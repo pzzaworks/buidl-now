@@ -15,7 +15,7 @@ import {
 
 // Every hash below is asserted in src/lib/__tests__/eip712-guide.test.ts: the Mail
 // values against the EIP-712 reference implementation (assets/eip-712/Example.js),
-// the USDC domain separator against DOMAIN_SEPARATOR() read from mainnet on 2026-12-10.
+// the USDC domain separator against DOMAIN_SEPARATOR() read from mainnet.
 
 export const guide: ToolGuide = {
   heading: "EIP-712 Typed Data Hash Calculator",
