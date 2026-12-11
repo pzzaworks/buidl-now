@@ -4,7 +4,7 @@
     "titleTemplate": "{page} | Buidl Now!",
     "description": "{count} 款免費線上開發者與 Web3 工具，可轉換、編碼、解碼、雜湊、格式化及驗證資料。大多在瀏覽器中執行，免註冊、免安裝。",
     "ogImageAlt": "Buidl Now! - 開發者工具",
-    "keywords": "免費開發者工具, 線上開發者工具, Web3 工具, 線上工具, ethereum 開發者工具, 轉換工具, 編碼解碼器, 雜湊產生器, json 格式化工具, 程式碼美化工具, 免註冊瀏覽器工具, 開發者實用工具"
+    "keywords": "免費開發者工具, 線上開發者工具, Web3 工具, 線上工具, 以太坊開發者工具, 轉換工具, 編碼解碼器, 雜湊產生器, json 格式化工具, 程式碼美化工具, 免註冊瀏覽器工具, 開發者實用工具"
   },
   "nav": {
     "homeAriaLabel": "Buidl Now! 首頁",
@@ -43,7 +43,7 @@
     "sampleCase": "範例",
     "sampleCases": "範例",
     "faqHeading": "常見問題",
-    "faqIntro": "了解 Buidl Now! 是什麼、工具如何執行，以及你的資料去了哪裡。",
+    "faqIntro": "了解 Buidl Now! 是甚麼、工具如何執行，以及你的資料去了哪裡。",
     "footerTagline": "為講求快速交付的建構者打造的開發者工具。",
     "footerPrivacy": "隱私：所有工具都在你的瀏覽器中執行。只有 {serverTools} 會使用 Buidl Now! 的伺服器路由（除非你填入自己的 RPC），{networkTools} 會從你的瀏覽器向工具中設定的 RPC 或 URL 傳送唯讀請求。"
   },
@@ -84,7 +84,7 @@
       },
       {
         "question": "這些工具是在我的瀏覽器中執行嗎？",
-        "answer": "大多數工具完全在你的瀏覽器中執行。轉換、編碼、解碼、雜湊、格式化、產生與驗證都在你的裝置上進行，所以你的輸入不需要離開頁面。少數會讀取即時 on-chain 資料的 Web3 工具，例如 ENS 解析器與合約檢視工具，會發出唯讀的網路請求來擷取這些資料。"
+        "answer": "大多數工具完全在你的瀏覽器中執行。轉換、編碼、解碼、雜湊、格式化、產生與驗證都在你的裝置上進行，所以你的輸入不需要離開頁面。少數會讀取即時鏈上資料的 Web3 工具，例如 ENS 解析器與合約檢視工具，會發出唯讀的網路請求來擷取這些資料。"
       },
       {
         "question": "我的資料會被傳送到任何地方或被儲存嗎？",
@@ -95,8 +95,8 @@
         "answer": "Buidl Now! 提供 {count} 款工具，分為 Web3、轉換器、文字、編碼器 / 解碼器、格式化工具、產生器與實用工具。你可以依類別瀏覽，或使用首頁的搜尋框依名稱尋找特定工具。"
       },
       {
-        "question": "Buidl Now! 包含哪些 Web3 與 Ethereum 工具？",
-        "answer": "Web3 類別涵蓋 Ethereum 與區塊鏈的工作流程，例如地址 checksum、單位轉換、ABI 編碼、交易解碼、ENS 解析、gas 估算、簽章驗證，以及金鑰與 mnemonic 工具。它們是為處理 smart contract 與 on-chain 資料的開發者所打造的。"
+        "question": "Buidl Now! 包含哪些 Web3 與以太坊工具？",
+        "answer": "Web3 類別涵蓋以太坊與區塊鏈的工作流程，例如位址校驗和、單位轉換、ABI 編碼、交易解碼、ENS 解析、gas 估算、簽章驗證，以及金鑰與助記詞工具。它們是為處理智慧合約與鏈上資料的開發者所打造的。"
       },
       {
         "question": "我需要建立帳號或註冊嗎？",
@@ -146,16 +146,16 @@
       ]
     },
     "epoch-converter": {
-      "name": "Epoch 時間戳轉換器",
-      "description": "在 Unix 時間戳與人類可讀日期之間轉換",
+      "name": "Epoch 時間戳記轉換器",
+      "description": "在 Unix 時間戳記與人類可讀日期之間轉換",
       "story": [
         {
-          "title": "甚麼是 Unix 時間戳？",
-          "body": "Unix 時間戳（又稱 Epoch 時間）是一套描述某個時間點的系統。它是自 Unix 紀元起經過的秒數，而 Unix 紀元即 1970 年 1 月 1 日 00:00:00 UTC。"
+          "title": "甚麼是 Unix 時間戳記？",
+          "body": "Unix 時間戳記（又稱 Epoch 時間）是一套描述某個時間點的系統。它是自 Unix 紀元起經過的秒數，而 Unix 紀元即 1970 年 1 月 1 日 00:00:00 UTC。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "時間戳轉日期會將自紀元（1970 年 1 月 1 日）以來的秒數轉換為 JavaScript Date 物件，再格式化為 ISO 8601 字串。日期轉時間戳則解析輸入字串、轉換為 Date 物件，並擷取…"
+          "body": "時間戳記轉日期會將自紀元（1970 年 1 月 1 日）以來的秒數轉換為 JavaScript Date 物件，再格式化為 ISO 8601 字串。日期轉時間戳記則解析輸入字串、轉換為 Date 物件，並擷取…"
         },
         {
           "title": "範例情境",
@@ -205,7 +205,7 @@
       "story": [
         {
           "title": "甚麼是 XML/JSON 轉換？",
-          "body": "XML/JSON 轉換是在兩種常見的結構化資料格式之間轉換資料的過程。XML（eXtensible Markup Language）使用以標籤為基礎的標記，而 JSON（JavaScript Object Notation）則使用鍵值對。…"
+          "body": "XML/JSON 轉換是在兩種常見的結構化資料格式之間轉換資料的過程。XML（可延伸標記語言）使用以標籤為基礎的標記，而 JSON（JavaScript Object Notation）則使用鍵值對。…"
         },
         {
           "title": "運作原理是甚麼？",
@@ -295,11 +295,11 @@
       "story": [
         {
           "title": "甚麼是 Markdown？",
-          "body": "Markdown 是一種輕量的標記語言，用於以純文字編輯器建立格式化文字。它由 John Gruber 於 2004 年建立，廣泛用於文件、README 檔案與內容撰寫。HTML（Hyper…"
+          "body": "Markdown 是一種輕量的標記語言，用於以純文字編輯器建立格式化文字。它由 John Gruber 於 2004 年建立，廣泛用於文件、README 檔案與內容撰寫。HTML（超文字…"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "Markdown 轉 HTML 會解析 Markdown 語法（例如標題用 #、粗體用 **）並產生對應的 HTML 標籤。HTML 轉 Markdown 則反向進行，偵測 HTML 元素並將其轉換回 Markdo…"
+          "body": "Markdown 轉 HTML 會解析 Markdown 語法（例如標題用 #、粗體用 **）並產生對應的 HTML 標籤。HTML 轉 Markdown 則反向進行，偵測 HTML 元素並將其轉換回 Markdown…"
         },
         {
           "title": "範例情境",
@@ -457,7 +457,7 @@
       "story": [
         {
           "title": "甚麼是文字比較？",
-          "body": "文字比較（或 diff）是一種能辨識並標示兩段文字之間差異的工具。它會顯示新增、移除或維持不變的內容，讓你能輕易看出文件、程式碼版…之間的差異。"
+          "body": "文字比較（或 diff）是一種能辨識並標示兩段文字之間差異的工具。它會顯示新增、移除或維持不變的內容，讓你能輕易看出文件、程式碼版本…之間的差異。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -475,11 +475,11 @@
       "story": [
         {
           "title": "甚麼是文字分析？",
-          "body": "文字分析是檢視文字以擷取有意義的統計數據與指標的過程。此工具同時提供基本計數（字元、字詞、行、段落）與進階語言指標（詞彙豐富度…）。"
+          "body": "文字分析是檢視文字以擷取有意義的統計資料與指標的過程。此工具同時提供基本計數（字元、字詞、行、段落）與進階語言指標（詞彙豐富度…）。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "此工具會即時分析你的文字，提供從基本計數到進階語言指標的完整統計數據。所有計算都會在你輸入或貼上文字時自動進行。基本計數：字元計…"
+          "body": "此工具會即時分析你的文字，提供從基本計數到進階語言指標的完整統計資料。所有計算都會在你輸入或貼上文字時自動進行。基本計數：字元計…"
         },
         {
           "title": "範例情境",
@@ -497,7 +497,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "測試過程：regex 測試器會即時針對測試文字評估你的模式。它會以指定的旗標編譯你的正規表達式，接著在測試字串中搜尋以找出所有相符項。結果會顯…"
+          "body": "測試過程：正規表達式測試器會即時針對測試文字評估你的模式。它會以指定的旗標編譯你的正規表達式，接著在測試字串中搜尋以找出所有相符項。結果會顯…"
         },
         {
           "title": "範例情境",
@@ -551,7 +551,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "此工具提供三種方法：修剪行使用 trim() 函式移除每一行前後的空格；全部移除使用 regex 替換去除所有空白；正規化則將多個空格壓縮成…"
+          "body": "此工具提供三種方法：修剪行使用 trim() 函式移除每一行前後的空格；全部移除使用正規表達式替換去除所有空白；正規化則將多個空格壓縮成…"
         },
         {
           "title": "範例情境",
@@ -614,8 +614,8 @@
       ]
     },
     "ascii-art": {
-      "name": "文字轉 ASCII Art",
-      "description": "以多種字體樣式將文字轉換為 ASCII art",
+      "name": "文字轉 ASCII 藝術字",
+      "description": "以多種字體樣式將文字轉換為 ASCII 藝術字",
       "story": [
         {
           "title": "甚麼是 ASCII 藝術？",
@@ -731,7 +731,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "如何使用此工具？選擇編碼模式將文字轉為 hex，或選擇解碼模式將 hex 轉回文字。解碼時，你可以包含或省略 '0x' 前綴與空格——它們會被自動移除。使用情…"
+          "body": "如何使用此工具？選擇編碼模式將文字轉為十六進位，或選擇解碼模式將十六進位轉回文字。解碼時，你可以包含或省略 '0x' 前綴與空格——它們會被自動移除。使用情…"
         },
         {
           "title": "範例情境",
@@ -745,11 +745,11 @@
       "story": [
         {
           "title": "甚麼是 JWT？",
-          "body": "JSON Web Token（JWT）是一種精簡、URL 安全的方式，用來表示在雙方之間傳遞的宣告。它由三個部分組成：Header、Payload 與 Signature，以點（.）分隔。"
+          "body": "JSON Web Token（JWT）是一種精簡、URL 安全的方式，用來表示在雙方之間傳遞的宣告。它由三個部分組成：標頭（Header）、負載（Payload）與簽章（Signature），以點（.）分隔。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "JWT 結構：Header：包含 token 類型（JWT）與簽署演算法（例如 HS256、RS256）；Payload：包含宣告——關於某個實體的陳述與額外資料；Signature：用於驗證 token 未被…"
+          "body": "JWT 結構：標頭（Header）：包含權杖類型（JWT）與簽署演算法（例如 HS256、RS256）；負載（Payload）：包含宣告——關於某個實體的陳述與額外資料；簽章（Signature）：用於驗證權杖未被…"
         },
         {
           "title": "範例情境",
@@ -767,7 +767,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "ACE 前綴：Punycode 編碼的標籤以 ASCII Compatible Encoding（ACE）前綴 \"xn--\" 識別。例如德國城市「Munchen」在 Punycode 中變成「xn--mnchen-3ya」。編碼過程：ASCII 字元…"
+          "body": "ACE 前綴：Punycode 編碼的標籤以 ASCII 相容編碼（ACE）前綴 \"xn--\" 識別。例如德國城市「Munchen」在 Punycode 中變成「xn--mnchen-3ya」。編碼過程：ASCII 字元…"
         },
         {
           "title": "範例情境",
@@ -817,7 +817,7 @@
       "story": [
         {
           "title": "甚麼是 CSS？",
-          "body": "CSS（Cascading Style Sheets）是一種樣式表語言，用於描述 HTML 文件的呈現方式。它控制網頁的版面配置、顏色、字型與整體視覺外觀。"
+          "body": "CSS（階層式樣式表）是一種樣式表語言，用於描述 HTML 文件的呈現方式。它控制網頁的版面配置、顏色、字型與整體視覺外觀。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -835,7 +835,7 @@
       "story": [
         {
           "title": "甚麼是 SQL？",
-          "body": "SQL（Structured Query Language）是用於管理與操作關聯式資料庫的標準語言。適當的格式化能讓 SQL 查詢更易讀且更易於維護。"
+          "body": "SQL（結構化查詢語言）是用於管理與操作關聯式資料庫的標準語言。適當的格式化能讓 SQL 查詢更易讀且更易於維護。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -853,7 +853,7 @@
       "story": [
         {
           "title": "甚麼是 XML？",
-          "body": "XML（Extensible Markup Language）是一種用於儲存與傳輸資料的標記語言。它同時對人類與機器都可讀，常用於設定檔、資料交換與文件儲存。"
+          "body": "XML（可延伸標記語言）是一種用於儲存與傳輸資料的標記語言。它同時對人類與機器都可讀，常用於設定檔、資料交換與文件儲存。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -871,7 +871,7 @@
       "story": [
         {
           "title": "甚麼是 SVG？",
-          "body": "SVG（Scalable Vector Graphics）是一種以 XML 為基礎的向量圖像格式，用於二維圖形。與點陣圖不同，SVG 可縮放至任何尺寸而不失真，非常適合標誌、圖示與插…"
+          "body": "SVG（可縮放向量圖形）是一種以 XML 為基礎的向量圖像格式，用於二維圖形。與點陣圖不同，SVG 可縮放至任何尺寸而不失真，非常適合標誌、圖示與插…"
         },
         {
           "title": "運作原理是甚麼？",
@@ -1010,8 +1010,8 @@
       ]
     },
     "hash-generator": {
-      "name": "Hash／校驗碼",
-      "description": "產生多種 hash 校驗碼",
+      "name": "雜湊／校驗和",
+      "description": "產生多種雜湊校驗和",
       "story": [
         {
           "title": "甚麼是加密雜湊？",
@@ -1064,8 +1064,8 @@
       ]
     },
     "qr-code-generator": {
-      "name": "QR Code 產生器",
-      "description": "從文字或 URL 產生 QR code",
+      "name": "QR 碼產生器",
+      "description": "從文字或 URL 產生 QR 碼",
       "story": [
         {
           "title": "甚麼是 QR 碼？",
@@ -1091,11 +1091,11 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "字元類型：Alphanumeric：A-Z、a-z、0-9（62 個字元）；Hex：0-9、a-f（16 個字元）；Numeric：0-9（10 個字元）；Custom：選擇你自己的字元集。安全性：此工具使用 Web Crypto API 的加密…"
+          "body": "字元類型：英數字：A-Z、a-z、0-9（62 個字元）；十六進位：0-9、a-f（16 個字元）；數字：0-9（10 個字元）；自訂：選擇你自己的字元集。安全性：此工具使用 Web Crypto API 的加密…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 Alphanumeric（32 字元）、Hex（64 字元）與 API Key（40 字元），讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋英數字（32 字元）、十六進位（64 字元）與 API 金鑰（40 字元），讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1105,11 +1105,11 @@
       "story": [
         {
           "title": "甚麼是 UUID？",
-          "body": "UUID（Universally Unique Identifier）是一個 128 位元的數字，用來唯一識別資訊。它們常用於分散式系統與資料庫。"
+          "body": "UUID（通用唯一識別碼）是一個 128 位元的數字，用來唯一識別資訊。它們常用於分散式系統與資料庫。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "UUID v4（隨機）：第 4 版 UUID 是隨機產生的。產生重複 UUID 的機率極低——約為 5.3×10³⁶ 分之一（5.3 undecillion）。格式：UUID 通常顯示為 32 個十六進…"
+          "body": "UUID v4（隨機）：第 4 版 UUID 是隨機產生的。產生重複 UUID 的機率極低——約為 5.3×10³⁶ 分之一（5.3 澗）。格式：UUID 通常顯示為 32 個十六進…"
         },
         {
           "title": "範例情境",
@@ -1145,7 +1145,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "Cron 欄位：Minute：0-59；Hour：0-23；Day of Month：1-31；Month：1-12；Day of Week：0-6（星期日到星期六）。特殊字元：* - 任意值（每個）；*/n - 每 n 個單位（例如 */5 = 每 5 分鐘）；n-m - 範圍（例如 1-5…"
+          "body": "Cron 欄位：分鐘：0-59；小時：0-23；日：1-31；月：1-12；星期：0-6（星期日到星期六）。特殊字元：* - 任意值（每個）；*/n - 每 n 個單位（例如 */5 = 每 5 分鐘）；n-m - 範圍（例如 1-5…"
         },
         {
           "title": "範例情境",
@@ -1181,11 +1181,11 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "範本樣式：Minimal：適合簡單專案或快速文件；Standard：涵蓋所有重要區段的平衡範本；Detailed：適合專業專案的完整範本。重要區段：Title：清…"
+          "body": "範本樣式：極簡：適合簡單專案或快速文件；標準：涵蓋所有重要區段的平衡範本；詳盡：適合專業專案的完整範本。重要區段：標題：清…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 Minimal README 與功能清單，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋極簡 README 與功能清單，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1203,21 +1203,21 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 MIT License 標頭與 Apache 2.0 聲明，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 MIT 授權條款標頭與 Apache 2.0 聲明，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
     "regex-generator": {
-      "name": "Regex 產生器",
+      "name": "正規表達式產生器",
       "description": "從常見模式產生正規表達式並附帶說明",
       "story": [
         {
-          "title": "甚麼是 Regex 產生器？",
-          "body": "Regex 產生器能協助你建立正規表達式，而無需記住複雜的語法。只要描述你想比對的內容或從常見模式中選取，此工具就會為你產生適當的 regex。"
+          "title": "甚麼是正規表達式產生器？",
+          "body": "正規表達式產生器能協助你建立正規表達式，而無需記住複雜的語法。只要描述你想比對的內容或從常見模式中選取，此工具就會為你產生適當的正規表達式。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "此工具提供兩種產生 regex 模式的方式：透過描述或透過選取常見模式。當你描述想比對的內容時，它會分析你的描述並建議適當的模式。此工…"
+          "body": "此工具提供兩種產生正規表達式模式的方式：透過描述或透過選取常見模式。當你描述想比對的內容時，它會分析你的描述並建議適當的模式。此工…"
         },
         {
           "title": "範例情境",
@@ -1267,7 +1267,7 @@
       "story": [
         {
           "title": "甚麼是 Favicon？",
-          "body": "Favicon（favorite icon）是與網站相關聯的小圖示，顯示於瀏覽器分頁、書籤與瀏覽記錄中。它能協助使用者快速辨識你的網站，並為你的網站增添專業感。"
+          "body": "Favicon（我的最愛圖示）是與網站相關聯的小圖示，顯示於瀏覽器分頁、書籤與瀏覽記錄中。它能協助使用者快速辨識你的網站，並為你的網站增添專業感。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -1284,8 +1284,8 @@
       "description": "計算 Solidity 函式選擇器",
       "story": [
         {
-          "title": "秒得 Selector",
-          "body": "貼上一個 Solidity 函式簽章，立即取得 4-byte selector，不必再跳去另一個查詢工具。"
+          "title": "秒得選擇器",
+          "body": "貼上一個 Solidity 函式簽章，立即取得 4 位元組選擇器，不必再跳去另一個查詢工具。"
         },
         {
           "title": "為合約工作打造",
@@ -1298,16 +1298,16 @@
       ]
     },
     "keccak-hash": {
-      "name": "Keccak-256 Hash",
-      "description": "計算 keccak256 hash",
+      "name": "Keccak-256 雜湊",
+      "description": "計算 keccak256 雜湊",
       "story": [
         {
-          "title": "雜湊文字或 Hex",
+          "title": "雜湊文字或十六進位",
           "body": "在純文字與十六進位輸入之間切換，無需離開同一個工作區或在他處重新格式化資料。"
         },
         {
           "title": "以太坊原生流程",
-          "body": "非常適合 selector、訊息雜湊、儲存檢查，以及 Web3 工作中會遇到的小型加密任務。"
+          "body": "非常適合選擇器、訊息雜湊、儲存檢查，以及 Web3 工作中會遇到的小型加密任務。"
         },
         {
           "title": "快速驗證",
@@ -1329,13 +1329,13 @@
         },
         {
           "title": "更少情境切換",
-          "body": "把單位轉換這一步留在同一個 builder 工作區，讓小型數值檢查不會打斷你的實作流程。"
+          "body": "把單位轉換這一步留在同一個建構工作區，讓小型數值檢查不會打斷你的實作流程。"
         }
       ]
     },
     "abi-encoder": {
       "name": "ABI 編碼／解碼器",
-      "description": "編碼與解碼 Ethereum ABI 資料",
+      "description": "編碼與解碼以太坊 ABI 資料",
       "story": [
         {
           "title": "編碼與解碼",
@@ -1352,8 +1352,8 @@
       ]
     },
     "address-checksum": {
-      "name": "位址校驗碼",
-      "description": "將 Ethereum 位址轉換為 checksum 格式",
+      "name": "位址校驗和",
+      "description": "將以太坊位址轉換為校驗和格式",
       "story": [
         {
           "title": "甚麼是 EIP-55？",
@@ -1371,10 +1371,10 @@
     },
     "event-topic": {
       "name": "事件 Topic 計算器",
-      "description": "計算 Solidity 事件的事件簽章 hash",
+      "description": "計算 Solidity 事件的事件簽章雜湊",
       "story": [
         {
-          "title": "甚麼是 Event Topic？",
+          "title": "甚麼是事件 Topic？",
           "body": "在以太坊中，事件儲存於交易記錄檔中。第一個 topic（topic0）永遠是事件簽章的 keccak256 雜湊。這用於過濾與辨識特定事件。"
         },
         {
@@ -1389,11 +1389,11 @@
     },
     "signature-verifier": {
       "name": "簽章驗證器",
-      "description": "驗證 Ethereum 簽章（ECDSA）",
+      "description": "驗證以太坊簽章（ECDSA）",
       "story": [
         {
           "title": "甚麼是 ECDSA？",
-          "body": "ECDSA（Elliptic Curve Digital Signature Algorithm）是以太坊使用的簽章方案。它讓你能證明某則訊息是由特定私鑰的持有者所簽署，而無需揭露該金鑰本身。"
+          "body": "ECDSA（橢圓曲線數位簽章演算法）是以太坊使用的簽章方案。它讓你能證明某則訊息是由特定私鑰的持有者所簽署，而無需揭露該金鑰本身。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -1407,11 +1407,11 @@
     },
     "ens-resolver": {
       "name": "ENS 名稱解析器",
-      "description": "將 ENS 名稱解析為 Ethereum 位址",
+      "description": "將 ENS 名稱解析為以太坊位址",
       "story": [
         {
           "title": "甚麼是 ENS？",
-          "body": "Ethereum Name Service（ENS）是一套以以太坊區塊鏈為基礎的分散式開放命名系統。它將像 'alice.eth' 這類人類可讀的名稱對應到以太坊位址，讓傳送交易與互動更容易…"
+          "body": "以太坊名稱服務（ENS）是一套以以太坊區塊鏈為基礎的分散式開放命名系統。它將像 'alice.eth' 這類人類可讀的名稱對應到以太坊位址，讓傳送交易與互動更容易…"
         },
         {
           "title": "運作原理是甚麼？",
@@ -1425,7 +1425,7 @@
     },
     "transaction-decoder": {
       "name": "交易解碼器",
-      "description": "解碼原始 Ethereum 交易資料",
+      "description": "解碼原始以太坊交易資料",
       "story": [
         {
           "title": "甚麼是交易解碼？",
@@ -1433,7 +1433,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "解碼器會將 hex 字串反序列化為其組成欄位，藉此解析 RLP 編碼的交易資料。它會擷取交易類型，再依交易結構描述解碼各欄位（legacy、EIP-2930、…）。"
+          "body": "解碼器會將十六進位字串反序列化為其組成欄位，藉此解析 RLP 編碼的交易資料。它會擷取交易類型，再依交易結構描述解碼各欄位（legacy、EIP-2930、…）。"
         },
         {
           "title": "範例情境",
@@ -1443,7 +1443,7 @@
     },
     "private-key-to-address": {
       "name": "私鑰轉位址",
-      "description": "將私鑰轉換為 Ethereum 位址",
+      "description": "將私鑰轉換為以太坊位址",
       "story": [
         {
           "title": "甚麼是私鑰？",
@@ -1451,7 +1451,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "位址推導：以太坊位址透過數個步驟從私鑰推導而來：(1) 使用 secp256k1 曲線上的 ECDSA 產生公鑰，(2) 以 Keccak-256 雜湊該公鑰，(3) 取最後 20 個位元組作為…"
+          "body": "位址推導：以太坊位址透過數個步驟從私鑰推導而來：（1）使用 secp256k1 曲線上的 ECDSA 產生公鑰，（2）以 Keccak-256 雜湊該公鑰，（3）取最後 20 個位元組作為…"
         },
         {
           "title": "範例情境",
@@ -1465,7 +1465,7 @@
       "story": [
         {
           "title": "甚麼是 BIP39？",
-          "body": "BIP39（Bitcoin Improvement Proposal 39）是一套使用助記詞產生確定性錢包的標準。這些人類可讀的詞語（12 或 24 個）可用來推導私鑰與位址。"
+          "body": "BIP39（比特幣改進提案 39）是一套使用助記詞產生確定性錢包的標準。這些人類可讀的詞語（12 或 24 個）可用來推導私鑰與位址。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -1479,7 +1479,7 @@
     },
     "gas-estimator": {
       "name": "gas 價格估算器",
-      "description": "以 ETH 與 USD 估算 Ethereum 交易成本",
+      "description": "以 ETH 與 USD 估算以太坊交易成本",
       "story": [
         {
           "title": "甚麼是 Gas？",
@@ -1491,7 +1491,7 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 20 Gwei 的簡單 ETH 轉帳、50 Gwei 的 ERC20 轉帳（ETH = $2500），以及 100 Gwei 的 DEX swap（ETH = $2500），讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 20 Gwei 的簡單 ETH 轉帳、50 Gwei 的 ERC20 轉帳（ETH = $2500），以及 100 Gwei 的 DEX 兌換（ETH = $2500），讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1505,21 +1505,21 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "常見的小數位值：18 decimals：ETH、DAI、WETH，以及大多數 ERC-20 代幣；6 decimals：USDC、USDT；8 decimals：WBTC（如同 Bitcoin）；0 decimals：NFT、整數代幣。"
+          "body": "常見的小數位值：18 位小數：ETH、DAI、WETH，以及大多數 ERC-20 代幣；6 位小數：USDC、USDT；8 位小數：WBTC（與比特幣相同）；0 位小數：NFT、整數代幣。"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 1 ETH（18 decimals）、1 USDC（6 decimals）與 0.5 代幣（18 decimals），讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 1 ETH（18 位小數）、1 USDC（6 位小數）與 0.5 代幣（18 位小數），讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
     "method-id-finder": {
-      "name": "智能合約 Method ID 查找器",
-      "description": "以 4-byte method ID 查找智能合約方法簽章",
+      "name": "智慧合約方法 ID 查找器",
+      "description": "以 4 位元組方法 ID 查找智慧合約方法簽章",
       "story": [
         {
           "title": "甚麼是 Method ID？",
-          "body": "method ID（或函式 selector）是函式簽章之 Keccak-256 雜湊的前 4 個位元組。它用於在智慧合約交易中識別要呼叫哪一個函式。"
+          "body": "method ID（或函式選擇器）是函式簽章之 Keccak-256 雜湊的前 4 個位元組。它用於在智慧合約交易中識別要呼叫哪一個函式。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -1532,8 +1532,8 @@
       ]
     },
     "contract-storage-slot": {
-      "name": "合約 Storage Slot 計算器",
-      "description": "計算 Solidity 智能合約中 mapping 與陣列的 storage slot",
+      "name": "合約儲存槽計算器",
+      "description": "計算 Solidity 智慧合約中映射與陣列的儲存槽",
       "story": [
         {
           "title": "甚麼是儲存槽？",
@@ -1541,29 +1541,29 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "對於位於槽 p 的 mapping，鍵 k 對應的值位於 keccak256(h(k) . p)：值型別的鍵會填補至 32 位元組，string 與 bytes 型別的鍵則不經填補、直接使用。位於槽 p 的動態陣列將長度存放在 p，元素則從 keccak256(p) 開始依序存放。"
+          "body": "對於位於槽 p 的映射，鍵 k 對應的值位於 keccak256(h(k) . p)：值型別的鍵會填補至 32 位元組，string 與 bytes 型別的鍵則不經填補、直接使用。位於槽 p 的動態陣列將長度存放在 p，元素則從 keccak256(p) 開始依序存放。"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 ERC-20 餘額 mapping、巢狀 mapping 與動態陣列元素，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 ERC-20 餘額映射、巢狀映射與動態陣列元素，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
     "eip712-hasher": {
-      "name": "EIP-712 訊息 Hash 計算器",
-      "description": "為型別化結構資料簽署計算 EIP-712 hash",
+      "name": "EIP-712 訊息雜湊計算器",
+      "description": "為型別化結構資料簽署計算 EIP-712 雜湊",
       "story": [
         {
           "title": "甚麼是 EIP-712？",
-          "body": "EIP-712 是一套用於雜湊與簽署具型別之結構化資料的標準。它提供一種簽署人類可讀且安全之資料的方式，常用於 permit 簽章、meta-transaction 與 DAO 投票。"
+          "body": "EIP-712 是一套用於雜湊與簽署具型別之結構化資料的標準。它提供一種簽署人類可讀且安全之資料的方式，常用於 permit 簽章、元交易與 DAO 投票。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "EIP-712 雜湊包含三個步驟：計算 domain separator 雜湊、計算訊息 struct 雜湊，並將兩者結合：keccak256(\"\\x19\\x01\" + domainSeparator + messageHash)。domain separator 包含關於…的資訊"
+          "body": "EIP-712 雜湊包含三個步驟：計算網域分隔符雜湊、計算訊息結構雜湊，並將兩者結合：keccak256(\"\\x19\\x01\" + domainSeparator + messageHash)。網域分隔符包含關於…的資訊"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 EIP-712 規範中的 Ether Mail 範例，並附上預期的 domain separator 與摘要，方便你核對工具的結果。"
+          "body": "涵蓋 EIP-712 規範中的 Ether Mail 範例，並附上預期的網域分隔符與摘要，方便你核對工具的結果。"
         }
       ]
     },
@@ -1573,15 +1573,15 @@
       "story": [
         {
           "title": "甚麼是 ECDSA 簽章？",
-          "body": "ECDSA（Elliptic Curve Digital Signature Algorithm）簽章在以太坊中用於證明某個位址的所有權。一個簽章由三個部分組成：r、s，以及可選的 v。"
+          "body": "ECDSA（橢圓曲線數位簽章演算法）簽章在以太坊中用於證明某個位址的所有權。一個簽章由三個部分組成：r、s，以及可選的 v。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "ECDSA 使用橢圓曲線數學來建立簽章。簽署者在曲線上產生一個隨機點（r 座標），再用其私鑰與訊息雜湊計算出 s。v 值（recovery ID）有助於還…"
+          "body": "ECDSA 使用橢圓曲線數學來建立簽章。簽署者在曲線上產生一個隨機點（r 座標），再用其私鑰與訊息雜湊計算出 s。v 值（還原 ID）有助於還…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋標準 65 位元組簽章、精簡 64 位元組簽章與 legacy v 值，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋標準 65 位元組簽章、精簡 64 位元組簽章與舊式 v 值，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1609,7 +1609,7 @@
       "story": [
         {
           "title": "甚麼是代幣發行計算？",
-          "body": "代幣發行計算是為一種新的加密貨幣或代幣決定 tokenomics 參數的過程，包括流動性池配置、初始價格、市值與完全稀釋估值。…"
+          "body": "代幣發行計算是為一種新的加密貨幣或代幣決定代幣經濟學參數的過程，包括流動性池配置、初始價格、市值與完全稀釋估值。…"
         },
         {
           "title": "運作原理是甚麼？",
@@ -1631,7 +1631,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "Timelock 工作流程：Queue：提出一筆帶有未來執行時間（ETA）的交易；Delay：等待最短延遲期（通常為 2-7 天）；Execute：在 ETA 之後、寬限期之內執行交易；Cancel：可被取…"
+          "body": "Timelock 工作流程：排入佇列：提出一筆帶有未來執行時間（ETA）的交易；延遲：等待最短延遲期（通常為 2-7 天）；執行：在 ETA 之後、寬限期之內執行交易；取消：可被取…"
         },
         {
           "title": "範例情境",
@@ -1667,25 +1667,25 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "JSON 產生：此工具會產生一個與 Safe 的 Transaction Builder app 相容的 JSON 檔案。你可以：加入多筆帶有不同接收者與資料的交易；為每筆…指定要傳送的數值（ETH/原生代幣）"
+          "body": "JSON 產生：此工具會產生一個與 Safe 的 Transaction Builder 應用程式相容的 JSON 檔案。你可以：加入多筆帶有不同接收者與資料的交易；為每筆…指定要傳送的數值（ETH/原生代幣）"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋多代幣轉帳（USDC + DAI）、Uniswap LP 授權與 swap，以及 Aave 治理行動，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋多代幣轉帳（USDC + DAI）、Uniswap LP 授權與兌換，以及 Aave 治理行動，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
     "proxy-implementation-checker": {
-      "name": "Proxy 實作檢查器",
-      "description": "檢查 proxy 合約的實作與管理員位址",
+      "name": "代理實作檢查器",
+      "description": "檢查代理合約的實作與管理員位址",
       "story": [
         {
-          "title": "甚麼是 Proxy 合約？",
-          "body": "Proxy 合約讓以太坊上的智慧合約得以升級。Proxy 合約持有狀態，並將呼叫委派給包含邏輯的 implementation 合約。透過變更 implementation 位址，開發…"
+          "title": "甚麼是代理合約？",
+          "body": "代理合約讓以太坊上的智慧合約得以升級。代理合約持有狀態，並將呼叫委派給包含邏輯的實作合約。透過變更實作位址，開發…"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "偵測過程：此工具透過以下方式檢查 proxy 合約：讀取 EIP-1967 與 EIP-1822 中定義的標準儲存槽；嘗試對自訂 proxy 呼叫 implementation() 函式；檢查 beacon proxy 模式。E…"
+          "body": "偵測過程：此工具透過以下方式檢查代理合約：讀取 EIP-1967 與 EIP-1822 中定義的標準儲存槽；嘗試對自訂代理呼叫 implementation() 函式；檢查信標代理模式。E…"
         },
         {
           "title": "支援的模式",
@@ -1699,11 +1699,11 @@
       "story": [
         {
           "title": "甚麼是 CREATE2？",
-          "body": "CREATE2 是一個以太坊 opcode，讓你能將智慧合約部署到確定性的位址。與 CREATE（依發送者與 nonce 產生位址）不同，CREATE2 依 deployer…產生位址。"
+          "body": "CREATE2 是一個以太坊操作碼，讓你能將智慧合約部署到確定性的位址。與 CREATE（依發送者與 nonce 產生位址）不同，CREATE2 依部署者…產生位址。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "CREATE2 位址使用以下公式計算：address = keccak256(0xff ++ deployer ++ salt ++ keccak256(initCode))[12:]。0xff - 用以與 CREATE 區別的常數前綴；deployer - factory 合約的位址…"
+          "body": "CREATE2 位址使用以下公式計算：address = keccak256(0xff ++ deployer ++ salt ++ keccak256(initCode))[12:]。0xff - 用以與 CREATE 區別的常數前綴；deployer - 工廠合約的位址…"
         },
         {
           "title": "範例情境",
@@ -1713,19 +1713,19 @@
     },
     "contract-size-calculator": {
       "name": "合約大小計算器",
-      "description": "計算合約 bytecode 大小並比對 24KB 上限",
+      "description": "計算合約位元組碼大小並比對 24KB 上限",
       "story": [
         {
           "title": "甚麼是 24KB 上限？",
-          "body": "EIP-170 在 Spurious Dragon 硬分叉中實作，將智慧合約 bytecode 的大小限制在 24,576 位元組（24 KB）。此上限可防止 DoS 攻擊並確保網路穩定。超過此上限的合約將無法…"
+          "body": "EIP-170 在 Spurious Dragon 硬分叉中實作，將智慧合約位元組碼的大小限制在 24,576 位元組（24 KB）。此上限可防止 DoS 攻擊並確保網路穩定。超過此上限的合約將無法…"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "合約大小以已部署 bytecode 的位元組數計量。每一對十六進位字元代表一個位元組。此大小包含編譯後的 Solidity 程式碼、建構子邏輯與 metadata。此工具會將 hex 字串長…"
+          "body": "合約大小以已部署位元組碼的位元組數計量。每一對十六進位字元代表一個位元組。此大小包含編譯後的 Solidity 程式碼、建構子邏輯與中繼資料。此工具會將十六進位字串長…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 OpenZeppelin ERC-20（類 USDC）、Uniswap V2 Pair 合約與 Aave LendingPool（Proxy 模式），讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 OpenZeppelin ERC-20（類 USDC）、Uniswap V2 Pair 合約與 Aave LendingPool（代理模式），讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1739,17 +1739,17 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "常見用途：Pranking：以 vm.prank() 或 vm.startPrank() 假冒任何位址。Balance：以 vm.deal() 設定 ETH 餘額。Time：以 vm.warp() 控制 block.timestamp。Mocking：以 vm.mockCal…模擬外部呼叫"
+          "body": "常見用途：偽裝（Pranking）：以 vm.prank() 或 vm.startPrank() 假冒任何位址。餘額：以 vm.deal() 設定 ETH 餘額。時間：以 vm.warp() 控制 block.timestamp。Mock：以 vm.mockCall() 模擬外部呼叫…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋假冒 USDC 轉帳（Mainnet）、Uniswap 流動性測試與 Aave Flashloan 模擬測試，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋假冒 USDC 轉帳（主網）、Uniswap 流動性測試與 Aave 閃電貸模擬測試，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
     "block-timestamp-converter": {
-      "name": "區塊編號 ⇔ 時間戳",
-      "description": "在不同鏈上於區塊編號與時間戳之間轉換",
+      "name": "區塊編號 ⇔ 時間戳記",
+      "description": "在不同鏈上於區塊編號與時間戳記之間轉換",
       "story": [
         {
           "title": "甚麼是出塊時間？",
@@ -1757,11 +1757,11 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "區塊轉時間戳的轉換使用平均出塊時間與一個參考點（已知的區塊與時間戳）。此工具透過將區塊差乘以該鏈的平均出塊時間來計算時間差。…"
+          "body": "區塊轉時間戳記的轉換使用平均出塊時間與一個參考點（已知的區塊與時間戳記）。此工具透過將區塊差乘以該鏈的平均出塊時間來計算時間差。…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 Ethereum 區塊 18000000 轉時間戳、Polygon 區塊 50000000 轉時間戳與 Arbitrum 區塊 144000000 轉時間戳，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋以太坊區塊 18000000 轉時間戳記、Polygon 區塊 50000000 轉時間戳記與 Arbitrum 區塊 144000000 轉時間戳記，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1770,8 +1770,8 @@
       "description": "解碼失敗交易的 revert 原因",
       "story": [
         {
-          "title": "甚麼是 Revert Reason？",
-          "body": "當一筆交易在以太坊上失敗時，它會帶著一則錯誤訊息 revert。此錯誤會被編碼為 hex 資料。常見的錯誤類型包括 require() 訊息、自訂錯誤與來自系統故障的 panic 碼。"
+          "title": "甚麼是 Revert 原因？",
+          "body": "當一筆交易在以太坊上失敗時，它會帶著一則錯誤訊息回滾（revert）。此錯誤會被編碼為十六進位資料。常見的錯誤類型包括 require() 訊息、自訂錯誤與來自系統故障的 panic 碼。"
         },
         {
           "title": "運作原理是甚麼？",
@@ -1779,13 +1779,13 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 Solidity 文件中的 Error(string) 範例（\"Not enough Ether provided.\"）與 Panic Code 0x11（算術溢位），讓你能快速比較輸入與輸出。"
+          "body": "涵蓋 Solidity 文件中的 Error(string) 範例（\"Not enough Ether provided.\"）與 Panic 碼 0x11（算術溢位），讓你能快速比較輸入與輸出。"
         }
       ]
     },
     "trace-visualizer": {
-      "name": "交易 Trace 視覺化工具",
-      "description": "以呼叫層級視覺化交易執行 trace",
+      "name": "交易追蹤視覺化工具",
+      "description": "以呼叫層級視覺化交易執行追蹤",
       "story": [
         {
           "title": "甚麼是交易追蹤？",
@@ -1797,7 +1797,7 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 ERC-20 Transfer - 簡單 CALL、Uniswap V3 Swap - 複雜多重呼叫鏈與 Aave Flash Loan - CALL + DELEGATECALL 模式，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 ERC-20 Transfer - 簡單 CALL、Uniswap V3 Swap - 複雜多重呼叫鏈與 Aave 閃電貸 - CALL + DELEGATECALL 模式，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1815,25 +1815,25 @@
         },
         {
           "title": "範例情境",
-          "body": "涵蓋以太坊上的 USDC（version 2）及其鏈上 domain separator、對 Permit2 的無上限核准，以及簽章如何傳入 permit()，讓你能快速比較輸入與輸出。"
+          "body": "涵蓋以太坊上的 USDC（version 2）及其鏈上網域分隔符、對 Permit2 的無上限核准，以及簽章如何傳入 permit()，讓你能快速比較輸入與輸出。"
         }
       ]
     },
     "nft-metadata-validator": {
-      "name": "NFT Metadata 驗證器",
-      "description": "依 OpenSea 與 ERC 標準驗證 NFT metadata",
+      "name": "NFT 中繼資料驗證器",
+      "description": "依 OpenSea 與 ERC 標準驗證 NFT 中繼資料",
       "story": [
         {
-          "title": "甚麼是 NFT Metadata 標準？",
-          "body": "NFT metadata 標準是定義非同質化代幣資訊該如何結構化與儲存的規範。這些由 ERC-721 定義並經 OpenSea 強化的標準，確保 NFT 市場與錢…"
+          "title": "甚麼是 NFT 中繼資料標準？",
+          "body": "NFT 中繼資料標準是定義非同質化代幣資訊該如何結構化與儲存的規範。這些由 ERC-721 定義並經 OpenSea 強化的標準，確保 NFT 市場與錢…"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "驗證過程：驗證器會依 ERC-721 與 OpenSea 標準檢查你的 NFT metadata。它會驗證必要欄位（name、description、image）、驗證可選欄位（attributes、animation_url、external_url…）"
+          "body": "驗證過程：驗證器會依 ERC-721 與 OpenSea 標準檢查你的 NFT 中繼資料。它會驗證必要欄位（name、description、image）、驗證可選欄位（attributes、animation_url、external_url…）"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 BAYC #8650 Metadata、CryptoPunks #5217 Metadata 與含 Animation 的完整 Metadata，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 BAYC #8650 中繼資料、CryptoPunks #5217 中繼資料與含動畫的完整中繼資料，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1843,33 +1843,33 @@
       "story": [
         {
           "title": "甚麼是 Token URI？",
-          "body": "Token URI 是一個指向 NFT metadata 的字串。它可以使用多種協定（IPFS、Arweave、HTTP 或 data URI）來儲存與擷取描述 NFT 屬性、圖片與…的 JSON metadata。"
+          "body": "Token URI 是一個指向 NFT 中繼資料的字串。它可以使用多種協定（IPFS、Arweave、HTTP 或 data URI）來儲存與擷取描述 NFT 屬性、圖片與…的 JSON 中繼資料。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "IPFS URI：IPFS（InterPlanetary File System）是 NFT 最熱門的去中心化儲存方案。IPFS URI 遵循 'ipfs://{CID}' 格式，其中 CID 是內容識別碼。內容可依其雜…定址"
+          "body": "IPFS URI：IPFS（星際檔案系統）是 NFT 最熱門的去中心化儲存方案。IPFS URI 遵循 'ipfs://{CID}' 格式，其中 CID 是內容識別碼。內容可依其雜湊值…定址"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 BAYC Metadata URI（IPFS）、CryptoPunks Metadata URI（IPFS）與永久儲存（Arweave），讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 BAYC 中繼資料 URI（IPFS）、CryptoPunks 中繼資料 URI（IPFS）與永久儲存（Arweave），讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
     "bytecode-differ": {
-      "name": "Bytecode 差異比對器",
-      "description": "比對合約 bytecode 以驗證實作",
+      "name": "位元組碼差異比對器",
+      "description": "比對合約位元組碼以驗證實作",
       "story": [
         {
-          "title": "甚麼是 Bytecode？",
-          "body": "Bytecode 是在以太坊虛擬機（EVM）上執行、經編譯且機器可讀的程式碼。當你部署智慧合約時，Solidity 程式碼會被編譯成 bytecode。"
+          "title": "甚麼是位元組碼？",
+          "body": "位元組碼是在以太坊虛擬機（EVM）上執行、經編譯且機器可讀的程式碼。當你部署智慧合約時，Solidity 程式碼會被編譯成位元組碼。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "Bytecode 比較會逐位元組分析兩個 hex 字串，計算相似度百分比並標示差異。此工具會將 runtime 程式碼與 metadata（結尾的 CBOR 編碼編譯器設定）分開。Ident…"
+          "body": "位元組碼比較會逐位元組分析兩個十六進位字串，計算相似度百分比並標示差異。此工具會將執行階段程式碼與中繼資料（結尾的 CBOR 編碼編譯器設定）分開。相同…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋比較 BAYC 與 MAYC（RPC）、直接 Bytecode 比較與 Proxy 升級驗證，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋比較 BAYC 與 MAYC（RPC）、直接位元組碼比較與代理升級驗證，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1883,29 +1883,29 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "存取控制使用 modifier 與 mapping 結構，在執行函式前檢查呼叫者的權限。角色以 bytes32 識別碼表示，每個位址可擁有多個角色。Admin 角色可授予…"
+          "body": "存取控制使用修飾子與映射結構，在執行函式前檢查呼叫者的權限。角色以 bytes32 識別碼表示，每個位址可擁有多個角色。管理員角色可授予…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 USDC Token（0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48）、Compound cToken（0x39AA39c021dfbaE8fAc545936693ac917d5E7563）與 OpenZeppelin 參考實作，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 USDC 代幣（0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48）、Compound cToken（0x39AA39c021dfbaE8fAc545936693ac917d5E7563）與 OpenZeppelin 參考實作，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
     "delegatecall-analyzer": {
-      "name": "Delegatecall Storage 分析器",
-      "description": "分析 delegatecall 與 proxy 的 storage 佈局相容性",
+      "name": "Delegatecall 儲存分析器",
+      "description": "分析 delegatecall 與代理的儲存佈局相容性",
       "story": [
         {
           "title": "甚麼是 Delegatecall？",
-          "body": "Delegatecall 會在呼叫合約的情境中執行另一個合約的程式碼。這表示它使用呼叫者的儲存，因此對於可升級的 proxy 模式至關重要。"
+          "body": "Delegatecall 會在呼叫合約的情境中執行另一個合約的程式碼。這表示它使用呼叫者的儲存，因此對於可升級的代理模式至關重要。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "Delegatecall 會在呼叫者的儲存情境中執行另一個合約的程式碼，同時保留 msg.sender 與 msg.value。儲存槽依位置（0、1、2…）而非變數名稱存取。這讓 proxy 得以…"
+          "body": "Delegatecall 會在呼叫者的儲存情境中執行另一個合約的程式碼，同時保留 msg.sender 與 msg.value。儲存槽依位置（0、1、2…）而非變數名稱存取。這讓代理得以…"
         },
         {
           "title": "範例情境",
-          "body": "涵蓋 Aave V3 Pool（0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2）、Compound III（0xc3d67e4b63a3c385042d8d6b13e3e0ff485e0994）與 Safe Storage Gap 模式，讓你能快速比較常見的輸入與輸出。"
+          "body": "涵蓋 Aave V3 Pool（0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2）、Compound III（0xc3d67e4b63a3c385042d8d6b13e3e0ff485e0994）與 Safe 儲存間隙模式，讓你能快速比較常見的輸入與輸出。"
         }
       ]
     },
@@ -1932,12 +1932,12 @@
       "description": "並排比對兩段文字，提供逐行或逐字 diff",
       "story": [
         {
-          "title": "甚麼是 Diff Viewer？",
-          "body": "Diff viewer 是一種能比較兩段文字並標示其差異的工具。它會顯示新增、移除或變更的內容，讓你能輕易審查文件、程式碼或任何文字…中的修改。"
+          "title": "甚麼是 Diff 檢視器？",
+          "body": "Diff 檢視器是一種能比較兩段文字並標示其差異的工具。它會顯示新增、移除或變更的內容，讓你能輕易審查文件、程式碼或任何文字…中的修改。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "此工具使用最長共同子序列（LCS）演算法來計算兩段文字之間的差異。新增以綠色加上 + 前綴標示，刪除則以紅色加上 - 前綴顯示。Diff 模式：Line…"
+          "body": "此工具使用最長共同子序列（LCS）演算法來計算兩段文字之間的差異。新增以綠色加上 + 前綴標示，刪除則以紅色加上 - 前綴顯示。Diff 模式：逐行…"
         },
         {
           "title": "範例情境",
@@ -1951,11 +1951,11 @@
       "story": [
         {
           "title": "甚麼是 chmod？",
-          "body": "chmod（change mode）是一個 Unix/Linux 指令，用於變更檔案與目錄的權限。權限控制誰能讀取、寫入或執行檔案。此計算機能協助你在數值（八進位）與符…之間轉換。"
+          "body": "chmod（change mode）是一個 Unix/Linux 指令，用於變更檔案與目錄的權限。權限控制誰能讀取、寫入或執行檔案。此計算機能協助你在數值（八進位）與符號…之間轉換。"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "權限類型：Read（r = 4）- 檢視檔案內容或列出目錄；Write（w = 2）- 修改檔案或在目錄中新增／移除檔案；Execute（x = 1）- 以程式執行檔案或存取目錄。權限群組：Owner（User）…"
+          "body": "權限類型：讀取（r = 4）- 檢視檔案內容或列出目錄；寫入（w = 2）- 修改檔案或在目錄中新增／移除檔案；執行（x = 1）- 以程式執行檔案或存取目錄。權限群組：擁有者（User）…"
         },
         {
           "title": "範例情境",
@@ -1987,11 +1987,11 @@
       "story": [
         {
           "title": "甚麼是 ASCII？",
-          "body": "ASCII（American Standard Code for Information Interchange）是一套用於電子通訊的字元編碼標準。它為字母、數字、標點符號與控制字元指派數值。標準…"
+          "body": "ASCII（美國資訊交換標準碼）是一套用於電子通訊的字元編碼標準。它為字母、數字、標點符號與控制字元指派數值。標準…"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "字元分類：控制字元（0-31、127）：不可列印的字元，用於文字格式化與裝置控制；可列印字元（32-126）：字母、數字、標點與空格。常見範圍：48-57：Digit…"
+          "body": "字元分類：控制字元（0-31、127）：不可列印的字元，用於文字格式化與裝置控制；可列印字元（32-126）：字母、數字、標點與空格。常見範圍：48-57：數字…"
         },
         {
           "title": "範例情境",
@@ -2005,11 +2005,11 @@
       "story": [
         {
           "title": "甚麼是 IP 子網劃分？",
-          "body": "IP 子網劃分是將一個網路分割成更小、更易管理之片段（稱為子網）的做法。每個子網都有自己的網路位址、廣播位址與可用主機位址範圍。CIDR（Classless In…）"
+          "body": "IP 子網劃分是將一個網路分割成更小、更易管理之片段（稱為子網）的做法。每個子網都有自己的網路位址、廣播位址與可用主機位址範圍。CIDR（無類別…）"
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "關鍵概念：Network Address：子網中的第一個位址，用以識別網路；Broadcast Address：子網中的最後一個位址，用以觸及所有主機；Subnet Mask：定義哪些位元屬於網路、哪些屬於主機；Wildcard Mask：In…"
+          "body": "關鍵概念：網路位址：子網中的第一個位址，用以識別網路；廣播位址：子網中的最後一個位址，用以觸及所有主機；子網路遮罩：定義哪些位元屬於網路、哪些屬於主機；萬用遮罩：反…"
         },
         {
           "title": "範例情境",
@@ -2023,7 +2023,7 @@
       "story": [
         {
           "title": "甚麼是 CIDR？",
-          "body": "CIDR（Classless Inter-Domain Routing）是一種配置 IP 位址與路由的方法。它取代了舊有的分級網路設計，讓 IP 位址空間的運用更有效率。CIDR 記法使用後綴…"
+          "body": "CIDR（無類別域間路由）是一種配置 IP 位址與路由的方法。它取代了舊有的分級網路設計，讓 IP 位址空間的運用更有效率。CIDR 記法使用後綴…"
         },
         {
           "title": "運作原理是甚麼？",
@@ -2045,7 +2045,7 @@
         },
         {
           "title": "運作原理是甚麼？",
-          "body": "User-Agent 組成：Browser：網頁瀏覽器的名稱與版本（Chrome、Firefox、Safari 等）；Operating System：作業系統的名稱與版本（Windows、macOS、Android、iOS）；Device Type：屬於桌機、行動、平…"
+          "body": "User-Agent 組成：瀏覽器：網頁瀏覽器的名稱與版本（Chrome、Firefox、Safari 等）；作業系統：作業系統的名稱與版本（Windows、macOS、Android、iOS）；裝置類型：屬於桌機、行動、平…"
         },
         {
           "title": "範例情境",
@@ -2077,7 +2077,7 @@
       "functionLabel": "函式",
       "convert": "轉換",
       "reset": "重設",
-      "outputLabel": "函式選擇器（4 byte 編碼）",
+      "outputLabel": "函式選擇器（4 位元組編碼）",
       "canonicalLabel": "規範簽章",
       "errorInvalid": "不是有效的函式簽章。請使用 transfer(address,uint256) 或 function transfer(address to, uint256 amount) 這樣的格式。",
       "errorUnknownType": "未知型別「{type}」。請將結構體寫成其成員型別組成的元組，例如 (address,uint256)，並將列舉寫成 uint8。",
@@ -2087,7 +2087,7 @@
     "abi-encoder": {
       "encodeHeading": "編碼 ABI 參數",
       "typesLabel": "型別（以逗號分隔）",
-      "valuesLabel": "值（JSON array 格式）",
+      "valuesLabel": "值（JSON 陣列格式）",
       "encode": "編碼",
       "reset": "重設",
       "encodingFailed": "編碼失敗",
@@ -2098,11 +2098,11 @@
       "decodingFailed": "解碼失敗",
       "decodedValuesLabel": "已解碼的值",
       "valuesNotArray": "值必須是一個 JSON 陣列，每個型別對應一個元素，例如 [\"0x...\", 1]。",
-      "invalidJson": "值不是有效的 JSON（第 {position} 個字元處有問題）。字串和地址需要使用雙引號。",
+      "invalidJson": "值不是有效的 JSON（第 {position} 個字元處有問題）。字串和位址需要使用雙引號。",
       "invalidNumber": "{value} 不是能放入 ABI 整數型別的整數。"
     },
     "access-control-visualizer": {
-      "errorAddressRpc": "請提供合約地址與 RPC URL",
+      "errorAddressRpc": "請提供合約位址與 RPC URL",
       "errorProvideAbi": "請提供合約 ABI",
       "errorGeneric": "發生錯誤",
       "warningNoAccessControl": "偵測到特權函式，但找不到存取控制",
@@ -2111,7 +2111,7 @@
       "warningRenounce": "存在 renounceOwnership() - 請確認允許放棄合約是刻意設計的",
       "inputMode": "輸入模式",
       "directAbi": "直接輸入 ABI",
-      "contractAddress": "合約地址",
+      "contractAddress": "合約位址",
       "contractAbiJson": "合約 ABI（JSON）",
       "analyzing": "分析中...",
       "analyzeAccessControl": "分析存取控制",
@@ -2127,7 +2127,7 @@
       "verifyAccessControl": "請確認這些函式具備適當的存取控制修飾詞",
       "rpcUrlLabel": "RPC URL",
       "rpcNote": "預設使用公開的以太坊主網 RPC。貼上其他鏈的 RPC URL 即可檢查該鏈上的合約。你的瀏覽器會直接向此 URL 傳送唯讀請求。",
-      "addressModeNote": "無需 ABI 或 API key：此工具會在已部署的位元組碼（位於代理之後時為實作合約的位元組碼）中尋找已知的存取控制函式，並在鏈上讀取擁有者、管理員與角色成員。其他名稱的函式不會列出；若要分析所有函式，請貼上經過驗證的 ABI。",
+      "addressModeNote": "無需 ABI 或 API 金鑰：此工具會在已部署的位元組碼（位於代理之後時為實作合約的位元組碼）中尋找已知的存取控制函式，並在鏈上讀取擁有者、管理員與角色成員。其他名稱的函式不會列出；若要分析所有函式，請貼上經過驗證的 ABI。",
       "errorInvalidAddress": "請輸入有效的合約位址（0x 後接 40 位十六進位數字）。",
       "errorRpcUrl": "RPC URL 必須以 https:// 或 http:// 開頭",
       "errorNoCode": "在此 RPC 所在鏈上，該位址沒有合約程式碼。",
@@ -2148,23 +2148,23 @@
       "proxyKindCustom": "自訂代理（implementation() 函式）"
     },
     "address-checksum": {
-      "addressLabel": "Ethereum 地址",
-      "convert": "轉換為 Checksum",
+      "addressLabel": "以太坊位址",
+      "convert": "轉換為校驗和格式",
       "reset": "重設",
-      "alreadyChecksum": "已是正確的 checksum 格式（EIP-55）",
-      "converted": "已轉換為 checksum 格式（EIP-55）",
-      "invalidAddress": "無效的 Ethereum 地址",
-      "resultLabel": "Checksum 地址（EIP-55）",
+      "alreadyChecksum": "已是正確的校驗和格式（EIP-55）",
+      "converted": "已轉換為校驗和格式（EIP-55）",
+      "invalidAddress": "無效的以太坊位址",
+      "resultLabel": "校驗和位址（EIP-55）",
       "checksumMismatch": "校驗和無效：大小寫與 EIP-55 不符",
-      "checksumMismatchHint": "這個大小寫混合的地址帶有錯誤的校驗和，可能有輸入錯誤。下方顯示的是你輸入字元的 EIP-55 形式；使用前請向來源確認該地址。"
+      "checksumMismatchHint": "這個大小寫混合的位址帶有錯誤的校驗和，可能有輸入錯誤。下方顯示的是你輸入字元的 EIP-55 形式；使用前請向來源確認該位址。"
     },
     "ascii-art": {
       "textInputLabel": "文字輸入",
-      "textInputPlaceholder": "輸入要轉換為 ASCII art 的文字...",
+      "textInputPlaceholder": "輸入要轉換為 ASCII 藝術字的文字...",
       "fontStyleLabel": "字型樣式",
       "reset": "重設",
-      "generateError": "產生 ASCII art 失敗",
-      "outputLabel": "ASCII Art 輸出",
+      "generateError": "產生 ASCII 藝術字失敗",
+      "outputLabel": "ASCII 藝術字輸出",
       "preview": "預覽"
     },
     "ascii-table": {
@@ -2178,11 +2178,11 @@
       "control": "控制",
       "reset": "重設",
       "showing": "顯示 128 個字元中的 {count} 個",
-      "colDec": "Dec",
-      "colHex": "Hex",
-      "colOct": "Oct",
-      "colBinary": "Binary",
-      "colChar": "Char",
+      "colDec": "十進位",
+      "colHex": "十六進位",
+      "colOct": "八進位",
+      "colBinary": "二進位",
+      "colChar": "字元",
       "colDescription": "說明",
       "noResults": "沒有字元符合你的搜尋條件",
       "space": "空格",
@@ -2265,7 +2265,7 @@
       "preview": "預覽",
       "cssCode": "CSS 程式碼",
       "individualProperties": "個別角屬性",
-      "tailwindClass": "Tailwind Class"
+      "tailwindClass": "Tailwind 類別"
     },
     "box-shadow-generator": {
       "presets": "預設值",
@@ -2294,31 +2294,31 @@
     },
     "bytecode-differ": {
       "inputMode": "輸入模式",
-      "directBytecode": "直接輸入 Bytecode",
+      "directBytecode": "直接輸入位元組碼",
       "fetchFromRpc": "從 RPC 擷取",
-      "bytecode1Label": "Bytecode 1（hex）",
-      "bytecode2Label": "Bytecode 2（hex）",
+      "bytecode1Label": "位元組碼 1（hex）",
+      "bytecode2Label": "位元組碼 2（hex）",
       "rpcUrl": "RPC URL",
-      "contractAddress1": "合約地址 1",
-      "contractAddress2": "合約地址 2",
+      "contractAddress1": "合約位址 1",
+      "contractAddress2": "合約位址 2",
       "comparing": "比較中...",
-      "compareBytecode": "比較 Bytecode",
+      "compareBytecode": "比較位元組碼",
       "reset": "重設",
       "similarityScore": "相似度分數",
-      "identical": "Bytecode 完全相同",
+      "identical": "位元組碼完全相同",
       "differencesDetected": "偵測到 {count} 處差異",
-      "metadataHash": "Metadata Hash",
-      "bytecode1Colon": "Bytecode 1：",
-      "bytecode2Colon": "Bytecode 2：",
+      "metadataHash": "中繼資料雜湊",
+      "bytecode1Colon": "位元組碼 1：",
+      "bytecode2Colon": "位元組碼 2：",
       "diffView": "差異檢視",
       "legendMatch": "相符",
       "legendDiffer": "不同",
-      "legendMetadata": "Metadata",
-      "bytecode1Header": "Bytecode 1",
-      "bytecode2Header": "Bytecode 2",
+      "legendMetadata": "中繼資料",
+      "bytecode1Header": "位元組碼 1",
+      "bytecode2Header": "位元組碼 2",
       "emptyCell": "（空）",
-      "errorAddressesRpc": "請同時提供兩個地址與 RPC URL",
-      "errorBothBytecodes": "請提供兩段 bytecode",
+      "errorAddressesRpc": "請同時提供兩個位址與 RPC URL",
+      "errorBothBytecodes": "請提供兩段位元組碼",
       "errorGeneric": "發生錯誤"
     },
     "case-converter": {
@@ -2336,7 +2336,7 @@
       "ownerLabel": "擁有者（User）",
       "groupLabel": "群組",
       "otherLabel": "其他（World）",
-      "numericLabel": "數字（Octal）",
+      "numericLabel": "數字（八進位）",
       "numericHelp": "輸入 3 位或 4 位數字（0-7），例如 755、644、4755、1777",
       "symbolicLabel": "符號",
       "symbolicHelp": "使用 r（讀取）、w（寫入）、x（執行）、-（無）；setuid 與 setgid 用 s 或 S，黏滯位元用 t 或 T",
@@ -2359,23 +2359,23 @@
     },
     "cidr-calculator": {
       "errInvalidCidr": "無效的 CIDR 記法。請使用格式：x.x.x.x/prefix",
-      "errEnterRange": "請輸入起始與結束 IP 地址",
+      "errEnterRange": "請輸入起始與結束 IP 位址",
       "errInvalidRange": "無效的 IP 範圍",
-      "errInvalidPrefix": "請輸入有效的 prefix 長度",
-      "errInvalidSplit": "無效的 CIDR 或 prefix。新的 prefix 必須大於目前的 prefix。",
+      "errInvalidPrefix": "請輸入有效的前綴長度",
+      "errInvalidSplit": "無效的 CIDR 或前綴。新的前綴必須大於目前的前綴。",
       "cidrToRangeTitle": "CIDR 轉 IP 範圍",
       "cidrNotationLabel": "CIDR 記法",
       "convertToRange": "轉換為範圍",
       "startIp": "起始 IP",
       "endIp": "結束 IP",
       "subnetMask": "子網路遮罩",
-      "totalAddresses": "地址總數",
+      "totalAddresses": "位址總數",
       "rangeToCidrTitle": "IP 範圍轉 CIDR",
       "convertToCidr": "轉換為 CIDR",
       "cidrBlocks": "CIDR 區塊",
       "splitTitle": "將 CIDR 切分為較小的子網路",
       "cidrToSplitLabel": "要切分的 CIDR",
-      "newPrefixLabel": "新的 Prefix",
+      "newPrefixLabel": "新的前綴",
       "splitSubnet": "切分子網路",
       "resultingSubnets": "切分後的子網路",
       "usable": "可用",
@@ -2383,7 +2383,7 @@
       "quickReference": "快速參考",
       "note31": "* /31 用於點對點連線（RFC 3021）",
       "hostCount": "{count, plural, other {# 台主機}}",
-      "hostCountMillions": "{value}M 台主機",
+      "hostCountMillions": "{value} 百萬台主機",
       "addressCount": "{count, plural, other {# 個位址}}",
       "showingSubnets": "顯示第 {from, number} 至 {to, number} 個，共 {total, number} 個",
       "previousPage": "上一頁",
@@ -2414,49 +2414,49 @@
       "countError": "請輸入 {min} 到 {max} 之間的整數。"
     },
     "contract-size-calculator": {
-      "errorNoBytecode": "請提供合約 bytecode",
-      "errorInvalidHex": "Bytecode 必須是有效的十六進位",
+      "errorNoBytecode": "請提供合約位元組碼",
+      "errorInvalidHex": "位元組碼必須是有效的十六進位",
       "statusSafe": "合約大小在安全範圍內",
       "statusWarning": "合約已接近大小上限 - 建議進行最佳化",
       "statusDanger": "合約超出 24KB 上限，部署將會失敗！",
-      "bytecodeLabel": "合約 Bytecode（Hex）",
+      "bytecodeLabel": "合約位元組碼（Hex）",
       "calculateButton": "計算大小",
       "reset": "重設",
       "sizeLimitProgress": "大小上限進度",
-      "progressStart": "0 bytes",
-      "progressLimit": "24,576 bytes（24 KB 上限）",
+      "progressStart": "0 位元組",
+      "progressLimit": "24,576 位元組（24 KB 上限）",
       "currentSize": "目前大小",
       "remaining": "剩餘",
       "optimizationTips": "最佳化提示",
-      "tipOptimizerTitle": "啟用 optimizer：",
-      "tipOptimizerDesc": "使用啟用 optimizer 的 Solidity 編譯器（建議 runs：200-1000）",
+      "tipOptimizerTitle": "啟用最佳化器：",
+      "tipOptimizerDesc": "使用啟用最佳化器的 Solidity 編譯器（建議 runs：200-1000）",
       "tipErrorsTitle": "縮短錯誤訊息：",
-      "tipErrorsDesc": "使用自訂 errors 取代 require 字串（Solidity 0.8.4+）",
-      "tipLibrariesTitle": "抽出 libraries：",
-      "tipLibrariesDesc": "將可重用的程式碼移到外部 libraries",
-      "tipProxiesTitle": "使用 proxies：",
-      "tipProxiesDesc": "以 proxy 模式將邏輯拆分到多個合約",
+      "tipErrorsDesc": "使用自訂錯誤取代 require 字串（Solidity 0.8.4+）",
+      "tipLibrariesTitle": "抽出程式庫：",
+      "tipLibrariesDesc": "將可重用的程式碼移到外部程式庫",
+      "tipProxiesTitle": "使用代理：",
+      "tipProxiesDesc": "以代理模式將邏輯拆分到多個合約",
       "tipUnusedTitle": "移除未使用的程式碼：",
-      "tipUnusedDesc": "刪除無用程式碼、未使用的 imports 及多餘的函式",
-      "tipStorageTitle": "最佳化 storage：",
-      "tipStorageDesc": "有效率地打包 storage 變數，盡量使用較小的型別",
-      "tipModifiersTitle": "使用函式 modifiers：",
-      "tipModifiersDesc": "將重複的檢查抽出成 modifiers",
+      "tipUnusedDesc": "刪除無用程式碼、未使用的匯入及多餘的函式",
+      "tipStorageTitle": "最佳化儲存：",
+      "tipStorageDesc": "有效率地打包儲存變數，盡量使用較小的型別",
+      "tipModifiersTitle": "使用函式修飾子：",
+      "tipModifiersDesc": "將重複的檢查抽出成修飾子",
       "tipInheritanceTitle": "避免繼承膨脹：",
       "tipInheritanceDesc": "只繼承必要的合約",
-      "getBytecodeLabel": "取得合約 Bytecode",
-      "hardhatConfigLabel": "最佳化用的 Hardhat Config",
-      "customErrorsLabel": "範例：使用自訂 Errors（節省空間）",
+      "getBytecodeLabel": "取得合約位元組碼",
+      "hardhatConfigLabel": "最佳化用的 Hardhat 設定",
+      "customErrorsLabel": "範例：使用自訂錯誤（節省空間）",
       "sizeSummary": "{bytes} 位元組（{kilobytes} KB）",
       "byteValue": "{bytes} 位元組",
       "errorOddLength": "位元組碼的十六進位位數為奇數。每個位元組是兩位十六進位數字，因此位元組碼可能缺少了一部分。"
     },
     "contract-storage-slot": {
       "calcFailed": "計算失敗",
-      "slotNumberLabel": "Storage Slot 編號",
+      "slotNumberLabel": "儲存槽編號",
       "calculate": "計算",
       "reset": "重設",
-      "storageSlotLabel": "Storage Slot",
+      "storageSlotLabel": "儲存槽",
       "howToUseLabel": "如何搭配 eth_getStorageAt 使用",
       "modeMapping": "映射",
       "modeArray": "動態陣列",
@@ -2480,30 +2480,30 @@
       "errorSaltBytes": "Salt 必須是 32 位元組的十六進位值（0x + 64 位數字），或小於 2^256 的十進位數",
       "errorInitCodeRequired": "Init code 為必填",
       "errorCalculationFailed": "計算失敗",
-      "errorMissingVanityInput": "請提供 deployer 地址與想要的前綴",
+      "errorMissingVanityInput": "請提供部署者位址與想要的前綴",
       "errorPrefixHex": "前綴只能是十六進位字元",
       "errorNoVanityMatch": "在 {attempts} 次嘗試中找不到相符結果。請試試較短的前綴。",
-      "errorVanityFailed": "Vanity 搜尋失敗",
-      "calculateAddress": "計算地址",
-      "vanityMode": "Vanity 模式",
-      "deployerAddressLabel": "Deployer 地址（Factory 合約）",
-      "deployerHelp": "將呼叫 CREATE2 來部署合約的地址",
-      "saltLabel": "Salt（32 bytes 或數字）",
-      "saltHelp": "輸入一個數字（例如 0、1、123）或完整的 32-byte hex 值",
-      "vanityPrefixLabel": "想要的地址前綴（0x 之後）",
+      "errorVanityFailed": "靚號搜尋失敗",
+      "calculateAddress": "計算位址",
+      "vanityMode": "靚號模式",
+      "deployerAddressLabel": "部署者位址（工廠合約）",
+      "deployerHelp": "將呼叫 CREATE2 來部署合約的位址",
+      "saltLabel": "Salt（32 位元組或數字）",
+      "saltHelp": "輸入一個數字（例如 0、1、123）或完整的 32 位元組 hex 值",
+      "vanityPrefixLabel": "想要的位址前綴（0x 之後）",
       "vanityPrefixHelp": "只能是十六進位字元（0-9、a-f）。建議使用短前綴（3-4 個字元）",
       "useInitCodeHashLabel": "我已經有 init code hash（較快）",
-      "initCodeHashLabel": "Init Code Hash（bytecode 的 keccak256）",
-      "initCodeHashHelp": "32-byte hash（含 0x 共 66 個字元）",
-      "initCodeLabel": "Init Code（合約 Bytecode）",
-      "initCodeHelp": "完整的合約建立 bytecode（constructor code + runtime code）",
+      "initCodeHashLabel": "Init Code Hash（位元組碼的 keccak256）",
+      "initCodeHashHelp": "32 位元組雜湊（含 0x 共 66 個字元）",
+      "initCodeLabel": "Init Code（合約位元組碼）",
+      "initCodeHelp": "完整的合約建立位元組碼（建構子程式碼 + 執行階段程式碼）",
       "searching": "搜尋中...",
-      "findVanitySalt": "尋找 Vanity Salt",
+      "findVanitySalt": "尋找靚號 Salt",
       "reset": "重設",
-      "vanityFound": "找到 Vanity 地址！",
+      "vanityFound": "找到靚號位址！",
       "saltResultLabel": "Salt",
-      "addressResultLabel": "地址",
-      "predictedAddressLabel": "預測的地址",
+      "addressResultLabel": "位址",
+      "predictedAddressLabel": "預測的位址",
       "calculationStepsLabel": "計算步驟",
       "formulaLabel": "CREATE2 公式",
       "deploySolidityLabel": "以 CREATE2 部署（Solidity）",
@@ -2595,12 +2595,12 @@
       "partEveryNHours": "每 {step} 小時",
       "partAtHour": "在第 {hour} 時",
       "partOnDayOfMonth": "在每月第 {day} 日",
-      "partInMonth": "在 {month}",
+      "partInMonth": "在{month}",
       "partInMonthNum": "在第 {month} 月",
       "partInMonths": "在 {months} 月",
-      "partOnDay": "在 {day}",
+      "partOnDay": "在{day}",
       "partOnDayOfWeek": "在每週第 {day} 天",
-      "partOnWeekdays": "在工作日 {days}",
+      "partOnWeekdays": "在每週第 {days} 天",
       "descFallback": "依排程執行",
       "presetEveryMinute": "每分鐘",
       "presetEvery5Minutes": "每 5 分鐘",
@@ -2609,7 +2609,7 @@
       "presetEveryMonday9am": "每週一早上 9 點",
       "presetEveryMonth1st": "每月 1 號",
       "cronExpressionLabel": "Cron 運算式",
-      "formatHelp": "格式：minute hour day-of-month month day-of-week",
+      "formatHelp": "格式：分 時 日 月 星期",
       "commonPresets": "常用預設值",
       "numExecutionsLabel": "要顯示的執行次數",
       "parse": "解析運算式",
@@ -2625,7 +2625,7 @@
     },
     "crontab-guru": {
       "cronLabel": "Cron 運算式",
-      "formatHelp": "格式：minute hour day-of-month month day-of-week",
+      "formatHelp": "格式：分 時 日 月 星期",
       "parse": "解析運算式",
       "reset": "重設",
       "fieldBreakdown": "欄位明細",
@@ -2651,14 +2651,14 @@
       "partEveryNHours": "每 {step} 小時",
       "partAtHour": "在第 {hour} 時",
       "partOnDayOfMonth": "在每月第 {day} 日",
-      "partInMonth": "在 {month}",
+      "partInMonth": "在{month}",
       "partInMonthNum": "在第 {month} 月",
       "partInMonths": "在 {months} 月",
-      "partOnDay": "在 {day}",
+      "partOnDay": "在{day}",
       "partOnDayOfWeek": "在每週第 {day} 天",
-      "partOnWeekdays": "在工作日 {days}",
+      "partOnWeekdays": "在每週第 {days} 天",
       "descFallback": "依排程執行",
-      "errorFieldCount": "crontab 排程必須剛好包含 5 個欄位（minute hour day-of-month month day-of-week），或使用 @daily 等巨集。",
+      "errorFieldCount": "crontab 排程必須剛好包含 5 個欄位（分 時 日 月 星期），或使用 @daily 等巨集。",
       "errorInvalid": "無效的 cron 運算式",
       "fullerToolText": "需要更多執行時間、秒欄位或完整的欄位參考？",
       "fullerToolLink": "開啟 CRON 表達式解析器",
@@ -2682,7 +2682,7 @@
       "delimiter": "分隔符",
       "comma": "逗號（,）",
       "semicolon": "分號（;）",
-      "tab": "Tab",
+      "tab": "定位字元（Tab）",
       "firstRow": "第一列",
       "containsHeaders": "包含標題列",
       "noHeaders": "無標題列",
@@ -2693,38 +2693,38 @@
       "errorUnclosedQuote": "引號未閉合：從第 {line} 行開始的帶引號欄位沒有結束"
     },
     "delegatecall-analyzer": {
-      "collisionDescription": "Slot {slot} 發生 storage 衝突：{proxyName}（proxy）與 {implName}（implementation）衝突",
-      "typeMismatchDescription": "Slot {slot} 型別不符：{proxyName}（{proxyType}）與 {implName}（{implType}）",
-      "recResolveConflicts": "確保 proxy 與 implementation 使用不同的 slot，以解決 storage 衝突",
-      "recAddGap": "新增一個 storage gap（例如 uint256[50] private __gap）以保留未來的 storage 變數空間",
-      "recCritical": "嚴重：偵測到 storage 衝突。請勿部署此設定。",
-      "recImplAfterProxy": "Implementation 的 storage 應該在 proxy storage 之後開始。建議使用 storage gaps 或不同的 slot 範圍。",
-      "recOwnership": "Proxy 含有 ownership 變數。請確保 implementation 不會覆蓋它。",
-      "recSafe": "此 storage 佈局對可升級 proxy 模式而言看起來是安全的",
-      "errorProvideSources": "請同時提供 proxy 與 implementation 合約的原始碼",
+      "collisionDescription": "槽 {slot} 發生儲存衝突：{proxyName}（代理）與 {implName}（實作）衝突",
+      "typeMismatchDescription": "槽 {slot} 型別不符：{proxyName}（{proxyType}）與 {implName}（{implType}）",
+      "recResolveConflicts": "確保代理與實作使用不同的槽，以解決儲存衝突",
+      "recAddGap": "新增一個儲存間隙（例如 uint256[50] private __gap），為未來的儲存變數保留空間",
+      "recCritical": "嚴重：偵測到儲存衝突。請勿部署此設定。",
+      "recImplAfterProxy": "實作合約的儲存應該在代理儲存之後開始。建議使用儲存間隙或不同的槽範圍。",
+      "recOwnership": "代理含有擁有權變數。請確保實作不會覆蓋它。",
+      "recSafe": "此儲存佈局對可升級代理模式而言看起來是安全的",
+      "errorProvideSources": "請同時提供代理與實作合約的原始碼",
       "errorGeneric": "發生錯誤",
-      "proxyContractLabel": "Proxy 合約原始碼（或 ABI）",
-      "implementationContractLabel": "Implementation 合約原始碼（或 ABI）",
+      "proxyContractLabel": "代理合約原始碼（或 ABI）",
+      "implementationContractLabel": "實作合約原始碼（或 ABI）",
       "analyzing": "分析中...",
-      "analyzeStorageLayout": "分析 Storage 佈局",
+      "analyzeStorageLayout": "分析儲存佈局",
       "reset": "重設",
       "safetyScore": "安全性分數",
       "safetySafe": "安全",
       "safetyWarning": "警告",
       "safetyDangerous": "危險",
-      "storageGapDetected": "偵測到 storage gap：保留了 {gapSize} 個 slot 供未來變數使用",
-      "storageConflicts": "Storage 衝突（{count}）",
-      "slot": "Slot {slot}",
+      "storageGapDetected": "偵測到儲存間隙：保留了 {gapSize} 個槽供未來變數使用",
+      "storageConflicts": "儲存衝突（{count}）",
+      "slot": "槽 {slot}",
       "severityHigh": "高",
       "severityMedium": "中",
       "severityLow": "低",
-      "proxyPrefix": "Proxy：",
-      "implPrefix": "Impl：",
-      "storageLayoutComparison": "Storage 佈局比較",
-      "proxyContract": "Proxy 合約",
-      "implementationContract": "Implementation 合約",
-      "noStorage": "無 storage 變數",
-      "slotDetails": "型別：{type} | Offset：{offset} | 大小：{size}",
+      "proxyPrefix": "代理：",
+      "implPrefix": "實作：",
+      "storageLayoutComparison": "儲存佈局比較",
+      "proxyContract": "代理合約",
+      "implementationContract": "實作合約",
+      "noStorage": "無儲存變數",
+      "slotDetails": "型別：{type} | 偏移：{offset} | 大小：{size}",
       "recommendations": "建議",
       "unsupportedDeclarations": "未能配置：{names}。此處無法確定它們的大小，因此其後的槽位可能不正確。"
     },
@@ -2747,28 +2747,28 @@
     },
     "ecdsa-signature": {
       "errorHex": "無效的 hex 字串",
-      "errorLength": "簽章必須是 64 或 65 bytes（128 或 130 個 hex 字元）",
+      "errorLength": "簽章必須是 64 或 65 位元組（128 或 130 個 hex 字元）",
       "parityEven": "0（偶數）",
       "parityOdd": "1（奇數）",
-      "parityChainId": "{parity}（Chain ID：{chainId}）",
+      "parityChainId": "{parity}（鏈 ID：{chainId}）",
       "parseFailed": "解析失敗",
       "signatureLabel": "簽章（hex 字串）",
       "parse": "解析",
       "reset": "重設",
       "componentR": "組成元素：r",
-      "descR": "前 32 bytes - 簽章點的 X 座標",
+      "descR": "前 32 位元組 - 簽章點的 X 座標",
       "componentS": "組成元素：s",
-      "descS": "後 32 bytes - 簽章證明值",
+      "descS": "後 32 位元組 - 簽章證明值",
       "componentV": "組成元素：v",
-      "descV": "Recovery ID - 用於從簽章還原公鑰",
-      "yParityLabel": "Y Parity",
+      "descV": "還原 ID - 用於從簽章還原公鑰",
+      "yParityLabel": "Y 奇偶性",
       "descParity": "表示 Y 座標為偶數（0）或奇數（1）",
       "aboutTitle": "關於 ECDSA 簽章",
-      "aboutR": "橢圓曲線上某個隨機點的 x 座標（32 bytes）",
-      "aboutS": "簽章證明值（32 bytes）",
-      "aboutV": "有助於還原公鑰的 Recovery ID（1 byte，選填）",
+      "aboutR": "橢圓曲線上某個隨機點的 x 座標（32 位元組）",
+      "aboutS": "簽章證明值（32 位元組）",
+      "aboutV": "有助於還原公鑰的還原 ID（1 位元組，選填）",
       "commonVValues": "常見 v 值：",
-      "vLegacy": "27 或 28：傳統 Ethereum 簽章",
+      "vLegacy": "27 或 28：傳統以太坊簽章",
       "vChainId": "35+：帶 chain ID 的 EIP-155 簽章",
       "signaturePlaceholder": "0xabcdef...1b（65 位元組為 130 個 hex 字元，64 位元組為 128 個）",
       "parityUnknown": "未知（無效的 v）",
@@ -2780,26 +2780,26 @@
       "compactNote": "已依 64 位元組 EIP-2098 精簡簽章解碼。後 32 位元組為 yParityAndS = {yParityAndS}：最高位元是 Y 奇偶性，其餘位元是 s。",
       "descSCompact": "清除最高位元後的 yParityAndS",
       "descVCompact": "精簡簽章中不儲存：27 + 取自 yParityAndS 最高位元的 Y 奇偶性",
-      "vRawParity": "0 或 1：原始 Y 奇偶性（recovery id），用於型別化交易",
+      "vRawParity": "0 或 1：原始 Y 奇偶性（還原 ID），用於型別化交易",
       "aboutCompact": "64 位元組簽章是 EIP-2098 精簡格式：r 後接 yParityAndS，第二個字組的最高位元是 Y 奇偶性。"
     },
     "eip712-hasher": {
       "allFieldsRequired": "所有欄位皆為必填",
       "calcFailed": "計算失敗",
-      "domainLabel": "Domain（JSON）",
-      "typesLabel": "Types（JSON）",
-      "messageLabel": "Message（JSON）",
-      "primaryTypeLabel": "Primary Type",
-      "calculateHash": "計算 Hash",
+      "domainLabel": "網域（JSON）",
+      "typesLabel": "型別（JSON）",
+      "messageLabel": "訊息（JSON）",
+      "primaryTypeLabel": "主要型別",
+      "calculateHash": "計算雜湊",
       "reset": "重設",
-      "step1": "步驟 1：Domain Separator",
-      "step2": "步驟 2：Message Hash",
-      "step3": "步驟 3：最終 EIP-712 Hash",
-      "signHint": "這是應由使用者錢包簽署的 hash",
+      "step1": "步驟 1：網域分隔符",
+      "step2": "步驟 2：訊息雜湊",
+      "step3": "步驟 3：最終 EIP-712 雜湊",
+      "signHint": "這是應由使用者錢包簽署的雜湊",
       "usageExample": "使用範例（viem）",
       "loadSpecExample": "載入 EIP-712 範例",
-      "domainTypeLabel": "網域類型 (encodeType)",
-      "typeStringLabel": "類型字串 (encodeType)",
+      "domainTypeLabel": "網域類型（encodeType）",
+      "typeStringLabel": "類型字串（encodeType）",
       "typeHashLabel": "類型雜湊：keccak256(類型字串)"
     },
     "ens-resolver": {
@@ -2809,17 +2809,17 @@
       "errNotFound": "找不到或尚未註冊的 ENS 名稱",
       "ensNameLabel": "ENS 名稱",
       "resolving": "解析中...",
-      "resolve": "解析地址",
+      "resolve": "解析位址",
       "reset": "重設",
       "advancedSettings": "進階設定",
       "customRpcLabel": "自訂 RPC URL（選填）",
       "rpcHelp": "留空即使用公用 RPC（含自動備援）。若需保證可用性，請使用你自己的 RPC URL。",
       "errorPrefix": "錯誤：",
-      "resolvedLabel": "解析出的 Ethereum 地址",
+      "resolvedLabel": "解析出的以太坊位址",
       "liveDataLabel": "即時資料：",
-      "liveDataDesc": "此工具直接在 Ethereum 主網上查詢 ENS Registry 與 Resolver 合約。使用跨 3 個公用 RPC 的自動備援以確保可靠性。",
+      "liveDataDesc": "此工具直接在以太坊主網上查詢 ENS Registry 與 Resolver 合約。使用跨 3 個公用 RPC 的自動備援以確保可靠性。",
       "tipLabel": "提示：",
-      "tipDesc": "為保證可用性且無速率限制，請在進階設定中加入你自己的 RPC URL（Infura、Alchemy、Ankr，搭配你的 API key）。",
+      "tipDesc": "為保證可用性且無速率限制，請在進階設定中加入你自己的 RPC URL（Infura、Alchemy、Ankr，搭配你的 API 金鑰）。",
       "errInvalidName": "無效的 ENS 名稱，未通過 ENSIP-15 正規化：{reason}",
       "errTooLong": "ENS 名稱過長（最多 253 個字元）"
     },
@@ -2850,19 +2850,19 @@
       "timeBreakdownLabel": "時間明細"
     },
     "erc20-permit-generator": {
-      "ownerAddressLabel": "Owner 地址",
-      "spenderAddressLabel": "Spender 地址",
+      "ownerAddressLabel": "擁有者位址",
+      "spenderAddressLabel": "被授權者位址",
       "tokenAmountLabel": "數量（原始單位）",
       "tokenAddressLabel": "代幣合約位址（verifyingContract）",
-      "chainIdLabel": "Chain ID",
+      "chainIdLabel": "鏈 ID",
       "chainIdHelp": "1 = Ethereum、137 = Polygon、42161 = Arbitrum、10 = Optimism",
-      "deadlineLabel": "Deadline（Unix 秒數）",
+      "deadlineLabel": "截止時間（Unix 秒數）",
       "nonceLabel": "Nonce",
       "nonceHelp": "從代幣讀取 nonces(owner)。每個 permit 只會使用一次目前的 nonce。",
       "generateButton": "產生型別化資料與摘要",
       "resetButton": "重設",
       "errorGenerateFailed": "產生 permit 失敗",
-      "intro": "此工具絕不會要求私鑰。它會精確建立 owner 要簽署的 EIP-2612 型別化資料與 EIP-712 摘要。請在錢包中（eth_signTypedData_v4）或使用 viem 簽署，再將 v、r、s 傳入 permit()。",
+      "intro": "此工具絕不會要求私鑰。它會精確建立擁有者要簽署的 EIP-2612 型別化資料與 EIP-712 摘要。請在錢包中（eth_signTypedData_v4）或使用 viem 簽署，再將 v、r、s 傳入 permit()。",
       "loadExample": "載入 USDC 範例",
       "tokenNameLabel": "代幣名稱",
       "tokenNameHelp": "必須與代幣 name()（或 eip712Domain()）的回傳值完全一致，包含大小寫與空格。",
@@ -2872,22 +2872,22 @@
       "deadlineHelp": "超過此時間後 permit() 會 revert。2^256 - 1 表示永不過期。",
       "deadlineIn24h": "設為 24 小時後",
       "errorEmpty": "{field} 為必填欄位。",
-      "errorAddress": "{field}：請輸入有效的位址（0x 後接 40 位十六進位數字；若大小寫混合，檢查碼必須正確）。",
+      "errorAddress": "{field}：請輸入有效的位址（0x 後接 40 位十六進位數字；若大小寫混合，校驗和必須正確）。",
       "errorUint256": "{field}：請輸入 0 到 2^256 - 1 之間的整數。",
       "errorChainId": "{field}：請輸入正整數，例如 Ethereum 為 1。",
-      "digestLabel": "EIP-712 摘要（owner 簽署的內容）",
-      "digestHelp": "keccak256(0x1901 || domain separator || struct hash)。錢包簽署此型別化資料時，簽署的就是這個值。",
-      "domainSeparatorLabel": "Domain Separator",
+      "digestLabel": "EIP-712 摘要（擁有者簽署的內容）",
+      "digestHelp": "keccak256(0x1901 || 網域分隔符 || struct hash)。錢包簽署此型別化資料時，簽署的就是這個值。",
+      "domainSeparatorLabel": "網域分隔符",
       "domainSeparatorHelp": "應與代幣的 DOMAIN_SEPARATOR() 相同。若不同，表示名稱、版本、鏈 ID 或位址有誤。",
-      "structHashLabel": "Permit Struct 雜湊",
+      "structHashLabel": "Permit 結構雜湊",
       "typedDataLabel": "型別化資料（eth_signTypedData_v4 JSON）",
       "signSnippetLabel": "以錢包簽署並送出（viem）"
     },
     "escape-unescape": {
       "inputLabel": "輸入文字",
       "inputPlaceholder": "輸入含特殊字元的文字...",
-      "escape": "Escape",
-      "unescape": "Unescape",
+      "escape": "跳脫",
+      "unescape": "反跳脫",
       "reset": "重設",
       "output": "輸出",
       "modeJson": "JSON 字串",
@@ -2903,19 +2903,19 @@
       "tooManyDecimals": "小數位數過多：{unit} 最多 {max} 位。更小的數量無法用 wei 表示。"
     },
     "event-topic": {
-      "eventSignatureLabel": "Event 簽名",
+      "eventSignatureLabel": "事件簽章",
       "calculate": "計算",
       "reset": "重設",
-      "outputLabel": "Event Topic（Topic0 - 32 bytes）",
+      "outputLabel": "事件 Topic（Topic0 - 32 位元組）",
       "canonicalLabel": "規範簽章",
       "errorInvalid": "不是有效的事件簽章。請使用 Transfer(address,address,uint256) 或 event Transfer(address indexed from, address indexed to, uint256 value) 這樣的格式。",
       "errorUnknownType": "未知型別「{type}」。請將結構體寫成其成員型別組成的元組，例如 (address,uint256)，並將列舉寫成 uint8。",
       "errorNotEvent": "只有事件才有主題。函式或自訂錯誤請使用函式選擇器工具。"
     },
     "favicon-generator": {
-      "textOrEmoji": "文字或 Emoji",
+      "textOrEmoji": "文字或表情符號",
       "letterPresets": "字母預設值",
-      "emojiPresets": "Emoji 預設值",
+      "emojiPresets": "表情符號預設值",
       "colorPresets": "顏色預設值",
       "backgroundColor": "背景顏色",
       "textColor": "文字顏色",
@@ -2958,13 +2958,13 @@
     },
     "foundry-cheatcode-generator": {
       "categoryAll": "全部",
-      "categoryPranking": "Pranking",
+      "categoryPranking": "偽裝（Pranking）",
       "categoryBalance": "餘額",
       "categoryTime": "時間",
       "categoryBlock": "區塊",
       "categoryMock": "Mock",
-      "searchPlaceholder": "搜尋 cheatcodes...",
-      "availableCheatcodes": "可用的 Cheatcodes",
+      "searchPlaceholder": "搜尋 cheatcode...",
+      "availableCheatcodes": "可用的 Cheatcode",
       "syntax": "語法",
       "parameters": "參數",
       "generateCode": "產生程式碼",
@@ -2973,7 +2973,7 @@
       "copyToClipboard": "複製到剪貼簿",
       "exampleUsage": "使用範例",
       "resetAll": "全部重設",
-      "infoBoxTitle": "Foundry Cheatcodes：",
+      "infoBoxTitle": "Foundry Cheatcode：",
       "infoBoxText": "用來操控 EVM 狀態的特殊測試函式。在你的 Foundry 測試中使用它們來控制時間、假冒帳號、mock 呼叫等等。forge-std 輔助函式 skip、rewind 和 hoax 繼承自 Test，呼叫時不加前綴；cheatcode 皆以此為前綴",
       "cheatcodeDescriptions": {
         "prank": "僅為下一次呼叫設定 msg.sender",
@@ -3016,8 +3016,8 @@
         "expectedCallData": "預期的呼叫資料"
       },
       "errMissingParams": "請填寫所有參數：{params}",
-      "errInvalidAddress": "{param} 必須是 20 位元組的地址（0x 後接 40 位十六進位數字），或 alice、address(token) 這類 Solidity 運算式。",
-      "errBadChecksum": "{param} 的大小寫與其 EIP-55 校驗和不符。請檢查地址是否有錯字，或改用小寫輸入。",
+      "errInvalidAddress": "{param} 必須是 20 位元組的位址（0x 後接 40 位十六進位數字），或 alice、address(token) 這類 Solidity 運算式。",
+      "errBadChecksum": "{param} 的大小寫與其 EIP-55 校驗和不符。請檢查位址是否有錯字，或改用小寫輸入。",
       "errInvalidHex": "{param} 在 0x 之後必須有偶數位十六進位數字。"
     },
     "gas-estimator": {
@@ -3028,7 +3028,7 @@
       "transactionType": "交易類型",
       "typeEthTransfer": "ETH 轉帳",
       "typeErc20Transfer": "ERC20 轉帳",
-      "typeDexSwap": "DEX Swap",
+      "typeDexSwap": "DEX 兌換",
       "typeNftTransfer": "NFT 轉移",
       "typeContractInteraction": "合約互動",
       "gasPriceLabel": "Gas 價格（Gwei）",
@@ -3071,11 +3071,11 @@
       "gradientPreview": "漸層預覽",
       "cssCode": "CSS 程式碼",
       "cssPropertyValue": "CSS 屬性值",
-      "backgroundImage": "Background Image",
+      "backgroundImage": "背景圖片",
       "invalidColor": "請輸入 HEX 色彩：#rgb、#rgba、#rrggbb 或 #rrggbbaa。"
     },
     "graphql-formatter": {
-      "inputLabel": "GraphQL Query / Schema",
+      "inputLabel": "GraphQL 查詢 / 結構描述",
       "formatGraphql": "格式化 GraphQL",
       "reset": "重設",
       "formattedGraphql": "格式化後的 GraphQL",
@@ -3237,28 +3237,28 @@
       "errorNoVisiblePixels": "圖片沒有可見像素：它完全或幾乎完全透明。"
     },
     "ip-calculator": {
-      "errEnterIp": "請輸入 IP 地址",
+      "errEnterIp": "請輸入 IP 位址",
       "errCidrRange": "CIDR 必須介於 0 和 32 之間",
-      "errInvalidIp": "無效的 IP 地址格式。請使用格式：x.x.x.x",
-      "ipLabel": "IP 地址",
-      "ipHelp": "輸入 IP 地址，CIDR 記法為選填",
-      "cidrLabel": "CIDR Prefix（選填）",
-      "cidrHelp": "預設：24（若 IP 地址中未指定）",
+      "errInvalidIp": "無效的 IP 位址格式。請使用格式：x.x.x.x",
+      "ipLabel": "IP 位址",
+      "ipHelp": "輸入 IP 位址，CIDR 記法為選填",
+      "cidrLabel": "CIDR 前綴（選填）",
+      "cidrHelp": "預設：24（若 IP 位址中未指定）",
       "calculate": "計算",
       "reset": "重設",
       "networkInfo": "網路資訊",
       "subnetMask": "子網路遮罩",
       "wildcardMask": "萬用遮罩",
-      "networkAddress": "網路地址",
-      "broadcastAddress": "廣播地址",
+      "networkAddress": "網路位址",
+      "broadcastAddress": "廣播位址",
       "ipClass": "IP 類別",
       "class": "類別",
       "hostRange": "主機範圍",
       "firstHost": "第一台主機",
       "lastHost": "最後一台主機",
-      "totalAddresses": "地址總數",
+      "totalAddresses": "位址總數",
       "usableHosts": "可用主機數",
-      "addressType": "地址類型",
+      "addressType": "位址類型",
       "binaryRep": "二進位表示",
       "ipTypePrivate": "私有（{range}）",
       "ipTypeLoopback": "回送",
@@ -3299,11 +3299,11 @@
     },
     "json-path": {
       "errEnterJson": "請輸入 JSON 資料",
-      "errEnterPath": "請輸入 path 運算式",
+      "errEnterPath": "請輸入路徑運算式",
       "noMatches": "找不到相符項目",
       "invalidJson": "無效的 JSON",
       "jsonDataLabel": "JSON 資料",
-      "pathLabel": "Path 運算式",
+      "pathLabel": "路徑運算式",
       "examplesLabel": "範例：",
       "extract": "擷取值",
       "reset": "重設",
@@ -3313,10 +3313,10 @@
       "pathError": "無效的路徑運算式：{detail}"
     },
     "json-to-table": {
-      "errorNotArray": "輸入必須是 JSON array",
-      "errorEmptyArray": "Array 是空的",
+      "errorNotArray": "輸入必須是 JSON 陣列",
+      "errorEmptyArray": "陣列是空的",
       "errorInvalidJson": "無效的 JSON",
-      "jsonArrayLabel": "JSON Array",
+      "jsonArrayLabel": "JSON 陣列",
       "convertToCsv": "轉換為 CSV",
       "reset": "重設",
       "csvOutputLabel": "CSV 輸出"
@@ -3326,8 +3326,8 @@
       "errorInvalidToon": "無效的 TOON",
       "swap": "對調",
       "aboutTitle": "關於 TOON 格式",
-      "aboutTokens": "在大型均勻 array 上，比 JSON 少用 30-60% 的 tokens",
-      "aboutTabular": "表格式 array：只宣告一次 keys，資料以列串流輸出",
+      "aboutTokens": "在大型均勻陣列上，比 JSON 少用 30-60% 的 token",
+      "aboutTabular": "表格式陣列：只宣告一次鍵，資料以列串流輸出",
       "aboutIndentation": "以縮排為基礎：如同 YAML，使用空白字元而非大括號",
       "aboutMinimal": "極簡語法：移除多餘的標點符號",
       "errorParseToon": "無法解析 TOON：{detail}"
@@ -3341,34 +3341,34 @@
     "jwt-decoder": {
       "invalidBase64": "無效的 base64 編碼",
       "invalidFormat": "無效的 JWT 格式。JWT 必須以點分隔為剛好 3 個部分。",
-      "invalidHeaderJson": "header 中的 JSON 無效",
-      "invalidPayloadJson": "payload 中的 JSON 無效",
+      "invalidHeaderJson": "標頭中的 JSON 無效",
+      "invalidPayloadJson": "負載中的 JSON 無效",
       "decodeError": "無法解碼 JWT",
       "invalidDate": "無效日期",
-      "tokenLabel": "JWT Token",
-      "tokenPlaceholder": "在此貼上你的 JWT token（例如 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...）",
-      "header": "Header",
-      "payload": "Payload",
-      "signature": "Signature",
+      "tokenLabel": "JWT 權杖",
+      "tokenPlaceholder": "在此貼上你的 JWT 權杖（例如 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...）",
+      "header": "標頭",
+      "payload": "負載",
+      "signature": "簽章",
       "encoded": "已編碼：",
       "decoded": "已解碼：",
-      "timestampClaims": "時間戳記 Claims：",
-      "issuedAt": "簽發時間 (iat)：",
-      "expiresAt": "到期時間 (exp)：",
-      "notBefore": "生效時間 (nbf)：",
+      "timestampClaims": "時間戳記宣告：",
+      "issuedAt": "簽發時間（iat）：",
+      "expiresAt": "到期時間（exp）：",
+      "notBefore": "生效時間（nbf）：",
       "signatureHelp": "簽章用於驗證 JWT 的發送者身分是否屬實，並確保訊息在傳輸過程中未被竄改。"
     },
     "keccak-hash": {
       "text": "文字",
       "hex": "Hex",
       "inputLabel": "輸入",
-      "hexadecimal": "（Hexadecimal）",
+      "hexadecimal": "（十六進位）",
       "textLabel": "（文字）",
       "hexPlaceholder": "輸入 hex 資料（例如 0xdeadbeef）...",
       "textPlaceholder": "輸入要雜湊的文字...",
       "hash": "雜湊",
       "reset": "重設",
-      "outputLabel": "Keccak-256 Hash",
+      "outputLabel": "Keccak-256 雜湊",
       "errorInvalidHex": "無效的十六進位。只能使用 0-9 和 a-f，0x 前綴可選，不能有空格。如需以字串計算雜湊，請切換到「文字」。",
       "errorOddLength": "無效的十六進位：輸入的位數為奇數，無法構成完整的位元組。如果本意如此，請在前面補一個 0。"
     },
@@ -3460,14 +3460,14 @@
     },
     "method-id-finder": {
       "errorEmpty": "請輸入 method ID",
-      "errorFormat": "無效的 method ID 格式。必須為 4 bytes（8 個 hex 字元）",
-      "methodIdLabel": "Method ID（4 bytes）",
-      "methodIdHelp": "輸入函式選擇器的前 4 bytes 以進行查詢",
+      "errorFormat": "無效的 method ID 格式。必須為 4 位元組（8 個十六進位字元）",
+      "methodIdLabel": "Method ID（4 位元組）",
+      "methodIdHelp": "輸入函式選擇器的前 4 位元組以進行查詢",
       "searchButton": "在 4byte.directory 上搜尋",
       "reset": "重設",
       "commonExamples": "常見範例",
       "howItWorksTitle": "運作方式：",
-      "howItWorksBody": "此工具會搜尋 4byte.directory 資料庫，該資料庫維護了 Ethereum 函式簽章及其對應 4-byte method ID 的登錄。點擊「搜尋」以在新分頁中開啟結果。"
+      "howItWorksBody": "此工具會搜尋 4byte.directory 資料庫，該資料庫維護了以太坊函式簽章及其對應 4 位元組 method ID 的登錄。點擊「在 4byte.directory 上搜尋」以在新分頁中開啟結果。"
     },
     "mnemonic-generator": {
       "errorEmpty": "請輸入助記詞",
@@ -3494,7 +3494,7 @@
       "validateMnemonic": "驗證助記詞",
       "reset": "重設",
       "aboutTitle": "關於 BIP39：",
-      "aboutBody": "BIP39 是產生助記詞（種子片語）的標準，可用於衍生 HD 錢包。12、15、18、21 或 24 個字的片語使用完整的 2048 字英文字表，編碼 128 到 256 bits 的熵以及 SHA-256 校驗和。片語會在你的瀏覽器中透過 crypto.getRandomValues 於本機產生。",
+      "aboutBody": "BIP39 是產生助記詞（種子片語）的標準，可用於衍生 HD 錢包。12、15、18、21 或 24 個字的片語使用完整的 2048 字英文字表，編碼 128 到 256 位元的熵以及 SHA-256 校驗和。片語會在你的瀏覽器中透過 crypto.getRandomValues 於本機產生。",
       "mnemonicPlaceholder": "單字1 單字2 單字3 單字4 ..."
     },
     "morse-code": {
@@ -3515,7 +3515,7 @@
     },
     "multi-chain-address-deriver": {
       "errPrivateKeyRequired": "必須提供私鑰",
-      "errInvalidPrivateKeyLength": "無效的私鑰長度（應為 64 個 hex 字元）",
+      "errInvalidPrivateKeyLength": "無效的私鑰長度（應為 64 個十六進位字元）",
       "errMnemonicRequired": "必須提供助記詞",
       "errMnemonicWordCount": "助記詞必須為 12、15、18、21 或 24 個單字（目前 {count} 個）",
       "errDeriveFailed": "無法衍生位址",
@@ -3534,10 +3534,10 @@
       "privateKeyHelp": "你的私鑰（含或不含 0x 前綴）",
       "deriveButton": "衍生位址",
       "resultsTitle": "跨鏈位址",
-      "chainIdLabel": "Chain ID：{id}",
+      "chainIdLabel": "鏈 ID：{id}",
       "viewExplorer": "在區塊瀏覽器上查看",
       "whySameTitle": "為何位址相同？",
-      "whySameBody": "所有 EVM 相容的鏈都使用相同的位址格式。你的私鑰或助記詞會產生相同的 Ethereum 位址，可在 Ethereum、BSC、Polygon 及其他 EVM 鏈上通用。不過，你在各條鏈上的餘額與交易是各自獨立的。",
+      "whySameBody": "所有 EVM 相容的鏈都使用相同的位址格式。你的私鑰或助記詞會產生相同的以太坊位址，可在 Ethereum、BSC、Polygon 及其他 EVM 鏈上通用。不過，你在各條鏈上的餘額與交易是各自獨立的。",
       "bip44Title": "BIP44 衍生路徑",
       "commonPathsTitle": "常見衍生路徑",
       "pathDesc1": "第一個位址（預設）",
@@ -3566,7 +3566,7 @@
       "lessThanOneSecond": "不到 1 秒"
     },
     "nft-metadata-validator": {
-      "errorEmptyMetadata": "Metadata 為空或為無效的 JSON",
+      "errorEmptyMetadata": "中繼資料為空或為無效的 JSON",
       "errorNameString": "'name' 必須為字串",
       "warnNameLong": "'name' 超過 50 個字元（在某些平台上可能被截斷）",
       "errorNameMissing": "缺少必要欄位：'name'",
@@ -3587,24 +3587,24 @@
       "errorAnimationUrlString": "'animation_url' 必須為字串（URI）",
       "warnAnimationExt": "'animation_url' 使用了不常見的副檔名：.{ext}",
       "errorBackgroundColorString": "'background_color' 必須為字串",
-      "warnBackgroundColorHex": "'background_color' 應為 6 個字元的 hex 色碼（不含 #）",
+      "warnBackgroundColorHex": "'background_color' 應為 6 個字元的十六進位色碼（不含 #）",
       "warnPropertiesField": "發現 'properties' 欄位（某些平台偏好使用 'attributes'）",
       "warnUnknownField": "未知欄位：''{key}''（可能無法在所有平台上顯示）",
       "errorInvalidJson": "無效的 JSON 格式",
       "errorEnterUri": "請輸入 URI",
-      "errorFetchFailed": "無法擷取 metadata",
+      "errorFetchFailed": "無法擷取中繼資料",
       "errorValidationFailed": "驗證失敗",
       "jsonInputButton": "JSON 輸入",
       "uriInputButton": "URI 輸入",
-      "metadataJsonLabel": "NFT Metadata JSON",
-      "metadataUriLabel": "Metadata URI（IPFS/HTTP）",
+      "metadataJsonLabel": "NFT 中繼資料 JSON",
+      "metadataUriLabel": "中繼資料 URI（IPFS/HTTP）",
       "validating": "驗證中...",
-      "validateButton": "驗證 Metadata",
+      "validateButton": "驗證中繼資料",
       "resetButton": "重設",
       "complianceScore": "合規分數",
       "errorsHeading": "錯誤（{count}）",
       "warningsHeading": "警告（{count}）",
-      "validSuccess": "Metadata 有效且符合 OpenSea/ERC-721/ERC-1155 標準！",
+      "validSuccess": "中繼資料有效且符合 OpenSea/ERC-721/ERC-1155 標準！",
       "openseaPreview": "OpenSea 預覽",
       "imageLabel": "圖片：",
       "unnamedNft": "未命名的 NFT",
@@ -3637,7 +3637,7 @@
     },
     "private-key-to-address": {
       "errorEmpty": "請輸入私鑰",
-      "errorFormat": "無效的私鑰格式。必須為 64 個 hex 字元（含或不含 0x 前綴）",
+      "errorFormat": "無效的私鑰格式。必須為 64 個十六進位字元（含或不含 0x 前綴）",
       "convertFailed": "無法轉換私鑰",
       "securityWarning": "安全警告",
       "warnNeverShare": "切勿將你的私鑰分享給任何人",
@@ -3653,12 +3653,12 @@
       "successTitle": "成功！",
       "successBody": "已從私鑰衍生出位址。",
       "howItWorksTitle": "運作方式：",
-      "howItWorksBody": "Ethereum 位址是使用橢圓曲線密碼學（secp256k1）從私鑰衍生而來。公鑰由私鑰計算得出，再以 Keccak-256 進行雜湊，最後 20 bytes 即構成位址。"
+      "howItWorksBody": "以太坊位址是使用橢圓曲線密碼學（secp256k1）從私鑰衍生而來。公鑰由私鑰計算得出，再以 Keccak-256 進行雜湊，最後 20 位元組即構成位址。"
     },
     "protobuf-json": {
       "errorEmpty": "請輸入 protobuf schema",
       "invalidSchema": "無效的 protobuf schema",
-      "protoSchemaLabel": "Protobuf Schema（.proto）",
+      "protoSchemaLabel": "Protobuf 結構描述（.proto）",
       "loadExample": "載入範例",
       "convert": "轉換為 JSON Schema",
       "reset": "重設",
@@ -3670,27 +3670,27 @@
       "unresolvedTypes": "以下型別未在輸入中定義，因此在結構描述中不受限制：{types}"
     },
     "proxy-implementation-checker": {
-      "errorMissingInput": "請同時提供 proxy 位址與 RPC URL",
-      "errorNotProxy": "找不到 proxy implementation。這可能不是 proxy 合約。",
-      "errorCheckFailed": "無法檢查 proxy",
-      "proxyAddressLabel": "Proxy 合約位址",
+      "errorMissingInput": "請同時提供代理位址與 RPC URL",
+      "errorNotProxy": "找不到代理的實作合約。這可能不是代理合約。",
+      "errorCheckFailed": "無法檢查代理",
+      "proxyAddressLabel": "代理合約位址",
       "checking": "檢查中...",
-      "checkProxy": "檢查 Proxy",
+      "checkProxy": "檢查代理",
       "reset": "重設",
-      "proxyTypeDetected": "偵測到的 Proxy 類型",
-      "implementationAddressLabel": "Implementation 位址",
-      "adminAddressLabel": "Admin 位址",
-      "storageSlotsLabel": "Storage Slots",
+      "proxyTypeDetected": "偵測到的代理類型",
+      "implementationAddressLabel": "實作位址",
+      "adminAddressLabel": "管理員位址",
+      "storageSlotsLabel": "儲存槽",
       "explorerLinksLabel": "區塊瀏覽器連結",
-      "readImplementationLabel": "使用 viem 讀取 Implementation",
+      "readImplementationLabel": "使用 viem 讀取實作",
       "errorRpcUrl": "RPC URL 必須以 https:// 或 http:// 開頭",
-      "errorNoCode": "在此 RPC 所在鏈上，該地址沒有合約程式碼。",
+      "errorNoCode": "在此 RPC 所在鏈上，該位址沒有合約程式碼。",
       "rpcNote": "預設使用公開的以太坊主網 RPC。貼上其他鏈的 RPC URL 即可檢查該鏈上的代理。你的瀏覽器會直接向此 URL 傳送請求。",
       "adminSetHint": "管理員槽已設定：通常是透明代理，只有管理員可以升級。",
       "adminEmptyHint": "管理員槽為空：常見於 UUPS 代理，其升級邏輯位於實作合約中。",
       "chainIdLabel": "鏈 ID：",
-      "beaconNoImplementation": "信標沒有傳回實作地址。",
-      "beaconAddressLabel": "信標地址",
+      "beaconNoImplementation": "信標沒有傳回實作位址。",
+      "beaconAddressLabel": "信標位址",
       "viewProxyOn": "在 {explorer} 上檢視代理",
       "viewImplementationOn": "在 {explorer} 上檢視實作",
       "viewAdminOn": "在 {explorer} 上檢視管理員",
@@ -3721,13 +3721,13 @@
     },
     "qr-code-generator": {
       "enterTextOrUrl": "請輸入文字或 URL",
-      "failedToGenerate": "無法產生 QR code",
+      "failedToGenerate": "無法產生 QR 碼",
       "textOrUrl": "文字或 URL",
       "inputPlaceholder": "輸入要編碼的文字、URL 或任何資料...",
-      "qrCodeSize": "QR Code 尺寸（128-1024）",
-      "generateQrCode": "產生 QR Code",
-      "qrCodeAlt": "QR Code",
-      "downloadQrCode": "下載 QR Code",
+      "qrCodeSize": "QR 碼尺寸（128-1024）",
+      "generateQrCode": "產生 QR 碼",
+      "qrCodeAlt": "QR 碼",
+      "downloadQrCode": "下載 QR 碼",
       "sizeError": "尺寸必須是 {min} 到 {max} 之間的整數像素值。",
       "sizeTooSmall": "此文字需要至少 {min} 像素的尺寸，才能讓每個模組佔滿一個像素。請增大尺寸或縮短文字。"
     },
@@ -3761,7 +3761,7 @@
       "styleStandardDesc": "均衡並含關鍵章節",
       "styleDetailedDesc": "完整涵蓋所有章節",
       "projectNameLabel": "專案名稱 *",
-      "projectNamePlaceholder": "My Awesome Project",
+      "projectNamePlaceholder": "我的超棒專案",
       "authorLabel": "作者",
       "authorPlaceholder": "John Doe",
       "descriptionLabel": "描述",
@@ -3777,22 +3777,22 @@
     },
     "regex-generator": {
       "describeLabel": "描述你想要比對的內容",
-      "describePlaceholder": "例如 email 位址、電話號碼、URL、日期...",
-      "generate": "產生 Regex",
+      "describePlaceholder": "例如電子郵件位址、電話號碼、URL、日期...",
+      "generate": "產生正規表達式",
       "reset": "重設",
-      "commonPatternsLabel": "或選擇常見的 pattern",
-      "generatedLabel": "產生的 Regex Pattern",
-      "explanationLabel": "Pattern 說明",
+      "commonPatternsLabel": "或選擇常見的模式",
+      "generatedLabel": "產生的正規表達式模式",
+      "explanationLabel": "模式說明",
       "testStringLabel": "測試字串",
       "testPlaceholder": "輸入要測試的值，每行一個...",
-      "test": "測試 Pattern",
+      "test": "測試模式",
       "matches": "相符項（{count}）",
       "noMatches": "找不到相符項",
       "errorEmptyDescription": "請輸入描述",
-      "errorNoPattern": "無法從描述產生 pattern。請試試選擇下方常見的 pattern。",
-      "errorInvalidPattern": "無效的 regex pattern",
-      "patternEmailName": "Email",
-      "patternEmailDesc": "比對標準 email 位址",
+      "errorNoPattern": "無法從描述產生模式。請試試選擇下方常見的模式。",
+      "errorInvalidPattern": "無效的正規表達式模式",
+      "patternEmailName": "電子郵件",
+      "patternEmailDesc": "比對標準電子郵件位址",
       "patternPhoneName": "電話（美國）",
       "patternPhoneDesc": "比對美國電話號碼，如 (123) 456-7890",
       "patternUrlName": "URL",
@@ -3823,9 +3823,9 @@
       "patternZipDesc": "比對美國郵遞區號",
       "explainStart": "^ - 字串/行的開頭",
       "explainEnd": "$ - 字串/行的結尾",
-      "explainDigit": "\\d - 任意數字 (0-9)",
+      "explainDigit": "\\d - 任意數字（0-9）",
       "explainNonDigit": "\\D - 任意非數字字元",
-      "explainWord": "\\w - 任意單字字元 (a-z、A-Z、0-9、_)",
+      "explainWord": "\\w - 任意單字字元（a-z、A-Z、0-9、_）",
       "explainNonWord": "\\W - 任意非單字字元",
       "explainWhitespace": "\\s - 任意空白字元",
       "explainNonWhitespace": "\\S - 任意非空白字元",
@@ -3853,11 +3853,11 @@
     },
     "regex-tester": {
       "invalidRegex": "無效的正規表達式",
-      "patternLabel": "正規表達式 Pattern",
-      "flagsLabel": "Flags",
+      "patternLabel": "正規表達式模式",
+      "flagsLabel": "旗標",
       "flagsHelp": "g：全域，i：不區分大小寫，m：多行，s：dotAll，u：unicode",
       "testStringLabel": "測試字串",
-      "testStringPlaceholder": "輸入文字以對 regex 進行測試...",
+      "testStringPlaceholder": "輸入文字以對正規表達式進行測試...",
       "matches": "相符項",
       "copied": "已複製！",
       "copyToClipboard": "複製到剪貼簿",
@@ -3889,45 +3889,45 @@
       "words": "字詞數"
     },
     "revert-reason-decoder": {
-      "unknownPanicCode": "未知的 panic code",
-      "customError": "Custom Error",
-      "errEnterRevertData": "請輸入 revert data",
-      "errInvalidRevertDataFormat": "無效的 revert data 格式",
-      "errFailedToDecodeRevertData": "無法解碼 revert data",
-      "errEnterTxHash": "請輸入交易 hash",
+      "unknownPanicCode": "未知的 panic 碼",
+      "customError": "自訂錯誤",
+      "errEnterRevertData": "請輸入 revert 資料",
+      "errInvalidRevertDataFormat": "無效的 revert 資料格式",
+      "errFailedToDecodeRevertData": "無法解碼 revert 資料",
+      "errEnterTxHash": "請輸入交易雜湊",
       "errEnterRpcUrl": "請輸入 RPC URL",
       "rpcErrorPrefix": "RPC 錯誤：",
       "errTxNotFound": "找不到交易",
-      "errTxSucceededNoRevert": "交易成功 - 沒有 revert data",
+      "errTxSucceededNoRevert": "交易成功 - 沒有 revert 資料",
       "errCouldNotRetrieveRevert": "無法從交易中取得 revert 原因",
       "errFailedToFetchTx": "無法擷取交易資料",
       "inputMethod": "輸入方式",
-      "revertDataHex": "Revert Data（Hex）",
+      "revertDataHex": "Revert 資料（Hex）",
       "revertDataHexDesc": "直接解碼錯誤資料",
-      "transactionHash": "交易 Hash",
+      "transactionHash": "交易雜湊",
       "transactionHashDesc": "從失敗的交易擷取",
-      "decodeRevertData": "解碼 Revert Data",
+      "decodeRevertData": "解碼 Revert 資料",
       "reset": "重設",
       "rpcUrl": "RPC URL",
       "fetching": "擷取中...",
       "fetchAndDecode": "擷取並解碼",
       "errorPrefix": "錯誤：",
       "decodedError": "已解碼的錯誤",
-      "errorSelector": "Error Selector",
-      "errorName": "Error Name",
-      "errorSignature": "Error Signature",
+      "errorSelector": "錯誤選擇器",
+      "errorName": "錯誤名稱",
+      "errorSignature": "錯誤簽章",
       "decodedMessage": "已解碼的訊息",
-      "panicErrorDetected": "偵測到 Panic Error",
-      "codeLabel": "Code：",
+      "panicErrorDetected": "偵測到 Panic 錯誤",
+      "codeLabel": "代碼：",
       "descriptionLabel": "描述：",
-      "customErrorInfo": "這看起來是一個 custom error。Custom error 更節省 gas，但需要合約 ABI 才能解碼參數值。其 selector 為：",
-      "rawRevertData": "原始 Revert Data",
-      "commonErrorSelectors": "常見 Error Selectors",
-      "panicCodesReference": "Panic Codes 參考",
+      "customErrorInfo": "這看起來是一個自訂錯誤。自訂錯誤更節省 gas，但需要合約 ABI 才能解碼參數值。其選擇器為：",
+      "rawRevertData": "原始 Revert 資料",
+      "commonErrorSelectors": "常見錯誤選擇器",
+      "panicCodesReference": "Panic 碼參考",
       "errorTypesTitle": "錯誤類型：",
       "errorTypesIntro": "Solidity 有三種主要的錯誤類型：",
       "errorTypeRequire": "回傳帶有自訂訊息的 Error(string)",
-      "errorTypeCustom": "帶有參數的 custom error（更節省 gas）",
+      "errorTypeCustom": "帶有參數的自訂錯誤（更節省 gas）",
       "errorTypePanic": "系統錯誤，如溢位、除以零、陣列越界",
       "errorAbiLabel": "錯誤簽章或 ABI（選填）",
       "errorAbiHelp": "解碼自訂錯誤：每行一個簽章，例如 error Unauthorized(address caller)，或 JSON ABI",
@@ -3944,7 +3944,7 @@
         "0x11": "在 unchecked 區塊之外發生算術溢位或下溢",
         "0x12": "除以零或對零取模數",
         "0x21": "將過大或負數的值轉換為 enum 型別",
-        "0x22": "存取編碼錯誤的 storage 位元組陣列",
+        "0x22": "存取編碼錯誤的儲存位元組陣列",
         "0x31": "對空陣列呼叫 .pop()",
         "0x32": "陣列、bytesN 或陣列切片的索引超出範圍或為負數",
         "0x41": "配置過多記憶體或陣列過大",
@@ -3961,49 +3961,49 @@
     "safe-batch-builder": {
       "errorNoToAddress": "所有交易都必須有 'to' 位址",
       "errorInvalidAddress": "無效的位址：{address}",
-      "errorDataPrefix": "Data 必須是 0x 後接偶數個 hex 數字:{data}",
-      "errorInvalidValue": "無效的 value：{value}",
+      "errorDataPrefix": "資料必須是 0x 後接偶數個十六進位數字：{data}",
+      "errorInvalidValue": "無效的數值：{value}",
       "errorGenerateFailed": "無法產生批次",
       "transactionHeading": "交易 #{number}",
       "remove": "移除",
-      "toAddressLabel": "To 位址",
-      "valueLabel": "Value（以 Wei 計）",
-      "dataLabel": "Data（Hex）",
+      "toAddressLabel": "接收方位址",
+      "valueLabel": "數值（以 Wei 計）",
+      "dataLabel": "資料（Hex）",
       "addTransaction": "+ 新增交易",
       "generateBatch": "產生批次",
       "reset": "重設",
-      "outputLabel": "Batch JSON 輸出",
+      "outputLabel": "批次 JSON 輸出",
       "copied": "已複製！",
       "copyToClipboard": "複製到剪貼簿",
       "howToUseLabel": "如何搭配 Safe UI 使用",
       "step1": "下載 JSON 檔案",
-      "step2": "在該鏈 ID 對應的網路上,開啟 Safe 中的 Transaction Builder 應用程式",
-      "step3": "將檔案拖放到 Transaction Builder 上,或點擊上傳區域選擇檔案",
+      "step2": "在該鏈 ID 對應的網路上，開啟 Safe 中的 Transaction Builder 應用程式",
+      "step3": "將檔案拖放到 Transaction Builder 上，或點擊上傳區域選擇檔案",
       "step4": "檢查載入的交易",
-      "step5": "建立批次,然後簽名並執行",
+      "step5": "建立批次，然後簽章並執行",
       "networkLabel": "網路",
-      "customNetworkOption": "其他(輸入鏈 ID)",
+      "customNetworkOption": "其他（輸入鏈 ID）",
       "chainIdLabel": "鏈 ID",
-      "networkHelp": "寫入 chainId 欄位。若與 Safe 所在網路不同,Transaction Builder 會發出警告。",
-      "errorInvalidChainId": "鏈 ID 無效:{chainId}。請輸入正整數,例如 11155111",
-      "valueHelp": "原生代幣數量,以 wei 為單位的整數(1 ETH = 1000000000000000000)",
+      "networkHelp": "寫入 chainId 欄位。若與 Safe 所在網路不同，Transaction Builder 會發出警告。",
+      "errorInvalidChainId": "鏈 ID 無效：{chainId}。請輸入正整數，例如 11155111",
+      "valueHelp": "原生代幣數量，以 wei 為單位的整數（1 ETH = 1000000000000000000）",
       "downloadJson": "下載 JSON 檔案"
     },
     "signature-verifier": {
       "messageLabel": "原始訊息",
       "signatureLabel": "簽章（65 或 64 位元組 hex）",
       "expectedAddressLabel": "預期的簽署者位址（選填）",
-      "verify": "驗證 Signature",
+      "verify": "驗證簽章",
       "reset": "重設",
       "recoveredLabel": "回復出的簽署者位址",
-      "matchSuccess": "Signature 與預期位址相符",
-      "matchFail": "Signature 與預期位址不符",
+      "matchSuccess": "簽章與預期位址相符",
+      "matchFail": "簽章與預期位址不符",
       "messageRequired": "請輸入被簽署的訊息。",
       "signatureRequired": "請輸入簽章。",
       "signatureNotHex": "簽章不是 hex 字串。",
       "signatureLength": "簽章必須是 65 位元組（130 個 hex 字元）或 64 位元組的 EIP-2098 精簡簽章（128 個 hex 字元），但目前有 {count} 個 hex 字元。",
       "signatureInvalidV": "不支援的 v 值 {v}：訊息簽章使用 27 或 28（或 0 或 1）。",
-      "expectedAddressInvalid": "預期的簽署者地址不是有效地址。請使用 0x 加 40 個 hex 字元；若大小寫混合，EIP-55 校驗碼必須正確。",
+      "expectedAddressInvalid": "預期的簽署者位址不是有效位址。請使用 0x 加 40 個 hex 字元；若大小寫混合，EIP-55 校驗和必須正確。",
       "recoverFailed": "無法還原簽署者：{message}",
       "compactNote": "已依 64 位元組 EIP-2098 精簡簽章讀取：Y 奇偶性取自後 32 位元組的最高位元。"
     },
@@ -4094,7 +4094,7 @@
       "originalPlaceholder": "輸入原始文字...",
       "modifiedText": "修改後的文字",
       "modifiedPlaceholder": "輸入修改後的文字...",
-      "diffMode": "Diff 模式",
+      "diffMode": "比對模式",
       "wordLevel": "字詞層級",
       "charLevel": "字元層級",
       "compare": "比較文字",
@@ -4109,83 +4109,83 @@
       "errInvalidTargetAddress": "無效的目標位址",
       "errDelayPositive": "延遲時間必須大於 0",
       "targetAddressLabel": "目標合約位址",
-      "targetAddressHelp": "時間鎖將要呼叫的合約地址",
+      "targetAddressHelp": "時間鎖將要呼叫的合約位址",
       "functionSignatureLabel": "函式簽章",
-      "functionSignatureHelp": "函式名稱與參數型別,例如 transfer(address,uint256)。可以包含參數名稱與 'function' 關鍵字;實際使用標準形式。",
+      "functionSignatureHelp": "函式名稱與參數型別，例如 transfer(address,uint256)。可以包含參數名稱與 'function' 關鍵字；實際使用標準形式。",
       "parametersLabel": "參數（以逗號分隔）",
-      "parametersHelp": "依簽名順序填寫的值,以逗號分隔。陣列用 [ ] 包住,元組用 ( ) 包住,含逗號的字串請加上雙引號。",
-      "valueLabel": "Value（ETH）",
-      "valueHelp": "隨呼叫送出的 ETH(通常為 0),請填一般十進位數字,如 0.5。會轉換為 wei。",
+      "parametersHelp": "依簽章順序填寫的值，以逗號分隔。陣列用 [ ] 包住，元組用 ( ) 包住，含逗號的字串請加上雙引號。",
+      "valueLabel": "數值（ETH）",
+      "valueHelp": "隨呼叫送出的 ETH（通常為 0），請填一般十進位數字，如 0.5。會轉換為 wei。",
       "delayDaysLabel": "延遲（天）",
       "delayHoursLabel": "延遲（小時）",
-      "delayHelp": "時間鎖的延遲,以整數天與小時計。不得小於合約的最小延遲。",
+      "delayHelp": "時間鎖的延遲，以整數天與小時計。不得小於合約的最小延遲。",
       "generateButton": "產生 Timelock 資料",
       "calldataLabel": "函式 Calldata",
-      "calldataHelp": "選擇器加上 ABI 編碼的參數:時間鎖對目標合約發出的呼叫",
+      "calldataHelp": "選擇器加上 ABI 編碼的參數：時間鎖對目標合約發出的呼叫",
       "etaTimestampLabel": "ETA 時間戳記（Unix）",
-      "etaTimestampHelp": "目前時間 + 延遲 + 安全餘裕(Unix 秒):即 eta 參數",
+      "etaTimestampHelp": "目前時間 + 延遲 + 安全餘裕（Unix 秒）：即 eta 參數",
       "executionTimeLabel": "執行時間（人類可讀）",
       "executionTimeHelp": "依瀏覽器時區顯示的最早執行時間",
-      "queueDataLabel": "Queue Transaction 資料",
+      "queueDataLabel": "排隊交易資料",
       "queueDataHelp": "Timelock 上 queueTransaction() 的參數",
-      "executeDataLabel": "Execute Transaction 資料",
-      "executeDataHelp": "executeTransaction() 的參數:與排入佇列時完全相同的值",
+      "executeDataLabel": "執行交易資料",
+      "executeDataHelp": "executeTransaction() 的參數：與排入佇列時完全相同的值",
       "workflowTitle": "Timelock 工作流程",
-      "workflowStep1": "使用排隊 calldata 呼叫 Timelock 的 queueTransaction()(僅限 admin)",
-      "workflowStep2": "等待延遲期結束(直到 ETA)",
-      "workflowStep3": "使用執行 calldata 呼叫 executeTransaction(),並以 wei 送出對應數值",
-      "workflowStep4": "交易必須在寬限期內執行(Compound 的 Timelock 為 14 天)",
+      "workflowStep1": "使用排隊 calldata 呼叫 Timelock 的 queueTransaction()（僅限 admin）",
+      "workflowStep2": "等待延遲期結束（直到 ETA）",
+      "workflowStep3": "使用執行 calldata 呼叫 executeTransaction()，並以 wei 送出對應數值",
+      "workflowStep4": "交易必須在寬限期內執行（Compound 的 Timelock 為 14 天）",
       "parametersTitle": "Timelock 參數",
       "resetButton": "重設建構器",
-      "errInvalidSignature": "函式簽名無效。請使用 name(type1,type2) 形式,例如 transfer(address,uint256)",
+      "errInvalidSignature": "函式簽章無效。請使用 name(type1,type2) 形式，例如 transfer(address,uint256)",
       "errUnbalancedParameters": "參數中的方括號、圓括號或引號沒有閉合",
-      "errArgumentCount": "簽名需要 {expected} 個參數,但提供了 {actual} 個",
-      "errInvalidArgument": "第 {index} 個參數({type})無效:{value}",
-      "errUnsupportedType": "第 {index} 個參數的型別不受支援:{type}",
-      "errInvalidValue": "Value (ETH) 必須是非負十進位數字,最多 18 位小數,例如 0.5",
+      "errArgumentCount": "簽章需要 {expected} 個參數，但提供了 {actual} 個",
+      "errInvalidArgument": "第 {index} 個參數（{type}）無效：{value}",
+      "errUnsupportedType": "第 {index} 個參數的型別不受支援：{type}",
+      "errInvalidValue": "數值（ETH）必須是非負十進位數字，最多 18 位小數，例如 0.5",
       "errInvalidDelay": "延遲的天數與小時數必須是非負整數",
       "errInvalidMargin": "安全餘裕必須是非負整數分鐘",
-      "errInvalidPredecessor": "Predecessor 必須是 32 位元組的 hex(0x 後接 64 個 hex 字元)",
-      "errInvalidSalt": "Salt 必須是 32 位元組的 hex(0x 後接 64 個 hex 字元)",
+      "errInvalidPredecessor": "Predecessor 必須是 32 位元組的十六進位值（0x 後接 64 個十六進位字元）",
+      "errInvalidSalt": "Salt 必須是 32 位元組的十六進位值（0x 後接 64 個十六進位字元）",
       "errBuildFailed": "無法建立時間鎖交易",
       "timelockTypeLabel": "時間鎖類型",
       "timelockTypeCompound": "Compound Timelock",
       "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
-      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta):data 只包含編碼後的參數,eta 是絕對時間",
-      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay):data 是完整的 calldata,延遲是相對值",
-      "marginLabel": "ETA 安全餘裕(分鐘)",
-      "marginHelp": "會加到 ETA 上。Compound 的 Timelock 要求 eta >= block.timestamp + delay,因此若 ETA 剛好等於目前時間 + 延遲,排隊交易稍後上鏈時就會回滾。若排隊交易需要先收集多簽簽名,請調高此值。",
-      "predecessorLabel": "Predecessor (bytes32)",
-      "predecessorHelp": "必須先執行的操作 ID。留空表示沒有(bytes32 零值)。",
-      "saltLabel": "Salt (bytes32)",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta)：data 只包含編碼後的參數，eta 是絕對時間",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay)：data 是完整的 calldata，延遲是相對值",
+      "marginLabel": "ETA 安全餘裕（分鐘）",
+      "marginHelp": "會加到 ETA 上。Compound 的 Timelock 要求 eta >= block.timestamp + delay，因此若 ETA 剛好等於目前時間 + 延遲，排隊交易稍後上鏈時就會回滾。若排隊交易需要先收集多簽簽章，請調高此值。",
+      "predecessorLabel": "Predecessor（bytes32）",
+      "predecessorHelp": "必須先執行的操作 ID。留空表示沒有（bytes32 零值）。",
+      "saltLabel": "Salt（bytes32）",
       "saltHelp": "用來區分其他部分完全相同的操作。留空表示 bytes32 零值。",
-      "argsDataLabel": "data 參數(編碼後的參數)",
-      "argsDataHelp": "queueTransaction 的 data 參數所接收的內容。簽名的選擇器由時間鎖自行加在前面,所以這裡不含選擇器。",
-      "readyTimestampLabel": "就緒時間戳(Unix)",
-      "readyTimestampHelp": "目前時間 + 延遲:若 schedule() 現在上鏈,操作可執行的時間。合約從 schedule 交易所在區塊開始計算。",
+      "argsDataLabel": "data 參數（編碼後的參數）",
+      "argsDataHelp": "queueTransaction 的 data 參數所接收的內容。簽章的選擇器由時間鎖自行加在前面，所以這裡不含選擇器。",
+      "readyTimestampLabel": "就緒時間戳記（Unix）",
+      "readyTimestampHelp": "目前時間 + 延遲：若 schedule() 現在上鏈，操作可執行的時間。合約從 schedule 交易所在區塊開始計算。",
       "scheduleDataLabel": "schedule 交易資料",
       "scheduleDataHelp": "TimelockController 上 schedule() 的參數",
-      "executeOzDataHelp": "execute() 的參數:與排程時相同的 target、value、data、predecessor 與 salt",
+      "executeOzDataHelp": "execute() 的參數：與排程時相同的 target、value、data、predecessor 與 salt",
       "queueCalldataLabel": "queueTransaction Calldata",
       "scheduleCalldataLabel": "schedule Calldata",
-      "queueCalldataHelp": "不附帶數值送到時間鎖地址,即可將呼叫排入佇列",
+      "queueCalldataHelp": "不附帶數值送到時間鎖位址，即可將呼叫排入佇列",
       "executeCalldataLabel": "executeTransaction Calldata",
       "executeOzCalldataLabel": "execute Calldata",
-      "executeCalldataHelp": "就緒後送到時間鎖地址,並附帶 {value} wei",
-      "workflowOzStep1": "使用 schedule calldata 呼叫 TimelockController 的 schedule()(proposer 角色)",
+      "executeCalldataHelp": "就緒後送到時間鎖位址，並附帶 {value} wei",
+      "workflowOzStep1": "使用 schedule calldata 呼叫 TimelockController 的 schedule()（proposer 角色）",
       "workflowOzStep2": "等待延遲結束",
-      "workflowOzStep3": "使用執行 calldata 呼叫 execute(),並以 wei 送出對應數值(executor 角色)",
-      "workflowOzStep4": "沒有寬限期:就緒的操作在被執行或取消之前都可以執行"
+      "workflowOzStep3": "使用執行 calldata 呼叫 execute()，並以 wei 送出對應數值（executor 角色）",
+      "workflowOzStep4": "沒有寬限期：就緒的操作在被執行或取消之前都可以執行"
     },
     "token-decimals-converter": {
-      "invalidDecimals": "無效的 decimals（0-77）",
-      "decimalsLabel": "Decimals",
+      "invalidDecimals": "無效的小數位數（0-77）",
+      "decimalsLabel": "小數位數",
       "decimalsHelp": "小數位數（0-77）。常見：ETH 為 18，USDC 為 6",
-      "humanToRaw": "人類可讀 → Raw",
+      "humanToRaw": "人類可讀 → 原始值",
       "amountHumanLabel": "數量（人類可讀）",
-      "convertToRaw": "轉換為 Raw",
-      "rawAmountLabel": "Raw 數量（類 Wei）",
-      "rawToHuman": "Raw → 人類可讀",
+      "convertToRaw": "轉換為原始值",
+      "rawAmountLabel": "原始數量（類 Wei）",
+      "rawToHuman": "原始值 → 人類可讀",
       "convertToHuman": "轉換為人類可讀",
       "humanAmountLabel": "人類可讀數量",
       "reset": "重設",
@@ -4231,31 +4231,31 @@
     },
     "token-uri-generator": {
       "errorInvalidJson": "無效的 JSON 格式",
-      "errorRequiredFields": "Metadata 至少必須包含：name、description 與 image",
+      "errorRequiredFields": "中繼資料至少必須包含：name、description 與 image",
       "errorGenerateFailed": "無法產生 URI",
       "storageTypeHeading": "儲存類型",
-      "metadataJsonLabel": "NFT Metadata JSON",
+      "metadataJsonLabel": "NFT 中繼資料 JSON",
       "generateButton": "產生 URI",
       "resetButton": "重設",
-      "infoNote": "在你的瀏覽器中本機計算：不會上傳或釘選任何內容。請自行上傳 metadata，並使用儲存服務回傳的識別碼。",
+      "infoNote": "在你的瀏覽器中本機計算：不會上傳或釘選任何內容。請自行上傳中繼資料，並使用儲存服務回傳的識別碼。",
       "ipfsSectionTitle": "IPFS URI（標準格式）",
       "ipfsUriLabel": "ipfs:// URI",
-      "cidLabel": "Content Identifier（CID）",
+      "cidLabel": "內容識別碼（CID）",
       "ipfsHelp": "在你智慧合約的 tokenURI 中使用此格式",
-      "gatewaySectionTitle": "IPFS Gateway URL",
-      "ipfsIoGateway": "IPFS.io Gateway",
-      "pinataGateway": "Pinata Gateway",
-      "dwebGateway": "Dweb.link Gateway",
-      "gatewayHelp": "Gateway URL 讓瀏覽器可透過 HTTP 擷取 IPFS 內容",
+      "gatewaySectionTitle": "IPFS 閘道 URL",
+      "ipfsIoGateway": "IPFS.io 閘道",
+      "pinataGateway": "Pinata 閘道",
+      "dwebGateway": "Dweb.link 閘道",
+      "gatewayHelp": "閘道 URL 讓瀏覽器可透過 HTTP 擷取 IPFS 內容",
       "arweaveSectionTitle": "Arweave URI（永久儲存）",
       "arweaveUriLabel": "ar:// URI",
-      "arweaveGatewayLabel": "Arweave Gateway URL",
+      "arweaveGatewayLabel": "Arweave 閘道 URL",
       "arweaveHelp": "Arweave 提供永久、一次付費的儲存",
       "dataUriSectionTitle": "Data URI（鏈上儲存）",
       "base64Label": "Base64 Data URI",
-      "dataUriHelp": "Data URI 將 metadata 直接編碼於 URI 中。用於鏈上儲存成本高昂，但可保證不可變。",
+      "dataUriHelp": "Data URI 將中繼資料直接編碼於 URI 中。用於鏈上儲存成本高昂，但可保證不可變。",
       "conversionTitle": "格式轉換範例",
-      "previewTitle": "Metadata 預覽",
+      "previewTitle": "中繼資料預覽",
       "comparisonTitle": "儲存類型比較",
       "ipfsPros": "優點：去中心化、以內容定址、廣泛支援",
       "ipfsCons": "缺點：需要 pinning 服務，預設並非永久",
@@ -4263,9 +4263,9 @@
       "arweaveCons": "缺點：前期成本較高、生態系較不成熟",
       "dataUriPros": "優點：完全鏈上、不可變、無外部相依",
       "dataUriCons": "缺點：gas 成本極高、有大小限制",
-      "cidNote": "下方 metadata 預覽文字的 CIDv1（raw，SHA-256）。對於不超過 256 KiB 的檔案，ipfs add --cid-version=1 會得到相同的 CID；使用 CIDv0 或其他分塊設定的服務會為同一檔案回傳不同的 CID。檔案被釘選後閘道才能提供它。",
-      "arweaveIdNote": "Arweave ID 格式（43 個 base64url 字元）的佔位值，由 metadata 的 SHA-256 衍生。真正的 Arweave 交易 ID 會在上傳時指派，請將其替換為你取得的 ID。",
-      "fourEverlandGateway": "4EVERLAND Gateway"
+      "cidNote": "下方中繼資料預覽文字的 CIDv1（raw，SHA-256）。對於不超過 256 KiB 的檔案，ipfs add --cid-version=1 會得到相同的 CID；使用 CIDv0 或其他分塊設定的服務會為同一檔案回傳不同的 CID。檔案被釘選後閘道才能提供它。",
+      "arweaveIdNote": "Arweave ID 格式（43 個 base64url 字元）的佔位值，由中繼資料的 SHA-256 衍生。真正的 Arweave 交易 ID 會在上傳時指派，請將其替換為你取得的 ID。",
+      "fourEverlandGateway": "4EVERLAND 閘道"
     },
     "toml-json": {
       "invalidToml": "無效的 TOML",
@@ -4275,19 +4275,19 @@
       "nullValue": "TOML 沒有 null 值。請刪除 {path} 或為其指定值。"
     },
     "trace-visualizer": {
-      "failed": "FAILED",
-      "fromLabel": "From：",
-      "toLabel": "To：",
-      "valueLabel": "Value：",
+      "failed": "失敗",
+      "fromLabel": "傳送方：",
+      "toLabel": "接收方：",
+      "valueLabel": "金額：",
       "gasLabel": "Gas：",
       "copied": "已複製！",
       "copyToClipboard": "複製到剪貼簿",
       "errorPrefix": "錯誤：",
-      "inputLabel": "Input：",
-      "outputLabel": "Output：",
+      "inputLabel": "輸入：",
+      "outputLabel": "輸出：",
       "errEnterTraceJson": "請輸入 trace JSON",
       "errFailedToParseTraceJson": "無法解析 trace JSON",
-      "errEnterTxHash": "請輸入交易 hash",
+      "errEnterTxHash": "請輸入交易雜湊",
       "errEnterRpcUrl": "請輸入 RPC URL",
       "rpcErrorPrefix": "RPC 錯誤：",
       "errNoTraceData": "沒有回傳 trace 資料",
@@ -4295,22 +4295,22 @@
       "inputMethod": "輸入方式",
       "traceJson": "Trace JSON",
       "traceJsonDesc": "直接貼上 trace 資料",
-      "transactionHash": "交易 Hash",
+      "transactionHash": "交易雜湊",
       "transactionHashDesc": "使用 RPC 擷取",
       "traceJsonLabel": "Trace JSON（來自 debug_traceTransaction）",
       "parseAndVisualize": "解析並視覺化",
       "reset": "重設",
       "rpcUrlLabel": "RPC URL（必須支援 debug_traceTransaction）",
-      "archiveNodeNote": "注意：debug_traceTransaction 需要 archive node 存取權。並非所有 RPC 供應商都支援此功能。",
+      "archiveNodeNote": "注意：debug_traceTransaction 需要封存節點（archive node）存取權。並非所有 RPC 供應商都支援此功能。",
       "fetching": "擷取中...",
       "fetchAndVisualize": "擷取並視覺化",
       "totalCalls": "總呼叫數",
       "maxDepth": "最大深度",
       "totalGas": "總 Gas",
-      "callTraceTree": "Call Trace 樹",
+      "callTraceTree": "呼叫追蹤樹",
       "refresh": "重新整理",
-      "callTypeLegend": "Call Type 圖例",
-      "infoTitle": "交易 Traces：",
+      "callTypeLegend": "呼叫類型圖例",
+      "infoTitle": "交易追蹤：",
       "infoBody": "視覺化交易的完整呼叫圖，包含所有內部呼叫、gas 用量與回傳值。",
       "infoUsePrefix": "使用",
       "infoWithThe": "搭配",
@@ -4324,20 +4324,20 @@
       "reset": "重設",
       "errorLabel": "錯誤",
       "decodedFields": "已解碼的交易欄位",
-      "txHash": "交易 Hash",
-      "type": "Type",
-      "chainId": "Chain ID",
-      "fromAddress": "From 位址",
-      "toAddress": "To 位址",
-      "valueWei": "Value（Wei）",
-      "valueEth": "Value（ETH）",
-      "data": "Data",
+      "txHash": "交易雜湊",
+      "type": "類型",
+      "chainId": "鏈 ID",
+      "fromAddress": "傳送方位址",
+      "toAddress": "接收方位址",
+      "valueWei": "數值（Wei）",
+      "valueEth": "數值（ETH）",
+      "data": "資料",
       "nonce": "Nonce",
       "gasLimit": "Gas Limit",
-      "gasPriceWei": "Gas Price（Wei）",
-      "gasPriceGwei": "Gas Price（Gwei）",
-      "maxFeePerGas": "Max Fee Per Gas",
-      "maxPriorityFee": "Max Priority Fee",
+      "gasPriceWei": "Gas 價格（Wei）",
+      "gasPriceGwei": "Gas 價格（Gwei）",
+      "maxFeePerGas": "每單位 Gas 最高費用",
+      "maxPriorityFee": "最高優先費",
       "infoTitle": "真實的 RLP 解碼：",
       "infoBody": "此工具使用 viem 的 parseTransaction 解碼各種類型（legacy、EIP-2930、EIP-1559、EIP-4844 和 EIP-7702）的序列化交易。對於已簽署的交易，它還會從簽章還原傳送者並計算交易雜湊。",
       "unsignedNote": "未簽署的交易：沒有簽章，就無法還原傳送者，也沒有交易雜湊。",
@@ -4347,14 +4347,14 @@
       "invalidInput": "錯誤：無效的輸入",
       "encode": "編碼",
       "decode": "解碼",
-      "escapeFormatLabel": "Escape 格式",
+      "escapeFormatLabel": "跳脫格式",
       "encodeAllLabel": "編碼所有字元（包含 ASCII）",
       "textInputLabel": "文字輸入",
-      "escapedInputLabel": "Escaped 輸入",
+      "escapedInputLabel": "跳脫後的輸入",
       "textPlaceholder": "輸入含 Unicode 字元的文字...",
-      "escapedPlaceholder": "輸入 escaped 文字（例如 \\u0048\\u0065\\u006c\\u006c\\u006f）",
+      "escapedPlaceholder": "輸入跳脫後的文字（例如 \\u0048\\u0065\\u006c\\u006c\\u006f）",
       "reset": "重設",
-      "escapedOutputLabel": "Escaped 輸出",
+      "escapedOutputLabel": "跳脫後的輸出",
       "decodedTextLabel": "已解碼的文字",
       "formatJavascript": "JavaScript",
       "formatPython": "Python",
@@ -4362,18 +4362,18 @@
       "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
-      "reserve0Label": "Reserve Token0",
+      "reserve0Label": "Token0 儲備量",
       "reserve0Help": "池中 Token0 的數量",
-      "reserve1Label": "Reserve Token1",
+      "reserve1Label": "Token1 儲備量",
       "reserve1Help": "池中 Token1 的數量",
-      "amountInLabel": "Amount In（Token0）",
+      "amountInLabel": "輸入數量（Token0）",
       "amountInHelp": "要交換的 Token0 數量",
-      "poolFeeLabel": "Pool Fee",
+      "poolFeeLabel": "池費率",
       "poolFeeHelp": "在兌換前從輸入中扣除。Uniswap V2 收取 0.3%；0.01%、0.05% 和 1% 是 V3 的費率級距，這裡套用 V2 公式。",
       "calculateButton": "計算價格與輸出",
       "priceLabel": "價格（每 Token0 的 Token1）",
       "priceHelp": "目前的兌換匯率",
-      "amountOutLabel": "Amount Out（Token1）",
+      "amountOutLabel": "輸出數量（Token1）",
       "amountOutHelp": "交換後的預期輸出",
       "priceImpactLabel": "價格影響（%）",
       "priceImpactHelp": "不含手續費時，成交價格低於中間價格的幅度",
@@ -4383,8 +4383,8 @@
       "impermanentLossFormulaTitle": "無常損失",
       "resetButton": "重設計算器",
       "v2FormulaTitle": "Uniswap V2 公式（x * y = k）",
-      "modelNote": "對你輸入的儲備使用 Uniswap V2 恆定乘積公式 (x * y = k)。不模擬 Uniswap V3 和 V4 的集中流動性，因此這些池的結果僅為估算。",
-      "feeAmountLabel": "手續費 (Token0)",
+      "modelNote": "對你輸入的儲備使用 Uniswap V2 恆定乘積公式（x * y = k）。不模擬 Uniswap V3 和 V4 的集中流動性，因此這些池的結果僅為估算。",
+      "feeAmountLabel": "手續費（Token0）",
       "feeAmountHelp": "輸入數量中被池子作為 {fee}% 流動性提供者手續費收取的部分",
       "feeFormulaTitle": "手續費"
     },
@@ -4438,7 +4438,7 @@
       "trimLinesTermLabel": "修剪各行：",
       "trimLinesTermDesc": "移除每行開頭與結尾的空白字元",
       "removeAllTermLabel": "全部移除：",
-      "removeAllTermDesc": "移除所有空白字元（空格、tab、換行）",
+      "removeAllTermDesc": "移除所有空白字元（空格、定位字元、換行）",
       "normalizeTermLabel": "正規化：",
       "normalizeTermDesc": "將多個空格取代為單一空格、修剪各行並移除空行",
       "outputLabel": "輸出"
@@ -4517,13 +4517,13 @@
     },
     "closing": "在你的瀏覽器中執行的免費線上工具，無需註冊，資料也不會離開你的裝置。",
     "keywordAngles": {
-      "converters": "線上轉換器, 免費轉換器, online converter",
-      "text": "線上文字工具, 文字工具, text utility",
-      "encoders-decoders": "線上編碼解碼器, 編碼解碼, encode decode online",
-      "formatters": "線上格式化工具, 美化工具, beautifier",
-      "generators": "線上產生器, 免費產生器, online generator",
-      "web3": "以太坊工具, web3 開發者工具, blockchain 工具",
-      "utilities": "開發者工具, 線上工具, developer tool"
+      "converters": "線上轉換器, 免費轉換器, 轉換工具",
+      "text": "線上文字工具, 文字工具, 文字實用工具",
+      "encoders-decoders": "線上編碼解碼器, 編碼解碼, 線上編碼解碼",
+      "formatters": "線上格式化工具, 美化工具, 程式碼美化工具",
+      "generators": "線上產生器, 免費產生器, 線上產生工具",
+      "web3": "以太坊工具, web3 開發者工具, 區塊鏈工具",
+      "utilities": "開發者工具, 線上工具, 開發者實用工具"
     },
     "closingNetwork": "免費線上工具，無需註冊，只會送出取得即時資料所需的唯讀請求。"
   },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -147,6 +147,7 @@ function splitPage(plan: SplitPlan, page: number): CidrInfo[] {
 
 export function CidrCalculatorTool() {
   const t = useTranslations("toolUI.cidr-calculator");
+  const locale = useLocale();
   // CIDR to Range
   const [cidrInput, setCidrInput] = useState("");
   const [cidrResult, setCidrResult] = useState<{ start: string; end: string; mask: string; total: number } | null>(null);
@@ -287,7 +288,7 @@ export function CidrCalculatorTool() {
                 </div>
                 <div>
                   <Label className="text-xs text-muted-foreground">{t("totalAddresses")}</Label>
-                  <div className="font-mono">{cidrResult.total.toLocaleString()}</div>
+                  <div className="font-mono">{cidrResult.total.toLocaleString(locale)}</div>
                 </div>
               </div>
             </div>
@@ -370,14 +371,14 @@ export function CidrCalculatorTool() {
           {splitPlan && (
             <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
               <Label className="text-xs text-muted-foreground mb-2 block">
-                {t("resultingSubnets")} ({splitPlan.count.toLocaleString()})
+                {t("resultingSubnets")} ({splitPlan.count.toLocaleString(locale)})
               </Label>
               <div className="space-y-2 max-h-[300px] overflow-y-auto">
                 {splitRows.map((cidr) => (
                   <div key={cidr.cidr} className="font-mono text-xs p-2 bg-[var(--color-gray-50)] rounded">
                     <div className="font-semibold">{cidr.cidr}</div>
                     <div className="text-muted-foreground">
-                      {cidr.startIp} - {cidr.endIp} ({cidr.usableHosts.toLocaleString()} {t("usable")})
+                      {cidr.startIp} - {cidr.endIp} ({cidr.usableHosts.toLocaleString(locale)} {t("usable")})
                     </div>
                   </div>
                 ))}

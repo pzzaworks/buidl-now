@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ToolConfig } from "@/types/tool";
@@ -137,6 +137,7 @@ export function analyzeText(text: string): { stats: TextStats; charFrequency: Ch
 
 export function TextAnalyzerTool() {
   const t = useTranslations("toolUI.text-analyzer");
+  const locale = useLocale();
   const [text, setText] = useState("");
   // Derived from the text on every render; syncing it through an effect rendered twice per keystroke.
   const { stats, charFrequency } = useMemo(() => analyzeText(text), [text]);
@@ -162,22 +163,22 @@ export function TextAnalyzerTool() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("characters")}</div>
-                <div className="text-lg font-mono">{stats.characters.toLocaleString()}</div>
+                <div className="text-lg font-mono">{stats.characters.toLocaleString(locale)}</div>
               </div>
 
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("charactersNoSpaces")}</div>
-                <div className="text-lg font-mono">{stats.charactersNoSpaces.toLocaleString()}</div>
+                <div className="text-lg font-mono">{stats.charactersNoSpaces.toLocaleString(locale)}</div>
               </div>
 
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("lines")}</div>
-                <div className="text-lg font-mono">{stats.lines.toLocaleString()}</div>
+                <div className="text-lg font-mono">{stats.lines.toLocaleString(locale)}</div>
               </div>
 
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("paragraphs")}</div>
-                <div className="text-lg font-mono">{stats.paragraphs.toLocaleString()}</div>
+                <div className="text-lg font-mono">{stats.paragraphs.toLocaleString(locale)}</div>
               </div>
             </div>
           </div>
@@ -187,12 +188,12 @@ export function TextAnalyzerTool() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("totalWords")}</div>
-                <div className="text-lg font-mono">{stats.totalWords.toLocaleString()}</div>
+                <div className="text-lg font-mono">{stats.totalWords.toLocaleString(locale)}</div>
               </div>
 
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
                 <div className="text-sm text-muted-foreground mb-1">{t("uniqueWords")}</div>
-                <div className="text-lg font-mono">{stats.uniqueWords.toLocaleString()}</div>
+                <div className="text-lg font-mono">{stats.uniqueWords.toLocaleString(locale)}</div>
               </div>
 
               <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">

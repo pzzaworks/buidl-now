@@ -745,11 +745,11 @@
       "story": [
         {
           "title": "Cos'è un JWT?",
-          "body": "Il JSON Web Token (JWT) è un metodo compatto e sicuro per gli URL per rappresentare claim da trasferire tra due parti. È composto da tre parti: Header, Payload e Signature, separate da punti (.)."
+          "body": "Il JSON Web Token (JWT) è un metodo compatto e sicuro per gli URL per rappresentare claim da trasferire tra due parti. È composto da tre parti: header, payload e firma, separate da punti (.)."
         },
         {
           "title": "Come funziona?",
-          "body": "Struttura del JWT Header: contiene il tipo di token (JWT) e l'algoritmo di firma (ad esempio HS256, RS256) Payload: contiene i claim, ovvero dichiarazioni su un'entità e dati aggiuntivi Signature: usata per verificare che il token non sia stato…"
+          "body": "Struttura del JWT Header: contiene il tipo di token (JWT) e l'algoritmo di firma (ad esempio HS256, RS256) Payload: contiene i claim, ovvero dichiarazioni su un'entità e dati aggiuntivi Firma: usata per verificare che il token non sia stato…"
         },
         {
           "title": "Caso di esempio",
@@ -1587,7 +1587,7 @@
     },
     "uniswap-price-calculator": {
       "name": "Calcolatore di prezzi Uniswap",
-      "description": "Calcola prezzi dei token, slippage e impermanent loss per i pool di Uniswap",
+      "description": "Calcola prezzi dei token, slippage e impermanent loss per le pool di Uniswap",
       "story": [
         {
           "title": "Cos'è l'AMM di Uniswap?",
@@ -1609,15 +1609,15 @@
       "story": [
         {
           "title": "Cos'è il calcolo del lancio di un token?",
-          "body": "Il calcolo del lancio di un token è il processo di determinazione dei parametri di tokenomics per una nuova criptovaluta o token, inclusi l'allocazione del pool di liquidità, il prezzo iniziale, la capitalizzazione di mercato e la valutazione completamente diluita.…"
+          "body": "Il calcolo del lancio di un token è il processo di determinazione dei parametri di tokenomics per una nuova criptovaluta o token, inclusi l'allocazione della pool di liquidità, il prezzo iniziale, la capitalizzazione di mercato e la valutazione completamente diluita.…"
         },
         {
           "title": "Come funziona?",
-          "body": "Il calcolatore usa la formula dell'Automated Market Maker (AMM) per determinare il prezzo del token in base al rapporto tra ETH e token nel pool di liquidità. Calcola: token per il pool = offerta totale × liquidità %, prezzo = ETH a…"
+          "body": "Il calcolatore usa la formula dell'Automated Market Maker (AMM) per determinare il prezzo del token in base al rapporto tra ETH e token nella pool di liquidità. Calcola: token per la pool = offerta totale × liquidità %, prezzo = ETH a…"
         },
         {
           "title": "Casi di esempio",
-          "body": "Copre il lancio di un Community Token, un Protocol Governance Token e un Infrastructure DAO Token, così puoi confrontare rapidamente input e output comuni."
+          "body": "Copre il lancio di un token della community, un token di governance di protocollo e un token DAO per infrastruttura, così puoi confrontare rapidamente input e output comuni."
         }
       ]
     },
@@ -1739,7 +1739,7 @@
         },
         {
           "title": "Come funziona?",
-          "body": "Casi d'uso comuni Pranking: impersona qualsiasi indirizzo con vm.prank() o vm.startPrank(). Balance: imposta i saldi di ETH con vm.deal(). Time: controlla block.timestamp con vm.warp(). Mocking: simula chiamate esterne con vm.mockCal…"
+          "body": "Casi d'uso comuni Pranking: impersona qualsiasi indirizzo con vm.prank() o vm.startPrank(). Saldo: imposta i saldi di ETH con vm.deal(). Tempo: controlla block.timestamp con vm.warp(). Mocking: simula chiamate esterne con vm.mockCal…"
         },
         {
           "title": "Casi di esempio",
@@ -1851,7 +1851,7 @@
         },
         {
           "title": "Casi di esempio",
-          "body": "Copre il Metadata URI di BAYC (IPFS), il Metadata URI di CryptoPunks (IPFS) e l'archiviazione permanente (Arweave), così puoi confrontare rapidamente input e output comuni."
+          "body": "Copre l'URI dei metadati di BAYC (IPFS), l'URI dei metadati di CryptoPunks (IPFS) e l'archiviazione permanente (Arweave), così puoi confrontare rapidamente input e output comuni."
         }
       ]
     },
@@ -2306,7 +2306,7 @@
       "reset": "Reimposta",
       "similarityScore": "Punteggio di similarità",
       "identical": "I bytecode sono identici",
-      "differencesDetected": "{count} differenza/e rilevata/e",
+      "differencesDetected": "{count, plural, one {# differenza rilevata} other {# differenze rilevate}}",
       "metadataHash": "Hash dei metadati",
       "bytecode1Colon": "Bytecode 1:",
       "bytecode2Colon": "Bytecode 2:",
@@ -2589,10 +2589,10 @@
       "descMidnightDaily": "A mezzanotte ogni giorno",
       "descHourlyStart": "All'inizio di ogni ora",
       "descEveryMinute": "Ogni minuto",
-      "descEveryNMinutes": "Ogni {step} minuti",
-      "partEveryNMinutes": "ogni {step} minuti",
+      "descEveryNMinutes": "{step, plural, one {Ogni minuto} other {Ogni {step} minuti}}",
+      "partEveryNMinutes": "{step, plural, one {ogni minuto} other {ogni {step} minuti}}",
       "partAtMinute": "al minuto {minute}",
-      "partEveryNHours": "ogni {step} ore",
+      "partEveryNHours": "{step, plural, one {ogni ora} other {ogni {step} ore}}",
       "partAtHour": "all'ora {hour}",
       "partOnDayOfMonth": "il giorno {day} del mese",
       "partInMonth": "in {month}",
@@ -2645,10 +2645,10 @@
       "descMidnightDaily": "A mezzanotte ogni giorno",
       "descHourlyStart": "All'inizio di ogni ora",
       "descEveryMinute": "Ogni minuto",
-      "descEveryNMinutes": "Ogni {step} minuti",
-      "partEveryNMinutes": "ogni {step} minuti",
+      "descEveryNMinutes": "{step, plural, one {Ogni minuto} other {Ogni {step} minuti}}",
+      "partEveryNMinutes": "{step, plural, one {ogni minuto} other {ogni {step} minuti}}",
       "partAtMinute": "al minuto {minute}",
-      "partEveryNHours": "ogni {step} ore",
+      "partEveryNHours": "{step, plural, one {ogni ora} other {ogni {step} ore}}",
       "partAtHour": "all'ora {hour}",
       "partOnDayOfMonth": "il giorno {day} del mese",
       "partInMonth": "in {month}",
@@ -2712,7 +2712,7 @@
       "safetySafe": "Sicuro",
       "safetyWarning": "Attenzione",
       "safetyDangerous": "Pericoloso",
-      "storageGapDetected": "Storage gap rilevato: {gapSize} slot riservati per variabili future",
+      "storageGapDetected": "Storage gap rilevato: {gapSize, plural, one {# slot riservato} other {# slot riservati}} per variabili future",
       "storageConflicts": "Conflitti di storage ({count})",
       "slot": "Slot {slot}",
       "severityHigh": "alta",
@@ -2786,9 +2786,9 @@
     "eip712-hasher": {
       "allFieldsRequired": "Tutti i campi sono obbligatori",
       "calcFailed": "Calcolo non riuscito",
-      "domainLabel": "Domain (JSON)",
-      "typesLabel": "Types (JSON)",
-      "messageLabel": "Message (JSON)",
+      "domainLabel": "Dominio (JSON)",
+      "typesLabel": "Tipi (JSON)",
+      "messageLabel": "Messaggio (JSON)",
       "primaryTypeLabel": "Tipo primario",
       "calculateHash": "Calcola hash",
       "reset": "Reimposta",
@@ -2825,7 +2825,7 @@
     },
     "epoch-converter": {
       "invalid": "Non valido",
-      "timeBreakdownFormat": "{days} giorni, {hours} ore, {minutes} minuti, {seconds} secondi",
+      "timeBreakdownFormat": "{days, plural, one {# giorno} other {# giorni}}, {hours, plural, one {# ora} other {# ore}}, {minutes, plural, one {# minuto} other {# minuti}}, {seconds, plural, one {# secondo} other {# secondi}}",
       "currentEpochLabel": "L'attuale tempo epoch Unix è",
       "basicConversionTitle": "Converti epoch in data leggibile e viceversa",
       "unixTimestampLabel": "Timestamp Unix",
@@ -3380,7 +3380,7 @@
       "none": "Nessuno",
       "yearLabel": "Anno",
       "authorLabel": "Autore / Titolare del copyright",
-      "authorPlaceholder": "John Doe",
+      "authorPlaceholder": "Mario Rossi",
       "generate": "Genera licenza",
       "reset": "Reimposta",
       "outputLabel": "LICENSE generata",
@@ -3467,7 +3467,7 @@
       "reset": "Reimposta",
       "commonExamples": "Esempi comuni",
       "howItWorksTitle": "Come funziona:",
-      "howItWorksBody": "Questo strumento cerca nel database 4byte.directory, che mantiene un registro delle signature di funzioni Ethereum e dei corrispondenti method ID a 4 byte. Clicca \"Cerca\" per aprire i risultati in una nuova scheda."
+      "howItWorksBody": "Questo strumento cerca nel database 4byte.directory, che mantiene un registro delle firme di funzioni Ethereum e dei corrispondenti method ID a 4 byte. Clicca \"Cerca\" per aprire i risultati in una nuova scheda."
     },
     "mnemonic-generator": {
       "errorEmpty": "Inserisci una frase mnemonica",
@@ -3517,7 +3517,7 @@
       "errPrivateKeyRequired": "La chiave privata è obbligatoria",
       "errInvalidPrivateKeyLength": "Lunghezza della chiave privata non valida (deve essere di 64 caratteri hex)",
       "errMnemonicRequired": "La frase mnemonica è obbligatoria",
-      "errMnemonicWordCount": "Il mnemonic deve avere 12, 15, 18, 21 o 24 parole (ricevute: {count})",
+      "errMnemonicWordCount": "La mnemonica deve avere 12, 15, 18, 21 o 24 parole (ricevute: {count})",
       "errDeriveFailed": "Derivazione degli indirizzi non riuscita",
       "securityWarningTitle": "Avviso di sicurezza",
       "securityWarning1": "Questo strumento funziona interamente nel tuo browser. Le tue chiavi non lasciano mai il tuo dispositivo.",
@@ -3763,7 +3763,7 @@
       "projectNameLabel": "Nome del progetto *",
       "projectNamePlaceholder": "Il mio fantastico progetto",
       "authorLabel": "Autore",
-      "authorPlaceholder": "John Doe",
+      "authorPlaceholder": "Mario Rossi",
       "descriptionLabel": "Descrizione",
       "descriptionPlaceholder": "Una breve descrizione di cosa fa il tuo progetto...",
       "featuresLabel": "Funzionalità (una per riga)",
@@ -3811,7 +3811,7 @@
       "patternCreditCardDesc": "Trova numeri di carta di credito",
       "patternHexColorName": "Colore hex",
       "patternHexColorDesc": "Trova codici colore hex",
-      "patternUsernameName": "Username",
+      "patternUsernameName": "Nome utente",
       "patternUsernameDesc": "Trova username (3-16 caratteri, alfanumerici)",
       "patternPasswordName": "Password (forte)",
       "patternPasswordDesc": "Almeno 8 caratteri con maiuscola, minuscola, numero, speciale",
@@ -3835,7 +3835,7 @@
       "explainOneOrMore": "+ - Uno o più dell'elemento precedente",
       "explainZeroOrMore": "* - Zero o più dell'elemento precedente",
       "explainOptional": "? - Zero o uno dell'elemento precedente (opzionale)",
-      "explainExactly": "'{n}' - Esattamente {count} occorrenze",
+      "explainExactly": "'{n}' - Esattamente {count, plural, one {# occorrenza} other {# occorrenze}}",
       "explainNOrMore": "'{n,}' - {count} o più occorrenze",
       "explainBetween": "'{n,m}' - Tra {min} e {max} occorrenze",
       "explainCharClass": "[...] - Classe di caratteri: corrisponde a uno qualsiasi tra {chars}",
@@ -3855,7 +3855,7 @@
       "invalidRegex": "Espressione regolare non valida",
       "patternLabel": "Pattern dell'espressione regolare",
       "flagsLabel": "Flag",
-      "flagsHelp": "g: global, i: case insensitive, m: multiline, s: dotAll, u: unicode",
+      "flagsHelp": "g: globale, i: ignora maiuscole/minuscole, m: multilinea, s: dotAll, u: unicode",
       "testStringLabel": "Stringa di test",
       "testStringPlaceholder": "Inserisci il testo da testare contro la regex...",
       "matches": "Corrispondenze",
@@ -3913,16 +3913,16 @@
       "fetchAndDecode": "Recupera e decodifica",
       "errorPrefix": "Errore:",
       "decodedError": "Errore decodificato",
-      "errorSelector": "Selector dell'errore",
+      "errorSelector": "Selettore dell'errore",
       "errorName": "Nome dell'errore",
-      "errorSignature": "Signature dell'errore",
+      "errorSignature": "Firma dell'errore",
       "decodedMessage": "Messaggio decodificato",
       "panicErrorDetected": "Errore panic rilevato",
       "codeLabel": "Codice:",
       "descriptionLabel": "Descrizione:",
-      "customErrorInfo": "Questo sembra essere un errore personalizzato. Gli errori personalizzati sono più efficienti in termini di gas ma richiedono l'ABI del contratto per decodificare i valori dei parametri. Il selector è:",
+      "customErrorInfo": "Questo sembra essere un errore personalizzato. Gli errori personalizzati sono più efficienti in termini di gas ma richiedono l'ABI del contratto per decodificare i valori dei parametri. Il selettore è:",
       "rawRevertData": "Dati di revert grezzi",
-      "commonErrorSelectors": "Selector di errore comuni",
+      "commonErrorSelectors": "Selettori di errore comuni",
       "panicCodesReference": "Riferimento codici panic",
       "errorTypesTitle": "Tipi di errore:",
       "errorTypesIntro": "Solidity ha tre tipi principali di errore:",
@@ -3961,7 +3961,7 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Tutte le transazioni devono avere un indirizzo 'to'",
       "errorInvalidAddress": "Indirizzo non valido: {address}",
-      "errorDataPrefix": "Data deve essere 0x seguito da un numero pari di cifre hex: {data}",
+      "errorDataPrefix": "I dati devono essere 0x seguito da un numero pari di cifre hex: {data}",
       "errorInvalidValue": "Valore non valido: {value}",
       "errorGenerateFailed": "Generazione del batch non riuscita",
       "transactionHeading": "Transazione #{number}",
@@ -4001,7 +4001,7 @@
       "messageRequired": "Inserisci il messaggio che è stato firmato.",
       "signatureRequired": "Inserisci la firma.",
       "signatureNotHex": "La firma non è una stringa esadecimale.",
-      "signatureLength": "La firma deve essere di 65 byte (130 caratteri hex) o una firma compatta EIP-2098 di 64 byte (128 caratteri hex), ma ha {count} caratteri hex.",
+      "signatureLength": "La firma deve essere di 65 byte (130 caratteri hex) o una firma compatta EIP-2098 di 64 byte (128 caratteri hex), ma ha {count, plural, one {# carattere hex} other {# caratteri hex}}.",
       "signatureInvalidV": "Valore v non supportato {v}: una firma di messaggio usa 27 o 28 (oppure 0 o 1).",
       "expectedAddressInvalid": "L'indirizzo del firmatario atteso non è un indirizzo valido. Usa 0x seguito da 40 caratteri hex; con maiuscole e minuscole miste il checksum EIP-55 deve essere corretto.",
       "recoverFailed": "Impossibile recuperare un firmatario: {message}",
@@ -4015,7 +4015,7 @@
       "transliterate": "Traslittera i caratteri speciali",
       "separator": "Separatore",
       "dash": "Trattino (-)",
-      "underscore": "Underscore (_)",
+      "underscore": "Trattino basso (_)",
       "reset": "Reimposta",
       "generatedSlug": "Slug generato"
     },
@@ -4105,12 +4105,12 @@
       "differences": "Differenze"
     },
     "timelock-transaction-builder": {
-      "errTargetFunctionRequired": "L'indirizzo di destinazione e la signature della funzione sono obbligatori",
+      "errTargetFunctionRequired": "L'indirizzo di destinazione e la firma della funzione sono obbligatori",
       "errInvalidTargetAddress": "Indirizzo di destinazione non valido",
       "errDelayPositive": "Il ritardo deve essere maggiore di 0",
       "targetAddressLabel": "Indirizzo del contratto di destinazione",
       "targetAddressHelp": "Indirizzo del contratto che il timelock chiamerà",
-      "functionSignatureLabel": "Signature della funzione",
+      "functionSignatureLabel": "Firma della funzione",
       "functionSignatureHelp": "Nome della funzione e tipi dei parametri, ad es. transfer(address,uint256). Sono ammessi nomi dei parametri e la parola chiave 'function'; viene usata la forma canonica.",
       "parametersLabel": "Parametri (separati da virgola)",
       "parametersHelp": "Valori nell'ordine della firma, separati da virgole. Racchiudi gli array tra [ ] e le tuple tra ( ), e metti tra virgolette doppie le stringhe che contengono virgole.",
@@ -4139,10 +4139,10 @@
       "resetButton": "Reimposta builder",
       "errInvalidSignature": "Firma di funzione non valida. Usa la forma nome(tipo1,tipo2), ad es. transfer(address,uint256)",
       "errUnbalancedParameters": "I parametri contengono parentesi quadre, tonde o virgolette non chiuse",
-      "errArgumentCount": "La firma richiede {expected} parametri, ma ne sono stati forniti {actual}",
+      "errArgumentCount": "La firma richiede {expected, plural, one {# parametro} other {# parametri}}, ma {actual, plural, one {ne è stato fornito #} other {ne sono stati forniti #}}",
       "errInvalidArgument": "Il parametro {index} ({type}) non è valido: {value}",
       "errUnsupportedType": "Il parametro {index} ha un tipo non supportato: {type}",
-      "errInvalidValue": "Value (ETH) deve essere un numero decimale non negativo con al massimo 18 decimali, ad es. 0.5",
+      "errInvalidValue": "Valore (ETH) deve essere un numero decimale non negativo con al massimo 18 decimali, ad es. 0.5",
       "errInvalidDelay": "Giorni e ore del ritardo devono essere numeri interi non negativi",
       "errInvalidMargin": "Il margine di sicurezza deve essere un numero intero non negativo di minuti",
       "errInvalidPredecessor": "Predecessor deve essere di 32 byte in hex (0x seguito da 64 caratteri hex)",
@@ -4190,23 +4190,23 @@
       "humanAmountLabel": "Importo leggibile",
       "reset": "Reimposta",
       "invalidAmount": "Inserisci un numero decimale non negativo usando solo cifre e al massimo un punto, per esempio 1.5.",
-      "tooManyDecimals": "Troppe cifre decimali: questo token ha {decimals} decimali. Rimuovi le cifre in eccesso; il convertitore non arrotonda.",
+      "tooManyDecimals": "Troppe cifre decimali: questo token ha {decimals, plural, one {# decimale} other {# decimali}}. Rimuovi le cifre in eccesso; il convertitore non arrotonda.",
       "invalidRawAmount": "Inserisci l'importo raw come numero intero non negativo usando solo cifre."
     },
     "token-launch-calculator": {
       "tokenDistributionTitle": "Distribuzione dei token",
-      "liquidityPoolLegend": "Liquidity Pool: {percent}%",
+      "liquidityPoolLegend": "Pool di liquidità: {percent}%",
       "remainingLegend": "Rimanente: {percent}%",
       "totalSupplyLabel": "Supply totale dei token",
       "totalSupplyHelp": "Supply totale del tuo token (es. 1 miliardo)",
-      "liquidityAllocationLabel": "Allocazione Liquidity Pool (%)",
+      "liquidityAllocationLabel": "Allocazione pool di liquidità (%)",
       "liquidityAllocationHelp": "Percentuale della supply per la liquidità iniziale (tipicamente 20-50%)",
       "ethAmountLabel": "Quantità di ETH per la liquidità",
       "ethAmountHelp": "Quantità di ETH da abbinare ai token",
       "desiredPriceLabel": "Prezzo iniziale desiderato (ETH per token)",
       "desiredPriceHelp": "Facoltativo. Prezzo obiettivo per token al lancio; se impostato, i risultati mostrano l'ETH necessario per partire da quel prezzo",
       "calculateButton": "Calcola metriche di lancio",
-      "tokensForPoolLabel": "Token per la Liquidity Pool",
+      "tokensForPoolLabel": "Token per la pool di liquidità",
       "tokensForPoolHelp": "Quantità di token da aggiungere alla pool",
       "pricePerTokenLabel": "Prezzo effettivo per token (ETH)",
       "pricePerTokenHelp": "Prezzo calcolato in base alla quantità di ETH e all'allocazione dei token",
@@ -4224,9 +4224,9 @@
       "checklistMarketing": "Prepara il marketing e l'annuncio alla community",
       "checklistDoubleCheck": "Ricontrolla tutti i calcoli e le allocazioni dei token",
       "resetButton": "Reimposta calcolatrice",
-      "allocationOutOfRange": "L'allocazione al pool di liquidità deve essere maggiore di 0% e al massimo 100%. La barra è limitata a 0-100%.",
+      "allocationOutOfRange": "L'allocazione alla pool di liquidità deve essere maggiore di 0% e al massimo 100%. La barra è limitata a 0-100%.",
       "ethForDesiredPriceLabel": "ETH necessario per il prezzo desiderato",
-      "ethForDesiredPriceHelp": "ETH da abbinare ai token del pool perché il pool parta dal prezzo desiderato",
+      "ethForDesiredPriceHelp": "ETH da abbinare ai token della pool perché la pool parta dal prezzo desiderato",
       "desiredPriceInvalid": "Il prezzo iniziale desiderato deve essere un numero positivo. Gli altri risultati non dipendono da esso."
     },
     "token-uri-generator": {
@@ -4240,7 +4240,7 @@
       "infoNote": "Calcolato localmente nel browser: non viene caricato né fissato nulla. Carica tu i metadati e usa gli identificatori restituiti dal tuo servizio di archiviazione.",
       "ipfsSectionTitle": "URI IPFS (formato standard)",
       "ipfsUriLabel": "URI ipfs://",
-      "cidLabel": "Content Identifier (CID)",
+      "cidLabel": "Identificatore di contenuto (CID)",
       "ipfsHelp": "Usa questo formato nel tokenURI del tuo smart contract",
       "gatewaySectionTitle": "URL dei gateway IPFS",
       "ipfsIoGateway": "Gateway IPFS.io",
@@ -4333,11 +4333,11 @@
       "valueEth": "Valore (ETH)",
       "data": "Dati",
       "nonce": "Nonce",
-      "gasLimit": "Gas Limit",
-      "gasPriceWei": "Gas Price (Wei)",
-      "gasPriceGwei": "Gas Price (Gwei)",
-      "maxFeePerGas": "Max Fee Per Gas",
-      "maxPriorityFee": "Max Priority Fee",
+      "gasLimit": "Limite di gas",
+      "gasPriceWei": "Prezzo del gas (Wei)",
+      "gasPriceGwei": "Prezzo del gas (Gwei)",
+      "maxFeePerGas": "Commissione massima per gas",
+      "maxPriorityFee": "Commissione di priorità massima",
       "infoTitle": "Decodifica RLP reale:",
       "infoBody": "Questo strumento usa parseTransaction di viem per decodificare transazioni serializzate di ogni tipo (legacy, EIP-2930, EIP-1559, EIP-4844 ed EIP-7702). Per le transazioni firmate recupera anche il mittente dalla firma e calcola l'hash della transazione.",
       "unsignedNote": "Transazione non firmata: senza firma non c'è un mittente da recuperare né un hash della transazione.",
@@ -4385,7 +4385,7 @@
       "v2FormulaTitle": "Formula Uniswap V2 (x * y = k)",
       "modelNote": "Usa la formula del prodotto costante di Uniswap V2 (x * y = k) sulle riserve inserite. La liquidità concentrata di Uniswap V3 e V4 non è modellata, quindi i risultati per quei pool sono stime.",
       "feeAmountLabel": "Commissione (Token0)",
-      "feeAmountHelp": "Parte dell'importo in ingresso trattenuta dal pool come commissione del {fee}% per i fornitori di liquidità",
+      "feeAmountHelp": "Parte dell'importo in ingresso trattenuta dalla pool come commissione del {fee}% per i fornitori di liquidità",
       "feeFormulaTitle": "Commissione"
     },
     "url-encoder": {
@@ -4528,7 +4528,7 @@
     "closingNetwork": "Strumento gratuito e senza registrazione che invia solo le richieste di lettura necessarie per i dati in tempo reale."
   },
   "code": {
-    "viewMore": "Mostra altro ({count} righe in più)",
+    "viewMore": "Mostra altro ({count, plural, one {# riga in più} other {# righe in più}})",
     "viewLess": "Mostra meno",
     "copy": "Copia negli appunti",
     "copied": "Copiato!"

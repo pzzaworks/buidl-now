@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { formatEther } from "viem";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -289,6 +289,7 @@ function TraceNodeContainer({ call }: { call: ParsedCall }) {
 
 export function TraceVisualizerTool() {
   const t = useTranslations("toolUI.trace-visualizer");
+  const locale = useLocale();
   const [inputMode, setInputMode] = useState<"json" | "tx">("json");
   const [traceJson, setTraceJson] = useState("");
   const [txHash, setTxHash] = useState("");
@@ -423,7 +424,7 @@ export function TraceVisualizerTool() {
   // The root frame's gasUsed already includes the gas of every nested call, so it
   // is the transaction's execution gas; summing the frames would count it twice.
   const totalGas = (root: ParsedCall): string =>
-    (parseQuantity(root.gasUsed) ?? BigInt(0)).toLocaleString();
+    (parseQuantity(root.gasUsed) ?? BigInt(0)).toLocaleString(locale);
 
   const handleRefresh = () => {
     setTreeKey((key) => key + 1);

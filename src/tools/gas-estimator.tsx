@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { formatEther, formatGwei, formatUnits, parseGwei, parseUnits } from "viem";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -63,12 +63,9 @@ function formatUsd(value: bigint, scale: number): string {
   return formatUnits(rounded, scale);
 }
 
-// Locale grouping for an exact decimal string; Intl formats numeric strings
-// without converting them to a float.
-const decimalFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 18 });
-
 export function GasEstimatorTool() {
   const t = useTranslations("toolUI.gas-estimator");
+  const locale = useLocale();
   const [txType, setTxType] = useState<TransactionType>("transfer");
   const [gasPrice, setGasPrice] = useState("20"); // Gwei
   const [ethPrice, setEthPrice] = useState("2500"); // USD
@@ -84,13 +81,17 @@ export function GasEstimatorTool() {
     const totalWei = gasLimit * gasPriceWei;
     const totalUsd = totalWei * ethPriceUnits;
 
+    // Page-locale grouping for an exact decimal string; Intl formats numeric
+    // strings without converting them to a float.
+    const decimalFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 18 });
+
     return {
-      gasLimit: gasLimit.toLocaleString(),
+      gasLimit: gasLimit.toLocaleString(locale),
       gasCostGwei: decimalFormat.format(formatGwei(totalWei) as `${number}`),
       gasCostEth: formatEther(totalWei),
       gasCostUsd: formatUsd(totalUsd, USD_SCALE),
     };
-  }, [txType, gasPrice, ethPrice, customGasLimit]);
+  }, [txType, gasPrice, ethPrice, customGasLimit, locale]);
 
   const handleReset = () => {
     setTxType("transfer");
@@ -189,7 +190,7 @@ export function GasEstimatorTool() {
         label={t("customGasLimitLabel")}
         value={customGasLimit}
         onChange={(e) => setCustomGasLimit(e.target.value)}
-        placeholder={t("customGasLimitPlaceholder", { value: GAS_LIMITS[txType].toLocaleString() })}
+        placeholder={t("customGasLimitPlaceholder", { value: GAS_LIMITS[txType].toLocaleString(locale) })}
         className="font-mono text-sm"
         type="number"
       />

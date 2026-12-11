@@ -150,12 +150,12 @@
       "description": "Convierte entre timestamps Unix y fechas legibles",
       "story": [
         {
-          "title": "¿Qué es la marca de tiempo Unix?",
-          "body": "La marca de tiempo Unix (también conocida como tiempo Epoch) es un sistema para describir un punto en el tiempo. Es el número de segundos transcurridos desde el epoch de Unix, que es 00:00:00 UTC del 1 de enero de 1970."
+          "title": "¿Qué es el timestamp Unix?",
+          "body": "El timestamp Unix (también conocido como tiempo Epoch) es un sistema para describir un punto en el tiempo. Es el número de segundos transcurridos desde el epoch de Unix, que es 00:00:00 UTC del 1 de enero de 1970."
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "De marca de tiempo a fecha convierte los segundos desde el epoch (1 de enero de 1970) en un objeto Date de JavaScript, que luego se formatea como cadena ISO 8601. De fecha a marca de tiempo analiza la cadena de entrada, la convierte en un objeto Date y extrae…"
+          "body": "De timestamp a fecha convierte los segundos desde el epoch (1 de enero de 1970) en un objeto Date de JavaScript, que luego se formatea como cadena ISO 8601. De fecha a timestamp analiza la cadena de entrada, la convierte en un objeto Date y extrae…"
         },
         {
           "title": "Casos de ejemplo",
@@ -169,15 +169,15 @@
       "story": [
         {
           "title": "¿Qué es la conversión de JSON a CSV?",
-          "body": "La conversión de JSON a CSV transforma datos JSON estructurados (normalmente arreglos de objetos) en formato CSV (valores separados por comas), un formato tabular simple ampliamente compatible con aplicaciones de hojas de cálculo como Excel y…"
+          "body": "La conversión de JSON a CSV transforma datos JSON estructurados (normalmente arrays de objetos) en formato CSV (valores separados por comas), un formato tabular simple ampliamente compatible con aplicaciones de hojas de cálculo como Excel y…"
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Esta herramienta convierte un arreglo JSON de objetos en formato CSV extrayendo todas las claves únicas de los objetos para crear los encabezados de columna. Cada objeto del arreglo se convierte en una fila, con los valores colocados según sus claves.…"
+          "body": "Esta herramienta convierte un array JSON de objetos en formato CSV extrayendo todas las claves únicas de los objetos para crear los encabezados de columna. Cada objeto del array se convierte en una fila, con los valores colocados según sus claves.…"
         },
         {
           "title": "Caso de ejemplo",
-          "body": "Cubre Arreglo simple para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Array simple para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -223,11 +223,11 @@
       "story": [
         {
           "title": "¿Qué son CSV y JSON?",
-          "body": "CSV (valores separados por comas) es un formato de datos tabular simple donde cada línea representa una fila y los valores se separan con delimitadores. JSON (JavaScript Object Notation) representa los datos como arreglos de objetos con propiedades con nombre.…"
+          "body": "CSV (valores separados por comas) es un formato de datos tabular simple donde cada línea representa una fila y los valores se separan con delimitadores. JSON (JavaScript Object Notation) representa los datos como arrays de objetos con propiedades con nombre.…"
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "De CSV a JSON analiza cada línea en un arreglo, usando la primera fila como nombres de propiedad (si los encabezados están habilitados). Cada fila siguiente se convierte en un objeto JSON con esas propiedades. De JSON a CSV extrae todas las claves únicas como encabezados,…"
+          "body": "De CSV a JSON analiza cada línea en un array, usando la primera fila como nombres de propiedad (si los encabezados están habilitados). Cada fila siguiente se convierte en un objeto JSON con esas propiedades. De JSON a CSV extrae todas las claves únicas como encabezados,…"
         },
         {
           "title": "Casos de ejemplo",
@@ -241,15 +241,15 @@
       "story": [
         {
           "title": "¿Qué es TOON?",
-          "body": "TOON (Token-Oriented Object Notation) es un formato de datos diseñado para que la comunicación con los grandes modelos de lenguaje (LLM) sea más precisa y eficiente en tokens. Suele lograr entre un 30-60% menos de tokens en arreglos uniformes grandes…"
+          "body": "TOON (Token-Oriented Object Notation) es un formato de datos diseñado para que la comunicación con los grandes modelos de lenguaje (LLM) sea más precisa y eficiente en tokens. Suele lograr entre un 30-60% menos de tokens en arrays uniformes grandes…"
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "TOON optimiza el JSON usando un formato tabular para los arreglos uniformes. En lugar de repetir las claves del objeto en cada elemento del arreglo, TOON declara la estructura una sola vez con el formato [length]{keys}: seguido de valores separados por comas…"
+          "body": "TOON optimiza el JSON usando un formato tabular para los arrays uniformes. En lugar de repetir las claves del objeto en cada elemento del array, TOON declara la estructura una sola vez con el formato [length]{keys}: seguido de valores separados por comas…"
         },
         {
           "title": "Casos de ejemplo",
-          "body": "Cubre Conversión de arreglo simple y Carrito de compra (43% de ahorro de tokens) para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Conversión de array simple y Carrito de compra (43% de ahorro de tokens) para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -317,11 +317,11 @@
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "La conversión de TOML a JSON analiza la sintaxis TOML, incluidas tablas, arreglos y tablas en línea, en un objeto de JavaScript y luego lo serializa a JSON. De JSON a TOML invierte este proceso, convirtiendo los objetos JSON en secciones TOML…"
+          "body": "La conversión de TOML a JSON analiza la sintaxis TOML, incluidas tablas, arrays y tablas en línea, en un objeto de JavaScript y luego lo serializa a JSON. De JSON a TOML invierte este proceso, convirtiendo los objetos JSON en secciones TOML…"
         },
         {
           "title": "Casos de ejemplo",
-          "body": "Cubre Clave-valor simple, Sección de tabla y Arreglo para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Clave-valor simple, Sección de tabla y Array para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -353,7 +353,7 @@
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Esta herramienta analiza la sintaxis .proto y genera un JSON Schema equivalente. Los tipos de mensaje se convierten en objetos JSON con propiedades, los campos repetidos se convierten en arreglos y los enums se convierten en tipos string con valores permitidos. Los números de campo…"
+          "body": "Esta herramienta analiza la sintaxis .proto y genera un JSON Schema equivalente. Los tipos de mensaje se convierten en objetos JSON con propiedades, los campos repetidos se convierten en arrays y los enums se convierten en tipos string con valores permitidos. Los números de campo…"
         },
         {
           "title": "Casos de ejemplo",
@@ -745,11 +745,11 @@
       "story": [
         {
           "title": "¿Qué es un JWT?",
-          "body": "JSON Web Token (JWT) es un medio compacto y seguro para URL de representar reclamaciones (claims) que se transfieren entre dos partes. Consta de tres partes: encabezado, carga útil (payload) y firma, separadas por puntos (.)."
+          "body": "JSON Web Token (JWT) es un medio compacto y seguro para URL de representar claims que se transfieren entre dos partes. Consta de tres partes: header, payload y firma, separadas por puntos (.)."
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Estructura del JWT Encabezado: contiene el tipo de token (JWT) y el algoritmo de firma (por ejemplo, HS256, RS256) Carga útil: contiene las reclamaciones, declaraciones sobre una entidad y datos adicionales Firma: se usa para verificar que el token no se ha…"
+          "body": "Estructura del JWT Header: contiene el tipo de token (JWT) y el algoritmo de firma (por ejemplo, HS256, RS256) Payload: contiene los claims, declaraciones sobre una entidad y datos adicionales Firma: se usa para verificar que el token no se ha…"
         },
         {
           "title": "Caso de ejemplo",
@@ -897,7 +897,7 @@
         },
         {
           "title": "Casos de ejemplo",
-          "body": "Cubre Objeto simple, Estructura anidada y Arreglos para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Objeto simple, Estructura anidada y Arrays para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -915,7 +915,7 @@
         },
         {
           "title": "Casos de ejemplo",
-          "body": "Cubre Objeto simple, Arreglo y Estructura anidada para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Objeto simple, Array y Estructura anidada para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -1295,7 +1295,7 @@
         },
         {
           "title": "Salida lista para copiar",
-          "body": "El resultado está listo para pegarse en scripts, tests, flujos de despliegue y herramientas de contratos en el mismo momento en que lo generas."
+          "body": "El resultado está listo para pegarse en scripts, pruebas, flujos de despliegue y herramientas de contratos en el mismo momento en que lo generas."
         }
       ]
     },
@@ -1309,11 +1309,11 @@
         },
         {
           "title": "Flujo nativo de Ethereum",
-          "body": "Perfecto para selectores, hasheo de mensajes, comprobaciones de storage y las pequeñas tareas criptográficas que surgen durante el trabajo con Web3."
+          "body": "Perfecto para selectores, hasheo de mensajes, comprobaciones de almacenamiento y las pequeñas tareas criptográficas que surgen durante el trabajo con Web3."
         },
         {
           "title": "Verificación rápida",
-          "body": "Úsalo como comprobación rápida de corrección cuando necesites confirmar un hash antes de volver al código o a los tests de contratos."
+          "body": "Úsalo como comprobación rápida de corrección cuando necesites confirmar un hash antes de volver al código o a las pruebas de contratos."
         }
       ]
     },
@@ -1349,7 +1349,7 @@
         },
         {
           "title": "Listo para scripts",
-          "body": "La salida está preparada para copiar y pegar en scripts, suites de tests, ayudantes de despliegue y flujos de interacción con contratos."
+          "body": "La salida está preparada para copiar y pegar en scripts, suites de pruebas, ayudantes de despliegue y flujos de interacción con contratos."
         }
       ]
     },
@@ -1363,7 +1363,7 @@
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "La suma de comprobación se crea tomando el hash Keccak-256 de la dirección en minúsculas. Luego cada carácter de la dirección se compara con el carácter correspondiente del hash: si el carácter del hash es > = 8, el carácter de la dirección…"
+          "body": "El checksum se crea tomando el hash Keccak-256 de la dirección en minúsculas. Luego cada carácter de la dirección se compara con el carácter correspondiente del hash: si el carácter del hash es > = 8, el carácter de la dirección…"
         },
         {
           "title": "Casos de ejemplo",
@@ -1467,11 +1467,11 @@
       "story": [
         {
           "title": "¿Qué es BIP39?",
-          "body": "BIP39 (Bitcoin Improvement Proposal 39) es un estándar para generar carteras deterministas usando frases mnemotécnicas. Estas palabras legibles (12 o 24) se pueden usar para derivar claves privadas y direcciones."
+          "body": "BIP39 (Bitcoin Improvement Proposal 39) es un estándar para generar wallets deterministas usando frases mnemónicas. Estas palabras legibles (12 o 24) se pueden usar para derivar claves privadas y direcciones."
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Proceso de generación Se genera una entropía aleatoria, se calcula una suma de comprobación y el resultado se asigna a palabras de una lista de 2048 palabras. La frase mnemotécnica se puede usar luego con una función de derivación de claves (PBKDF2) para generar u…"
+          "body": "Proceso de generación Se genera una entropía aleatoria, se calcula un checksum y el resultado se asigna a palabras de una lista de 2048 palabras. La frase mnemónica se puede usar luego con una función de derivación de claves (PBKDF2) para generar u…"
         },
         {
           "title": "Casos de ejemplo",
@@ -1516,8 +1516,8 @@
       ]
     },
     "method-id-finder": {
-      "name": "Buscador de Method ID de contrato inteligente",
-      "description": "Busca firmas de métodos de contratos inteligentes por su Method ID de 4 bytes",
+      "name": "Buscador de Method ID de smart contracts",
+      "description": "Busca firmas de métodos de smart contracts por su Method ID de 4 bytes",
       "story": [
         {
           "title": "¿Qué es un Method ID?",
@@ -1535,11 +1535,11 @@
     },
     "contract-storage-slot": {
       "name": "Calculadora de slot de almacenamiento de contrato",
-      "description": "Calcula los slots de almacenamiento para mappings y arrays en contratos inteligentes de Solidity",
+      "description": "Calcula los slots de almacenamiento para mappings y arrays en smart contracts de Solidity",
       "story": [
         {
-          "title": "¿Qué es un storage slot?",
-          "body": "En los smart contracts de Ethereum, el storage se organiza en slots de 32 bytes. Cada variable de estado ocupa un slot específico, y los mappings usan un slot calculado a partir de la clave y el número del slot base."
+          "title": "¿Qué es un slot de almacenamiento?",
+          "body": "En los smart contracts de Ethereum, el almacenamiento se organiza en slots de 32 bytes. Cada variable de estado ocupa un slot específico, y los mappings usan un slot calculado a partir de la clave y el número del slot base."
         },
         {
           "title": "¿Cómo funciona?",
@@ -1643,15 +1643,15 @@
     },
     "multi-chain-address-deriver": {
       "name": "Derivador de direcciones multi-cadena",
-      "description": "Deriva direcciones a partir de claves privadas o mnemónicos en múltiples cadenas EVM",
+      "description": "Deriva direcciones a partir de claves privadas o mnemónicas en múltiples cadenas EVM",
       "story": [
         {
           "title": "¿Qué es la derivación de direcciones multi-chain?",
-          "body": "La derivación de direcciones multi-chain es el proceso de generar direcciones de criptomonedas para múltiples redes blockchain a partir de una sola clave privada o frase mnemotécnica. Para las cadenas compatibles con EVM, la misma clave privada produce…"
+          "body": "La derivación de direcciones multi-chain es el proceso de generar direcciones de criptomonedas para múltiples redes blockchain a partir de una sola clave privada o frase mnemónica. Para las cadenas compatibles con EVM, la misma clave privada produce…"
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Cadenas compatibles con EVM Las cadenas compatibles con la máquina virtual de Ethereum (EVM) usan el mismo formato de dirección. Esto significa que tu clave privada o frase mnemotécnica genera la misma dirección en Ethereum, BSC, Polygon, Arbitrum, Opti…"
+          "body": "Cadenas compatibles con EVM Las cadenas compatibles con la máquina virtual de Ethereum (EVM) usan el mismo formato de dirección. Esto significa que tu clave privada o frase mnemónica genera la misma dirección en Ethereum, BSC, Polygon, Arbitrum, Opti…"
         },
         {
           "title": "Casos de ejemplo",
@@ -1661,11 +1661,11 @@
     },
     "safe-batch-builder": {
       "name": "Constructor de transacciones por lotes de Safe",
-      "description": "Construye transacciones por lotes para carteras multi-firma Gnosis Safe",
+      "description": "Construye transacciones por lotes para wallets multifirma de Gnosis Safe",
       "story": [
         {
           "title": "¿Qué es Safe Batch Builder?",
-          "body": "Safe (antes Gnosis Safe) es una popular cartera multifirma para Ethereum y otras cadenas EVM. El Batch Builder te permite combinar varias transacciones en un solo lote, ahorrando gas y tiempo al requerir solo…"
+          "body": "Safe (antes Gnosis Safe) es una popular wallet multifirma para Ethereum y otras cadenas EVM. El Batch Builder te permite combinar varias transacciones en un solo lote, ahorrando gas y tiempo al requerir solo…"
         },
         {
           "title": "¿Cómo funciona?",
@@ -1687,7 +1687,7 @@
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Proceso de detección Esta herramienta comprueba los contratos proxy: Leyendo los storage slots estándar definidos en EIP-1967 y EIP-1822 Intentando llamar a la función implementation() para los proxies personalizados Comprobando los patrones de proxy beacon E…"
+          "body": "Proceso de detección Esta herramienta comprueba los contratos proxy: Leyendo los slots de almacenamiento estándar definidos en EIP-1967 y EIP-1822 Intentando llamar a la función implementation() para los proxies personalizados Comprobando los patrones de proxy beacon E…"
         },
         {
           "title": "Patrones compatibles",
@@ -1733,11 +1733,11 @@
     },
     "foundry-cheatcode-generator": {
       "name": "Generador de cheatcodes de Foundry",
-      "description": "Genera cheatcodes de test de Foundry (vm.prank, vm.deal, vm.warp, etc.)",
+      "description": "Genera cheatcodes de prueba de Foundry (vm.prank, vm.deal, vm.warp, etc.)",
       "story": [
         {
           "title": "¿Qué son los cheatcodes de Foundry?",
-          "body": "Los cheatcodes son funciones especiales de Foundry que te permiten manipular el estado de la EVM durante los tests. Permiten viajar en el tiempo, suplantar cuentas, manipular balances y más."
+          "body": "Los cheatcodes son funciones especiales de Foundry que te permiten manipular el estado de la EVM durante las pruebas. Permiten viajar en el tiempo, suplantar cuentas, manipular balances y más."
         },
         {
           "title": "¿Cómo funciona?",
@@ -1745,7 +1745,7 @@
         },
         {
           "title": "Casos de ejemplo",
-          "body": "Cubre Suplantar transferencia de USDC (Mainnet), Prueba de liquidez de Uniswap y Test mock de flashloan de Aave para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Suplantar transferencia de USDC (Mainnet), Prueba de liquidez de Uniswap y Prueba con mock de flashloan de Aave para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -1759,11 +1759,11 @@
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "La conversión de bloque a marca de tiempo usa el tiempo de bloque promedio y un punto de referencia (bloque y marca de tiempo conocidos). La herramienta calcula la diferencia de tiempo multiplicando la diferencia de bloques por el tiempo de bloque promedio de la cadena.…"
+          "body": "La conversión de bloque a timestamp usa el tiempo de bloque promedio y un punto de referencia (bloque y timestamp conocidos). La herramienta calcula la diferencia de tiempo multiplicando la diferencia de bloques por el tiempo de bloque promedio de la cadena.…"
         },
         {
           "title": "Casos de ejemplo",
-          "body": "Cubre Bloque 18000000 de Ethereum a marca de tiempo, Bloque 50000000 de Polygon a marca de tiempo y Bloque 144000000 de Arbitrum a marca de tiempo para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Bloque 18000000 de Ethereum a timestamp, Bloque 50000000 de Polygon a timestamp y Bloque 144000000 de Arbitrum a timestamp para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -1777,7 +1777,7 @@
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Tipos de error Los errores de require() devuelven Error(string) con un mensaje. Los errores personalizados son más eficientes en gas pero necesitan el ABI para decodificarse. Los errores de panic indican fallos del sistema como overflow, división por cero o límites de arreglo v…"
+          "body": "Tipos de error Los errores de require() devuelven Error(string) con un mensaje. Los errores personalizados son más eficientes en gas pero necesitan el ABI para decodificarse. Los errores de panic indican fallos del sistema como overflow, división por cero o límites de array v…"
         },
         {
           "title": "Casos de ejemplo",
@@ -1827,7 +1827,7 @@
       "story": [
         {
           "title": "¿Qué son los estándares de metadatos de NFT?",
-          "body": "Los estándares de metadatos de NFT son especificaciones que definen cómo se debe estructurar y almacenar la información de un token no fungible. Estos estándares, definidos por ERC-721 y ampliados por OpenSea, garantizan que los marketplaces y las carteras de NFT…"
+          "body": "Los estándares de metadatos de NFT son especificaciones que definen cómo se debe estructurar y almacenar la información de un token no fungible. Estos estándares, definidos por ERC-721 y ampliados por OpenSea, garantizan que los marketplaces y las wallets de NFT…"
         },
         {
           "title": "¿Cómo funciona?",
@@ -1899,15 +1899,15 @@
       "story": [
         {
           "title": "¿Qué es Delegatecall?",
-          "body": "Delegatecall ejecuta el código de otro contrato en el contexto del contrato que lo llama. Esto significa que usa el storage del llamante, lo que lo hace esencial para los patrones de proxy actualizables."
+          "body": "Delegatecall ejecuta el código de otro contrato en el contexto del contrato que lo llama. Esto significa que usa el almacenamiento del llamante, lo que lo hace esencial para los patrones de proxy actualizables."
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Delegatecall preserva msg.sender y msg.value mientras ejecuta el código de otro contrato en el contexto de storage del llamante. Los storage slots se acceden por posición (0, 1, 2...), no por nombres de variable. Esto permite que los proxies…"
+          "body": "Delegatecall preserva msg.sender y msg.value mientras ejecuta el código de otro contrato en el contexto de almacenamiento del llamante. A los slots de almacenamiento se accede por posición (0, 1, 2...), no por nombres de variable. Esto permite que los proxies…"
         },
         {
           "title": "Casos de ejemplo",
-          "body": "Cubre Aave V3 Pool (0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2), Compound III (0xc3d67e4b63a3c385042d8d6b13e3e0ff485e0994) y Patrón de storage gap de Safe para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Aave V3 Pool (0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2), Compound III (0xc3d67e4b63a3c385042d8d6b13e3e0ff485e0994) y Patrón de hueco de almacenamiento de Safe para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -1921,11 +1921,11 @@
         },
         {
           "title": "¿Cómo funciona?",
-          "body": "Sintaxis de rutas $ - Elemento raíz .property - Propiedad hija [0] - Índice de arreglo [*] - Todos los elementos .. - Descenso recursivo [0:2] - Segmento de arreglo [-1] - Último elemento Casos de uso comunes Extraer campos específicos de respuestas de API Consu…"
+          "body": "Sintaxis de rutas $ - Elemento raíz .property - Propiedad hija [0] - Índice de array [*] - Todos los elementos .. - Descenso recursivo [0:2] - Segmento de array [-1] - Último elemento Casos de uso comunes Extraer campos específicos de respuestas de API Consu…"
         },
         {
           "title": "Casos de ejemplo",
-          "body": "Cubre Acceso a propiedad simple, Indexación de arreglo y Selección con comodín para que puedas comparar entradas y salidas comunes rápidamente."
+          "body": "Cubre Acceso a propiedad simple, Indexación de array y Selección con comodín para que puedas comparar entradas y salidas comunes rápidamente."
         }
       ]
     },
@@ -2308,7 +2308,7 @@
       "reset": "Restablecer",
       "similarityScore": "Puntuación de similitud",
       "identical": "Los bytecodes son idénticos",
-      "differencesDetected": "{count} diferencia(s) detectada(s)",
+      "differencesDetected": "{count, plural, one {# diferencia detectada} other {# diferencias detectadas}}",
       "metadataHash": "Hash de metadatos",
       "bytecode1Colon": "Bytecode 1:",
       "bytecode2Colon": "Bytecode 2:",
@@ -2591,10 +2591,10 @@
       "descMidnightDaily": "A medianoche todos los días",
       "descHourlyStart": "Al comienzo de cada hora",
       "descEveryMinute": "Cada minuto",
-      "descEveryNMinutes": "Cada {step} minutos",
-      "partEveryNMinutes": "cada {step} minutos",
+      "descEveryNMinutes": "{step, plural, one {Cada minuto} other {Cada {step} minutos}}",
+      "partEveryNMinutes": "{step, plural, one {cada minuto} other {cada {step} minutos}}",
       "partAtMinute": "en el minuto {minute}",
-      "partEveryNHours": "cada {step} horas",
+      "partEveryNHours": "{step, plural, one {cada hora} other {cada {step} horas}}",
       "partAtHour": "a la hora {hour}",
       "partOnDayOfMonth": "el día {day} del mes",
       "partInMonth": "en {month}",
@@ -2647,10 +2647,10 @@
       "descMidnightDaily": "A medianoche todos los días",
       "descHourlyStart": "Al comienzo de cada hora",
       "descEveryMinute": "Cada minuto",
-      "descEveryNMinutes": "Cada {step} minutos",
-      "partEveryNMinutes": "cada {step} minutos",
+      "descEveryNMinutes": "{step, plural, one {Cada minuto} other {Cada {step} minutos}}",
+      "partEveryNMinutes": "{step, plural, one {cada minuto} other {cada {step} minutos}}",
       "partAtMinute": "en el minuto {minute}",
-      "partEveryNHours": "cada {step} horas",
+      "partEveryNHours": "{step, plural, one {cada hora} other {cada {step} horas}}",
       "partAtHour": "a la hora {hour}",
       "partOnDayOfMonth": "el día {day} del mes",
       "partInMonth": "en {month}",
@@ -2714,7 +2714,7 @@
       "safetySafe": "Seguro",
       "safetyWarning": "Advertencia",
       "safetyDangerous": "Peligroso",
-      "storageGapDetected": "Hueco de almacenamiento detectado: {gapSize} slots reservados para futuras variables",
+      "storageGapDetected": "Hueco de almacenamiento detectado: {gapSize, plural, one {# slot reservado} other {# slots reservados}} para futuras variables",
       "storageConflicts": "Conflictos de almacenamiento ({count})",
       "slot": "Slot {slot}",
       "severityHigh": "alta",
@@ -2788,9 +2788,9 @@
     "eip712-hasher": {
       "allFieldsRequired": "Todos los campos son obligatorios",
       "calcFailed": "Error en el cálculo",
-      "domainLabel": "Domain (JSON)",
-      "typesLabel": "Types (JSON)",
-      "messageLabel": "Message (JSON)",
+      "domainLabel": "Dominio (JSON)",
+      "typesLabel": "Tipos (JSON)",
+      "messageLabel": "Mensaje (JSON)",
       "primaryTypeLabel": "Tipo primario",
       "calculateHash": "Calcular hash",
       "reset": "Restablecer",
@@ -2827,7 +2827,7 @@
     },
     "epoch-converter": {
       "invalid": "No válido",
-      "timeBreakdownFormat": "{days} días, {hours} horas, {minutes} minutos, {seconds} segundos",
+      "timeBreakdownFormat": "{days, plural, one {# día} other {# días}}, {hours, plural, one {# hora} other {# horas}}, {minutes, plural, one {# minuto} other {# minutos}}, {seconds, plural, one {# segundo} other {# segundos}}",
       "currentEpochLabel": "La hora actual del epoch Unix es",
       "basicConversionTitle": "Convierte epoch a una fecha legible y viceversa",
       "unixTimestampLabel": "Timestamp Unix",
@@ -3519,7 +3519,7 @@
       "errPrivateKeyRequired": "La clave privada es obligatoria",
       "errInvalidPrivateKeyLength": "Longitud de clave privada no válida (debe tener 64 caracteres hex)",
       "errMnemonicRequired": "La frase mnemónica es obligatoria",
-      "errMnemonicWordCount": "El mnemónico debe tener 12, 15, 18, 21 o 24 palabras (tiene {count})",
+      "errMnemonicWordCount": "La mnemónica debe tener 12, 15, 18, 21 o 24 palabras (tiene {count})",
       "errDeriveFailed": "Error al derivar las direcciones",
       "securityWarningTitle": "Advertencia de seguridad",
       "securityWarning1": "Esta herramienta se ejecuta completamente en tu navegador. Tus claves nunca salen de tu dispositivo.",
@@ -3539,7 +3539,7 @@
       "chainIdLabel": "Chain ID: {id}",
       "viewExplorer": "Ver en el explorador",
       "whySameTitle": "¿Por qué la misma dirección?",
-      "whySameBody": "Todas las chains compatibles con EVM usan el mismo formato de dirección. Tu clave privada o mnemónica genera la misma dirección de Ethereum que funciona en Ethereum, BSC, Polygon y otras chains EVM. Sin embargo, tus saldos y transacciones son independientes en cada chain.",
+      "whySameBody": "Todas las chains compatibles con EVM usan el mismo formato de dirección. Tu clave privada o mnemónica genera la misma dirección de Ethereum que funciona en Ethereum, BSC, Polygon y otras chains EVM. Sin embargo, tus balances y transacciones son independientes en cada chain.",
       "bip44Title": "Ruta de derivación BIP44",
       "commonPathsTitle": "Rutas de derivación comunes",
       "pathDesc1": "Primera dirección (por defecto)",
@@ -3616,13 +3616,13 @@
       "errorImageDataString": "'image_data' debe ser una cadena (SVG sin procesar)"
     },
     "number-base": {
-      "decimalLabel": "Decimal (Base 10)",
+      "decimalLabel": "Decimal (base 10)",
       "decimalDigits": "Dígitos: 0-9",
-      "binaryLabel": "Binario (Base 2)",
+      "binaryLabel": "Binario (base 2)",
       "binaryDigits": "Dígitos: 0-1, prefijo 0b opcional",
-      "octalLabel": "Octal (Base 8)",
+      "octalLabel": "Octal (base 8)",
       "octalDigits": "Dígitos: 0-7, prefijo 0o opcional",
-      "hexLabel": "Hexadecimal (Base 16)",
+      "hexLabel": "Hexadecimal (base 16)",
       "hexDigits": "Dígitos: 0-9, A-F, prefijo 0x opcional",
       "reset": "Restablecer",
       "invalidDigit": "«{char}» no es un dígito válido en base {base}"
@@ -3682,7 +3682,7 @@
       "proxyTypeDetected": "Tipo de proxy detectado",
       "implementationAddressLabel": "Dirección de implementación",
       "adminAddressLabel": "Dirección de admin",
-      "storageSlotsLabel": "Storage slots",
+      "storageSlotsLabel": "Slots de almacenamiento",
       "explorerLinksLabel": "Enlaces del explorador",
       "readImplementationLabel": "Leer implementación con viem",
       "errorRpcUrl": "La URL RPC debe empezar por https:// o http://",
@@ -3837,7 +3837,7 @@
       "explainOneOrMore": "+ - Uno o más del elemento anterior",
       "explainZeroOrMore": "* - Cero o más del elemento anterior",
       "explainOptional": "? - Cero o uno del elemento anterior (opcional)",
-      "explainExactly": "'{n}' - Exactamente {count} apariciones",
+      "explainExactly": "'{n}' - Exactamente {count, plural, one {# aparición} other {# apariciones}}",
       "explainNOrMore": "'{n,}' - {count} o más apariciones",
       "explainBetween": "'{n,m}' - Entre {min} y {max} apariciones",
       "explainCharClass": "[...] - Clase de caracteres: coincide con cualquiera de {chars}",
@@ -3946,7 +3946,7 @@
         "0x11": "Desbordamiento aritmético (overflow o underflow) fuera de un bloque unchecked",
         "0x12": "División o módulo por cero",
         "0x21": "Conversión de un valor demasiado grande o negativo a un tipo enum",
-        "0x22": "Acceso a un byte array de storage codificado incorrectamente",
+        "0x22": "Acceso a un byte array de almacenamiento codificado incorrectamente",
         "0x31": ".pop() sobre un array vacío",
         "0x32": "Índice de array, bytesN o slice de array fuera de rango o negativo",
         "0x41": "Demasiada memoria asignada o un array demasiado grande",
@@ -3963,7 +3963,7 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Todas las transacciones deben tener una dirección 'to'",
       "errorInvalidAddress": "Dirección no válida: {address}",
-      "errorDataPrefix": "Data debe ser 0x seguido de un número par de dígitos hex: {data}",
+      "errorDataPrefix": "Los datos deben ser 0x seguido de un número par de dígitos hex: {data}",
       "errorInvalidValue": "Valor no válido: {value}",
       "errorGenerateFailed": "Error al generar el batch",
       "transactionHeading": "Transacción n.º {number}",
@@ -4003,7 +4003,7 @@
       "messageRequired": "Introduce el mensaje que se firmó.",
       "signatureRequired": "Introduce la firma.",
       "signatureNotHex": "La firma no es una cadena hexadecimal.",
-      "signatureLength": "La firma debe tener 65 bytes (130 caracteres hex) o ser una firma compacta EIP-2098 de 64 bytes (128 caracteres hex), pero tiene {count} caracteres hex.",
+      "signatureLength": "La firma debe tener 65 bytes (130 caracteres hex) o ser una firma compacta EIP-2098 de 64 bytes (128 caracteres hex), pero tiene {count, plural, one {# carácter hex} other {# caracteres hex}}.",
       "signatureInvalidV": "Valor v no admitido {v}: una firma de mensaje usa 27 o 28 (o 0 o 1).",
       "expectedAddressInvalid": "La dirección del firmante esperado no es una dirección válida. Usa 0x más 40 caracteres hex; si mezcla mayúsculas y minúsculas, el checksum EIP-55 debe ser correcto.",
       "recoverFailed": "No se pudo recuperar un firmante: {message}",
@@ -4109,7 +4109,7 @@
     "timelock-transaction-builder": {
       "errTargetFunctionRequired": "La dirección de destino y la firma de la función son obligatorias",
       "errInvalidTargetAddress": "Dirección de destino no válida",
-      "errDelayPositive": "El retardo debe ser mayor que 0",
+      "errDelayPositive": "El retraso debe ser mayor que 0",
       "targetAddressLabel": "Dirección del contrato de destino",
       "targetAddressHelp": "Dirección del contrato al que llamará el timelock",
       "functionSignatureLabel": "Firma de la función",
@@ -4118,8 +4118,8 @@
       "parametersHelp": "Valores en el orden de la firma, separados por comas. Encierra los arrays entre [ ] y las tuplas entre ( ), y pon entre comillas dobles las cadenas que contengan comas.",
       "valueLabel": "Valor (ETH)",
       "valueHelp": "ETH enviado con la llamada (normalmente 0), como número decimal simple, p. ej. 0.5. Se convierte a wei.",
-      "delayDaysLabel": "Retardo (días)",
-      "delayHoursLabel": "Retardo (horas)",
+      "delayDaysLabel": "Retraso (días)",
+      "delayHoursLabel": "Retraso (horas)",
       "delayHelp": "El retraso del timelock en días y horas enteros. Debe ser al menos el retraso mínimo del contrato.",
       "generateButton": "Generar datos del timelock",
       "calldataLabel": "Calldata de la función",
@@ -4141,10 +4141,10 @@
       "resetButton": "Restablecer el generador",
       "errInvalidSignature": "Firma de función no válida. Usa la forma nombre(tipo1,tipo2), p. ej. transfer(address,uint256)",
       "errUnbalancedParameters": "Los parámetros tienen corchetes, paréntesis o comillas sin cerrar",
-      "errArgumentCount": "La firma recibe {expected} parámetros, pero se dieron {actual}",
+      "errArgumentCount": "La firma recibe {expected, plural, one {# parámetro} other {# parámetros}}, pero {actual, plural, one {se dio #} other {se dieron #}}",
       "errInvalidArgument": "El parámetro {index} ({type}) no es válido: {value}",
       "errUnsupportedType": "El parámetro {index} tiene un tipo no admitido: {type}",
-      "errInvalidValue": "Value (ETH) debe ser un número decimal no negativo con 18 decimales como máximo, p. ej. 0.5",
+      "errInvalidValue": "Valor (ETH) debe ser un número decimal no negativo con 18 decimales como máximo, p. ej. 0.5",
       "errInvalidDelay": "Los días y horas del retraso deben ser números enteros no negativos",
       "errInvalidMargin": "El margen de seguridad debe ser un número entero no negativo de minutos",
       "errInvalidPredecessor": "Predecessor debe tener 32 bytes en hex (0x seguido de 64 caracteres hex)",
@@ -4163,7 +4163,7 @@
       "saltHelp": "Distingue operaciones que de otro modo serían idénticas. Vacío significa bytes32 cero.",
       "argsDataLabel": "Argumento data (parámetros codificados)",
       "argsDataHelp": "Lo que recibe el argumento data de queueTransaction. El timelock antepone él mismo el selector de la firma, así que aquí no aparece.",
-      "readyTimestampLabel": "Marca de tiempo de disponibilidad (Unix)",
+      "readyTimestampLabel": "Timestamp de disponibilidad (Unix)",
       "readyTimestampHelp": "Ahora + retraso: cuándo la operación se puede ejecutar si schedule() se mina ahora. El contrato cuenta desde el bloque de la transacción de schedule.",
       "scheduleDataLabel": "Datos de la transacción schedule",
       "scheduleDataHelp": "Argumentos de schedule() en el TimelockController",
@@ -4192,7 +4192,7 @@
       "humanAmountLabel": "Cantidad legible por humanos",
       "reset": "Restablecer",
       "invalidAmount": "Introduce un número decimal no negativo usando solo dígitos y como máximo un punto, por ejemplo 1.5.",
-      "tooManyDecimals": "Demasiados decimales: este token tiene {decimals} decimales. Elimina los dígitos sobrantes; el conversor no redondea.",
+      "tooManyDecimals": "Demasiados decimales: este token tiene {decimals, plural, one {# decimal} other {# decimales}}. Elimina los dígitos sobrantes; el conversor no redondea.",
       "invalidRawAmount": "Introduce la cantidad en bruto como un número entero no negativo usando solo dígitos."
     },
     "token-launch-calculator": {
@@ -4242,7 +4242,7 @@
       "infoNote": "Calculado localmente en tu navegador: no se sube ni se fija nada. Sube los metadatos tú mismo y usa los identificadores que devuelva tu servicio de almacenamiento.",
       "ipfsSectionTitle": "URI de IPFS (formato estándar)",
       "ipfsUriLabel": "URI ipfs://",
-      "cidLabel": "Content Identifier (CID)",
+      "cidLabel": "Identificador de contenido (CID)",
       "ipfsHelp": "Usa este formato en el tokenURI de tu smart contract",
       "gatewaySectionTitle": "URLs de gateway de IPFS",
       "ipfsIoGateway": "Gateway de IPFS.io",
@@ -4335,11 +4335,11 @@
       "valueEth": "Valor (ETH)",
       "data": "Datos",
       "nonce": "Nonce",
-      "gasLimit": "Gas Limit",
-      "gasPriceWei": "Gas Price (Wei)",
-      "gasPriceGwei": "Gas Price (Gwei)",
-      "maxFeePerGas": "Max Fee Per Gas",
-      "maxPriorityFee": "Max Priority Fee",
+      "gasLimit": "Límite de gas",
+      "gasPriceWei": "Precio del gas (Wei)",
+      "gasPriceGwei": "Precio del gas (Gwei)",
+      "maxFeePerGas": "Comisión máxima por gas",
+      "maxPriorityFee": "Comisión de prioridad máxima",
       "infoTitle": "Decodificación RLP real:",
       "infoBody": "Esta herramienta usa parseTransaction de viem para decodificar transacciones serializadas de todos los tipos (legacy, EIP-2930, EIP-1559, EIP-4844 y EIP-7702). En las transacciones firmadas también recupera el remitente a partir de la firma y calcula el hash de la transacción.",
       "unsignedNote": "Transacción sin firmar: sin firma no hay remitente que recuperar ni hash de transacción.",
@@ -4530,7 +4530,7 @@
     "closingNetwork": "Herramienta gratuita y sin registro que solo envía las solicitudes de lectura necesarias para obtener datos en vivo."
   },
   "code": {
-    "viewMore": "Ver más ({count} líneas más)",
+    "viewMore": "Ver más ({count, plural, one {# línea más} other {# líneas más}})",
     "viewLess": "Ver menos",
     "copy": "Copiar al portapapeles",
     "copied": "¡Copiado!"

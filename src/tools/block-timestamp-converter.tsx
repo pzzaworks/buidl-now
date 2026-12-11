@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -69,8 +69,11 @@ export const chains: Chain[] = [
  */
 export function parseWholeNumber(value: string): number | null {
   const trimmed = value.trim();
-  if (!/^\d+$/.test(trimmed) && !/^\d{1,3}(?:[,_ ]\d{3})+$/.test(trimmed)) return null;
-  const parsed = Number(trimmed.replace(/[,_ ]/g, ""));
+  // Thousands separators as any locale writes them (1,000 / 1.000 / 1 000 with a plain,
+  // no-break or narrow no-break space / 1'000), so a value copied from the tool on any
+  // page pastes back in. Groups of exactly three digits keep it unambiguous.
+  if (!/^\d+$/.test(trimmed) && !/^\d{1,3}(?:[,_ .\u00A0\u202F']\d{3})+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed.replace(/[,_ .\u00A0\u202F']/g, ""));
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
@@ -88,6 +91,7 @@ type ConversionMode = "block-to-time" | "time-to-block";
 
 export function BlockTimestampConverterTool() {
   const t = useTranslations("toolUI.block-timestamp-converter");
+  const locale = useLocale();
   const [mode, setMode] = useState<ConversionMode>("block-to-time");
   const [selectedChain, setSelectedChain] = useState<Chain>(chains[0]);
 
@@ -238,7 +242,7 @@ export function BlockTimestampConverterTool() {
 
   const formatDate = (isoString: string) => {
     const date = new Date(isoString);
-    return date.toLocaleString("en-US", {
+    return date.toLocaleString(locale, {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -448,7 +452,7 @@ export function BlockTimestampConverterTool() {
           {result.estimatedBlock !== undefined && (
             <Input
               label={t("estimatedBlockNumber")}
-              value={result.estimatedBlock.toLocaleString()}
+              value={result.estimatedBlock.toLocaleString(locale)}
               readOnly
               showCopy
               className="font-mono text-sm bg-[var(--color-gray-0)]"
@@ -485,7 +489,7 @@ export function BlockTimestampConverterTool() {
               <div className="p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
                 <div className="text-xs text-muted-foreground mb-1">{t("blocksPerDay")}</div>
                 <div className="text-lg font-mono">
-                  {result.blocksPerDay.toLocaleString()}
+                  {result.blocksPerDay.toLocaleString(locale)}
                 </div>
               </div>
               <div className="p-3 rounded-[12px] border border-border bg-[var(--color-gray-0)]">
@@ -501,7 +505,7 @@ export function BlockTimestampConverterTool() {
             <div className="p-3 rounded-[12px] border border-yellow-500/30 bg-yellow-500/5 text-xs text-yellow-400">
               {t("estimateNote", {
                 chain: selectedChain.name,
-                block: result.builtInAnchor.block.toLocaleString(),
+                block: result.builtInAnchor.block.toLocaleString(locale),
                 timestamp: String(result.builtInAnchor.timestamp),
               })}
             </div>

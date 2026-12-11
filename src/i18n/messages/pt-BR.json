@@ -52,7 +52,7 @@
     "web3": "Web3",
     "converters": "Conversores",
     "text": "Texto",
-    "encoders-decoders": "Encoders / Decoders",
+    "encoders-decoders": "Codificadores / Decodificadores",
     "formatters": "Formatadores",
     "generators": "Geradores",
     "utilities": "Utilitários"
@@ -92,7 +92,7 @@
       },
       {
         "question": "Quais categorias de ferramentas estão disponíveis?",
-        "answer": "O Buidl Now! oferece {count} ferramentas agrupadas em Web3, Conversores, Texto, Encoders / Decoders, Formatadores, Geradores e Utilitários. Você pode navegar por categoria ou usar a caixa de busca na página inicial para encontrar uma ferramenta específica pelo nome."
+        "answer": "O Buidl Now! oferece {count} ferramentas agrupadas em Web3, Conversores, Texto, Codificadores / Decodificadores, Formatadores, Geradores e Utilitários. Você pode navegar por categoria ou usar a caixa de busca na página inicial para encontrar uma ferramenta específica pelo nome."
       },
       {
         "question": "Quais ferramentas de Web3 e Ethereum o Buidl Now! inclui?",
@@ -1191,7 +1191,7 @@
     },
     "license-generator": {
       "name": "Gerador de licenças",
-      "description": "Gere arquivos de licença open source comuns",
+      "description": "Gere arquivos de licença de código aberto comuns",
       "story": [
         {
           "title": "O que é uma licença de código aberto?",
@@ -1285,7 +1285,7 @@
       "story": [
         {
           "title": "Seletor em segundos",
-          "body": "Cole uma assinatura de função Solidity e obtenha o selector de 4 bytes imediatamente, sem precisar recorrer a outra ferramenta de consulta."
+          "body": "Cole uma assinatura de função Solidity e obtenha o seletor de 4 bytes imediatamente, sem precisar recorrer a outra ferramenta de consulta."
         },
         {
           "title": "Feito para trabalho com contratos",
@@ -1307,7 +1307,7 @@
         },
         {
           "title": "Fluxo nativo do Ethereum",
-          "body": "Perfeito para selectors, hashing de mensagens, verificações de storage e as pequenas tarefas criptográficas que surgem durante o trabalho Web3."
+          "body": "Perfeito para seletores, hashing de mensagens, verificações de armazenamento e as pequenas tarefas criptográficas que surgem durante o trabalho Web3."
         },
         {
           "title": "Verificação rápida",
@@ -1519,7 +1519,7 @@
       "story": [
         {
           "title": "O que é um Method ID?",
-          "body": "Um method ID (ou function selector) são os primeiros 4 bytes do hash Keccak-256 de uma assinatura de função. Ele é usado para identificar qual função chamar em uma transação de smart contract."
+          "body": "Um method ID (ou seletor de função) são os primeiros 4 bytes do hash Keccak-256 de uma assinatura de função. Ele é usado para identificar qual função chamar em uma transação de smart contract."
         },
         {
           "title": "Como funciona?",
@@ -1532,11 +1532,11 @@
       ]
     },
     "contract-storage-slot": {
-      "name": "Calculadora de storage slot de contrato",
-      "description": "Calcule storage slots para mappings e arrays em smart contracts Solidity",
+      "name": "Calculadora de slot de armazenamento de contrato",
+      "description": "Calcule slots de armazenamento para mappings e arrays em smart contracts Solidity",
       "story": [
         {
-          "title": "O que é um storage slot?",
+          "title": "O que é um slot de armazenamento?",
           "body": "Em smart contracts Ethereum, o armazenamento é organizado em slots de 32 bytes. Cada variável de estado ocupa um slot específico, e mappings usam um slot calculado com base na chave e no número do slot base."
         },
         {
@@ -1591,7 +1591,7 @@
       "story": [
         {
           "title": "O que é o AMM da Uniswap?",
-          "body": "A Uniswap é um Automated Market Maker (AMM) que permite swaps descentralizados de tokens usando pools de liquidez em vez de order books. Os usuários negociam contra pools de tokens, e os preços são determinados algoritmicamente com base…"
+          "body": "A Uniswap é um Automated Market Maker (AMM) que permite swaps descentralizados de tokens usando pools de liquidez em vez de livros de ofertas. Os usuários negociam contra pools de tokens, e os preços são determinados algoritmicamente com base…"
         },
         {
           "title": "Como funciona?",
@@ -1609,7 +1609,7 @@
       "story": [
         {
           "title": "O que é cálculo de lançamento de token?",
-          "body": "O cálculo de lançamento de token é o processo de determinar os parâmetros de tokenomics de uma nova criptomoeda ou token, incluindo alocação para o pool de liquidez, preço inicial, capitalização de mercado e valuation totalmente diluída.…"
+          "body": "O cálculo de lançamento de token é o processo de determinar os parâmetros de tokenomics de uma nova criptomoeda ou token, incluindo alocação para o pool de liquidez, preço inicial, capitalização de mercado e avaliação totalmente diluída.…"
         },
         {
           "title": "Como funciona?",
@@ -1631,7 +1631,7 @@
         },
         {
           "title": "Como funciona?",
-          "body": "Fluxo do Timelock Queue: propor uma transação com um horário de execução futuro (ETA) Delay: aguardar o período mínimo de atraso (normalmente 2-7 dias) Execute: executar a transação após o ETA dentro do período de graça Cancel: pode ser can…"
+          "body": "Fluxo do Timelock Enfileirar: propor uma transação com um horário de execução futuro (ETA) Atraso: aguardar o período mínimo de atraso (normalmente 2-7 dias) Executar: executar a transação após o ETA dentro do período de graça Cancelar: pode ser can…"
         },
         {
           "title": "Casos de exemplo",
@@ -1685,7 +1685,7 @@
         },
         {
           "title": "Como funciona?",
-          "body": "Processo de detecção Esta ferramenta verifica contratos proxy por meio de: Leitura dos storage slots padrão definidos no EIP-1967 e EIP-1822 Tentativa de chamar a função implementation() para proxies personalizados Verificação de padrões de beacon proxy E…"
+          "body": "Processo de detecção Esta ferramenta verifica contratos proxy por meio de: Leitura dos slots de armazenamento padrão definidos no EIP-1967 e EIP-1822 Tentativa de chamar a função implementation() para proxies personalizados Verificação de padrões de beacon proxy E…"
         },
         {
           "title": "Padrões suportados",
@@ -1875,7 +1875,7 @@
     },
     "access-control-visualizer": {
       "name": "Visualizador de controle de acesso",
-      "description": "Visualize padrões de controle de acesso e roles de contratos",
+      "description": "Visualize padrões de controle de acesso e papéis de contratos",
       "story": [
         {
           "title": "O que é controle de acesso?",
@@ -1892,16 +1892,16 @@
       ]
     },
     "delegatecall-analyzer": {
-      "name": "Analisador de storage de delegatecall",
-      "description": "Analise a compatibilidade do layout de storage para delegatecall e proxies",
+      "name": "Analisador de armazenamento de delegatecall",
+      "description": "Analise a compatibilidade do layout de armazenamento para delegatecall e proxies",
       "story": [
         {
           "title": "O que é Delegatecall?",
-          "body": "Delegatecall executa o código de outro contrato no contexto do contrato chamador. Isso significa que ele usa o storage do chamador, o que o torna essencial para padrões de proxy atualizáveis."
+          "body": "Delegatecall executa o código de outro contrato no contexto do contrato chamador. Isso significa que ele usa o armazenamento do chamador, o que o torna essencial para padrões de proxy atualizáveis."
         },
         {
           "title": "Como funciona?",
-          "body": "Delegatecall preserva msg.sender e msg.value enquanto executa o código de outro contrato no contexto de storage do chamador. Os storage slots são acessados por posição (0, 1, 2...), não por nomes de variável. Isso permite que proxies t…"
+          "body": "Delegatecall preserva msg.sender e msg.value enquanto executa o código de outro contrato no contexto de armazenamento do chamador. Os slots de armazenamento são acessados por posição (0, 1, 2...), não por nomes de variável. Isso permite que proxies t…"
         },
         {
           "title": "Casos de exemplo",
@@ -1932,7 +1932,7 @@
       "description": "Compare dois textos lado a lado com diff linha por linha ou palavra por palavra",
       "story": [
         {
-          "title": "O que é um Diff Viewer?",
+          "title": "O que é um visualizador de diff?",
           "body": "Um diff viewer é uma ferramenta que compara dois trechos de texto e destaca as diferenças entre eles. Ele mostra o que foi adicionado, removido ou alterado, facilitando a revisão de modificações em documentos, código ou qualquer texto…"
         },
         {
@@ -2106,7 +2106,7 @@
       "errorProvideAbi": "Informe a ABI do contrato",
       "errorGeneric": "Ocorreu um erro",
       "warningNoAccessControl": "Funções privilegiadas detectadas, mas nenhum controle de acesso encontrado",
-      "warningStateChanging": "{count} funções que alteram o estado encontradas - verifique se todas têm o controle de acesso adequado",
+      "warningStateChanging": "{count, plural, one {# função que altera o estado encontrada} other {# funções que alteram o estado encontradas}} - verifique se todas têm o controle de acesso adequado",
       "warningSingleStep": "Transferência de propriedade em etapa única detectada - considere usar uma transferência em duas etapas",
       "warningRenounce": "renounceOwnership() presente - garanta que seja intencional permitir o abandono do contrato",
       "inputMode": "Modo de entrada",
@@ -2219,9 +2219,9 @@
       "errEnterTimestampOrDate": "Informe um timestamp ou selecione uma data",
       "selectChain": "Selecionar chain",
       "conversionMode": "Modo de conversão",
-      "blockToTimestamp": "Bloco → Timestamp",
+      "blockToTimestamp": "Bloco → timestamp",
       "blockToTimestampDesc": "Converter número de bloco em data/hora",
-      "timestampToBlock": "Timestamp → Bloco",
+      "timestampToBlock": "Timestamp → bloco",
       "timestampToBlockDesc": "Converter data/hora em número de bloco",
       "referencePointTitle": "Ponto de referência (opcional - para maior precisão)",
       "referencePointDesc": "Informe um número de bloco conhecido e seu timestamp próximos do seu alvo para o resultado mais preciso. Deixe ambos vazios para usar um bloco recente embutido da chain selecionada.",
@@ -2306,7 +2306,7 @@
       "reset": "Redefinir",
       "similarityScore": "Pontuação de similaridade",
       "identical": "Os bytecodes são idênticos",
-      "differencesDetected": "{count} diferença(s) detectada(s)",
+      "differencesDetected": "{count, plural, =0 {0 diferenças detectadas} one {# diferença detectada} other {# diferenças detectadas}}",
       "metadataHash": "Hash de metadados",
       "bytecode1Colon": "Bytecode 1:",
       "bytecode2Colon": "Bytecode 2:",
@@ -2327,16 +2327,16 @@
       "conversions": "Conversões",
       "labelUppercase": "MAIÚSCULAS",
       "labelLowercase": "minúsculas",
-      "labelTitleCase": "Formato De Título"
+      "labelTitleCase": "Formato de título"
     },
     "chmod-calculator": {
       "read": "Leitura",
       "write": "Escrita",
       "execute": "Execução",
-      "ownerLabel": "Dono (User)",
+      "ownerLabel": "Dono (usuário)",
       "groupLabel": "Grupo",
-      "otherLabel": "Outros (World)",
-      "numericLabel": "Numérico (Octal)",
+      "otherLabel": "Outros (todos)",
+      "numericLabel": "Numérico (octal)",
       "numericHelp": "Digite 3 ou 4 dígitos (0-7), por exemplo, 755, 644, 4755, 1777",
       "symbolicLabel": "Simbólico",
       "symbolicHelp": "Use r (leitura), w (escrita), x (execução), - (nenhum); s ou S para setuid e setgid, t ou T para sticky",
@@ -2682,7 +2682,7 @@
       "delimiter": "Delimitador",
       "comma": "Vírgula (,)",
       "semicolon": "Ponto e vírgula (;)",
-      "tab": "Tab",
+      "tab": "Tabulação",
       "firstRow": "Primeira linha",
       "containsHeaders": "Contém cabeçalhos",
       "noHeaders": "Sem cabeçalhos",
@@ -2787,8 +2787,8 @@
       "allFieldsRequired": "Todos os campos são obrigatórios",
       "calcFailed": "Falha no cálculo",
       "domainLabel": "Domain (JSON)",
-      "typesLabel": "Types (JSON)",
-      "messageLabel": "Message (JSON)",
+      "typesLabel": "Tipos (JSON)",
+      "messageLabel": "Mensagem (JSON)",
       "primaryTypeLabel": "Tipo primário",
       "calculateHash": "Calcular hash",
       "reset": "Redefinir",
@@ -2825,7 +2825,7 @@
     },
     "epoch-converter": {
       "invalid": "Inválido",
-      "timeBreakdownFormat": "{days} dias, {hours} horas, {minutes} minutos, {seconds} segundos",
+      "timeBreakdownFormat": "{days, plural, =0 {0 dias} one {# dia} other {# dias}}, {hours, plural, =0 {0 horas} one {# hora} other {# horas}}, {minutes, plural, =0 {0 minutos} one {# minuto} other {# minutos}}, {seconds, plural, =0 {0 segundos} one {# segundo} other {# segundos}}",
       "currentEpochLabel": "O tempo Unix epoch atual é",
       "basicConversionTitle": "Converta epoch em data legível por humanos e vice-versa",
       "unixTimestampLabel": "Timestamp Unix",
@@ -2856,7 +2856,7 @@
       "tokenAddressLabel": "Endereço do contrato do token (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
-      "deadlineLabel": "Deadline (segundos Unix)",
+      "deadlineLabel": "Prazo (segundos Unix)",
       "nonceLabel": "Nonce",
       "nonceHelp": "Leia nonces(owner) no token. Cada permit usa o nonce atual uma única vez.",
       "generateButton": "Gerar dados tipados e digest",
@@ -3071,7 +3071,7 @@
       "gradientPreview": "Prévia do gradiente",
       "cssCode": "Código CSS",
       "cssPropertyValue": "Valor da propriedade CSS",
-      "backgroundImage": "Background Image",
+      "backgroundImage": "Imagem de fundo",
       "invalidColor": "Digite uma cor HEX: #rgb, #rgba, #rrggbb ou #rrggbbaa."
     },
     "graphql-formatter": {
@@ -3089,8 +3089,8 @@
       "hashes": "Hashes"
     },
     "hex-text": {
-      "encodeMode": "Codificar (Texto → Hex)",
-      "decodeMode": "Decodificar (Hex → Texto)",
+      "encodeMode": "Codificar (texto → hex)",
+      "decodeMode": "Decodificar (hex → texto)",
       "textInputLabel": "Entrada de texto",
       "hexInputLabel": "Entrada hex",
       "encodePlaceholder": "Digite o texto para codificar em hex...",
@@ -3197,9 +3197,9 @@
         "511": "O cliente precisa se autenticar para obter acesso à rede."
       },
       "categoryAll": "Todos",
-      "category1xx": "1xx Informativo",
-      "category2xx": "2xx Sucesso",
-      "category3xx": "3xx Redirecionamento",
+      "category1xx": "1xx informativo",
+      "category2xx": "2xx sucesso",
+      "category3xx": "3xx redirecionamento",
       "category4xx": "4xx Erro do cliente",
       "category5xx": "5xx Erro do servidor",
       "formerly": "antes {name}"
@@ -3289,7 +3289,7 @@
     "json-formatter": {
       "invalidJson": "JSON inválido",
       "jsonInputLabel": "Entrada JSON",
-      "formatPretty": "Formatar (Pretty)",
+      "formatPretty": "Formatar (legível)",
       "format": "Formatar",
       "minify": "Minificar",
       "reset": "Redefinir",
@@ -3299,7 +3299,7 @@
     },
     "json-path": {
       "errEnterJson": "Informe os dados JSON",
-      "errEnterPath": "Informe uma expressão de path",
+      "errEnterPath": "Informe uma expressão de caminho",
       "noMatches": "Nenhuma correspondência encontrada",
       "invalidJson": "JSON inválido",
       "jsonDataLabel": "Dados JSON",
@@ -3330,7 +3330,7 @@
       "aboutTabular": "Arrays tabulares: declare as chaves uma vez, transmita os dados como linhas",
       "aboutIndentation": "Baseado em indentação: como o YAML, usa espaços em branco em vez de chaves",
       "aboutMinimal": "Sintaxe mínima: remove pontuação redundante",
-      "errorParseToon": "Falha ao fazer o parse do TOON: {detail}"
+      "errorParseToon": "Falha ao analisar o TOON: {detail}"
     },
     "json-yaml": {
       "errorInvalidJson": "JSON inválido",
@@ -3426,8 +3426,8 @@
       "list2Label": "Lista 2 (um item por linha)",
       "compareLists": "Comparar listas",
       "reset": "Redefinir",
-      "onlyInList1": "Apenas na Lista 1 ({count})",
-      "onlyInList2": "Apenas na Lista 2 ({count})",
+      "onlyInList1": "Apenas na lista 1 ({count})",
+      "onlyInList2": "Apenas na lista 2 ({count})",
       "inBothLists": "Em ambas as listas ({count})",
       "copied": "Copiado!",
       "copyToClipboard": "Copiar para a área de transferência",
@@ -3535,7 +3535,7 @@
       "deriveButton": "Derivar endereços",
       "resultsTitle": "Endereços em várias chains",
       "chainIdLabel": "Chain ID: {id}",
-      "viewExplorer": "Ver no Explorer",
+      "viewExplorer": "Ver no explorer",
       "whySameTitle": "Por que o mesmo endereço?",
       "whySameBody": "Todas as chains compatíveis com EVM usam o mesmo formato de endereço. Sua chave privada ou mnemônica gera o mesmo endereço Ethereum que funciona no Ethereum, BSC, Polygon e outras chains EVM. No entanto, seus saldos e transações são separados em cada chain.",
       "bip44Title": "Caminho de derivação BIP44",
@@ -3614,13 +3614,13 @@
       "errorImageDataString": "'image_data' deve ser uma string (SVG bruto)"
     },
     "number-base": {
-      "decimalLabel": "Decimal (Base 10)",
+      "decimalLabel": "Decimal (base 10)",
       "decimalDigits": "Dígitos: 0-9",
-      "binaryLabel": "Binário (Base 2)",
+      "binaryLabel": "Binário (base 2)",
       "binaryDigits": "Dígitos: 0-1, prefixo 0b opcional",
-      "octalLabel": "Octal (Base 8)",
+      "octalLabel": "Octal (base 8)",
       "octalDigits": "Dígitos: 0-7, prefixo 0o opcional",
-      "hexLabel": "Hexadecimal (Base 16)",
+      "hexLabel": "Hexadecimal (base 16)",
       "hexDigits": "Dígitos: 0-9, A-F, prefixo 0x opcional",
       "reset": "Redefinir",
       "invalidDigit": "“{char}” não é um dígito válido na base {base}"
@@ -3680,8 +3680,8 @@
       "proxyTypeDetected": "Tipo de proxy detectado",
       "implementationAddressLabel": "Endereço da implementação",
       "adminAddressLabel": "Endereço do admin",
-      "storageSlotsLabel": "Storage slots",
-      "explorerLinksLabel": "Links do Explorer",
+      "storageSlotsLabel": "Slots de armazenamento",
+      "explorerLinksLabel": "Links do explorer",
       "readImplementationLabel": "Ler implementação com viem",
       "errorRpcUrl": "A URL RPC deve começar com https:// ou http://",
       "errorNoCode": "Não há código de contrato neste endereço na chain deste RPC.",
@@ -3761,7 +3761,7 @@
       "styleStandardDesc": "Equilibrado com as seções principais",
       "styleDetailedDesc": "Abrangente com todas as seções",
       "projectNameLabel": "Nome do projeto *",
-      "projectNamePlaceholder": "Meu Projeto Incrível",
+      "projectNamePlaceholder": "Meu projeto incrível",
       "authorLabel": "Autor",
       "authorPlaceholder": "John Doe",
       "descriptionLabel": "Descrição",
@@ -3809,7 +3809,7 @@
       "patternTimeDesc": "Corresponde ao formato de hora de 24 horas",
       "patternCreditCardName": "Cartão de crédito",
       "patternCreditCardDesc": "Corresponde a números de cartão de crédito",
-      "patternHexColorName": "Cor Hex",
+      "patternHexColorName": "Cor hex",
       "patternHexColorDesc": "Corresponde a códigos de cor hex",
       "patternUsernameName": "Nome de usuário",
       "patternUsernameDesc": "Corresponde a nomes de usuário (3-16 caracteres, alfanuméricos)",
@@ -3835,7 +3835,7 @@
       "explainOneOrMore": "+ - Um ou mais do elemento anterior",
       "explainZeroOrMore": "* - Zero ou mais do elemento anterior",
       "explainOptional": "? - Zero ou um do elemento anterior (opcional)",
-      "explainExactly": "'{n}' - Exatamente {count} ocorrências",
+      "explainExactly": "'{n}' - Exatamente {count, plural, one {# ocorrência} other {# ocorrências}}",
       "explainNOrMore": "'{n,}' - {count} ou mais ocorrências",
       "explainBetween": "'{n,m}' - Entre {min} e {max} ocorrências",
       "explainCharClass": "[...] - Classe de caracteres: corresponde a qualquer um de {chars}",
@@ -3944,7 +3944,7 @@
         "0x11": "Overflow ou underflow aritmético fora de um bloco unchecked",
         "0x12": "Divisão ou módulo por zero",
         "0x21": "Conversão de um valor grande demais ou negativo para um tipo enum",
-        "0x22": "Acesso a um byte array de storage codificado incorretamente",
+        "0x22": "Acesso a um byte array de armazenamento codificado incorretamente",
         "0x31": ".pop() em um array vazio",
         "0x32": "Índice de array, bytesN ou slice de array fora dos limites ou negativo",
         "0x41": "Memória alocada demais ou um array grande demais",
@@ -3961,18 +3961,18 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Todas as transações devem ter um endereço 'to'",
       "errorInvalidAddress": "Endereço inválido: {address}",
-      "errorDataPrefix": "Data deve ser 0x seguido de um número par de dígitos hex: {data}",
+      "errorDataPrefix": "Os dados devem ser 0x seguido de um número par de dígitos hex: {data}",
       "errorInvalidValue": "Valor inválido: {value}",
-      "errorGenerateFailed": "Falha ao gerar o batch",
+      "errorGenerateFailed": "Falha ao gerar o lote",
       "transactionHeading": "Transação #{number}",
       "remove": "Remover",
       "toAddressLabel": "Endereço de destino (To)",
       "valueLabel": "Valor (em Wei)",
-      "dataLabel": "Dados (Hex)",
+      "dataLabel": "Dados (hex)",
       "addTransaction": "+ Adicionar transação",
-      "generateBatch": "Gerar batch",
+      "generateBatch": "Gerar lote",
       "reset": "Redefinir",
-      "outputLabel": "Saída JSON do batch",
+      "outputLabel": "Saída JSON do lote",
       "copied": "Copiado!",
       "copyToClipboard": "Copiar para a área de transferência",
       "howToUseLabel": "Como usar com a Safe UI",
@@ -4015,7 +4015,7 @@
       "transliterate": "Transliterar caracteres especiais",
       "separator": "Separador",
       "dash": "Hífen (-)",
-      "underscore": "Underscore (_)",
+      "underscore": "Sublinhado (_)",
       "reset": "Redefinir",
       "generatedSlug": "Slug gerado"
     },
@@ -4139,10 +4139,10 @@
       "resetButton": "Redefinir builder",
       "errInvalidSignature": "Assinatura de função inválida. Use a forma nome(tipo1,tipo2), por exemplo transfer(address,uint256)",
       "errUnbalancedParameters": "Os parâmetros têm colchetes, parênteses ou aspas sem fechar",
-      "errArgumentCount": "A assinatura recebe {expected} parâmetros, mas {actual} foram informados",
+      "errArgumentCount": "A assinatura recebe {expected, plural, =0 {0 parâmetros} one {# parâmetro} other {# parâmetros}}, mas {actual, plural, =0 {nenhum foi informado} one {# foi informado} other {# foram informados}}",
       "errInvalidArgument": "O parâmetro {index} ({type}) é inválido: {value}",
       "errUnsupportedType": "O parâmetro {index} tem um tipo não suportado: {type}",
-      "errInvalidValue": "Value (ETH) deve ser um número decimal não negativo com no máximo 18 casas decimais, por exemplo 0.5",
+      "errInvalidValue": "Valor (ETH) deve ser um número decimal não negativo com no máximo 18 casas decimais, por exemplo 0.5",
       "errInvalidDelay": "Os dias e horas do atraso devem ser números inteiros não negativos",
       "errInvalidMargin": "A margem de segurança deve ser um número inteiro não negativo de minutos",
       "errInvalidPredecessor": "Predecessor deve ter 32 bytes em hex (0x seguido de 64 caracteres hex)",
@@ -4210,8 +4210,8 @@
       "tokensForPoolHelp": "Quantidade de tokens a adicionar ao pool",
       "pricePerTokenLabel": "Preço real por token (ETH)",
       "pricePerTokenHelp": "Preço calculado com base na quantidade de ETH e na alocação de tokens",
-      "marketCapLabel": "Market cap inicial (ETH)",
-      "marketCapHelp": "Market cap do supply em circulação",
+      "marketCapLabel": "Capitalização de mercado inicial (ETH)",
+      "marketCapHelp": "Capitalização de mercado do supply em circulação",
       "fdvLabel": "Valor totalmente diluído (ETH)",
       "fdvHelp": "Valor total se todos os tokens estivessem em circulação",
       "lpValueLabel": "Valor do token LP (ETH)",
@@ -4240,7 +4240,7 @@
       "infoNote": "Calculado localmente no seu navegador: nada é enviado nem fixado. Envie os metadados você mesmo e use os identificadores que o seu serviço de armazenamento retornar.",
       "ipfsSectionTitle": "URI IPFS (formato padrão)",
       "ipfsUriLabel": "URI ipfs://",
-      "cidLabel": "Content Identifier (CID)",
+      "cidLabel": "Identificador de conteúdo (CID)",
       "ipfsHelp": "Use este formato no tokenURI do seu smart contract",
       "gatewaySectionTitle": "URLs de gateway IPFS",
       "ipfsIoGateway": "Gateway IPFS.io",
@@ -4286,7 +4286,7 @@
       "inputLabel": "Entrada:",
       "outputLabel": "Saída:",
       "errEnterTraceJson": "Digite o trace JSON",
-      "errFailedToParseTraceJson": "Falha ao fazer o parse do trace JSON",
+      "errFailedToParseTraceJson": "Falha ao analisar o JSON do trace",
       "errEnterTxHash": "Digite o hash da transação",
       "errEnterRpcUrl": "Digite a RPC URL",
       "rpcErrorPrefix": "Erro de RPC:",
@@ -4456,7 +4456,7 @@
       "stopWordsInfo": "As stop words (palavras comuns como \"the\", \"and\", \"is\") são excluídas da análise. Desmarque a opção acima para incluí-las."
     },
     "xml-formatter": {
-      "unknownParsingError": "Erro de parsing de XML desconhecido",
+      "unknownParsingError": "Erro desconhecido ao analisar o XML",
       "invalidXml": "XML inválido",
       "formattingFailed": "A formatação falhou",
       "xmlInputLabel": "Entrada XML",
@@ -4487,32 +4487,32 @@
   "seo": {
     "qualifiers": {
       "converters": {
-        "primary": "Ferramenta Conversora Online",
-        "fallback": "Ferramenta Online Gratuita"
+        "primary": "Ferramenta conversora online",
+        "fallback": "Ferramenta online gratuita"
       },
       "text": {
-        "primary": "Ferramenta de Texto Online",
-        "fallback": "Ferramenta Online Gratuita"
+        "primary": "Ferramenta de texto online",
+        "fallback": "Ferramenta online gratuita"
       },
       "encoders-decoders": {
-        "primary": "Codificador e Decodificador Online",
-        "fallback": "Ferramenta Online Gratuita"
+        "primary": "Codificador e decodificador online",
+        "fallback": "Ferramenta online gratuita"
       },
       "formatters": {
-        "primary": "Ferramenta Formatadora Online",
-        "fallback": "Ferramenta Online Gratuita"
+        "primary": "Ferramenta formatadora online",
+        "fallback": "Ferramenta online gratuita"
       },
       "generators": {
-        "primary": "Gerador Online Gratuito",
-        "fallback": "Ferramenta Online Gratuita"
+        "primary": "Gerador online gratuito",
+        "fallback": "Ferramenta online gratuita"
       },
       "web3": {
-        "primary": "Ferramenta Web3 Online",
-        "fallback": "Ferramenta Ethereum Online"
+        "primary": "Ferramenta Web3 online",
+        "fallback": "Ferramenta Ethereum online"
       },
       "utilities": {
-        "primary": "Ferramenta Online Gratuita",
-        "fallback": "Ferramenta para Desenvolvedores Online"
+        "primary": "Ferramenta online gratuita",
+        "fallback": "Ferramenta para desenvolvedores online"
       }
     },
     "closing": "Ferramenta online gratuita que roda no seu navegador, sem cadastro e sem que seus dados saiam do seu dispositivo.",
@@ -4528,7 +4528,7 @@
     "closingNetwork": "Ferramenta online gratuita e sem cadastro que só faz as requisições de leitura necessárias para buscar dados em tempo real."
   },
   "code": {
-    "viewMore": "Ver mais ({count} linhas a mais)",
+    "viewMore": "Ver mais ({count, plural, one {# linha a mais} other {# linhas a mais}})",
     "viewLess": "Ver menos",
     "copy": "Copiar para a área de transferência",
     "copied": "Copiado!"

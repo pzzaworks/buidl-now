@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +34,7 @@ interface WordCount {
 
 export function WordFrequencyTool() {
   const t = useTranslations("toolUI.word-frequency");
+  const locale = useLocale();
   const [input, setInput] = useState("");
   const [topN, setTopN] = useState("25");
   const [ignoreStopWords, setIgnoreStopWords] = useState(true);
@@ -141,11 +142,11 @@ export function WordFrequencyTool() {
         <div className="grid grid-cols-2 gap-4">
           <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
             <div className="text-sm text-muted-foreground mb-1">{t("totalWords")}</div>
-            <div className="text-lg font-mono">{totalWords.toLocaleString()}</div>
+            <div className="text-lg font-mono">{totalWords.toLocaleString(locale)}</div>
           </div>
           <div className="p-4 bg-[var(--color-gray-0)] border border-border rounded-[12px]">
             <div className="text-sm text-muted-foreground mb-1">{t("uniqueWords")}</div>
-            <div className="text-lg font-mono">{uniqueWords.toLocaleString()}</div>
+            <div className="text-lg font-mono">{uniqueWords.toLocaleString(locale)}</div>
           </div>
         </div>
       )}

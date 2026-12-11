@@ -747,11 +747,11 @@
       "story": [
         {
           "title": "Was ist ein JWT?",
-          "body": "JSON Web Token (JWT) ist ein kompaktes, URL-sicheres Mittel zur Darstellung von Claims, die zwischen zwei Parteien übertragen werden. Es besteht aus drei Teilen: Header, Payload und Signature, getrennt durch Punkte (.)."
+          "body": "JSON Web Token (JWT) ist ein kompaktes, URL-sicheres Mittel zur Darstellung von Claims, die zwischen zwei Parteien übertragen werden. Es besteht aus drei Teilen: Header, Payload und Signatur, getrennt durch Punkte (.)."
         },
         {
           "title": "Wie funktioniert es?",
-          "body": "JWT-Struktur Header: Enthält den Token-Typ (JWT) und den Signaturalgorithmus (z. B. HS256, RS256) Payload: Enthält die Claims - Aussagen über eine Entität und zusätzliche Daten Signature: Wird verwendet, um zu überprüfen, dass der Token nicht…"
+          "body": "JWT-Struktur Header: Enthält den Token-Typ (JWT) und den Signaturalgorithmus (z. B. HS256, RS256) Payload: Enthält die Claims - Aussagen über eine Entität und zusätzliche Daten Signatur: Wird verwendet, um zu überprüfen, dass der Token nicht…"
         },
         {
           "title": "Beispielfall",
@@ -1741,7 +1741,7 @@
         },
         {
           "title": "Wie funktioniert es?",
-          "body": "Häufige Anwendungsfälle Pranking: Gib dich mit vm.prank() oder vm.startPrank() als beliebige Adresse aus. Balance: Setze ETH-Guthaben mit vm.deal(). Time: Steuere block.timestamp mit vm.warp(). Mocking: Mocke externe Aufrufe mit vm.mockCal…"
+          "body": "Häufige Anwendungsfälle Pranking: Gib dich mit vm.prank() oder vm.startPrank() als beliebige Adresse aus. Balance: Setze ETH-Guthaben mit vm.deal(). Zeit: Steuere block.timestamp mit vm.warp(). Mocking: Mocke externe Aufrufe mit vm.mockCal…"
         },
         {
           "title": "Beispielfälle",
@@ -1975,7 +1975,7 @@
         },
         {
           "title": "Statuscode-Kategorien",
-          "body": "1xx Informational - Anfrage empfangen, Verarbeitung wird fortgesetzt 2xx Success - Anfrage erfolgreich empfangen, verstanden und akzeptiert 3xx Redirection - Weitere Aktion nötig, um die Anfrage abzuschließen 4xx Client Error - Anfrage kann…"
+          "body": "1xx Information - Anfrage empfangen, Verarbeitung wird fortgesetzt 2xx Erfolg - Anfrage erfolgreich empfangen, verstanden und akzeptiert 3xx Umleitung - Weitere Aktion nötig, um die Anfrage abzuschließen 4xx Client-Fehler - Anfrage kann…"
         },
         {
           "title": "Beispielfälle",
@@ -2308,7 +2308,7 @@
       "reset": "Zurücksetzen",
       "similarityScore": "Ähnlichkeitswert",
       "identical": "Bytecodes sind identisch",
-      "differencesDetected": "{count} Unterschied(e) erkannt",
+      "differencesDetected": "{count, plural, one {# Unterschied erkannt} other {# Unterschiede erkannt}}",
       "metadataHash": "Metadaten-Hash",
       "bytecode1Colon": "Bytecode 1:",
       "bytecode2Colon": "Bytecode 2:",
@@ -2357,7 +2357,7 @@
       "setgid": "Setgid",
       "sticky": "Sticky",
       "numericError": "Ungültiger Modus: Gib 3 oder 4 Oktalziffern (0-7) ein, z. B. 755 oder 4755.",
-      "symbolicError": "Ungültige Rechte: Gib 9 Zeichen wie rwxr-xr-x ein. Jede Position akzeptiert nur ihren eigenen Buchstaben (r, w, x) oder -, die Ausführen-Positionen von Besitzer und Gruppe zusätzlich s oder S und die letzte Position t oder T."
+      "symbolicError": "Ungültige Rechte: Gib 9 Zeichen wie rwxr-xr-x ein. Jede Position akzeptiert nur ihren eigenen Buchstaben (r, w, x) oder -, die Ausführen-Positionen von Eigentümer und Gruppe zusätzlich s oder S und die letzte Position t oder T."
     },
     "cidr-calculator": {
       "errInvalidCidr": "Ungültige CIDR-Notation. Verwende das Format: x.x.x.x/prefix",
@@ -2591,10 +2591,10 @@
       "descMidnightDaily": "Um Mitternacht jeden Tag",
       "descHourlyStart": "Zu Beginn jeder Stunde",
       "descEveryMinute": "Jede Minute",
-      "descEveryNMinutes": "Alle {step} Minuten",
-      "partEveryNMinutes": "alle {step} Minuten",
+      "descEveryNMinutes": "{step, plural, one {Jede Minute} other {Alle {step} Minuten}}",
+      "partEveryNMinutes": "{step, plural, one {jede Minute} other {alle {step} Minuten}}",
       "partAtMinute": "in Minute {minute}",
-      "partEveryNHours": "alle {step} Stunden",
+      "partEveryNHours": "{step, plural, one {jede Stunde} other {alle {step} Stunden}}",
       "partAtHour": "zur Stunde {hour}",
       "partOnDayOfMonth": "am Tag {day} des Monats",
       "partInMonth": "im {month}",
@@ -2647,10 +2647,10 @@
       "descMidnightDaily": "Um Mitternacht jeden Tag",
       "descHourlyStart": "Zu Beginn jeder Stunde",
       "descEveryMinute": "Jede Minute",
-      "descEveryNMinutes": "Alle {step} Minuten",
-      "partEveryNMinutes": "alle {step} Minuten",
+      "descEveryNMinutes": "{step, plural, one {Jede Minute} other {Alle {step} Minuten}}",
+      "partEveryNMinutes": "{step, plural, one {jede Minute} other {alle {step} Minuten}}",
       "partAtMinute": "in Minute {minute}",
-      "partEveryNHours": "alle {step} Stunden",
+      "partEveryNHours": "{step, plural, one {jede Stunde} other {alle {step} Stunden}}",
       "partAtHour": "zur Stunde {hour}",
       "partOnDayOfMonth": "am Tag {day} des Monats",
       "partInMonth": "im {month}",
@@ -2714,7 +2714,7 @@
       "safetySafe": "Sicher",
       "safetyWarning": "Warnung",
       "safetyDangerous": "Gefährlich",
-      "storageGapDetected": "Storage-Gap erkannt: {gapSize} Slots für zukünftige Variablen reserviert",
+      "storageGapDetected": "Storage-Gap erkannt: {gapSize, plural, one {# Slot} other {# Slots}} für zukünftige Variablen reserviert",
       "storageConflicts": "Storage-Konflikte ({count})",
       "slot": "Slot {slot}",
       "severityHigh": "hoch",
@@ -2827,7 +2827,7 @@
     },
     "epoch-converter": {
       "invalid": "Ungültig",
-      "timeBreakdownFormat": "{days} Tage, {hours} Stunden, {minutes} Minuten, {seconds} Sekunden",
+      "timeBreakdownFormat": "{days, plural, one {# Tag} other {# Tage}}, {hours, plural, one {# Stunde} other {# Stunden}}, {minutes, plural, one {# Minute} other {# Minuten}}, {seconds, plural, one {# Sekunde} other {# Sekunden}}",
       "currentEpochLabel": "Die aktuelle Unix-Epochenzeit ist",
       "basicConversionTitle": "Epoche in menschenlesbares Datum konvertieren und umgekehrt",
       "unixTimestampLabel": "Unix-Timestamp",
@@ -3382,7 +3382,7 @@
       "none": "Keine",
       "yearLabel": "Jahr",
       "authorLabel": "Autor / Urheberrechtsinhaber",
-      "authorPlaceholder": "John Doe",
+      "authorPlaceholder": "Max Mustermann",
       "generate": "Lizenz generieren",
       "reset": "Zurücksetzen",
       "outputLabel": "Generierte LICENSE",
@@ -3763,9 +3763,9 @@
       "styleStandardDesc": "Ausgewogen mit den wichtigsten Abschnitten",
       "styleDetailedDesc": "Umfassend mit allen Abschnitten",
       "projectNameLabel": "Projektname *",
-      "projectNamePlaceholder": "My Awesome Project",
+      "projectNamePlaceholder": "Mein tolles Projekt",
       "authorLabel": "Autor",
-      "authorPlaceholder": "John Doe",
+      "authorPlaceholder": "Max Mustermann",
       "descriptionLabel": "Beschreibung",
       "descriptionPlaceholder": "Eine kurze Beschreibung, was dein Projekt macht...",
       "featuresLabel": "Features (eines pro Zeile)",
@@ -3915,16 +3915,16 @@
       "fetchAndDecode": "Abrufen & Dekodieren",
       "errorPrefix": "Fehler:",
       "decodedError": "Dekodierter Fehler",
-      "errorSelector": "Error-Selector",
+      "errorSelector": "Error-Selektor",
       "errorName": "Error-Name",
       "errorSignature": "Error-Signatur",
       "decodedMessage": "Dekodierte Nachricht",
       "panicErrorDetected": "Panic-Fehler erkannt",
       "codeLabel": "Code:",
       "descriptionLabel": "Beschreibung:",
-      "customErrorInfo": "Dies scheint ein Custom Error zu sein. Custom Errors sind gas-effizienter, benötigen aber die Contract-ABI, um Parameterwerte zu dekodieren. Der Selector ist:",
+      "customErrorInfo": "Dies scheint ein Custom Error zu sein. Custom Errors sind gas-effizienter, benötigen aber die Contract-ABI, um Parameterwerte zu dekodieren. Der Selektor ist:",
       "rawRevertData": "Rohe Revert-Daten",
-      "commonErrorSelectors": "Gängige Error-Selectors",
+      "commonErrorSelectors": "Gängige Error-Selektoren",
       "panicCodesReference": "Panic-Codes-Referenz",
       "errorTypesTitle": "Fehlertypen:",
       "errorTypesIntro": "Solidity hat drei Haupt-Fehlertypen:",
@@ -3963,7 +3963,7 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Alle Transaktionen müssen eine 'to'-Adresse haben",
       "errorInvalidAddress": "Ungültige Adresse: {address}",
-      "errorDataPrefix": "Data muss 0x gefolgt von einer geraden Anzahl Hex-Ziffern sein: {data}",
+      "errorDataPrefix": "Daten müssen 0x gefolgt von einer geraden Anzahl Hex-Ziffern sein: {data}",
       "errorInvalidValue": "Ungültiger Wert: {value}",
       "errorGenerateFailed": "Batch konnte nicht generiert werden",
       "transactionHeading": "Transaktion #{number}",
@@ -4087,7 +4087,7 @@
       "charFreqDist": "Zeichenhäufigkeitsverteilung",
       "aboutMetrics": "Über diese Metriken",
       "lexicalDensityTermLabel": "Type-Token-Verhältnis:",
-      "lexicalDensityTermDesc": "Eindeutige Wörter geteilt durch die Gesamtzahl der Wörter. Höhere Werte bedeuten einen abwechslungsreicheren Wortschatz. Der Wert sinkt mit zunehmender Textlänge, vergleichen Sie daher Texte ähnlicher Länge.",
+      "lexicalDensityTermDesc": "Eindeutige Wörter geteilt durch die Gesamtzahl der Wörter. Höhere Werte bedeuten einen abwechslungsreicheren Wortschatz. Der Wert sinkt mit zunehmender Textlänge, vergleiche daher Texte ähnlicher Länge.",
       "charFreqTermLabel": "Zeichenhäufigkeit:",
       "charFreqTermDesc": "Zeigt die häufigsten Buchstaben/Zahlen in deinem Text."
     },
@@ -4141,10 +4141,10 @@
       "resetButton": "Builder zurücksetzen",
       "errInvalidSignature": "Ungültige Funktionssignatur. Verwende die Form name(typ1,typ2), z. B. transfer(address,uint256)",
       "errUnbalancedParameters": "Die Parameter enthalten nicht geschlossene Klammern oder Anführungszeichen",
-      "errArgumentCount": "Die Signatur erwartet {expected} Parameter, angegeben wurden {actual}",
+      "errArgumentCount": "Die Signatur erwartet {expected} Parameter, angegeben {actual, plural, one {wurde #} other {wurden #}}",
       "errInvalidArgument": "Parameter {index} ({type}) ist ungültig: {value}",
       "errUnsupportedType": "Parameter {index} hat einen nicht unterstützten Typ: {type}",
-      "errInvalidValue": "Value (ETH) muss eine nicht negative Dezimalzahl mit höchstens 18 Nachkommastellen sein, z. B. 0.5",
+      "errInvalidValue": "Wert (ETH) muss eine nicht negative Dezimalzahl mit höchstens 18 Nachkommastellen sein, z. B. 0.5",
       "errInvalidDelay": "Tage und Stunden der Verzögerung müssen ganze, nicht negative Zahlen sein",
       "errInvalidMargin": "Der Sicherheitspuffer muss eine ganze, nicht negative Anzahl Minuten sein",
       "errInvalidPredecessor": "Predecessor muss 32 Byte Hex sein (0x gefolgt von 64 Hex-Zeichen)",
@@ -4163,7 +4163,7 @@
       "saltHelp": "Unterscheidet sonst identische Operationen. Leer bedeutet bytes32 null.",
       "argsDataLabel": "data-Argument (kodierte Parameter)",
       "argsDataHelp": "Das, was das data-Argument von queueTransaction erhält. Der Timelock stellt den Selektor der Signatur selbst voran, daher fehlt er hier.",
-      "readyTimestampLabel": "Bereit-Zeitstempel (Unix)",
+      "readyTimestampLabel": "Bereit-Timestamp (Unix)",
       "readyTimestampHelp": "Jetzt + Verzögerung: ab wann die Operation ausführbar ist, wenn schedule() jetzt gemined wird. Der Contract zählt ab dem Block der Schedule-Transaktion.",
       "scheduleDataLabel": "Schedule-Transaktionsdaten",
       "scheduleDataHelp": "Argumente von schedule() auf dem TimelockController",
@@ -4192,7 +4192,7 @@
       "humanAmountLabel": "Lesbarer Betrag",
       "reset": "Zurücksetzen",
       "invalidAmount": "Gib eine nicht negative Dezimalzahl nur mit Ziffern und höchstens einem Punkt ein, zum Beispiel 1.5.",
-      "tooManyDecimals": "Zu viele Nachkommastellen: Dieser Token hat {decimals} Dezimalstellen. Entferne die überzähligen Ziffern; der Konverter rundet nicht.",
+      "tooManyDecimals": "Zu viele Nachkommastellen: Dieser Token hat {decimals, plural, one {# Dezimalstelle} other {# Dezimalstellen}}. Entferne die überzähligen Ziffern; der Konverter rundet nicht.",
       "invalidRawAmount": "Gib den Rohbetrag als nicht negative ganze Zahl nur mit Ziffern ein."
     },
     "token-launch-calculator": {
@@ -4285,8 +4285,8 @@
       "copied": "Kopiert!",
       "copyToClipboard": "In die Zwischenablage kopieren",
       "errorPrefix": "Fehler:",
-      "inputLabel": "Input:",
-      "outputLabel": "Output:",
+      "inputLabel": "Eingabe:",
+      "outputLabel": "Ausgabe:",
       "errEnterTraceJson": "Bitte gib Trace-JSON ein",
       "errFailedToParseTraceJson": "Trace-JSON konnte nicht geparst werden",
       "errEnterTxHash": "Bitte gib den Transaktions-Hash ein",
@@ -4372,7 +4372,7 @@
       "amountInHelp": "Menge von Token0 zum Swappen",
       "poolFeeLabel": "Pool-Gebühr",
       "poolFeeHelp": "Wird vor dem Swap von der Eingabe abgezogen. Uniswap V2 verlangt 0.3%; 0.01%, 0.05% und 1% sind V3-Gebührenstufen, hier auf die V2-Formel angewendet.",
-      "calculateButton": "Preis & Output berechnen",
+      "calculateButton": "Preis & Ausgabemenge berechnen",
       "priceLabel": "Preis (Token1 pro Token0)",
       "priceHelp": "Aktueller Wechselkurs",
       "amountOutLabel": "Ausgabemenge (Token1)",
@@ -4530,7 +4530,7 @@
     "closingNetwork": "Kostenloses Online-Tool ohne Anmeldung, das nur die nötigen Leseanfragen sendet, um Live-Daten abzurufen."
   },
   "code": {
-    "viewMore": "Mehr anzeigen ({count} weitere Zeilen)",
+    "viewMore": "Mehr anzeigen ({count, plural, one {# weitere Zeile} other {# weitere Zeilen}})",
     "viewLess": "Weniger anzeigen",
     "copy": "In die Zwischenablage kopieren",
     "copied": "Kopiert!"

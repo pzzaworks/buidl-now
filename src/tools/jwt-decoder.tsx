@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +27,7 @@ function numericClaim(payload: JsonValue, name: "iat" | "exp" | "nbf"): number |
 
 export function JwtDecoderTool() {
   const t = useTranslations("toolUI.jwt-decoder");
+  const locale = useLocale();
   const [input, setInput] = useState("");
   const [decoded, setDecoded] = useState<DecodedJWT | null>(null);
   const [error, setError] = useState("");
@@ -107,7 +108,7 @@ export function JwtDecoderTool() {
 
   const formatTimestamp = (timestamp: number): string => {
     const date = new Date(timestamp * 1000);
-    return Number.isNaN(date.getTime()) ? t("invalidDate") : date.toLocaleString();
+    return Number.isNaN(date.getTime()) ? t("invalidDate") : date.toLocaleString(locale);
   };
 
   const issuedAt = decoded ? numericClaim(decoded.payloadDecoded, "iat") : undefined;

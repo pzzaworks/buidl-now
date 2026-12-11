@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -21,6 +21,7 @@ import { MdClose } from "react-icons/md";
 
 export function Create2AddressPredictorTool() {
   const t = useTranslations("toolUI.create2-address-predictor");
+  const locale = useLocale();
   const [deployerAddress, setDeployerAddress] = useState("");
   const [salt, setSalt] = useState("");
   const [initCode, setInitCode] = useState("");
@@ -146,7 +147,7 @@ export function Create2AddressPredictorTool() {
         setSalt(match.salt);
         setError("");
       } else {
-        setError(t("errorNoVanityMatch", { attempts: maxAttempts.toLocaleString() }));
+        setError(t("errorNoVanityMatch", { attempts: maxAttempts.toLocaleString(locale) }));
       }
     } catch (e) {
       setError(inputErrorMessage(e, "errorVanityFailed"));

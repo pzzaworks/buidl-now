@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { render, screen, fireEvent, getDefaultNormalizer } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import messages from '@/i18n/messages/en.json'
 import { CidrCalculatorTool } from '../cidr-calculator'
 
 describe('CidrCalculatorTool', () => {
@@ -207,5 +210,32 @@ describe('CidrCalculatorTool', () => {
     fireEvent.click(convertButton)
 
     expect(screen.getByText('Invalid IP range')).toBeInTheDocument()
+  })
+
+  // The English catalog keeps the queries stable; only the provider locale
+  // changes, which is what the number grouping must follow.
+  function renderInLocale(locale: string) {
+    render(<CidrCalculatorTool />, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+          {children}
+        </NextIntlClientProvider>
+      ),
+    })
+    fireEvent.change(screen.getByPlaceholderText('192.168.1.0/24'), { target: { value: '10.0.0.0/10' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Convert to Range' }))
+  }
+
+  it('groups the total address count with the German page locale', () => {
+    renderInLocale('de')
+    expect(screen.getByText('4.194.304')).toBeInTheDocument()
+  })
+
+  it('groups the total address count with the French page locale', () => {
+    renderInLocale('fr')
+    // The default normalizer folds U+202F into a plain space; keep it intact.
+    expect(
+      screen.getByText('4 194 304', { normalizer: getDefaultNormalizer({ collapseWhitespace: false }) }),
+    ).toBeInTheDocument()
   })
 })

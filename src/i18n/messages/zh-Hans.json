@@ -4,7 +4,7 @@
     "titleTemplate": "{page} | Buidl Now!",
     "description": "{count} 款免费在线开发者与 Web3 工具，帮你转换、编码、解码、哈希、格式化和校验数据。大部分在浏览器中运行，无需注册或安装。",
     "ogImageAlt": "Buidl Now! - 开发者工具",
-    "keywords": "免费开发者工具, 在线开发者工具, Web3 工具, 在线工具, Ethereum 开发者工具, 转换工具, 编码解码, 哈希生成器, JSON 格式化, 代码美化, 免注册浏览器工具, 开发者实用工具"
+    "keywords": "免费开发者工具, 在线开发者工具, Web3 工具, 在线工具, 以太坊开发者工具, 转换工具, 编码解码, 哈希生成器, JSON 格式化, 代码美化, 免注册浏览器工具, 开发者实用工具"
   },
   "nav": {
     "homeAriaLabel": "Buidl Now! 首页",
@@ -95,8 +95,8 @@
         "answer": "Buidl Now! 提供 {count} 款工具，分为 Web3、转换器、文本、编码器 / 解码器、格式化工具、生成器和实用工具等类别。你可以按类别浏览，或使用首页的搜索框按名称查找特定工具。"
       },
       {
-        "question": "Buidl Now! 包含哪些 Web3 和 Ethereum 工具？",
-        "answer": "Web3 类别涵盖 Ethereum 和区块链工作流，例如地址 checksum、单位转换、ABI 编码、交易解码、ENS 解析、gas 估算、签名验证，以及密钥和 mnemonic 实用工具。它们专为处理 smart contract 和链上（on-chain）数据的开发者打造。"
+        "question": "Buidl Now! 包含哪些 Web3 和以太坊工具？",
+        "answer": "Web3 类别涵盖以太坊和区块链工作流，例如地址校验和、单位转换、ABI 编码、交易解码、ENS 解析、gas 估算、签名验证，以及密钥和助记词实用工具。它们专为处理智能合约和链上数据的开发者打造。"
       },
       {
         "question": "我需要创建账户或注册吗？",
@@ -475,11 +475,11 @@
       "story": [
         {
           "title": "什么是文本分析？",
-          "body": "文本分析是通过检查文本来提取有意义的统计数据和指标的过程。该工具既提供基础计数（字符、单词、行、段落），也提供高级语言学指标（词汇丰富……度"
+          "body": "文本分析是通过检查文本来提取有意义的统计数据和指标的过程。该工具既提供基础计数（字符、单词、行、段落），也提供高级语言学指标（词汇丰富度……"
         },
         {
           "title": "它是如何工作的？",
-          "body": "该工具会实时分析你的文本，提供从基础计数到高级语言学指标的全面统计。当你输入或粘贴文本时，所有计算都会自动进行。基础计数 字符计……数"
+          "body": "该工具会实时分析你的文本，提供从基础计数到高级语言学指标的全面统计。当你输入或粘贴文本时，所有计算都会自动进行。基础计数 字符计数……"
         },
         {
           "title": "示例场景",
@@ -511,7 +511,7 @@
       "story": [
         {
           "title": "什么是字符串反转？",
-          "body": "字符串反转是把文本字符串中字符顺序倒过来的过程。这个操作会翻转字符串，使第一个字符变成最后一个，第二个变成倒数第二个，依此类推，从而形成一……个"
+          "body": "字符串反转是把文本字符串中字符顺序倒过来的过程。这个操作会翻转字符串，使第一个字符变成最后一个，第二个变成倒数第二个，依此类推，从而形成一个……"
         },
         {
           "title": "它是如何工作的？",
@@ -781,11 +781,11 @@
       "story": [
         {
           "title": "什么是 Unicode 转义序列？",
-          "body": "Unicode 转义序列是一种使用 ASCII 字符来表示 Unicode 字符的方式。它们常用于编程语言和标记语言中，用于包含那些可能无法直接输……入的特殊字符"
+          "body": "Unicode 转义序列是一种使用 ASCII 字符来表示 Unicode 字符的方式。它们常用于编程语言和标记语言中，用于包含那些可能无法直接输入的特殊字符……"
         },
         {
           "title": "它是如何工作的？",
-          "body": "支持的格式 JavaScript：对 BMP 字符使用 \\uXXXX。U+FFFF 以上的字符使用代理对。Python：对 BMP 使用 \\uXXXX，对扩展字符使用 \\UXXXXXXXX。CSS：使用 \\XXXX 后跟一个空格。HTML：使……用"
+          "body": "支持的格式 JavaScript：对 BMP 字符使用 \\uXXXX。U+FFFF 以上的字符使用代理对。Python：对 BMP 使用 \\uXXXX，对扩展字符使用 \\UXXXXXXXX。CSS：使用 \\XXXX 后跟一个空格。HTML：使用……"
         },
         {
           "title": "示例场景",
@@ -839,7 +839,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "在输入框中粘贴你的 SQL 查询并点击格式化 SQL。该工具会把关键字转为大写、添加恰当的缩进，并整理查询以提升可读性。格式化功能 该工具会把关键字转为大……写"
+          "body": "在输入框中粘贴你的 SQL 查询并点击格式化 SQL。该工具会把关键字转为大写、添加恰当的缩进，并整理查询以提升可读性。格式化功能 该工具会把关键字转为大写……"
         },
         {
           "title": "示例场景",
@@ -857,7 +857,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "在输入框中粘贴你的 XML 内容并点击格式化 XML。该工具会验证 XML 结构，并用恰当的缩进对其进行格式化以提升可读性。验证 该工具会验证 XML 语法并报……告"
+          "body": "在输入框中粘贴你的 XML 内容并点击格式化 XML。该工具会验证 XML 结构，并用恰当的缩进对其进行格式化以提升可读性。验证 该工具会验证 XML 语法并报告……"
         },
         {
           "title": "示例场景",
@@ -871,7 +871,7 @@
       "story": [
         {
           "title": "什么是 SVG？",
-          "body": "SVG（可缩放矢量图形）是一种基于 XML 的二维矢量图像格式。与位图不同，SVG 可以缩放到任意大小而不损失质量，非常适合用于徽标、图标和插……画"
+          "body": "SVG（可缩放矢量图形）是一种基于 XML 的二维矢量图像格式。与位图不同，SVG 可以缩放到任意大小而不损失质量，非常适合用于徽标、图标和插画……"
         },
         {
           "title": "它是如何工作的？",
@@ -907,7 +907,7 @@
       "story": [
         {
           "title": "什么是 JSON？",
-          "body": "JSON（JavaScript Object Notation）是一种轻量级数据交换格式。它易于人类读写，也易于机器解析和生成。该工具可以帮你格式化（美化）、压缩和验……证"
+          "body": "JSON（JavaScript Object Notation）是一种轻量级数据交换格式。它易于人类读写，也易于机器解析和生成。该工具可以帮你格式化（美化）、压缩和验证……"
         },
         {
           "title": "它是如何工作的？",
@@ -965,7 +965,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "该工具会根据嵌套层级添加恰当的缩进，从而格式化 GraphQL 查询和 schema。它可以处理查询、变更、订阅和类型定义。GraphQL 操作 query：从服务器读取数……据"
+          "body": "该工具会根据嵌套层级添加恰当的缩进，从而格式化 GraphQL 查询和 schema。它可以处理查询、变更、订阅和类型定义。GraphQL 操作 query：从服务器读取数据……"
         },
         {
           "title": "示例场景",
@@ -983,7 +983,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "在输入区输入 Markdown，即可实时查看渲染出的 HTML 预览。该工具支持 GitHub Flavored Markdown（GFM）特性，包括表格、任务列表、删除线和围栏代码块。支持的语……法"
+          "body": "在输入区输入 Markdown，即可实时查看渲染出的 HTML 预览。该工具支持 GitHub Flavored Markdown（GFM）特性，包括表格、任务列表、删除线和围栏代码块。支持的语法……"
         },
         {
           "title": "示例场景",
@@ -1001,7 +1001,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "生成器会运用色彩理论原理来创建配色方案。随机模式会生成色相各异的颜色。互补色会在色轮上找到相对的颜色（色相相差 180°）。类似色使用相邻的色……相"
+          "body": "生成器会运用色彩理论原理来创建配色方案。随机模式会生成色相各异的颜色。互补色会在色轮上找到相对的颜色（色相相差 180°）。类似色使用相邻的色相……"
         },
         {
           "title": "示例场景",
@@ -1109,7 +1109,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "UUID v4（随机） 版本 4 的 UUID 是随机生成的。生成重复 UUID 的概率极低——大约为 5.3×10³⁶ 分之一（5.3 涧）。格式 UUID 通常显示为 32 个十六进……制"
+          "body": "UUID v4（随机） 版本 4 的 UUID 是随机生成的。生成重复 UUID 的概率极低——大约为 5.3×10³⁶ 分之一（5.3 涧）。格式 UUID 通常显示为 32 个十六进制……"
         },
         {
           "title": "示例场景",
@@ -1141,7 +1141,7 @@
       "story": [
         {
           "title": "什么是 Cron 表达式？",
-          "body": "Cron 表达式是一个表示计划任务的字符串，用于在特定时间运行任务。它由五个字段组成：分钟、小时、日、月和星期几。Cron 表达式被广泛用于类 Unix 系……统"
+          "body": "Cron 表达式是一个表示计划任务的字符串，用于在特定时间运行任务。它由五个字段组成：分钟、小时、日、月和星期几。Cron 表达式被广泛用于类 Unix 系统……"
         },
         {
           "title": "它是如何工作的？",
@@ -1159,7 +1159,7 @@
       "story": [
         {
           "title": "什么是 .gitignore？",
-          "body": ".gitignore 文件会告诉 Git 在项目中应忽略哪些文件或目录。这对于排除构建产物、依赖、IDE 设置以及环境变量等敏感文件（不纳入版本控……制）非常有用"
+          "body": ".gitignore 文件会告诉 Git 在项目中应忽略哪些文件或目录。这对于排除构建产物、依赖、IDE 设置以及环境变量等敏感文件（不纳入版本控制）非常有用……"
         },
         {
           "title": "它是如何工作的？",
@@ -1199,7 +1199,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "常见许可证 MIT：简单且宽松，几乎允许任何行为 Apache 2.0：宽松且提供专利保护 GPL 3.0：Copyleft，要求衍生作品也必须开源 BSD：宽松，与 MIT 类似，但有若干变……种"
+          "body": "常见许可证 MIT：简单且宽松，几乎允许任何行为 Apache 2.0：宽松且提供专利保护 GPL 3.0：Copyleft，要求衍生作品也必须开源 BSD：宽松，与 MIT 类似，但有若干变种……"
         },
         {
           "title": "示例场景",
@@ -1235,7 +1235,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "box shadow 由几个值定义：水平偏移（正值向右移动）、垂直偏移（正值向下移动）、模糊半径（越大越模糊）、扩展半径（正值扩大，负值缩小）以及颜……色"
+          "body": "box shadow 由几个值定义：水平偏移（正值向右移动）、垂直偏移（正值向下移动）、模糊半径（越大越模糊）、扩展半径（正值扩大，负值缩小）以及颜色……"
         },
         {
           "title": "示例场景",
@@ -1335,7 +1335,7 @@
     },
     "abi-encoder": {
       "name": "ABI 编码器/解码器",
-      "description": "编码和解码 Ethereum ABI 数据",
+      "description": "编码和解码以太坊 ABI 数据",
       "story": [
         {
           "title": "编码与解码",
@@ -1353,7 +1353,7 @@
     },
     "address-checksum": {
       "name": "地址校验和",
-      "description": "将 Ethereum 地址转换为校验和格式",
+      "description": "将以太坊地址转换为校验和格式",
       "story": [
         {
           "title": "什么是 EIP-55？",
@@ -1361,7 +1361,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "校验和的生成方式是对小写地址取 Keccak-256 哈希。然后把地址中的每个字符与哈希中对应的字符进行比较——如果哈希字符 >= 8，则地址字……符"
+          "body": "校验和的生成方式是对小写地址取 Keccak-256 哈希。然后把地址中的每个字符与哈希中对应的字符进行比较——如果哈希字符 >= 8，则地址字符……"
         },
         {
           "title": "示例场景",
@@ -1389,7 +1389,7 @@
     },
     "signature-verifier": {
       "name": "签名验证器",
-      "description": "验证 Ethereum 签名（ECDSA）",
+      "description": "验证以太坊签名（ECDSA）",
       "story": [
         {
           "title": "什么是 ECDSA？",
@@ -1407,7 +1407,7 @@
     },
     "ens-resolver": {
       "name": "ENS 名称解析器",
-      "description": "将 ENS 名称解析为 Ethereum 地址",
+      "description": "将 ENS 名称解析为以太坊地址",
       "story": [
         {
           "title": "什么是 ENS？",
@@ -1425,7 +1425,7 @@
     },
     "transaction-decoder": {
       "name": "交易解码器",
-      "description": "解码原始 Ethereum 交易数据",
+      "description": "解码原始以太坊交易数据",
       "story": [
         {
           "title": "什么是交易解码？",
@@ -1443,7 +1443,7 @@
     },
     "private-key-to-address": {
       "name": "私钥转地址",
-      "description": "将私钥转换为 Ethereum 地址",
+      "description": "将私钥转换为以太坊地址",
       "story": [
         {
           "title": "什么是私钥？",
@@ -1469,7 +1469,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "生成过程 首先生成一段随机熵，计算校验和，然后把结果映射到一个 2048 词的单词表中的单词。之后可以用密钥派生函数（PBKDF2）配合助记词生成一个种……子"
+          "body": "生成过程 首先生成一段随机熵，计算校验和，然后把结果映射到一个 2048 词的单词表中的单词。之后可以用密钥派生函数（PBKDF2）配合助记词生成一个种子……"
         },
         {
           "title": "示例场景",
@@ -1479,7 +1479,7 @@
     },
     "gas-estimator": {
       "name": "gas 价格估算器",
-      "description": "以 ETH 和 USD 估算 Ethereum 交易成本",
+      "description": "以 ETH 和 USD 估算以太坊交易成本",
       "story": [
         {
           "title": "什么是 Gas？",
@@ -1523,7 +1523,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "4byte.directory 4byte.directory 是一个由社区维护的以太坊函数签名数据库。当你在一笔交易中看到未知的 method ID 时，可以在这里查询以找到人类可读的函数签……名"
+          "body": "4byte.directory 4byte.directory 是一个由社区维护的以太坊函数签名数据库。当你在一笔交易中看到未知的 method ID 时，可以在这里查询以找到人类可读的函数签名……"
         },
         {
           "title": "示例场景",
@@ -1577,7 +1577,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "ECDSA 使用椭圆曲线数学来创建签名。签名者会在曲线上生成一个随机点（r 坐标），然后用自己的私钥和消息哈希计算出 s。v 值（恢复 ID）有助于恢……复"
+          "body": "ECDSA 使用椭圆曲线数学来创建签名。签名者会在曲线上生成一个随机点（r 坐标），然后用自己的私钥和消息哈希计算出 s。v 值（恢复 ID）有助于恢复……"
         },
         {
           "title": "示例场景",
@@ -1631,7 +1631,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "Timelock 工作流程 排队：提议一笔带有未来执行时间（ETA）的交易 延迟：等待最短延迟期（通常为 2-7 天） 执行：在宽限期内于 ETA 之后执行交易 取消：可以被取……消"
+          "body": "Timelock 工作流程 排队：提议一笔带有未来执行时间（ETA）的交易 延迟：等待最短延迟期（通常为 2-7 天） 执行：在宽限期内于 ETA 之后执行交易 取消：可以被取消……"
         },
         {
           "title": "示例场景",
@@ -1645,7 +1645,7 @@
       "story": [
         {
           "title": "什么是多链地址推导？",
-          "body": "多链地址推导是从单个私钥或助记词为多个区块链网络生成加密货币地址的过程。对于兼容 EVM 的链，同一个私钥会产……生"
+          "body": "多链地址推导是从单个私钥或助记词为多个区块链网络生成加密货币地址的过程。对于兼容 EVM 的链，同一个私钥会产生……"
         },
         {
           "title": "它是如何工作的？",
@@ -1681,7 +1681,7 @@
       "story": [
         {
           "title": "什么是代理合约？",
-          "body": "代理合约让以太坊上的智能合约可以升级。代理合约保存状态，并把调用委托给包含逻辑的实现合约。通过更改实现地址，开发……者"
+          "body": "代理合约让以太坊上的智能合约可以升级。代理合约保存状态，并把调用委托给包含逻辑的实现合约。通过更改实现地址，开发者……"
         },
         {
           "title": "它是如何工作的？",
@@ -1721,7 +1721,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "合约大小以已部署字节码的字节数来衡量。每对十六进制字符代表一个字节。大小包括编译后的 Solidity 代码、构造函数逻辑和元数据。该工具会把十六进制字符串长……度除以"
+          "body": "合约大小以已部署字节码的字节数来衡量。每对十六进制字符代表一个字节。大小包括编译后的 Solidity 代码、构造函数逻辑和元数据。该工具会把十六进制字符串长度除以……"
         },
         {
           "title": "示例场景",
@@ -1739,7 +1739,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "常见用例 Pranking：用 vm.prank() 或 vm.startPrank() 模拟任意地址。Balance：用 vm.deal() 设置 ETH 余额。Time：用 vm.warp() 控制 block.timestamp。Mocking：用 vm.mockCal……模拟外部调用"
+          "body": "常见用例 伪装（Pranking）：用 vm.prank() 或 vm.startPrank() 模拟任意地址。余额：用 vm.deal() 设置 ETH 余额。时间：用 vm.warp() 控制 block.timestamp。Mock：用 vm.mockCall() 模拟外部调用……"
         },
         {
           "title": "示例场景",
@@ -1793,7 +1793,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "交易 trace 使用 debug_traceTransaction RPC 方法配合 callTracer 来记录每一次内部调用、gas 使用、输入/输出数据和状态变化。trace 以分层树结构返回，展……示"
+          "body": "交易 trace 使用 debug_traceTransaction RPC 方法配合 callTracer 来记录每一次内部调用、gas 使用、输入/输出数据和状态变化。trace 以分层树结构返回，展示……"
         },
         {
           "title": "示例场景",
@@ -1807,15 +1807,15 @@
       "story": [
         {
           "title": "什么是 EIP-2612 Permit？",
-          "body": "EIP-2612 为 ERC-20 代币引入了 permit 函数，让用户可以用签名而非交易来批准代币转账。这实现了无 gas 的授权，spender 可以同时执行授……权"
+          "body": "EIP-2612 为 ERC-20 代币引入了 permit 函数，让用户可以用签名而非交易来批准代币转账。这实现了无 gas 的授权，spender 可以同时执行授权……"
         },
         {
           "title": "它是如何工作的？",
-          "body": "Permit 的工作原理 用户不再调用需要花费 gas 的 approve()，而是签署一条包含授权详情的链下消息（EIP-712）。然后 spender 把这个签名连同 permit 详情一起提交给代……币"
+          "body": "Permit 的工作原理 用户不再调用需要花费 gas 的 approve()，而是签署一条包含授权详情的链下消息（EIP-712）。然后 spender 把这个签名连同 permit 详情一起提交给代币……"
         },
         {
           "title": "示例场景",
-          "body": "涵盖 Ethereum 上的 USDC（version 2）及其链上域分隔符、对 Permit2 的无限额授权，以及签名如何传入 permit()，让你可以快速比较输入与输出。"
+          "body": "涵盖以太坊上的 USDC（version 2）及其链上域分隔符、对 Permit2 的无限额授权，以及签名如何传入 permit()，让你可以快速比较输入与输出。"
         }
       ]
     },
@@ -1825,7 +1825,7 @@
       "story": [
         {
           "title": "什么是 NFT 元数据标准？",
-          "body": "NFT 元数据标准是定义非同质化代币信息应如何组织和存储的规范。这些由 ERC-721 定义并经 OpenSea 增强的标准，确保 NFT 市场和钱……包"
+          "body": "NFT 元数据标准是定义非同质化代币信息应如何组织和存储的规范。这些由 ERC-721 定义并经 OpenSea 增强的标准，确保 NFT 市场和钱包……"
         },
         {
           "title": "它是如何工作的？",
@@ -1843,11 +1843,11 @@
       "story": [
         {
           "title": "什么是 Token URI？",
-          "body": "Token URI 是一个指向 NFT 元数据的字符串。它可以使用多种协议（IPFS、Arweave、HTTP 或 data URI）来存储和获取描述 NFT 属性、图片和特……征的 JSON 元数据"
+          "body": "Token URI 是一个指向 NFT 元数据的字符串。它可以使用多种协议（IPFS、Arweave、HTTP 或 data URI）来存储和获取描述 NFT 属性、图片和特征的 JSON 元数据……"
         },
         {
           "title": "它是如何工作的？",
-          "body": "IPFS URI IPFS（星际文件系统）是 NFT 最流行的去中心化存储方案。IPFS URI 遵循 'ipfs://{CID}' 的格式，其中 CID 是内容标识符。内容通过其哈……值来寻址"
+          "body": "IPFS URI IPFS（星际文件系统）是 NFT 最流行的去中心化存储方案。IPFS URI 遵循 'ipfs://{CID}' 的格式，其中 CID 是内容标识符。内容通过其哈希值来寻址……"
         },
         {
           "title": "示例场景",
@@ -1865,7 +1865,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "字节码比较会逐字节分析两个十六进制字符串，计算相似度百分比并高亮显示差异。该工具会把运行时代码与元数据（末尾的 CBOR 编码编译器设置）分离。相……同"
+          "body": "字节码比较会逐字节分析两个十六进制字符串，计算相似度百分比并高亮显示差异。该工具会把运行时代码与元数据（末尾的 CBOR 编码编译器设置）分离。相同……"
         },
         {
           "title": "示例场景",
@@ -1883,7 +1883,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "访问控制使用修饰符和映射结构在执行函数前检查调用者权限。角色以 bytes32 标识符表示，每个地址可以拥有多个角色。管理员角色可以授……予"
+          "body": "访问控制使用修饰符和映射结构在执行函数前检查调用者权限。角色以 bytes32 标识符表示，每个地址可以拥有多个角色。管理员角色可以授予……"
         },
         {
           "title": "示例场景",
@@ -1919,7 +1919,7 @@
         },
         {
           "title": "它是如何工作的？",
-          "body": "路径语法 $ - 根元素 .property - 子属性 [0] - 数组索引 [*] - 所有元素 .. - 递归下降 [0:2] - 数组切片 [-1] - 最后一个元素 常见用例 从 API 响应中提取特定字段 查……询"
+          "body": "路径语法 $ - 根元素 .property - 子属性 [0] - 数组索引 [*] - 所有元素 .. - 递归下降 [0:2] - 数组切片 [-1] - 最后一个元素 常见用例 从 API 响应中提取特定字段 查询……"
         },
         {
           "title": "示例场景",
@@ -1932,8 +1932,8 @@
       "description": "并排比较两段文本，支持逐行或逐词 diff",
       "story": [
         {
-          "title": "什么是 Diff Viewer？",
-          "body": "diff viewer 是一种比较两段文本并高亮显示它们之间差异的工具。它会显示哪些内容被添加、删除或更改，让你可以轻松审查文档、代码或任何文本……中的修改"
+          "title": "什么是 Diff 查看器？",
+          "body": "Diff 查看器是一种比较两段文本并高亮显示它们之间差异的工具。它会显示哪些内容被添加、删除或更改，让你可以轻松审查文档、代码或任何文本中的修改……"
         },
         {
           "title": "它是如何工作的？",
@@ -1951,7 +1951,7 @@
       "story": [
         {
           "title": "什么是 chmod？",
-          "body": "chmod（change mode）是一个 Unix/Linux 命令，用于更改文件和目录的权限。权限控制谁可以读取、写入或执行文件。这个计算器帮你在数字（八进制）和符……号之间转换"
+          "body": "chmod（change mode）是一个 Unix/Linux 命令，用于更改文件和目录的权限。权限控制谁可以读取、写入或执行文件。这个计算器帮你在数字（八进制）和符号……之间转换"
         },
         {
           "title": "它是如何工作的？",
@@ -1973,7 +1973,7 @@
         },
         {
           "title": "状态码分类",
-          "body": "1xx 信息 - 请求已收到，继续处理 2xx 成功 - 请求已成功收到、理解并接受 3xx 重定向 - 需要进一步操作才能完成请求 4xx 客户端错误 - 请求存在问……题"
+          "body": "1xx 信息 - 请求已收到，继续处理 2xx 成功 - 请求已成功收到、理解并接受 3xx 重定向 - 需要进一步操作才能完成请求 4xx 客户端错误 - 请求存在问题……"
         },
         {
           "title": "示例场景",
@@ -2054,7 +2054,7 @@
       ]
     },
     "crontab-guru": {
-      "name": "crontab Guru",
+      "name": "Crontab Guru",
       "description": "以可读形式解释 cron 表达式，并显示下次执行时间",
       "story": [
         {
@@ -2148,23 +2148,23 @@
       "proxyKindCustom": "自定义代理（implementation() 函数）"
     },
     "address-checksum": {
-      "addressLabel": "Ethereum 地址",
+      "addressLabel": "以太坊地址",
       "convert": "转换为校验和格式",
       "reset": "重置",
       "alreadyChecksum": "已是正确的校验和格式（EIP-55）",
       "converted": "已转换为校验和格式（EIP-55）",
-      "invalidAddress": "无效的 Ethereum 地址",
+      "invalidAddress": "无效的以太坊地址",
       "resultLabel": "校验和地址（EIP-55）",
       "checksumMismatch": "校验和无效：大小写与 EIP-55 不符",
       "checksumMismatchHint": "这个大小写混合的地址带有错误的校验和，可能存在输入错误。下方显示的是你输入字符的 EIP-55 形式；使用前请向来源确认该地址。"
     },
     "ascii-art": {
       "textInputLabel": "文本输入",
-      "textInputPlaceholder": "输入要转换为 ASCII art 的文本...",
+      "textInputPlaceholder": "输入要转换为 ASCII 艺术字的文本...",
       "fontStyleLabel": "字体样式",
       "reset": "重置",
-      "generateError": "生成 ASCII art 失败",
-      "outputLabel": "ASCII art 输出",
+      "generateError": "生成 ASCII 艺术字失败",
+      "outputLabel": "ASCII 艺术字输出",
       "preview": "预览"
     },
     "ascii-table": {
@@ -2178,11 +2178,11 @@
       "control": "控制",
       "reset": "重置",
       "showing": "显示 128 个字符中的 {count} 个",
-      "colDec": "Dec",
-      "colHex": "Hex",
-      "colOct": "Oct",
-      "colBinary": "Binary",
-      "colChar": "Char",
+      "colDec": "十进制",
+      "colHex": "十六进制",
+      "colOct": "八进制",
+      "colBinary": "二进制",
+      "colChar": "字符",
       "colDescription": "描述",
       "noResults": "没有符合搜索条件的字符",
       "space": "空格",
@@ -2383,7 +2383,7 @@
       "quickReference": "快速参考",
       "note31": "* /31 用于点对点链路（RFC 3021）",
       "hostCount": "{count, plural, other {# 个主机}}",
-      "hostCountMillions": "{value}M 个主机",
+      "hostCountMillions": "{value} 百万个主机",
       "addressCount": "{count, plural, other {# 个地址}}",
       "showingSubnets": "显示第 {from, number} 至 {to, number} 个，共 {total, number} 个",
       "previousPage": "上一页",
@@ -2595,12 +2595,12 @@
       "partEveryNHours": "每 {step} 小时",
       "partAtHour": "在第 {hour} 小时",
       "partOnDayOfMonth": "在每月第 {day} 天",
-      "partInMonth": "在 {month}",
+      "partInMonth": "在{month}",
       "partInMonthNum": "在第 {month} 月",
       "partInMonths": "在第 {months} 月",
-      "partOnDay": "在 {day}",
+      "partOnDay": "在{day}",
       "partOnDayOfWeek": "在一周的第 {day} 天",
-      "partOnWeekdays": "在工作日 {days}",
+      "partOnWeekdays": "在每周第 {days} 天",
       "descFallback": "按计划运行",
       "presetEveryMinute": "每分钟",
       "presetEvery5Minutes": "每 5 分钟",
@@ -2651,12 +2651,12 @@
       "partEveryNHours": "每 {step} 小时",
       "partAtHour": "在第 {hour} 小时",
       "partOnDayOfMonth": "在每月第 {day} 天",
-      "partInMonth": "在 {month}",
+      "partInMonth": "在{month}",
       "partInMonthNum": "在第 {month} 月",
       "partInMonths": "在第 {months} 月",
-      "partOnDay": "在 {day}",
+      "partOnDay": "在{day}",
       "partOnDayOfWeek": "在一周的第 {day} 天",
-      "partOnWeekdays": "在工作日 {days}",
+      "partOnWeekdays": "在每周第 {days} 天",
       "descFallback": "按计划运行",
       "errorFieldCount": "crontab 调度必须恰好包含 5 个字段（分钟 小时 日 月 星期），或使用 @daily 等宏。",
       "errorInvalid": "无效的 cron 表达式",
@@ -2750,7 +2750,7 @@
       "errorLength": "签名必须为 64 或 65 字节（128 或 130 个 hex 字符）",
       "parityEven": "0（偶）",
       "parityOdd": "1（奇）",
-      "parityChainId": "{parity}（Chain ID：{chainId}）",
+      "parityChainId": "{parity}（链 ID：{chainId}）",
       "parseFailed": "解析失败",
       "signatureLabel": "签名（hex 字符串）",
       "parse": "解析",
@@ -2768,7 +2768,7 @@
       "aboutS": "签名证明值（32 字节）",
       "aboutV": "帮助恢复公钥的恢复 ID（1 字节，可选）",
       "commonVValues": "常见 v 值：",
-      "vLegacy": "27 或 28：传统 Ethereum 签名",
+      "vLegacy": "27 或 28：传统以太坊签名",
       "vChainId": "35+：带 chain ID 的 EIP-155 签名",
       "signaturePlaceholder": "0xabcdef...1b（65 字节为 130 个 hex 字符，64 字节为 128 个）",
       "parityUnknown": "未知（无效的 v）",
@@ -2786,20 +2786,20 @@
     "eip712-hasher": {
       "allFieldsRequired": "所有字段均为必填",
       "calcFailed": "计算失败",
-      "domainLabel": "Domain（JSON）",
-      "typesLabel": "Types（JSON）",
-      "messageLabel": "Message（JSON）",
+      "domainLabel": "域（JSON）",
+      "typesLabel": "类型（JSON）",
+      "messageLabel": "消息（JSON）",
       "primaryTypeLabel": "主类型",
       "calculateHash": "计算哈希",
       "reset": "重置",
-      "step1": "步骤 1：Domain Separator",
-      "step2": "步骤 2：Message Hash",
+      "step1": "步骤 1：域分隔符",
+      "step2": "步骤 2：消息哈希",
       "step3": "步骤 3：最终 EIP-712 哈希",
       "signHint": "这是应由用户钱包签名的哈希",
       "usageExample": "用法示例（viem）",
       "loadSpecExample": "加载 EIP-712 示例",
-      "domainTypeLabel": "域类型 (encodeType)",
-      "typeStringLabel": "类型字符串 (encodeType)",
+      "domainTypeLabel": "域类型（encodeType）",
+      "typeStringLabel": "类型字符串（encodeType）",
       "typeHashLabel": "类型哈希：keccak256(类型字符串)"
     },
     "ens-resolver": {
@@ -2813,13 +2813,13 @@
       "reset": "重置",
       "advancedSettings": "高级设置",
       "customRpcLabel": "自定义 RPC URL（可选）",
-      "rpcHelp": "留空则使用公共 RPC（含自动回退）。若需保证正常运行时间，请使用您自己的 RPC URL。",
+      "rpcHelp": "留空则使用公共 RPC（含自动回退）。若需保证正常运行时间，请使用你自己的 RPC URL。",
       "errorPrefix": "错误：",
-      "resolvedLabel": "解析出的 Ethereum 地址",
+      "resolvedLabel": "解析出的以太坊地址",
       "liveDataLabel": "实时数据：",
-      "liveDataDesc": "此工具直接在 Ethereum 主网上查询 ENS Registry 和 Resolver 合约。使用 3 个公共 RPC 之间的自动回退以保证可靠性。",
+      "liveDataDesc": "此工具直接在以太坊主网上查询 ENS Registry 和 Resolver 合约。使用 3 个公共 RPC 之间的自动回退以保证可靠性。",
       "tipLabel": "提示：",
-      "tipDesc": "为保证正常运行时间且无速率限制，请在高级设置中添加您自己的 RPC URL（Infura、Alchemy、Ankr，使用您的 API 密钥）。",
+      "tipDesc": "为保证正常运行时间且无速率限制，请在高级设置中添加你自己的 RPC URL（Infura、Alchemy、Ankr，使用你的 API 密钥）。",
       "errInvalidName": "无效的 ENS 名称，未通过 ENSIP-15 规范化：{reason}",
       "errTooLong": "ENS 名称过长（最多 253 个字符）"
     },
@@ -2854,7 +2854,7 @@
       "spenderAddressLabel": "被授权者地址",
       "tokenAmountLabel": "数量（原始单位）",
       "tokenAddressLabel": "代币合约地址（verifyingContract）",
-      "chainIdLabel": "Chain ID",
+      "chainIdLabel": "链 ID",
       "chainIdHelp": "1 = Ethereum，137 = Polygon，42161 = Arbitrum，10 = Optimism",
       "deadlineLabel": "截止时间（Unix 秒）",
       "nonceLabel": "Nonce",
@@ -2913,9 +2913,9 @@
       "errorNotEvent": "只有事件才有主题。函数或自定义错误请使用函数选择器工具。"
     },
     "favicon-generator": {
-      "textOrEmoji": "文本或 Emoji",
+      "textOrEmoji": "文本或表情符号",
       "letterPresets": "字母预设",
-      "emojiPresets": "Emoji 预设",
+      "emojiPresets": "表情符号预设",
       "colorPresets": "颜色预设",
       "backgroundColor": "背景颜色",
       "textColor": "文本颜色",
@@ -2974,7 +2974,7 @@
       "exampleUsage": "用法示例",
       "resetAll": "全部重置",
       "infoBoxTitle": "Foundry Cheatcode：",
-      "infoBoxText": "用于操纵 EVM 状态的特殊测试函数。在您的 Foundry 测试中使用它们来控制时间、伪装账户、mock 调用等等。forge-std 辅助函数 skip、rewind 和 hoax 继承自 Test，调用时不带前缀；cheatcode 以此为前缀",
+      "infoBoxText": "用于操纵 EVM 状态的特殊测试函数。在你的 Foundry 测试中使用它们来控制时间、伪装账户、mock 调用等等。forge-std 辅助函数 skip、rewind 和 hoax 继承自 Test，调用时不带前缀；cheatcode 以此为前缀",
       "cheatcodeDescriptions": {
         "prank": "仅为下一次调用设置 msg.sender",
         "startPrank": "为之后的所有调用设置 msg.sender，直到调用 stopPrank",
@@ -3341,21 +3341,21 @@
     "jwt-decoder": {
       "invalidBase64": "无效的 base64 编码",
       "invalidFormat": "无效的 JWT 格式。JWT 必须由点分隔的 3 个部分组成。",
-      "invalidHeaderJson": "header 中的 JSON 无效",
-      "invalidPayloadJson": "payload 中的 JSON 无效",
+      "invalidHeaderJson": "头部中的 JSON 无效",
+      "invalidPayloadJson": "载荷中的 JSON 无效",
       "decodeError": "解码 JWT 失败",
       "invalidDate": "无效的日期",
-      "tokenLabel": "JWT Token",
-      "tokenPlaceholder": "在此粘贴你的 JWT token（例如 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...）",
-      "header": "Header",
-      "payload": "Payload",
-      "signature": "Signature",
+      "tokenLabel": "JWT 令牌",
+      "tokenPlaceholder": "在此粘贴你的 JWT 令牌（例如 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...）",
+      "header": "头部",
+      "payload": "载荷",
+      "signature": "签名",
       "encoded": "已编码：",
       "decoded": "已解码：",
       "timestampClaims": "时间戳声明：",
-      "issuedAt": "签发时间 (iat)：",
-      "expiresAt": "过期时间 (exp)：",
-      "notBefore": "生效时间 (nbf)：",
+      "issuedAt": "签发时间（iat）：",
+      "expiresAt": "过期时间（exp）：",
+      "notBefore": "生效时间（nbf）：",
       "signatureHelp": "签名用于验证 JWT 的发送方身份是否属实，并确保消息在传输过程中未被篡改。"
     },
     "keccak-hash": {
@@ -3412,8 +3412,8 @@
     "line-sorter": {
       "inputLabel": "输入文本（每行一项）",
       "sortOrder": "排序方式",
-      "ascending": "升序 (A → Z)",
-      "descending": "降序 (Z → A)",
+      "ascending": "升序（A → Z）",
+      "descending": "降序（Z → A）",
       "caseSensitive": "区分大小写",
       "removeDuplicates": "移除重复项",
       "removeEmptyLines": "移除空行",
@@ -3467,7 +3467,7 @@
       "reset": "重置",
       "commonExamples": "常见示例",
       "howItWorksTitle": "工作原理：",
-      "howItWorksBody": "此工具会搜索 4byte.directory 数据库，该数据库维护着 Ethereum 函数签名及其对应的 4 字节 method ID 的注册表。点击 \"Search\" 可在新标签页中打开结果。"
+      "howItWorksBody": "此工具会搜索 4byte.directory 数据库，该数据库维护着以太坊函数签名及其对应的 4 字节 method ID 的注册表。点击“在 4byte.directory 上搜索”可在新标签页中打开结果。"
     },
     "mnemonic-generator": {
       "errorEmpty": "请输入助记词短语",
@@ -3534,10 +3534,10 @@
       "privateKeyHelp": "你的私钥（带或不带 0x 前缀）",
       "deriveButton": "派生地址",
       "resultsTitle": "跨链地址",
-      "chainIdLabel": "Chain ID：{id}",
+      "chainIdLabel": "链 ID：{id}",
       "viewExplorer": "在区块浏览器中查看",
       "whySameTitle": "为什么地址相同？",
-      "whySameBody": "所有兼容 EVM 的链都使用相同的地址格式。你的私钥或助记词会生成同一个 Ethereum 地址，可在 Ethereum、BSC、Polygon 及其他 EVM 链上通用。但你在每条链上的余额和交易是相互独立的。",
+      "whySameBody": "所有兼容 EVM 的链都使用相同的地址格式。你的私钥或助记词会生成同一个以太坊地址，可在 Ethereum、BSC、Polygon 及其他 EVM 链上通用。但你在每条链上的余额和交易是相互独立的。",
       "bip44Title": "BIP44 派生路径",
       "commonPathsTitle": "常见派生路径",
       "pathDesc1": "第一个地址（默认）",
@@ -3628,10 +3628,10 @@
     "password-generator": {
       "passwordLength": "密码长度（4-128）",
       "characterTypes": "字符类型",
-      "lowercase": "小写字母 (a-z)",
-      "uppercase": "大写字母 (A-Z)",
-      "numbers": "数字 (0-9)",
-      "symbols": "符号 (!@#$%^&*...)",
+      "lowercase": "小写字母（a-z）",
+      "uppercase": "大写字母（A-Z）",
+      "numbers": "数字（0-9）",
+      "symbols": "符号（!@#$%^&*...）",
       "generatePassword": "生成密码",
       "generatedPassword": "生成的密码"
     },
@@ -3653,7 +3653,7 @@
       "successTitle": "成功！",
       "successBody": "已从私钥派生出地址。",
       "howItWorksTitle": "工作原理：",
-      "howItWorksBody": "Ethereum 地址是使用椭圆曲线密码学（secp256k1）从私钥派生而来。先从私钥计算出公钥，再用 Keccak-256 进行哈希，最后 20 字节即构成地址。"
+      "howItWorksBody": "以太坊地址是使用椭圆曲线密码学（secp256k1）从私钥派生而来。先从私钥计算出公钥，再用 Keccak-256 进行哈希，最后 20 字节即构成地址。"
     },
     "protobuf-json": {
       "errorEmpty": "请输入 protobuf schema",
@@ -3738,10 +3738,10 @@
       "numeric": "数字",
       "custom": "自定义",
       "includeCharacters": "包含字符",
-      "lowercase": "小写字母 (a-z)",
-      "uppercase": "大写字母 (A-Z)",
-      "numbers": "数字 (0-9)",
-      "symbols": "符号 (!@#$%...)",
+      "lowercase": "小写字母（a-z）",
+      "uppercase": "大写字母（A-Z）",
+      "numbers": "数字（0-9）",
+      "symbols": "符号（!@#$%...）",
       "length": "长度（1-512）",
       "numberOfStrings": "字符串数量（1-100）",
       "generateString": "生成字符串",
@@ -3761,13 +3761,13 @@
       "styleStandardDesc": "均衡，包含关键章节",
       "styleDetailedDesc": "全面，包含所有章节",
       "projectNameLabel": "项目名称 *",
-      "projectNamePlaceholder": "My Awesome Project",
+      "projectNamePlaceholder": "我的超棒项目",
       "authorLabel": "作者",
       "authorPlaceholder": "John Doe",
       "descriptionLabel": "描述",
       "descriptionPlaceholder": "简要描述你的项目功能...",
       "featuresLabel": "特性（每行一项）",
-      "featuresPlaceholder": "Fast and lightweight\nEasy to use\nWell documented",
+      "featuresPlaceholder": "快速且轻量\n易于使用\n文档完善",
       "installationLabel": "安装命令",
       "usageLabel": "使用命令",
       "licenseLabel": "许可证",
@@ -3801,9 +3801,9 @@
       "patternIpv4Desc": "匹配有效的 IPv4 地址",
       "patternIpv6Name": "IPv6 地址",
       "patternIpv6Desc": "匹配 IPv6 地址（完整格式）",
-      "patternDateIsoName": "日期 (YYYY-MM-DD)",
+      "patternDateIsoName": "日期（YYYY-MM-DD）",
       "patternDateIsoDesc": "匹配 ISO 日期格式",
-      "patternDateUsName": "日期 (MM/DD/YYYY)",
+      "patternDateUsName": "日期（MM/DD/YYYY）",
       "patternDateUsDesc": "匹配美国日期格式",
       "patternTimeName": "时间（24 小时制）",
       "patternTimeDesc": "匹配 24 小时制时间格式",
@@ -3823,9 +3823,9 @@
       "patternZipDesc": "匹配美国邮政编码",
       "explainStart": "^ - 字符串/行的开头",
       "explainEnd": "$ - 字符串/行的结尾",
-      "explainDigit": "\\d - 任意数字 (0-9)",
+      "explainDigit": "\\d - 任意数字（0-9）",
       "explainNonDigit": "\\D - 任意非数字字符",
-      "explainWord": "\\w - 任意单词字符 (a-z、A-Z、0-9、_)",
+      "explainWord": "\\w - 任意单词字符（a-z、A-Z、0-9、_）",
       "explainNonWord": "\\W - 任意非单词字符",
       "explainWhitespace": "\\s - 任意空白字符",
       "explainNonWhitespace": "\\S - 任意非空白字符",
@@ -3889,7 +3889,7 @@
       "words": "单词数"
     },
     "revert-reason-decoder": {
-      "unknownPanicCode": "未知的 panic code",
+      "unknownPanicCode": "未知的 panic 代码",
       "customError": "自定义错误",
       "errEnterRevertData": "请输入 revert 数据",
       "errInvalidRevertDataFormat": "无效的 revert 数据格式",
@@ -3923,7 +3923,7 @@
       "customErrorInfo": "这似乎是一个自定义错误。自定义错误更节省 gas，但需要合约 ABI 才能解码参数值。选择器为：",
       "rawRevertData": "原始 Revert 数据",
       "commonErrorSelectors": "常见错误选择器",
-      "panicCodesReference": "Panic Code 参考",
+      "panicCodesReference": "Panic 代码参考",
       "errorTypesTitle": "错误类型：",
       "errorTypesIntro": "Solidity 有三种主要错误类型：",
       "errorTypeRequire": "返回带自定义消息的 Error(string)",
@@ -3954,21 +3954,21 @@
     "rot13": {
       "inputLabel": "输入文本",
       "inputPlaceholder": "输入要用 ROT13 编码/解码的文本...",
-      "convert": "转换 (ROT13)",
+      "convert": "转换（ROT13）",
       "reset": "重置",
       "outputLabel": "ROT13 输出"
     },
     "safe-batch-builder": {
       "errorNoToAddress": "所有交易都必须有 'to' 地址",
       "errorInvalidAddress": "无效地址：{address}",
-      "errorDataPrefix": "Data 必须是 0x 后跟偶数个 hex 数字:{data}",
+      "errorDataPrefix": "数据必须是 0x 后跟偶数个十六进制数字：{data}",
       "errorInvalidValue": "无效值：{value}",
       "errorGenerateFailed": "生成批处理失败",
       "transactionHeading": "交易 #{number}",
       "remove": "移除",
-      "toAddressLabel": "To 地址",
+      "toAddressLabel": "接收方地址",
       "valueLabel": "值（以 Wei 为单位）",
-      "dataLabel": "Data（Hex）",
+      "dataLabel": "数据（Hex）",
       "addTransaction": "+ 添加交易",
       "generateBatch": "生成批处理",
       "reset": "重置",
@@ -3977,16 +3977,16 @@
       "copyToClipboard": "复制到剪贴板",
       "howToUseLabel": "如何配合 Safe UI 使用",
       "step1": "下载 JSON 文件",
-      "step2": "在该链 ID 对应的网络上,打开 Safe 中的 Transaction Builder 应用",
-      "step3": "将文件拖放到 Transaction Builder 上,或点击上传区域选择文件",
+      "step2": "在该链 ID 对应的网络上，打开 Safe 中的 Transaction Builder 应用",
+      "step3": "将文件拖放到 Transaction Builder 上，或点击上传区域选择文件",
       "step4": "检查载入的交易",
-      "step5": "创建批次,然后签名并执行",
+      "step5": "创建批次，然后签名并执行",
       "networkLabel": "网络",
-      "customNetworkOption": "其他(输入链 ID)",
+      "customNetworkOption": "其他（输入链 ID）",
       "chainIdLabel": "链 ID",
-      "networkHelp": "写入 chainId 字段。如果与 Safe 所在网络不同,Transaction Builder 会发出警告。",
-      "errorInvalidChainId": "链 ID 无效:{chainId}。请输入正整数,例如 11155111",
-      "valueHelp": "原生代币数量,以 wei 为单位的整数(1 ETH = 1000000000000000000)",
+      "networkHelp": "写入 chainId 字段。如果与 Safe 所在网络不同，Transaction Builder 会发出警告。",
+      "errorInvalidChainId": "链 ID 无效：{chainId}。请输入正整数，例如 11155111",
+      "valueHelp": "原生代币数量，以 wei 为单位的整数（1 ETH = 1000000000000000000）",
       "downloadJson": "下载 JSON 文件"
     },
     "signature-verifier": {
@@ -4014,8 +4014,8 @@
       "lowercase": "转换为小写",
       "transliterate": "音译特殊字符",
       "separator": "分隔符",
-      "dash": "短横线 (-)",
-      "underscore": "下划线 (_)",
+      "dash": "短横线（-）",
+      "underscore": "下划线（_）",
       "reset": "重置",
       "generatedSlug": "生成的 Slug"
     },
@@ -4111,75 +4111,75 @@
       "targetAddressLabel": "目标合约地址",
       "targetAddressHelp": "时间锁将要调用的合约地址",
       "functionSignatureLabel": "函数签名",
-      "functionSignatureHelp": "函数名和参数类型,例如 transfer(address,uint256)。可以包含参数名和 'function' 关键字;实际使用规范形式。",
+      "functionSignatureHelp": "函数名和参数类型，例如 transfer(address,uint256)。可以包含参数名和 'function' 关键字；实际使用规范形式。",
       "parametersLabel": "参数（逗号分隔）",
-      "parametersHelp": "按签名顺序填写的值,用逗号分隔。数组用 [ ] 包裹,元组用 ( ) 包裹,含逗号的字符串用双引号括起来。",
+      "parametersHelp": "按签名顺序填写的值，用逗号分隔。数组用 [ ] 包裹，元组用 ( ) 包裹，含逗号的字符串用双引号括起来。",
       "valueLabel": "值（ETH）",
-      "valueHelp": "随调用发送的 ETH(通常为 0),填写普通十进制数,如 0.5。会转换为 wei。",
+      "valueHelp": "随调用发送的 ETH（通常为 0），填写普通十进制数，如 0.5。会转换为 wei。",
       "delayDaysLabel": "延迟（天）",
       "delayHoursLabel": "延迟（小时）",
-      "delayHelp": "时间锁的延迟,以整数天和小时计。不得小于合约的最小延迟。",
+      "delayHelp": "时间锁的延迟，以整数天和小时计。不得小于合约的最小延迟。",
       "generateButton": "生成 Timelock 数据",
       "calldataLabel": "函数 Calldata",
-      "calldataHelp": "选择器加上 ABI 编码的参数:时间锁对目标合约发起的调用",
+      "calldataHelp": "选择器加上 ABI 编码的参数：时间锁对目标合约发起的调用",
       "etaTimestampLabel": "ETA 时间戳（Unix）",
-      "etaTimestampHelp": "当前时间 + 延迟 + 安全余量(Unix 秒):即 eta 参数",
+      "etaTimestampHelp": "当前时间 + 延迟 + 安全余量（Unix 秒）：即 eta 参数",
       "executionTimeLabel": "执行时间（可读格式）",
       "executionTimeHelp": "按浏览器时区显示的最早执行时间",
       "queueDataLabel": "排队交易数据",
       "queueDataHelp": "Timelock 上 queueTransaction() 的参数",
       "executeDataLabel": "执行交易数据",
-      "executeDataHelp": "executeTransaction() 的参数:与排队时完全相同的值",
+      "executeDataHelp": "executeTransaction() 的参数：与排队时完全相同的值",
       "workflowTitle": "Timelock 工作流",
-      "workflowStep1": "使用排队 calldata 调用 Timelock 的 queueTransaction()(仅限 admin)",
-      "workflowStep2": "等待延迟期结束(直到 ETA)",
-      "workflowStep3": "使用执行 calldata 调用 executeTransaction(),并以 wei 发送对应数值",
-      "workflowStep4": "交易必须在宽限期内执行(Compound 的 Timelock 为 14 天)",
+      "workflowStep1": "使用排队 calldata 调用 Timelock 的 queueTransaction()（仅限 admin）",
+      "workflowStep2": "等待延迟期结束（直到 ETA）",
+      "workflowStep3": "使用执行 calldata 调用 executeTransaction()，并以 wei 发送对应数值",
+      "workflowStep4": "交易必须在宽限期内执行（Compound 的 Timelock 为 14 天）",
       "parametersTitle": "Timelock 参数",
       "resetButton": "重置构建器",
-      "errInvalidSignature": "函数签名无效。请使用 name(type1,type2) 形式,例如 transfer(address,uint256)",
+      "errInvalidSignature": "函数签名无效。请使用 name(type1,type2) 形式，例如 transfer(address,uint256)",
       "errUnbalancedParameters": "参数中的方括号、圆括号或引号没有闭合",
-      "errArgumentCount": "签名需要 {expected} 个参数,但提供了 {actual} 个",
-      "errInvalidArgument": "第 {index} 个参数({type})无效:{value}",
-      "errUnsupportedType": "第 {index} 个参数的类型不受支持:{type}",
-      "errInvalidValue": "Value (ETH) 必须是非负十进制数,最多 18 位小数,例如 0.5",
+      "errArgumentCount": "签名需要 {expected} 个参数，但提供了 {actual} 个",
+      "errInvalidArgument": "第 {index} 个参数（{type}）无效：{value}",
+      "errUnsupportedType": "第 {index} 个参数的类型不受支持：{type}",
+      "errInvalidValue": "值（ETH）必须是非负十进制数，最多 18 位小数，例如 0.5",
       "errInvalidDelay": "延迟的天数和小时数必须是非负整数",
       "errInvalidMargin": "安全余量必须是非负整数分钟",
-      "errInvalidPredecessor": "Predecessor 必须是 32 字节的 hex(0x 后跟 64 个 hex 字符)",
-      "errInvalidSalt": "Salt 必须是 32 字节的 hex(0x 后跟 64 个 hex 字符)",
+      "errInvalidPredecessor": "Predecessor 必须是 32 字节的十六进制值（0x 后跟 64 个十六进制字符）",
+      "errInvalidSalt": "Salt 必须是 32 字节的十六进制值（0x 后跟 64 个十六进制字符）",
       "errBuildFailed": "无法构建时间锁交易",
       "timelockTypeLabel": "时间锁类型",
       "timelockTypeCompound": "Compound Timelock",
       "timelockTypeOpenZeppelin": "OpenZeppelin TimelockController",
-      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta):data 只包含编码后的参数,eta 是绝对时间",
-      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay):data 是完整的 calldata,延迟是相对值",
-      "marginLabel": "ETA 安全余量(分钟)",
-      "marginHelp": "会加到 ETA 上。Compound 的 Timelock 要求 eta >= block.timestamp + delay,因此如果 ETA 恰好等于当前时间 + 延迟,排队交易稍后上链时就会回滚。如果排队交易需要先收集多签签名,请调大此值。",
-      "predecessorLabel": "Predecessor (bytes32)",
-      "predecessorHelp": "必须先执行的操作的 ID。留空表示没有(bytes32 零值)。",
-      "saltLabel": "Salt (bytes32)",
+      "timelockTypeCompoundHelp": "queueTransaction(target, value, signature, data, eta)：data 只包含编码后的参数，eta 是绝对时间",
+      "timelockTypeOpenZeppelinHelp": "schedule(target, value, data, predecessor, salt, delay)：data 是完整的 calldata，延迟是相对值",
+      "marginLabel": "ETA 安全余量（分钟）",
+      "marginHelp": "会加到 ETA 上。Compound 的 Timelock 要求 eta >= block.timestamp + delay，因此如果 ETA 恰好等于当前时间 + 延迟，排队交易稍后上链时就会回滚。如果排队交易需要先收集多签签名，请调大此值。",
+      "predecessorLabel": "Predecessor（bytes32）",
+      "predecessorHelp": "必须先执行的操作的 ID。留空表示没有（bytes32 零值）。",
+      "saltLabel": "Salt（bytes32）",
       "saltHelp": "用于区分其他方面完全相同的操作。留空表示 bytes32 零值。",
-      "argsDataLabel": "data 参数(编码后的参数)",
-      "argsDataHelp": "queueTransaction 的 data 参数接收的内容。签名的选择器由时间锁自己加在前面,所以这里不含选择器。",
-      "readyTimestampLabel": "就绪时间戳(Unix)",
-      "readyTimestampHelp": "当前时间 + 延迟:如果 schedule() 现在上链,操作可执行的时间。合约从 schedule 交易所在区块开始计算。",
+      "argsDataLabel": "data 参数（编码后的参数）",
+      "argsDataHelp": "queueTransaction 的 data 参数接收的内容。签名的选择器由时间锁自己加在前面，所以这里不含选择器。",
+      "readyTimestampLabel": "就绪时间戳（Unix）",
+      "readyTimestampHelp": "当前时间 + 延迟：如果 schedule() 现在上链，操作可执行的时间。合约从 schedule 交易所在区块开始计算。",
       "scheduleDataLabel": "schedule 交易数据",
       "scheduleDataHelp": "TimelockController 上 schedule() 的参数",
-      "executeOzDataHelp": "execute() 的参数:与安排时相同的 target、value、data、predecessor 和 salt",
+      "executeOzDataHelp": "execute() 的参数：与安排时相同的 target、value、data、predecessor 和 salt",
       "queueCalldataLabel": "queueTransaction Calldata",
       "scheduleCalldataLabel": "schedule Calldata",
-      "queueCalldataHelp": "不附带数值发送到时间锁地址,即可将调用加入队列",
+      "queueCalldataHelp": "不附带数值发送到时间锁地址，即可将调用加入队列",
       "executeCalldataLabel": "executeTransaction Calldata",
       "executeOzCalldataLabel": "execute Calldata",
-      "executeCalldataHelp": "就绪后发送到时间锁地址,并附带 {value} wei",
-      "workflowOzStep1": "使用 schedule calldata 调用 TimelockController 的 schedule()(proposer 角色)",
+      "executeCalldataHelp": "就绪后发送到时间锁地址，并附带 {value} wei",
+      "workflowOzStep1": "使用 schedule calldata 调用 TimelockController 的 schedule()（proposer 角色）",
       "workflowOzStep2": "等待延迟结束",
-      "workflowOzStep3": "使用执行 calldata 调用 execute(),并以 wei 发送对应数值(executor 角色)",
-      "workflowOzStep4": "没有宽限期:就绪的操作在被执行或取消之前一直可以执行"
+      "workflowOzStep3": "使用执行 calldata 调用 execute()，并以 wei 发送对应数值（executor 角色）",
+      "workflowOzStep4": "没有宽限期：就绪的操作在被执行或取消之前一直可以执行"
     },
     "token-decimals-converter": {
-      "invalidDecimals": "无效的 decimals（0-77）",
-      "decimalsLabel": "Decimals",
+      "invalidDecimals": "无效的精度（0-77）",
+      "decimalsLabel": "精度",
       "decimalsHelp": "小数位数（0-77）。常见：ETH 为 18，USDC 为 6",
       "humanToRaw": "可读格式 → 原始值",
       "amountHumanLabel": "数量（可读格式）",
@@ -4199,7 +4199,7 @@
       "remainingLegend": "剩余：{percent}%",
       "totalSupplyLabel": "代币总供应量",
       "totalSupplyHelp": "你的代币总供应量（例如 10 亿）",
-      "liquidityAllocationLabel": "流动性池分配 (%)",
+      "liquidityAllocationLabel": "流动性池分配（%）",
       "liquidityAllocationHelp": "用于初始流动性的供应量百分比（通常为 20-50%）",
       "ethAmountLabel": "用于流动性的 ETH 数量",
       "ethAmountHelp": "与代币配对的 ETH 数量",
@@ -4275,16 +4275,16 @@
       "nullValue": "TOML 没有 null 值。请删除 {path} 或为其赋值。"
     },
     "trace-visualizer": {
-      "failed": "FAILED",
-      "fromLabel": "From：",
-      "toLabel": "To：",
-      "valueLabel": "Value：",
+      "failed": "失败",
+      "fromLabel": "发送方：",
+      "toLabel": "接收方：",
+      "valueLabel": "金额：",
       "gasLabel": "Gas：",
       "copied": "已复制！",
       "copyToClipboard": "复制到剪贴板",
       "errorPrefix": "错误：",
-      "inputLabel": "Input：",
-      "outputLabel": "Output：",
+      "inputLabel": "输入：",
+      "outputLabel": "输出：",
       "errEnterTraceJson": "请输入 trace JSON",
       "errFailedToParseTraceJson": "解析 trace JSON 失败",
       "errEnterTxHash": "请输入交易哈希",
@@ -4326,18 +4326,18 @@
       "decodedFields": "解码后的交易字段",
       "txHash": "交易哈希",
       "type": "类型",
-      "chainId": "Chain ID",
-      "fromAddress": "From 地址",
-      "toAddress": "To 地址",
+      "chainId": "链 ID",
+      "fromAddress": "发送方地址",
+      "toAddress": "接收方地址",
       "valueWei": "值（Wei）",
       "valueEth": "值（ETH）",
-      "data": "Data",
+      "data": "数据",
       "nonce": "Nonce",
       "gasLimit": "Gas Limit",
-      "gasPriceWei": "Gas Price（Wei）",
-      "gasPriceGwei": "Gas Price（Gwei）",
-      "maxFeePerGas": "Max Fee Per Gas",
-      "maxPriorityFee": "Max Priority Fee",
+      "gasPriceWei": "Gas 价格（Wei）",
+      "gasPriceGwei": "Gas 价格（Gwei）",
+      "maxFeePerGas": "每单位 Gas 最高费用",
+      "maxPriorityFee": "最高优先费",
       "infoTitle": "真实的 RLP 解码：",
       "infoBody": "此工具使用 viem 的 parseTransaction 解码各种类型（legacy、EIP-2930、EIP-1559、EIP-4844 和 EIP-7702）的序列化交易。对于已签名的交易，它还会从签名中恢复发送者并计算交易哈希。",
       "unsignedNote": "未签名的交易：没有签名，就无法恢复发送者，也没有交易哈希。",
@@ -4362,9 +4362,9 @@
       "formatHtml": "HTML"
     },
     "uniswap-price-calculator": {
-      "reserve0Label": "储备量 Token0",
+      "reserve0Label": "Token0 储备量",
       "reserve0Help": "池中 Token0 的数量",
-      "reserve1Label": "储备量 Token1",
+      "reserve1Label": "Token1 储备量",
       "reserve1Help": "池中 Token1 的数量",
       "amountInLabel": "输入数量（Token0）",
       "amountInHelp": "要兑换的 Token0 数量",
@@ -4375,16 +4375,16 @@
       "priceHelp": "当前兑换率",
       "amountOutLabel": "输出数量（Token1）",
       "amountOutHelp": "兑换后的预期输出",
-      "priceImpactLabel": "价格影响 (%)",
+      "priceImpactLabel": "价格影响（%）",
       "priceImpactHelp": "不含手续费时，成交价格低于中间价格的幅度",
-      "impermanentLossLabel": "无常损失 (%)",
+      "impermanentLossLabel": "无常损失（%）",
       "impermanentLossHelp": "由价格变化估算的无常损失",
       "priceImpactFormulaTitle": "价格影响",
       "impermanentLossFormulaTitle": "无常损失",
       "resetButton": "重置计算器",
       "v2FormulaTitle": "Uniswap V2 公式（x * y = k）",
-      "modelNote": "对你输入的储备使用 Uniswap V2 恒定乘积公式 (x * y = k)。不模拟 Uniswap V3 和 V4 的集中流动性，因此这些池的结果仅为估算。",
-      "feeAmountLabel": "手续费 (Token0)",
+      "modelNote": "对你输入的储备使用 Uniswap V2 恒定乘积公式（x * y = k）。不模拟 Uniswap V3 和 V4 的集中流动性，因此这些池的结果仅为估算。",
+      "feeAmountLabel": "手续费（Token0）",
       "feeAmountHelp": "输入数量中被池子作为 {fee}% 流动性提供者手续费收取的部分",
       "feeFormulaTitle": "手续费"
     },

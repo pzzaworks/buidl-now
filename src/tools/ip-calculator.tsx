@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -174,6 +174,7 @@ function calculateSubnet(ipAddress: string, cidr: number): SubnetInfo | null {
 
 export function IpCalculatorTool() {
   const t = useTranslations("toolUI.ip-calculator");
+  const locale = useLocale();
   const ipTypeLabels: Record<Exclude<IpTypeKind, "private" | "documentation">, string> = {
     thisNetwork: t("ipTypeThisNetwork"),
     loopback: t("ipTypeLoopback"),
@@ -331,11 +332,11 @@ export function IpCalculatorTool() {
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">{t("totalAddresses")}</Label>
-                <div className="font-mono">{result.totalHosts.toLocaleString()}</div>
+                <div className="font-mono">{result.totalHosts.toLocaleString(locale)}</div>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">{t("usableHosts")}</Label>
-                <div className="font-mono">{result.usableHosts.toLocaleString()}</div>
+                <div className="font-mono">{result.usableHosts.toLocaleString(locale)}</div>
               </div>
             </div>
           </div>

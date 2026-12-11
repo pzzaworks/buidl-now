@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ const DEFAULT_MARGIN_MINUTES = "10";
 
 export function TimelockTransactionBuilderTool() {
   const t = useTranslations("toolUI.timelock-transaction-builder");
+  const locale = useLocale();
   const [kind, setKind] = useState<TimelockKind>("compound");
   const [targetAddress, setTargetAddress] = useState("");
   const [functionSignature, setFunctionSignature] = useState("");
@@ -338,7 +339,7 @@ export function TimelockTransactionBuilderTool() {
           <div>
             <Input
               label={t("executionTimeLabel")}
-              value={new Date(Number(executableAt) * 1000).toLocaleString()}
+              value={new Date(Number(executableAt) * 1000).toLocaleString(locale)}
               readOnly
               showCopy
               className="font-mono text-sm bg-[var(--color-gray-0)]"

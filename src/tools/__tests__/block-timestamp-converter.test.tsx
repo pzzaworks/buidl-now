@@ -68,3 +68,16 @@ describe('BlockTimestampConverterTool', () => {
     expect(screen.getByText(/How it works:/i)).toBeInTheDocument()
   })
 })
+
+describe('parseWholeNumber', () => {
+  it('reads thousands separators from every locale, so copied values paste back in', async () => {
+    const { parseWholeNumber } = await import('../block-timestamp-converter')
+    expect(parseWholeNumber('20,000,000')).toBe(20000000)
+    expect(parseWholeNumber('4.194.304')).toBe(4194304)
+    expect(parseWholeNumber('4 194 304')).toBe(4194304)
+    expect(parseWholeNumber('4 194 304')).toBe(4194304)
+    expect(parseWholeNumber("1'000")).toBe(1000)
+    expect(parseWholeNumber('1.5')).toBeNull()
+    expect(parseWholeNumber('12,34')).toBeNull()
+  })
+})

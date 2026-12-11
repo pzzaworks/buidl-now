@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToolConfig } from "@/types/tool";
@@ -24,13 +24,16 @@ function ErrorMessage({ message }: { message: string }) {
 
 export function TokenLaunchCalculatorTool() {
   const t = useTranslations("toolUI.token-launch-calculator");
+  const locale = useLocale();
   const [totalSupply, setTotalSupply] = useState("");
   const [liquidityPercent, setLiquidityPercent] = useState("");
   const [ethAmount, setEthAmount] = useState("");
   const [desiredPrice, setDesiredPrice] = useState("");
 
-  // Calculated outputs
-  const [tokenForPool, setTokenForPool] = useState("");
+  // Calculated outputs. The pool token count stays a raw number and is only
+  // grouped in the page locale when rendered, so a locale's separators never
+  // end up in a value that could be parsed again.
+  const [tokenForPool, setTokenForPool] = useState<number | null>(null);
   const [initialMarketCap, setInitialMarketCap] = useState("");
   const [pricePerToken, setPricePerToken] = useState("");
   const [lpTokenValue, setLpTokenValue] = useState("");
@@ -39,7 +42,7 @@ export function TokenLaunchCalculatorTool() {
   const [desiredPriceError, setDesiredPriceError] = useState(false);
 
   const clearResults = () => {
-    setTokenForPool("");
+    setTokenForPool(null);
     setInitialMarketCap("");
     setPricePerToken("");
     setLpTokenValue("");
@@ -62,7 +65,7 @@ export function TokenLaunchCalculatorTool() {
 
     // Calculate tokens for liquidity pool
     const tokensForPool = (supply * liqPercent) / 100;
-    setTokenForPool(tokensForPool.toLocaleString());
+    setTokenForPool(tokensForPool);
 
     // Calculate price per token based on ETH and tokens in pool
     const actualPrice = eth / tokensForPool;
@@ -207,12 +210,12 @@ export function TokenLaunchCalculatorTool() {
       </Button>
 
       {/* Results Section */}
-      {tokenForPool && (
+      {tokenForPool !== null && (
         <div className="space-y-4 pt-4 border-t border-border">
           <div>
             <Input
               label={t("tokensForPoolLabel")}
-              value={tokenForPool}
+              value={tokenForPool.toLocaleString(locale)}
               readOnly
               showCopy
               className="font-mono text-sm bg-[var(--color-gray-0)]"

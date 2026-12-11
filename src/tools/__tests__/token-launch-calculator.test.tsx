@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
+import type { ReactNode } from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import messages from '@/i18n/messages/en.json'
 import { TokenLaunchCalculatorTool } from '../token-launch-calculator'
 
 describe('TokenLaunchCalculatorTool', () => {
@@ -143,5 +146,22 @@ describe('TokenLaunchCalculatorTool', () => {
 
     expect(screen.getByText('Remaining: 0.0%')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('groups the pool token count with the page locale', () => {
+    render(<TokenLaunchCalculatorTool />, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <NextIntlClientProvider locale="de" messages={messages} timeZone="UTC">
+          {children}
+        </NextIntlClientProvider>
+      ),
+    })
+
+    fireEvent.change(screen.getByPlaceholderText('1000000000'), { target: { value: '1000000000' } })
+    fireEvent.change(screen.getByPlaceholderText('30'), { target: { value: '30' } })
+    fireEvent.change(screen.getByPlaceholderText('10'), { target: { value: '10' } })
+    fireEvent.click(screen.getByRole('button', { name: /calculate launch metrics/i }))
+
+    expect(screen.getByDisplayValue('300.000.000')).toBeInTheDocument()
   })
 })

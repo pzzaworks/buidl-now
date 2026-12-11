@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Code } from "@/components/ui/code";
@@ -36,6 +36,7 @@ export function sizeStatus(bytes: number): SizeStatus {
 
 export function ContractSizeCalculatorTool() {
   const t = useTranslations("toolUI.contract-size-calculator");
+  const locale = useLocale();
   const [bytecode, setBytecode] = useState("");
   const [sizeResult, setSizeResult] = useState<SizeResult | null>(null);
   const [error, setError] = useState("");
@@ -153,7 +154,7 @@ export function ContractSizeCalculatorTool() {
             </Label>
             <div className="text-base font-mono font-semibold">
               {t("sizeSummary", {
-                bytes: sizeResult.bytes.toLocaleString(),
+                bytes: sizeResult.bytes.toLocaleString(locale),
                 kilobytes: sizeResult.kilobytes.toFixed(2),
               })}
             </div>

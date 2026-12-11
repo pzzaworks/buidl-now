@@ -52,7 +52,7 @@
     "web3": "Web3",
     "converters": "Konvertory",
     "text": "Text",
-    "encoders-decoders": "Kódovače / Dekódovače",
+    "encoders-decoders": "Kódovače / dekódovače",
     "formatters": "Formátovače",
     "generators": "Generátory",
     "utilities": "Utility"
@@ -1293,7 +1293,7 @@
         },
         {
           "title": "Výstup pripravený na kopírovanie",
-          "body": "Výsledok je pripravený na vloženie do skriptov, testov, deployment flowov a nástrojov pre kontrakty v momente, keď ho vygenerujete."
+          "body": "Výsledok je pripravený na vloženie do skriptov, testov, procesov nasadenia a nástrojov pre kontrakty v momente, keď ho vygenerujete."
         }
       ]
     },
@@ -1329,7 +1329,7 @@
         },
         {
           "title": "Menej prepínania kontextu",
-          "body": "Ponechajte krok prevodu jednotiek v tom istom builder pracovnom priestore, aby malé kontroly hodnôt neprerušovali váš implementačný flow."
+          "body": "Ponechajte krok prevodu jednotiek v tom istom pracovnom priestore, aby malé kontroly hodnôt neprerušovali váš postup pri implementácii."
         }
       ]
     },
@@ -1347,7 +1347,7 @@
         },
         {
           "title": "Pripravené pre skripty",
-          "body": "Výstup je tvarovaný na kopírovanie do skriptov, testovacích sád, deployment pomocníkov a flowov interakcie s kontraktmi."
+          "body": "Výstup je tvarovaný na kopírovanie do skriptov, testovacích sád, pomocníkov pre nasadenie a postupov interakcie s kontraktmi."
         }
       ]
     },
@@ -1501,15 +1501,15 @@
       "story": [
         {
           "title": "Čo sú token decimals?",
-          "body": "Väčšina tokenov ukladá sumy ako celé čísla bez desatinných čiarok. Hodnota 'decimals' určuje, koľko číslic reprezentuje desatinnú časť. Napríklad pri 18 decimals platí 1,5 tokenu = 1500000000000000000 surových jednotiek."
+          "body": "Väčšina tokenov ukladá sumy ako celé čísla bez desatinných čiarok. Hodnota 'decimals' určuje, koľko číslic reprezentuje desatinnú časť. Napríklad pri 18 desatinných miestach platí 1,5 tokenu = 1500000000000000000 surových jednotiek."
         },
         {
           "title": "Ako to funguje?",
-          "body": "Bežné hodnoty decimals 18 decimals: ETH, DAI, WETH, väčšina ERC-20 tokenov 6 decimals: USDC, USDT 8 decimals: WBTC (ako Bitcoin) 0 decimals: NFT, tokeny s celými číslami"
+          "body": "Bežné hodnoty decimals 18 desatinných miest: ETH, DAI, WETH, väčšina ERC-20 tokenov 6 desatinných miest: USDC, USDT 8 desatinných miest: WBTC (ako Bitcoin) 0 desatinných miest: NFT, tokeny s celými číslami"
         },
         {
           "title": "Ukážkové prípady",
-          "body": "Pokrýva 1 ETH (18 decimals), 1 USDC (6 decimals) a 0.5 tokenu (18 decimals), aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
+          "body": "Pokrýva 1 ETH (18 desatinných miest), 1 USDC (6 desatinných miest) a 0.5 tokenu (18 desatinných miest), aby ste mohli rýchlo porovnať bežné vstupy a výstupy."
         }
       ]
     },
@@ -1518,7 +1518,7 @@
       "description": "Vyhľadávajte signatúry metód smart kontraktov podľa ich 4-bajtového Method ID",
       "story": [
         {
-          "title": "Čo je Method ID?",
+          "title": "Čo je method ID?",
           "body": "Method ID (alebo function selector) sú prvé 4 bajty Keccak-256 hashu podpisu funkcie. Používa sa na identifikáciu, ktorú funkciu zavolať v transakcii smart kontraktu."
         },
         {
@@ -1532,11 +1532,11 @@
       ]
     },
     "contract-storage-slot": {
-      "name": "Kalkulačka storage slotov kontraktu",
-      "description": "Vypočítajte storage sloty pre mapovania a polia v Solidity smart kontraktoch",
+      "name": "Kalkulačka slotov úložiska kontraktu",
+      "description": "Vypočítajte sloty úložiska pre mapovania a polia v Solidity smart kontraktoch",
       "story": [
         {
-          "title": "Čo je storage slot?",
+          "title": "Čo je slot úložiska?",
           "body": "V Ethereum smart kontraktoch je úložisko organizované do 32-bajtových slotov. Každá stavová premenná zaberá konkrétny slot a mapovania používajú vypočítaný slot na základe kľúča a čísla základného slotu."
         },
         {
@@ -1587,7 +1587,7 @@
     },
     "uniswap-price-calculator": {
       "name": "Kalkulačka cien Uniswap",
-      "description": "Vypočítajte ceny tokenov, slippage a impermanent loss pre Uniswap pooly",
+      "description": "Vypočítajte ceny tokenov, sklz a dočasnú stratu (impermanent loss) pre Uniswap pooly",
       "story": [
         {
           "title": "Čo je Uniswap AMM?",
@@ -1631,7 +1631,7 @@
         },
         {
           "title": "Ako to funguje?",
-          "body": "Workflow Timelocku Zaradenie: Navrhnite transakciu s budúcim časom vykonania (ETA) Oneskorenie: Počkajte na minimálne oneskorenie (zvyčajne 2-7 dní) Vykonanie: Vykonajte transakciu po ETA v rámci grace periódy Zrušenie: Môže byť zru…"
+          "body": "Postup Timelocku Zaradenie: Navrhnite transakciu s budúcim časom vykonania (ETA) Oneskorenie: Počkajte na minimálne oneskorenie (zvyčajne 2-7 dní) Vykonanie: Vykonajte transakciu po ETA v rámci ochrannej lehoty Zrušenie: Môže byť zru…"
         },
         {
           "title": "Ukážkové prípady",
@@ -1658,12 +1658,12 @@
       ]
     },
     "safe-batch-builder": {
-      "name": "Zostavovač Safe batch transakcií",
-      "description": "Zostavujte batch transakcie pre Gnosis Safe multi-sig peňaženky",
+      "name": "Zostavovač dávkových transakcií Safe",
+      "description": "Zostavujte dávkové transakcie pre multi-sig peňaženky Gnosis Safe",
       "story": [
         {
           "title": "Čo je Safe Batch Builder?",
-          "body": "Safe (predtým Gnosis Safe) je populárna multi-podpisová peňaženka pre Ethereum a ďalšie EVM chainy. Batch Builder vám umožňuje skombinovať viacero transakcií do jedného batchu, čím šetríte gas a čas, keďže vyžaduje iba…"
+          "body": "Safe (predtým Gnosis Safe) je populárna multi-podpisová peňaženka pre Ethereum a ďalšie EVM chainy. Batch Builder vám umožňuje skombinovať viacero transakcií do jednej dávky, čím šetríte gas a čas, keďže vyžaduje iba…"
         },
         {
           "title": "Ako to funguje?",
@@ -1685,7 +1685,7 @@
         },
         {
           "title": "Ako to funguje?",
-          "body": "Proces detekcie Tento nástroj kontroluje proxy kontrakty pomocou: Čítania štandardných storage slotov definovaných v EIP-1967 a EIP-1822 Pokusu zavolať funkciu implementation() pre vlastné proxy Kontroly vzorov beacon proxy E…"
+          "body": "Proces detekcie Tento nástroj kontroluje proxy kontrakty pomocou: Čítania štandardných slotov úložiska definovaných v EIP-1967 a EIP-1822 Pokusu zavolať funkciu implementation() pre vlastné proxy Kontroly vzorov beacon proxy E…"
         },
         {
           "title": "Podporované vzory",
@@ -1699,7 +1699,7 @@
       "story": [
         {
           "title": "Čo je CREATE2?",
-          "body": "CREATE2 je Ethereum opcode, ktorý vám umožňuje deployovať smart kontrakty na deterministické adresy. Na rozdiel od CREATE (ktorý generuje adresy na základe odosielateľa a nonce), CREATE2 generuje adresy na základe deployera…"
+          "body": "CREATE2 je Ethereum opcode, ktorý vám umožňuje nasadzovať smart kontrakty na deterministické adresy. Na rozdiel od CREATE (ktorý generuje adresy na základe odosielateľa a nonce), CREATE2 generuje adresy na základe nasadzovateľa…"
         },
         {
           "title": "Ako to funguje?",
@@ -1721,7 +1721,7 @@
         },
         {
           "title": "Ako to funguje?",
-          "body": "Veľkosť kontraktu sa meria v bajtoch deploynutého bytecode. Každá dvojica šestnástkových znakov predstavuje jeden bajt. Veľkosť zahŕňa skompilovaný Solidity kód, logiku konštruktora a metadáta. Nástroj vydelí dĺžku hex reťazca…"
+          "body": "Veľkosť kontraktu sa meria v bajtoch nasadeného bytecode. Každá dvojica šestnástkových znakov predstavuje jeden bajt. Veľkosť zahŕňa skompilovaný Solidity kód, logiku konštruktora a metadáta. Nástroj vydelí dĺžku hex reťazca…"
         },
         {
           "title": "Ukážkové prípady",
@@ -1806,7 +1806,7 @@
       "description": "Zostavte typované dáta permitu EIP-2612 a ich EIP-712 digest",
       "story": [
         {
-          "title": "Čo je EIP-2612 Permit?",
+          "title": "Čo je EIP-2612 permit?",
           "body": "EIP-2612 zavádza funkciu permit pre ERC-20 tokeny, ktorá umožňuje používateľom schvaľovať prevody tokenov podpisom namiesto transakcie. To umožňuje bezgasové schválenia, kde spender môže vykonať schválenie aj…"
         },
         {
@@ -1842,7 +1842,7 @@
       "description": "Generujte token URI pre IPFS, Arweave a dátové URI",
       "story": [
         {
-          "title": "Čo je Token URI?",
+          "title": "Čo je token URI?",
           "body": "Token URI je reťazec, ktorý ukazuje na metadáta pre NFT. Môže používať rôzne protokoly (IPFS, Arweave, HTTP alebo data URI) na ukladanie a získavanie JSON metadát, ktoré opisujú vlastnosti NFT, obrázok a at…"
         },
         {
@@ -1861,7 +1861,7 @@
       "story": [
         {
           "title": "Čo je bytecode?",
-          "body": "Bytecode je skompilovaný strojovo čitateľný kód, ktorý beží na Ethereum Virtual Machine (EVM). Keď deployujete smart kontrakt, Solidity kód sa skompiluje do bytecode."
+          "body": "Bytecode je skompilovaný strojovo čitateľný kód, ktorý beží na Ethereum Virtual Machine (EVM). Keď nasadzujete smart kontrakt, Solidity kód sa skompiluje do bytecode."
         },
         {
           "title": "Ako to funguje?",
@@ -1892,16 +1892,16 @@
       ]
     },
     "delegatecall-analyzer": {
-      "name": "Analyzátor delegatecall storage",
-      "description": "Analyzujte kompatibilitu rozloženia storage pre delegatecall a proxy",
+      "name": "Analyzátor úložiska pre delegatecall",
+      "description": "Analyzujte kompatibilitu rozloženia úložiska pre delegatecall a proxy",
       "story": [
         {
-          "title": "Čo je Delegatecall?",
+          "title": "Čo je delegatecall?",
           "body": "Delegatecall vykonáva kód z iného kontraktu v kontexte volajúceho kontraktu. To znamená, že používa úložisko volajúceho, čo ho robí nevyhnutným pre aktualizovateľné proxy vzory."
         },
         {
           "title": "Ako to funguje?",
-          "body": "Delegatecall zachováva msg.sender a msg.value pri vykonávaní kódu iného kontraktu v kontexte úložiska volajúceho. Storage sloty sa pristupujú podľa pozície (0, 1, 2...), nie podľa názvov premenných. To umožňuje proxy…"
+          "body": "Delegatecall zachováva msg.sender a msg.value pri vykonávaní kódu iného kontraktu v kontexte úložiska volajúceho. K slotom úložiska sa pristupuje podľa pozície (0, 1, 2...), nie podľa názvov premenných. To umožňuje proxy…"
         },
         {
           "title": "Ukážkové prípady",
@@ -2058,7 +2058,7 @@
       "description": "Vysvetlite cron výrazy v podobe čitateľnej pre človeka s nasledujúcimi časmi spustenia",
       "story": [
         {
-          "title": "Čo je Cron?",
+          "title": "Čo je cron?",
           "body": "Cron je plánovač úloh založený na čase v operačných systémoch podobných Unixu. Používatelia môžu plánovať úlohy (príkazy alebo skripty) na spustenie v konkrétnych časoch, dátumoch alebo intervaloch. Syntax cron výrazu sa používa na definovanie týchto rozvrho…"
         },
         {
@@ -2106,7 +2106,7 @@
       "errorProvideAbi": "Zadajte ABI kontraktu",
       "errorGeneric": "Vyskytla sa chyba",
       "warningNoAccessControl": "Zistené privilegované funkcie, ale nenašla sa žiadna kontrola prístupu",
-      "warningStateChanging": "Nájdených {count} funkcií meniacich stav - overte, či všetky majú správnu kontrolu prístupu",
+      "warningStateChanging": "{count, plural, one {Nájdená # funkcia meniaca stav} few {Nájdené # funkcie meniace stav} other {Nájdených # funkcií meniacich stav}} - overte, či všetky majú správnu kontrolu prístupu",
       "warningSingleStep": "Zistený jednokrokový prevod vlastníctva - zvážte použitie dvojkrokového prevodu",
       "warningRenounce": "renounceOwnership() je prítomná - uistite sa, že opustenie kontraktu je zámerné",
       "inputMode": "Režim vstupu",
@@ -2306,7 +2306,7 @@
       "reset": "Obnoviť",
       "similarityScore": "Skóre podobnosti",
       "identical": "Bytecody sú identické",
-      "differencesDetected": "Zistených {count} rozdiel(ov)",
+      "differencesDetected": "{count, plural, one {Zistený # rozdiel} few {Zistené # rozdiely} other {Zistených # rozdielov}}",
       "metadataHash": "Hash metadát",
       "bytecode1Colon": "Bytecode 1:",
       "bytecode2Colon": "Bytecode 2:",
@@ -2327,16 +2327,16 @@
       "conversions": "Konverzie",
       "labelUppercase": "VEĽKÉ PÍSMENÁ",
       "labelLowercase": "malé písmená",
-      "labelTitleCase": "Veľké Začiatočné Písmená"
+      "labelTitleCase": "Veľké začiatočné písmená"
     },
     "chmod-calculator": {
       "read": "Čítanie",
       "write": "Zápis",
       "execute": "Spustenie",
-      "ownerLabel": "Vlastník (User)",
+      "ownerLabel": "Vlastník (používateľ)",
       "groupLabel": "Skupina",
-      "otherLabel": "Ostatní (World)",
-      "numericLabel": "Číselné (Octal)",
+      "otherLabel": "Ostatní (všetci)",
+      "numericLabel": "Číselné (osmičkové)",
       "numericHelp": "Zadajte 3 alebo 4 číslice (0-7), napr. 755, 644, 4755, 1777",
       "symbolicLabel": "Symbolické",
       "symbolicHelp": "Použite r (čítanie), w (zápis), x (spustenie), - (žiadne); s alebo S pre setuid a setgid, t alebo T pre sticky",
@@ -2381,7 +2381,7 @@
       "usable": "použiteľných",
       "resetAll": "Obnoviť všetko",
       "quickReference": "Rýchla referencia",
-      "note31": "* /31 sa používa pre point-to-point spojenia (RFC 3021)",
+      "note31": "* /31 sa používa pre spojenia bod-bod (RFC 3021)",
       "hostCount": "{count, plural, one {# hostiteľ} few {# hostitelia} many {# hostiteľa} other {# hostiteľov}}",
       "hostCountMillions": "{value} mil. hostiteľov",
       "addressCount": "{count, plural, one {# adresa} few {# adresy} many {# adresy} other {# adries}}",
@@ -2447,8 +2447,8 @@
       "getBytecodeLabel": "Získať bytecode kontraktu",
       "hardhatConfigLabel": "Hardhat konfigurácia pre optimalizáciu",
       "customErrorsLabel": "Príklad: Použitie vlastných chýb (šetrí miesto)",
-      "sizeSummary": "{bytes} bajtov ({kilobytes} KB)",
-      "byteValue": "{bytes} bajtov",
+      "sizeSummary": "{bytes, plural, one {{bytes} bajt} few {{bytes} bajty} other {{bytes} bajtov}} ({kilobytes} KB)",
+      "byteValue": "{bytes, plural, one {# bajt} few {# bajty} other {# bajtov}}",
       "errorOddLength": "Bytecode má nepárny počet hexadecimálnych číslic. Každý bajt tvoria dve hexadecimálne číslice, takže časť bytecodu pravdepodobne chýba."
     },
     "contract-storage-slot": {
@@ -2466,7 +2466,7 @@
       "addNestedKey": "Pridať vnorený kľúč",
       "removeKey": "Odstrániť",
       "slotAfterKey": "Slot po kľúči {n}",
-      "arraySlotLabel": "Číslo storage slotu poľa",
+      "arraySlotLabel": "Číslo slotu úložiska poľa",
       "baseSlotHelp": "Desiatkové číslo slotu alebo 0x slot z predchádzajúceho výpočtu",
       "indexLabel": "Index prvku",
       "elementSizeLabel": "Veľkosť prvku (bajty)",
@@ -2573,11 +2573,11 @@
       "atTime": "o {time}",
       "everyNDays": "{n, plural, one {každý # deň} few {každé # dni} many {každých # dňa} other {každých # dní}}",
       "onDayOfMonth": "v {day}. deň mesiaca",
-      "inMonth": "v {month}",
+      "inMonth": "{month, select, január {v januári} február {vo februári} marec {v marci} apríl {v apríli} máj {v máji} jún {v júni} júl {v júli} august {v auguste} september {v septembri} október {v októbri} november {v novembri} december {v decembri} other {v mesiaci {month}}}",
       "inMonthNumber": "v mesiaci {month}",
       "onWeekdays": "cez pracovné dni",
       "onWeekends": "cez víkendy",
-      "onDayOfWeek": "v {day}",
+      "onDayOfWeek": "{day, select, pondelok {v pondelok} utorok {v utorok} streda {v stredu} štvrtok {vo štvrtok} piatok {v piatok} sobota {v sobotu} nedeľa {v nedeľu} other {deň v týždni: {day}}}",
       "onDayOfWeekNumber": "v {day}. deň týždňa",
       "dayOfWeekRange": "0-6, Ne-So",
       "fromTimeToTime": "od {start} do {end}",
@@ -2589,16 +2589,16 @@
       "descMidnightDaily": "O polnoci každý deň",
       "descHourlyStart": "Na začiatku každej hodiny",
       "descEveryMinute": "Každú minútu",
-      "descEveryNMinutes": "Každých {step} minút",
-      "partEveryNMinutes": "každých {step} minút",
+      "descEveryNMinutes": "{step, plural, one {Každú minútu} few {Každé {step} minúty} other {Každých {step} minút}}",
+      "partEveryNMinutes": "{step, plural, one {každú minútu} few {každé {step} minúty} other {každých {step} minút}}",
       "partAtMinute": "v minúte {minute}",
-      "partEveryNHours": "každých {step} hodín",
+      "partEveryNHours": "{step, plural, one {každú hodinu} few {každé {step} hodiny} other {každých {step} hodín}}",
       "partAtHour": "v hodine {hour}",
       "partOnDayOfMonth": "v deň {day} v mesiaci",
-      "partInMonth": "v {month}",
+      "partInMonth": "{month, select, január {v januári} február {vo februári} marec {v marci} apríl {v apríli} máj {v máji} jún {v júni} júl {v júli} august {v auguste} september {v septembri} október {v októbri} november {v novembri} december {v decembri} other {v mesiaci {month}}}",
       "partInMonthNum": "v mesiaci {month}",
       "partInMonths": "v mesiacoch {months}",
-      "partOnDay": "v {day}",
+      "partOnDay": "{day, select, pondelok {v pondelok} utorok {v utorok} streda {v stredu} štvrtok {vo štvrtok} piatok {v piatok} sobota {v sobotu} nedeľa {v nedeľu} other {deň v týždni: {day}}}",
       "partOnDayOfWeek": "v deň {day} v týždni",
       "partOnWeekdays": "v pracovné dni {days}",
       "descFallback": "Beží podľa harmonogramu",
@@ -2645,16 +2645,16 @@
       "descMidnightDaily": "O polnoci každý deň",
       "descHourlyStart": "Na začiatku každej hodiny",
       "descEveryMinute": "Každú minútu",
-      "descEveryNMinutes": "Každých {step} minút",
-      "partEveryNMinutes": "každých {step} minút",
+      "descEveryNMinutes": "{step, plural, one {Každú minútu} few {Každé {step} minúty} other {Každých {step} minút}}",
+      "partEveryNMinutes": "{step, plural, one {každú minútu} few {každé {step} minúty} other {každých {step} minút}}",
       "partAtMinute": "v minúte {minute}",
-      "partEveryNHours": "každých {step} hodín",
+      "partEveryNHours": "{step, plural, one {každú hodinu} few {každé {step} hodiny} other {každých {step} hodín}}",
       "partAtHour": "v hodine {hour}",
       "partOnDayOfMonth": "v deň {day} v mesiaci",
-      "partInMonth": "v {month}",
+      "partInMonth": "{month, select, január {v januári} február {vo februári} marec {v marci} apríl {v apríli} máj {v máji} jún {v júni} júl {v júli} august {v auguste} september {v septembri} október {v októbri} november {v novembri} december {v decembri} other {v mesiaci {month}}}",
       "partInMonthNum": "v mesiaci {month}",
       "partInMonths": "v mesiacoch {months}",
-      "partOnDay": "v {day}",
+      "partOnDay": "{day, select, pondelok {v pondelok} utorok {v utorok} streda {v stredu} štvrtok {vo štvrtok} piatok {v piatok} sobota {v sobotu} nedeľa {v nedeľu} other {deň v týždni: {day}}}",
       "partOnDayOfWeek": "v deň {day} v týždni",
       "partOnWeekdays": "v pracovné dni {days}",
       "descFallback": "Beží podľa harmonogramu",
@@ -2712,7 +2712,7 @@
       "safetySafe": "Bezpečné",
       "safetyWarning": "Upozornenie",
       "safetyDangerous": "Nebezpečné",
-      "storageGapDetected": "Zistená medzera úložiska: {gapSize} slotov rezervovaných pre budúce premenné",
+      "storageGapDetected": "Zistená medzera úložiska: {gapSize, plural, one {# slot rezervovaný} few {# sloty rezervované} other {# slotov rezervovaných}} pre budúce premenné",
       "storageConflicts": "Konflikty úložiska ({count})",
       "slot": "Slot {slot}",
       "severityHigh": "vysoká",
@@ -2760,13 +2760,13 @@
       "componentS": "Komponent: s",
       "descS": "Druhých 32 bajtov - Hodnota dôkazu podpisu",
       "componentV": "Komponent: v",
-      "descV": "Recovery ID - Používa sa na obnovenie verejného kľúča z podpisu",
+      "descV": "ID obnovy - Používa sa na obnovenie verejného kľúča z podpisu",
       "yParityLabel": "Y parita",
       "descParity": "Označuje, či je Y súradnica párna (0) alebo nepárna (1)",
       "aboutTitle": "O ECDSA podpisoch",
       "aboutR": "X súradnica náhodného bodu na eliptickej krivke (32 bajtov)",
       "aboutS": "Hodnota dôkazu podpisu (32 bajtov)",
-      "aboutV": "Recovery ID, ktoré pomáha obnoviť verejný kľúč (1 bajt, voliteľné)",
+      "aboutV": "ID obnovy, ktoré pomáha obnoviť verejný kľúč (1 bajt, voliteľné)",
       "commonVValues": "Bežné hodnoty v:",
       "vLegacy": "27 alebo 28: Staršie Ethereum podpisy",
       "vChainId": "35+: EIP-155 podpisy s chain ID",
@@ -2780,7 +2780,7 @@
       "compactNote": "Dekódované ako 64-bajtový kompaktný podpis EIP-2098. Druhých 32 bajtov je yParityAndS = {yParityAndS}: najvyšší bit je parita Y a zvyšné bity tvoria s.",
       "descSCompact": "yParityAndS s vynulovaným najvyšším bitom",
       "descVCompact": "V kompaktnom podpise sa neukladá: 27 + parita Y z najvyššieho bitu yParityAndS",
-      "vRawParity": "0 alebo 1: Surová parita Y (recovery id), ako v typovaných transakciách",
+      "vRawParity": "0 alebo 1: Surová parita Y (ID obnovy), ako v typovaných transakciách",
       "aboutCompact": "64-bajtový podpis je kompaktná forma EIP-2098: r nasledované yParityAndS, kde najvyšší bit druhého slova je parita Y."
     },
     "eip712-hasher": {
@@ -2825,7 +2825,7 @@
     },
     "epoch-converter": {
       "invalid": "Neplatné",
-      "timeBreakdownFormat": "{days} dní, {hours} hodín, {minutes} minút, {seconds} sekúnd",
+      "timeBreakdownFormat": "{days, plural, one {# deň} few {# dni} other {# dní}}, {hours, plural, one {# hodina} few {# hodiny} other {# hodín}}, {minutes, plural, one {# minúta} few {# minúty} other {# minút}}, {seconds, plural, one {# sekunda} few {# sekundy} other {# sekúnd}}",
       "currentEpochLabel": "Aktuálny Unix epoch čas je",
       "basicConversionTitle": "Konvertovať epoch na ľudsky čitateľný dátum a naopak",
       "unixTimestampLabel": "Unix časová značka",
@@ -2852,7 +2852,7 @@
     "erc20-permit-generator": {
       "ownerAddressLabel": "Adresa vlastníka",
       "spenderAddressLabel": "Adresa výdavkára",
-      "tokenAmountLabel": "Hodnota (v raw jednotkách)",
+      "tokenAmountLabel": "Hodnota (v surových jednotkách)",
       "tokenAddressLabel": "Adresa kontraktu tokenu (verifyingContract)",
       "chainIdLabel": "Chain ID",
       "chainIdHelp": "1 = Ethereum, 137 = Polygon, 42161 = Arbitrum, 10 = Optimism",
@@ -2928,8 +2928,8 @@
       "tab": "Karta",
       "mySite": "Moja stránka",
       "download": "Stiahnuť",
-      "base64DataUrl": "Base64 Data URL",
-      "htmlLinkTag": "HTML Link Tag",
+      "base64DataUrl": "Base64 data URL",
+      "htmlLinkTag": "HTML značka link",
       "emojiRocket": "Raketa",
       "emojiLightning": "Blesk",
       "emojiFire": "Oheň",
@@ -3028,7 +3028,7 @@
       "transactionType": "Typ transakcie",
       "typeEthTransfer": "ETH prevod",
       "typeErc20Transfer": "ERC20 prevod",
-      "typeDexSwap": "DEX Swap",
+      "typeDexSwap": "Swap na DEX",
       "typeNftTransfer": "NFT prevod",
       "typeContractInteraction": "Interakcia s kontraktom",
       "gasPriceLabel": "Cena gas (Gwei)",
@@ -3089,13 +3089,13 @@
       "hashes": "Hashe"
     },
     "hex-text": {
-      "encodeMode": "Zakódovať (Text → Hex)",
-      "decodeMode": "Dekódovať (Hex → Text)",
+      "encodeMode": "Zakódovať (text → hex)",
+      "decodeMode": "Dekódovať (hex → text)",
       "textInputLabel": "Textový vstup",
       "hexInputLabel": "Hex vstup",
       "encodePlaceholder": "Zadajte text na zakódovanie do hex...",
       "decodePlaceholder": "Zadajte hex reťazec na dekódovanie (napr. 48656c6c6f alebo 0x48656c6c6f)...",
-      "encodeButton": "Zakódovať do Hex",
+      "encodeButton": "Zakódovať do hex",
       "decodeButton": "Dekódovať na Text",
       "reset": "Obnoviť",
       "hexOutputLabel": "Hex výstup",
@@ -3197,9 +3197,9 @@
         "511": "Klient sa musí autentifikovať, aby získal prístup k sieti."
       },
       "categoryAll": "Všetky",
-      "category1xx": "1xx Informačné",
-      "category2xx": "2xx Úspech",
-      "category3xx": "3xx Presmerovanie",
+      "category1xx": "1xx informačné",
+      "category2xx": "2xx úspech",
+      "category3xx": "3xx presmerovanie",
       "category4xx": "4xx Chyba klienta",
       "category5xx": "5xx Chyba servera",
       "formerly": "predtým {name}"
@@ -3214,10 +3214,10 @@
       "previewAlt": "Náhľad",
       "originalSize": "Pôvodná veľkosť",
       "encodedSize": "Zakódovaná veľkosť",
-      "base64DataUrl": "Base64 Data URL",
+      "base64DataUrl": "Base64 data URL",
       "sizeWarning": "Poznámka: dátová URL je o {percent} % väčšia ako pôvodný súbor. Base64 zväčší každý súbor približne o 33 %, preto pri veľkých obrázkoch zvážte priamy odkaz na súbor.",
       "reset": "Obnoviť",
-      "bytesUnit": "Bajty"
+      "bytesUnit": "B"
     },
     "image-color-picker": {
       "errorInvalidFile": "Vyberte platný obrázkový súbor",
@@ -3467,7 +3467,7 @@
       "reset": "Obnoviť",
       "commonExamples": "Bežné príklady",
       "howItWorksTitle": "Ako to funguje:",
-      "howItWorksBody": "Tento nástroj prehľadáva databázu 4byte.directory, ktorá spravuje register signatúr funkcií Ethereum a im zodpovedajúcich 4-bajtových ID metód. Kliknutím na „Search“ otvoríte výsledky na novej karte."
+      "howItWorksBody": "Tento nástroj prehľadáva databázu 4byte.directory, ktorá spravuje register signatúr funkcií Ethereum a im zodpovedajúcich 4-bajtových ID metód. Kliknutím na „Vyhľadať na 4byte.directory“ otvoríte výsledky na novej karte."
     },
     "mnemonic-generator": {
       "errorEmpty": "Zadajte mnemotechnickú frázu",
@@ -3535,7 +3535,7 @@
       "deriveButton": "Odvodiť adresy",
       "resultsTitle": "Adresy naprieč sieťami",
       "chainIdLabel": "Chain ID: {id}",
-      "viewExplorer": "Zobraziť v prehliadači (Explorer)",
+      "viewExplorer": "Zobraziť v prieskumníkovi blokov",
       "whySameTitle": "Prečo rovnaká adresa?",
       "whySameBody": "Všetky siete kompatibilné s EVM používajú rovnaký formát adresy. Váš súkromný kľúč alebo mnemotechnická fráza generuje rovnakú adresu Ethereum, ktorá funguje naprieč Ethereum, BSC, Polygon a ďalšími EVM sieťami. Vaše zostatky a transakcie sú však na každej sieti oddelené.",
       "bip44Title": "Odvodzovacia cesta BIP44",
@@ -3680,12 +3680,12 @@
       "proxyTypeDetected": "Zistený typ proxy",
       "implementationAddressLabel": "Adresa implementácie",
       "adminAddressLabel": "Adresa administrátora",
-      "storageSlotsLabel": "Úložné sloty (storage slots)",
-      "explorerLinksLabel": "Odkazy na Explorer",
+      "storageSlotsLabel": "Sloty úložiska",
+      "explorerLinksLabel": "Odkazy na prieskumník blokov",
       "readImplementationLabel": "Čítať implementáciu pomocou viem",
       "errorRpcUrl": "RPC URL musí začínať https:// alebo http://",
       "errorNoCode": "Na tejto adrese nie je kód kontraktu na reťazci tohto RPC.",
-      "rpcNote": "Predvolene verejné RPC pre Ethereum mainnet. Na kontrolu proxy na inom reťazci vlož jeho RPC URL. Tvoj prehliadač posiela požiadavky priamo na túto URL.",
+      "rpcNote": "Predvolene sa používa verejné RPC pre Ethereum mainnet. Ak chcete skontrolovať proxy na inom reťazci, vložte jeho RPC URL. Váš prehliadač posiela požiadavky priamo na túto URL.",
       "adminSetHint": "Admin slot je nastavený: zvyčajne transparentné proxy, ktoré môže upgradovať iba admin.",
       "adminEmptyHint": "Admin slot je prázdny: typické pre UUPS proxy, kde je logika upgradu v implementácii.",
       "chainIdLabel": "Chain ID:",
@@ -3835,7 +3835,7 @@
       "explainOneOrMore": "+ - Jeden alebo viac predchádzajúcich prvkov",
       "explainZeroOrMore": "* - Nula alebo viac predchádzajúcich prvkov",
       "explainOptional": "? - Nula alebo jeden predchádzajúci prvok (voliteľné)",
-      "explainExactly": "'{n}' - Presne {count} výskytov",
+      "explainExactly": "'{n}' - Presne {count, plural, one {# výskyt} few {# výskyty} other {# výskytov}}",
       "explainNOrMore": "'{n,}' - {count} alebo viac výskytov",
       "explainBetween": "'{n,m}' - Medzi {min} a {max} výskytmi",
       "explainCharClass": "[...] - Trieda znakov: zhoduje sa s ktorýmkoľvek z {chars}",
@@ -3931,12 +3931,12 @@
       "errorTypePanic": "Systémové chyby ako pretečenie, delenie nulou, prekročenie hraníc poľa",
       "errorAbiLabel": "Signatúry chýb alebo ABI (voliteľné)",
       "errorAbiHelp": "Dekóduje vlastné chyby: jedna signatúra na riadok, napr. error Unauthorized(address caller), alebo JSON ABI",
-      "rpcPrivacyNote": "Tvoj prehliadač posiela požiadavky priamo na túto RPC URL.",
+      "rpcPrivacyNote": "Váš prehliadač posiela požiadavky priamo na túto RPC URL.",
       "errReplayDidNotRevert": "Transakcia zlyhala, ale jej zopakovanie cez eth_call nevrátilo revert. Zlyhanie môže závisieť od stavu vnútri jej bloku.",
       "replayNote": "Zopakované cez eth_call na stave po bloku {block}",
       "emptyRevert": "Volanie skončilo revertom bez dát: revert() alebo require() bez správy, alebo RPC dáta nevrátilo.",
       "decodedArguments": "Argumenty",
-      "errInvalidRpcUrl": "Zadaj platnú RPC URL začínajúcu https:// alebo http://",
+      "errInvalidRpcUrl": "Zadajte platnú RPC URL začínajúcu https:// alebo http://",
       "errInvalidTxHash": "Hash transakcie je 0x a za ním 64 hexadecimálnych číslic",
       "panicDescriptions": {
         "0x00": "Všeobecný panic vložený kompilátorom",
@@ -3944,7 +3944,7 @@
         "0x11": "Aritmetické pretečenie alebo podtečenie mimo bloku unchecked",
         "0x12": "Delenie alebo modulo nulou",
         "0x21": "Konverzia príliš veľkej alebo zápornej hodnoty na typ enum",
-        "0x22": "Prístup k nesprávne zakódovanému bajtovému poľu v storage",
+        "0x22": "Prístup k nesprávne zakódovanému bajtovému poľu v úložisku",
         "0x31": ".pop() na prázdnom poli",
         "0x32": "Index poľa, bytesN alebo výrezu poľa mimo rozsahu alebo záporný",
         "0x41": "Alokovaných príliš veľa pamäte alebo príliš veľké pole",
@@ -3961,14 +3961,14 @@
     "safe-batch-builder": {
       "errorNoToAddress": "Všetky transakcie musia mať adresu 'to'",
       "errorInvalidAddress": "Neplatná adresa: {address}",
-      "errorDataPrefix": "Data musia byť 0x a za tým párny počet hex číslic: {data}",
+      "errorDataPrefix": "Dáta musia byť 0x a za tým párny počet hex číslic: {data}",
       "errorInvalidValue": "Neplatná hodnota: {value}",
-      "errorGenerateFailed": "Nepodarilo sa vygenerovať dávku (batch)",
+      "errorGenerateFailed": "Nepodarilo sa vygenerovať dávku",
       "transactionHeading": "Transakcia č. {number}",
       "remove": "Odstrániť",
       "toAddressLabel": "Adresa príjemcu (To)",
       "valueLabel": "Hodnota (vo Wei)",
-      "dataLabel": "Data (Hex)",
+      "dataLabel": "Dáta (hex)",
       "addTransaction": "+ Pridať transakciu",
       "generateBatch": "Vygenerovať dávku",
       "reset": "Obnoviť",
@@ -4001,7 +4001,7 @@
       "messageRequired": "Zadajte správu, ktorá bola podpísaná.",
       "signatureRequired": "Zadajte podpis.",
       "signatureNotHex": "Podpis nie je hexadecimálny reťazec.",
-      "signatureLength": "Podpis musí mať 65 bajtov (130 hex znakov) alebo byť 64-bajtový kompaktný podpis EIP-2098 (128 hex znakov), no má {count} hex znakov.",
+      "signatureLength": "Podpis musí mať 65 bajtov (130 hex znakov) alebo byť 64-bajtový kompaktný podpis EIP-2098 (128 hex znakov), no má {count, plural, one {# hex znak} few {# hex znaky} other {# hex znakov}}.",
       "signatureInvalidV": "Nepodporovaná hodnota v {v}: podpis správy používa 27 alebo 28 (prípadne 0 alebo 1).",
       "expectedAddressInvalid": "Očakávaná adresa podpisovateľa nie je platná adresa. Použite 0x a 40 hex znakov; pri zmiešaných veľkých a malých písmenách musí sedieť kontrolný súčet EIP-55.",
       "recoverFailed": "Podpisovateľa sa nepodarilo obnoviť: {message}",
@@ -4033,7 +4033,7 @@
       "inputPlaceholder": "Zadajte text na skrátenie...",
       "inputLength": "Dĺžka vstupu:",
       "outputLength": "Dĺžka výstupu:",
-      "charactersUnit": "znakov",
+      "charactersUnit": "zn.",
       "maxLength": "Maximálna dĺžka",
       "ellipsisChars": "Znak(y) výpustky",
       "ellipsisPosition": "Pozícia výpustky",
@@ -4055,7 +4055,7 @@
       "reset": "Obnoviť",
       "svgPreviewLabel": "Náhľad SVG",
       "codeLengthLabel": "Dĺžka kódu",
-      "charactersUnit": "znakov",
+      "charactersUnit": "zn.",
       "fileSizeLabel": "Veľkosť súboru",
       "svgTagCase": "Neplatné SVG: v názvoch značiek sa rozlišujú veľké a malé písmená, preto napíšte '<svg>' malými písmenami"
     },
@@ -4075,12 +4075,12 @@
       "longestWord": "Najdlhšie slovo",
       "shortestWord": "Najkratšie slovo",
       "charUnitSingular": "znak",
-      "charUnitPlural": "znakov",
+      "charUnitPlural": "zn.",
       "avgSentenceLength": "Priemerná dĺžka vety",
-      "wordsUnit": "slov",
+      "wordsUnit": "slova",
       "readingTime": "Čas čítania",
       "minuteUnit": "minúta",
-      "minutesUnit": "minút",
+      "minutesUnit": "min",
       "readingTimeBasis": "Na základe 200 slov/min",
       "charFreqDist": "Distribúcia frekvencie znakov",
       "aboutMetrics": "O týchto metrikách",
@@ -4139,10 +4139,10 @@
       "resetButton": "Obnoviť builder",
       "errInvalidSignature": "Neplatná signatúra funkcie. Použite tvar nazov(typ1,typ2), napr. transfer(address,uint256)",
       "errUnbalancedParameters": "Parametre obsahujú neuzavreté hranaté či okrúhle zátvorky alebo úvodzovky",
-      "errArgumentCount": "Signatúra má {expected} parametrov, zadaných je {actual}",
+      "errArgumentCount": "Signatúra má {expected, plural, one {# parameter} few {# parametre} other {# parametrov}}, zadaných je {actual}",
       "errInvalidArgument": "Parameter {index} ({type}) je neplatný: {value}",
       "errUnsupportedType": "Parameter {index} má nepodporovaný typ: {type}",
-      "errInvalidValue": "Value (ETH) musí byť nezáporné desatinné číslo s najviac 18 desatinnými miestami, napr. 0.5",
+      "errInvalidValue": "Hodnota (ETH) musí byť nezáporné desatinné číslo s najviac 18 desatinnými miestami, napr. 0.5",
       "errInvalidDelay": "Dni a hodiny oneskorenia musia byť nezáporné celé čísla",
       "errInvalidMargin": "Bezpečnostná rezerva musí byť nezáporný celý počet minút",
       "errInvalidPredecessor": "Predecessor musí mať 32 bajtov v hex (0x a 64 hex znakov)",
@@ -4181,16 +4181,16 @@
       "invalidDecimals": "Neplatné desatinné miesta (0-77)",
       "decimalsLabel": "Desatinné miesta",
       "decimalsHelp": "Počet desatinných miest (0-77). Bežné: 18 pre ETH, 6 pre USDC",
-      "humanToRaw": "Čitateľné → Surové",
+      "humanToRaw": "Čitateľné → surové",
       "amountHumanLabel": "Suma (čitateľná)",
       "convertToRaw": "Previesť na surové",
       "rawAmountLabel": "Surová suma (typu Wei)",
-      "rawToHuman": "Surové → Čitateľné",
+      "rawToHuman": "Surové → čitateľné",
       "convertToHuman": "Previesť na čitateľné",
       "humanAmountLabel": "Čitateľná suma",
       "reset": "Obnoviť",
       "invalidAmount": "Zadajte nezáporné desatinné číslo len z číslic a najviac jednej bodky, napríklad 1.5.",
-      "tooManyDecimals": "Príliš veľa desatinných miest: tento token má {decimals} desatinných miest. Odstráňte nadbytočné číslice; prevodník nezaokrúhľuje.",
+      "tooManyDecimals": "Príliš veľa desatinných miest: tento token má {decimals, plural, one {# desatinné miesto} few {# desatinné miesta} other {# desatinných miest}}. Odstráňte nadbytočné číslice; prevodník nezaokrúhľuje.",
       "invalidRawAmount": "Zadajte surovú sumu ako nezáporné celé číslo len z číslic."
     },
     "token-launch-calculator": {
@@ -4240,7 +4240,7 @@
       "infoNote": "Vypočítané lokálne vo vašom prehliadači: nič sa nenahráva ani nepripína. Metadáta nahrajte sami a použite identifikátory, ktoré vráti vaša úložná služba.",
       "ipfsSectionTitle": "IPFS URI (štandardný formát)",
       "ipfsUriLabel": "ipfs:// URI",
-      "cidLabel": "Content Identifier (CID)",
+      "cidLabel": "Identifikátor obsahu (CID)",
       "ipfsHelp": "Použite tento formát v tokenURI vášho smart kontraktu",
       "gatewaySectionTitle": "IPFS gateway URL",
       "ipfsIoGateway": "IPFS.io gateway",
@@ -4252,7 +4252,7 @@
       "arweaveGatewayLabel": "Arweave gateway URL",
       "arweaveHelp": "Arweave poskytuje trvalé úložisko s jednorazovou platbou",
       "dataUriSectionTitle": "Data URI (on-chain úložisko)",
-      "base64Label": "Base64 Data URI",
+      "base64Label": "Base64 data URI",
       "dataUriHelp": "Data URI kódujú metadáta priamo v URI. Nákladné pre on-chain úložisko, ale zaručujú nemennosť.",
       "conversionTitle": "Príklady prevodu formátov",
       "previewTitle": "Náhľad metadát",
@@ -4331,13 +4331,13 @@
       "toAddress": "Adresa príjemcu",
       "valueWei": "Hodnota (Wei)",
       "valueEth": "Hodnota (ETH)",
-      "data": "Data",
+      "data": "Dáta",
       "nonce": "Nonce",
       "gasLimit": "Gas limit",
       "gasPriceWei": "Cena gasu (Wei)",
       "gasPriceGwei": "Cena gasu (Gwei)",
-      "maxFeePerGas": "Max Fee Per Gas",
-      "maxPriorityFee": "Max Priority Fee",
+      "maxFeePerGas": "Max. poplatok za gas",
+      "maxPriorityFee": "Max. prioritný poplatok",
       "infoTitle": "Skutočné RLP dekódovanie:",
       "infoBody": "Tento nástroj používa parseTransaction z knižnice viem na dekódovanie serializovaných transakcií všetkých typov (legacy, EIP-2930, EIP-1559, EIP-4844 a EIP-7702). Pri podpísaných transakciách navyše obnoví odosielateľa z podpisu a vypočíta hash transakcie.",
       "unsignedNote": "Nepodpísaná transakcia: bez podpisu nie je možné obnoviť odosielateľa a neexistuje ani hash transakcie.",
@@ -4528,7 +4528,7 @@
     "closingNetwork": "Bezplatný online nástroj bez registrácie, ktorý odosiela iba požiadavky na čítanie potrebné na získanie aktuálnych dát."
   },
   "code": {
-    "viewMore": "Zobraziť viac (ešte {count} riadkov)",
+    "viewMore": "Zobraziť viac (ešte {count, plural, one {# riadok} few {# riadky} other {# riadkov}})",
     "viewLess": "Zobraziť menej",
     "copy": "Kopírovať do schránky",
     "copied": "Skopírované!"
