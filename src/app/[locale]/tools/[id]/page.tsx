@@ -36,7 +36,7 @@ export default async function ToolPage({
 
   // Long-form copy exists per locale only (src/guides): a locale without a guide
   // renders none, instead of falling back to English.
-  const guide = getToolGuide(locale, id);
+  const guide = await getToolGuide(locale, id);
 
   return (
     <>

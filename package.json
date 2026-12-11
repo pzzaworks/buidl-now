@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3100",
-    "prebuild": "node scripts/sitemap-lastmod.mjs",
+    "prebuild": "node scripts/guides-registry.mjs && node scripts/sitemap-lastmod.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
