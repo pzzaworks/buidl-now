@@ -818,7 +818,6 @@ export function HomePageClient({
             kind: activeToolCategoryKind,
           })
         : activeToolName;
-  const activeCategoryHref = `/?category=${activeToolMeta?.category ?? "all"}`;
   const activeHomepageOverride =
     homepageToolOverrides[selectedToolId] ??
     homepageToolOverrides[activeToolId];
@@ -835,12 +834,7 @@ export function HomePageClient({
     toolCategoryOptions.find((option) => option.value === selectedToolCategory) ??
     toolCategoryOptions[0];
 
-  // Breadcrumb + related linking metadata for the dedicated tool route. These
-  // mirror the BreadcrumbList JSON-LD emitted by ToolStructuredData and surface
-  // an in-category "Related Tools" set for internal linking and AI context.
-  const activeToolCategoryLabel = activeToolMeta
-    ? tCat(activeToolMeta.category)
-    : "";
+  // An in-category "Related Tools" set for the dedicated tool route.
   const relatedTools = activeToolMeta
     ? tools
         .filter(
@@ -1701,32 +1695,6 @@ export function HomePageClient({
                     transition={shouldReduceMotion ? undefined : toolSwapTransition}
                   >
                     <div>
-                      {isToolRoute ? (
-                        <nav
-                          aria-label="Breadcrumb"
-                          className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-[0.22em] text-brand-ink/72"
-                          style={monoStyle}
-                        >
-                          <Link
-                            href="/"
-                            className="text-brand-ink/72 transition-colors hover:text-brand-ink"
-                          >
-                            {t("breadcrumbHome")}
-                          </Link>
-                          <span aria-hidden="true">/</span>
-                          <Link
-                            href={activeCategoryHref}
-                            className="text-brand-ink/72 transition-colors hover:text-brand-ink"
-                          >
-                            {activeToolCategoryLabel}
-                          </Link>
-                          <span aria-hidden="true">/</span>
-                          <span aria-current="page" className="text-brand-ink">
-                            {activeToolName}
-                          </span>
-                        </nav>
-                      ) : null}
-
                       {isToolRoute ? (
                         <h1
                           className="text-[32px] font-medium leading-[36px] tracking-[-2px] text-brand-ink lg:text-[40px] lg:leading-[44px]"
