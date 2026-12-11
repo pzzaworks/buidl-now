@@ -12,8 +12,6 @@ Free developer and Web3 tools that run in your browser. 109 tools, no signup.
 
 [Watch the full 44-second demo on YouTube](https://youtu.be/qeRswYV_3mM)
 
-![Buidl Now! home page](.github/screenshots/home.jpg)
-
 **Privacy:** every tool runs in your browser. The [ENS Name Resolver](https://buidlnow.com/tools/ens-resolver) resolves names through a Buidl Now! server route (`/api/ens`) unless you set your own RPC. The [Proxy Implementation Checker](https://buidlnow.com/tools/proxy-implementation-checker), [Revert Reason Decoder](https://buidlnow.com/tools/revert-reason-decoder) (transaction mode), [Transaction Trace Visualizer](https://buidlnow.com/tools/trace-visualizer), [Bytecode Differ](https://buidlnow.com/tools/bytecode-differ) (address mode) and [Access Control Visualizer](https://buidlnow.com/tools/access-control-visualizer) (address mode) send read-only JSON-RPC requests from your browser to the RPC URL set in the tool, and the [NFT Metadata Validator](https://buidlnow.com/tools/nft-metadata-validator) (URI mode) fetches the metadata URL you give it. The site also loads an analytics script.
 
 ## Tools
