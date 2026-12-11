@@ -52,7 +52,6 @@ import {
 } from "@/i18n/client-messages";
 import { demoVideoDuration, demoVideoId, homeToolId } from "@/lib/site";
 import { DemoVideo } from "@/components/demo-video";
-import { creatorName, creatorUrl } from "@/lib/entities";
 import { copyrightYear, PzzaworksLogo, studioUrl } from "@/components/copyright";
 import { type Tool } from "@/types/tools";
 import { type ToolConfig } from "@/types/tool";
@@ -1956,15 +1955,6 @@ export function HomePageClient({
                     className="transition-colors hover:text-brand-ink"
                   >
                     pzza.works
-                  </a>
-                  {" · "}
-                  <a
-                    href={creatorUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="transition-colors hover:text-brand-ink"
-                  >
-                    {creatorName}
                   </a>
                 </p>
               </div>

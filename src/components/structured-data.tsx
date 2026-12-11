@@ -6,8 +6,6 @@ import { defaultLocale } from "@/i18n/locales";
 import {
   organizationNode,
   organizationRef,
-  personNode,
-  personRef,
   repositoryUrl,
 } from "@/lib/entities";
 
@@ -86,8 +84,8 @@ export function ToolStructuredData({
       price: "0",
       priceCurrency: "USD",
     },
-    author: personRef,
-    creator: personRef,
+    author: organizationRef,
+    creator: organizationRef,
     publisher: organizationRef,
     audience: {
       "@type": "Audience",
@@ -101,7 +99,7 @@ export function ToolStructuredData({
 
   const structuredData = {
     "@context": "https://schema.org",
-    "@graph": [webApplication, organizationNode, personNode],
+    "@graph": [webApplication, organizationNode],
   };
 
   return (
@@ -146,15 +144,15 @@ export function WebsiteStructuredData({
       },
       "query-input": "required name=search_term_string",
     },
-    author: personRef,
-    creator: personRef,
+    author: organizationRef,
+    creator: organizationRef,
     publisher: organizationRef,
     sameAs: [repositoryUrl],
   };
 
   const structuredData = {
     "@context": "https://schema.org",
-    "@graph": [website, organizationNode, personNode],
+    "@graph": [website, organizationNode],
   };
 
   return (

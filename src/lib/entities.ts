@@ -1,18 +1,16 @@
-// The people and organization behind Buidl Now!, shared by the JSON-LD graph
-// and the page metadata. The @id values are the same on every pzzaworks site,
-// so search engines merge them into one studio and one maker entity: the full
-// Organization node lives on pzza.works and the full Person node on
-// berkekiran.com; this site carries compact nodes with the same @ids.
+// The studio behind Buidl Now!, shared by the JSON-LD graph and the page
+// metadata. The @id is the same on every pzzaworks site, so search engines
+// merge it into one studio entity: the full Organization node lives on
+// pzza.works; this site carries a compact node with the same @id.
 
 export const studioUrl = "https://pzza.works";
-export const creatorUrl = "https://berkekiran.com/";
+export const creatorUrl = studioUrl;
 export const repositoryUrl = "https://github.com/pzzaworks/buidl-now";
 
 export const publisherName = "pzzaworks";
-export const creatorName = "Berke Kiran";
+export const creatorName = publisherName;
 
 export const organizationId = `${studioUrl}/#organization`;
-export const personId = "https://berkekiran.com/#person";
 
 export const organizationNode = {
   "@type": "Organization",
@@ -23,13 +21,4 @@ export const organizationNode = {
   sameAs: ["https://github.com/pzzaworks", "https://x.com/pzzaworks"],
 } as const;
 
-export const personNode = {
-  "@type": "Person",
-  "@id": personId,
-  name: creatorName,
-  alternateName: "Berke Kıran",
-  url: creatorUrl,
-} as const;
-
 export const organizationRef = { "@id": organizationId } as const;
-export const personRef = { "@id": personId } as const;
