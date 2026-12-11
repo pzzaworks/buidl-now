@@ -1,7 +1,7 @@
 {
   "src/app/[locale]/page.tsx": {
-    "modified": "2026-12-10T19:49:41.000Z",
-    "sha256": "c45b66d3c18d2241ae043b49a0722849cd5e258d6ff579bce43666686d588849"
+    "modified": "2026-12-11T17:28:15.000Z",
+    "sha256": "273dfa59123cab29f378f3985f7110a5d0187ff066e0bc15ddcf7729472cfda9"
   },
   "src/app/[locale]/web3/page.tsx": {
     "modified": "2026-12-10T19:23:13.000Z",
@@ -92,8 +92,8 @@
     "sha256": "abf31ec6482aea263fe4b8028ec163afe9fc2d7ae386e7d442c55d12f46052c6"
   },
   "src/tools/__tests__/abi-encoder.test.tsx": {
-    "modified": "2026-01-24T23:37:04.000Z",
-    "sha256": "ffcd0d1552ae43e1fc493a85221ca3cc545458d79a94e6cc75f6cee68e6b8f16"
+    "modified": "2026-12-11T16:25:58.000Z",
+    "sha256": "3f4fae6864df3aa4fd766c5d0c3442349534e5992c4f4238856a9036969819d3"
   },
   "src/tools/__tests__/access-control-visualizer.test.tsx": {
     "modified": "2026-12-10T19:40:10.000Z",
@@ -528,8 +528,8 @@
     "sha256": "41575a06123b6edeeb3913361608584200ce796a88f1c45883375a23b8c87bdf"
   },
   "src/tools/abi-encoder.tsx": {
-    "modified": "2026-12-10T19:17:24.000Z",
-    "sha256": "29b8541dc9a72a2cfea13a01c9b09ddaa816cff766d6a7bbd3118a9c0264fc23"
+    "modified": "2026-12-11T16:25:58.000Z",
+    "sha256": "1f1d1c357124281109b20aefc4c3324976ba6985ce7811c0fd39303a4c88ddd6"
   },
   "src/tools/access-control-visualizer.tsx": {
     "modified": "2026-12-10T19:40:10.000Z",
