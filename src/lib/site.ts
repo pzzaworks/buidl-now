@@ -24,3 +24,8 @@ export function languageAlternates(pathname = ""): Record<string, string> {
 // home page and the locale layout, which ships that tool's strings with the
 // page so the home page renders it without fetching anything.
 export const homeToolId = "function-selector";
+
+// The product demo on YouTube, shown on the home page behind a click-to-play
+// poster. Its poster path is allowed in `images.remotePatterns` (next.config.ts).
+export const demoVideoId = "qeRswYV_3mM";
+export const demoVideoDuration = "0:44";

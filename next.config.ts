@@ -48,6 +48,20 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: projectRoot,
   },
+  images: {
+    // Poster of the home page demo video (demoVideoId in src/lib/site.ts),
+    // fetched by the image optimizer so visitors make no request to YouTube
+    // before they press play.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        port: "",
+        pathname: "/vi/qeRswYV_3mM/**",
+        search: "",
+      },
+    ],
+  },
   async headers() {
     return [
       {

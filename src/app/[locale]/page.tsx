@@ -50,7 +50,8 @@ import {
   withToolMessages,
   type ToolMessages,
 } from "@/i18n/client-messages";
-import { homeToolId } from "@/lib/site";
+import { demoVideoDuration, demoVideoId, homeToolId } from "@/lib/site";
+import { DemoVideo } from "@/components/demo-video";
 import { creatorName, creatorUrl } from "@/lib/entities";
 import { copyrightYear, PzzaworksLogo, studioUrl } from "@/components/copyright";
 import { type Tool } from "@/types/tools";
@@ -1383,6 +1384,59 @@ export function HomePageClient({
             </div>
           </div>
         </section>
+
+        {/* The demo video sits between the hero and the tools on the home page only;
+            tool pages open straight on their tool. The hero's "Open tools" button
+            and the header link jump past it. */}
+        {!isToolRoute ? (
+          <section id="demo" className="bg-[#f5f5f5]">
+            <RevealSection
+              className="mx-auto w-full max-w-[1920px] px-6 pt-24 lg:px-16"
+              pageReady={isPageReady}
+              shouldReduceMotion={Boolean(shouldReduceMotion)}
+              variants={shouldReduceMotion ? undefined : staggerParentVariants}
+            >
+              <SectionLabel title={`/ ${t("sectionDemo")}`} />
+
+              <div className="grid grid-cols-1 gap-y-10 pt-10 lg:grid-cols-[360px_minmax(0,760px)] lg:gap-x-8 lg:pt-12">
+                <div>
+                  <h2
+                    className="max-w-[320px] text-[32px] font-medium leading-[36px] tracking-[-2px] text-brand-ink"
+                    style={sansStyle}
+                  >
+                    {t("demoHeading")}
+                  </h2>
+
+                  <p
+                    className="mt-6 max-w-[320px] text-[18px] leading-8 text-brand-ink"
+                    style={sansStyle}
+                  >
+                    {t("demoIntro")}
+                  </p>
+
+                  <p
+                    className="mt-4 max-w-[320px] text-[13px] leading-5 text-brand-ink/55"
+                    style={sansStyle}
+                  >
+                    {t("demoPrivacy")}
+                  </p>
+                </div>
+
+                <motion.div
+                  className="min-w-0"
+                  variants={shouldReduceMotion ? undefined : fadeUpVariants}
+                >
+                  <DemoVideo
+                    videoId={demoVideoId}
+                    title={t("demoVideoTitle")}
+                    playLabel={t("demoPlay")}
+                    duration={demoVideoDuration}
+                  />
+                </motion.div>
+              </div>
+            </RevealSection>
+          </section>
+        ) : null}
 
         {/* -scroll-mt-18: jumping to the tools skips 72px of the 96px top padding, so the label
             sits 24px below the viewport edge and the workspace below it fits the screen. */}
