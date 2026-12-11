@@ -1,35 +1,164 @@
 <p align="center">
-  <img src="public/buidlnow.svg" alt="Buidl Now" width="80" />
+  <img src="public/buidlnow.svg" alt="Buidl Now!" width="80" />
 </p>
 
-Buidl Now! Developer tools for builders who ship fast. A comprehensive suite of developer tools and Web3 utilities.
+# Buidl Now! 109 free developer tools, 35 for Ethereum, in your browser
 
-## Features
+Free developer and Web3 tools that run in your browser. 109 tools, no signup.
 
-- 🔧 Developer Tools (Base64, Hash Generator, etc.)
-- 🌐 Web3 Utilities (Function Selector, Keccak-256, etc.)
-- ⚡ Built with Next.js 16 & React 19
-- 🎨 Tailwind CSS 4 (CSS-first approach)
-- 🔥 TypeScript
-- 📦 Modular tool architecture
+**[Open buidlnow.com](https://buidlnow.com)**
 
-## What's inside
+![Buidl Now! home page](.github/screenshots/home.jpg)
 
-109 tools, grouped the same way as the site (source of truth: `src/lib/tools-list.ts`).
+**Privacy:** every tool runs in your browser. The [ENS Name Resolver](https://buidlnow.com/tools/ens-resolver) resolves names through a Buidl Now! server route (`/api/ens`) unless you set your own RPC. The [Proxy Implementation Checker](https://buidlnow.com/tools/proxy-implementation-checker), [Revert Reason Decoder](https://buidlnow.com/tools/revert-reason-decoder) (transaction mode), [Transaction Trace Visualizer](https://buidlnow.com/tools/trace-visualizer), [Bytecode Differ](https://buidlnow.com/tools/bytecode-differ) (address mode) and [Access Control Visualizer](https://buidlnow.com/tools/access-control-visualizer) (address mode) send read-only JSON-RPC requests from your browser to the RPC URL set in the tool, and the [NFT Metadata Validator](https://buidlnow.com/tools/nft-metadata-validator) (URI mode) fetches the metadata URL you give it. The site also loads an analytics script.
 
-**Web3 (35)** - Function Selector, Keccak-256 Hash, ETH Unit Converter, ABI Encoder/Decoder, Address Checksum, Event Topic Calculator, Signature Verifier, ENS Name Resolver, Transaction Decoder, Private Key to Address, Mnemonic Generator/Validator, Gas Price Estimator, Token Decimals Converter, Smart Contract Method ID Finder, Contract Storage Slot Calculator, EIP-712 Message Hasher, ECDSA Signature Parser, Uniswap Price Calculator, Token Launch Calculator, Timelock Transaction Builder, Multi-Chain Address Deriver, Safe Batch Transaction Builder, Proxy Implementation Checker, CREATE2 Address Predictor, Contract Size Calculator, Foundry Cheatcode Generator, Block Number ⇔ Timestamp, Revert Reason Decoder, Transaction Trace Visualizer, ERC20 Permit Generator, NFT Metadata Validator, Token URI Generator, Bytecode Differ, Access Control Visualizer, Delegatecall Storage Analyzer
+## Tools
 
-**Converters (14)** - Color Converter, Image Color Picker, Epoch Timestamp Converter, JSON to Table/CSV, JSON to YAML, XML to JSON, CSV to JSON, JSON to TOON, Number Base Converter, Image to Base64, Markdown to HTML, TOML to JSON, Cron Expression Parser, Protobuf to JSON
+109 tools, grouped the same way as the site (source of truth: `src/lib/tools-list.ts`). Each name links to the tool's page.
 
-**Text (15)** - Case Converter, Escape / Unescape, Line Sorter, List Comparer, Lorem Ipsum Generator, Text Comparer, Text Analyzer, Regular Expression Tester, Reverse String, Remove Duplicates, Whitespace Remover, Slug Generator, String Truncator, Word Frequency Counter, Text to ASCII Art
+### Web3 (35)
 
-**Encoders / Decoders (10)** - Base64 Text, Binary Encoder/Decoder, HTML Encoder/Decoder, ROT13 Cipher, URL Encoder/Decoder, Hex Encoder/Decoder, JWT Decoder, Punycode Encoder/Decoder, Unicode Escape Encoder, Morse Code Translator
+| Tool | What it does |
+| --- | --- |
+| [Function Selector](https://buidlnow.com/tools/function-selector) | Calculate Solidity function selectors |
+| [Keccak-256 Hash](https://buidlnow.com/tools/keccak-hash) | Calculate Keccak-256 hash |
+| [ETH Unit Converter](https://buidlnow.com/tools/eth-unit-converter) | Convert between Wei, Gwei, and ETH |
+| [ABI Encoder/Decoder](https://buidlnow.com/tools/abi-encoder) | Encode and decode Ethereum ABI data |
+| [Address Checksum](https://buidlnow.com/tools/address-checksum) | Convert Ethereum addresses to checksum format |
+| [Event Topic Calculator](https://buidlnow.com/tools/event-topic) | Calculate event signature hashes for Solidity events |
+| [Signature Verifier](https://buidlnow.com/tools/signature-verifier) | Verify Ethereum signatures (ECDSA) |
+| [ENS Name Resolver](https://buidlnow.com/tools/ens-resolver) | Resolve ENS names to Ethereum addresses |
+| [Transaction Decoder](https://buidlnow.com/tools/transaction-decoder) | Decode raw Ethereum transaction data |
+| [Private Key to Address](https://buidlnow.com/tools/private-key-to-address) | Convert private key to Ethereum address |
+| [Mnemonic Generator/Validator](https://buidlnow.com/tools/mnemonic-generator) | Generate and validate BIP39 mnemonic phrases |
+| [Gas Price Estimator](https://buidlnow.com/tools/gas-estimator) | Estimate Ethereum transaction costs in ETH and USD |
+| [Token Decimals Converter](https://buidlnow.com/tools/token-decimals-converter) | Convert between human-readable amounts and raw token amounts |
+| [Smart Contract Method ID Finder](https://buidlnow.com/tools/method-id-finder) | Look up smart contract method signatures by their 4-byte method ID |
+| [Contract Storage Slot Calculator](https://buidlnow.com/tools/contract-storage-slot) | Calculate storage slots for mappings and arrays in Solidity smart contracts |
+| [EIP-712 Message Hasher](https://buidlnow.com/tools/eip712-hasher) | Calculate EIP-712 hashes for typed structured data signing |
+| [ECDSA Signature Parser](https://buidlnow.com/tools/ecdsa-signature) | Parse ECDSA signatures into r, s, v components |
+| [Uniswap Price Calculator](https://buidlnow.com/tools/uniswap-price-calculator) | Calculate token prices, slippage, and impermanent loss for Uniswap pools |
+| [Token Launch Calculator](https://buidlnow.com/tools/token-launch-calculator) | Calculate tokenomics for liquidity pool creation and token launches |
+| [Timelock Transaction Builder](https://buidlnow.com/tools/timelock-transaction-builder) | Build timelock governance transactions with calldata and ETA |
+| [Multi-Chain Address Deriver](https://buidlnow.com/tools/multi-chain-address-deriver) | Derive addresses from private keys or mnemonics across multiple EVM chains |
+| [Safe Batch Transaction Builder](https://buidlnow.com/tools/safe-batch-builder) | Build batch transactions for Gnosis Safe multi-sig wallets |
+| [Proxy Implementation Checker](https://buidlnow.com/tools/proxy-implementation-checker) | Check proxy contract implementations and admin addresses |
+| [CREATE2 Address Predictor](https://buidlnow.com/tools/create2-address-predictor) | Predict contract addresses using CREATE2 and find vanity addresses |
+| [Contract Size Calculator](https://buidlnow.com/tools/contract-size-calculator) | Calculate contract bytecode size and check against 24KB limit |
+| [Foundry Cheatcode Generator](https://buidlnow.com/tools/foundry-cheatcode-generator) | Generate Foundry test cheatcodes (vm.prank, vm.deal, vm.warp, etc.) |
+| [Block Number ⇔ Timestamp](https://buidlnow.com/tools/block-timestamp-converter) | Convert between block numbers and timestamps for different chains |
+| [Revert Reason Decoder](https://buidlnow.com/tools/revert-reason-decoder) | Decode revert reasons from failed transactions |
+| [Transaction Trace Visualizer](https://buidlnow.com/tools/trace-visualizer) | Visualize transaction execution traces with call hierarchy |
+| [ERC20 Permit Generator](https://buidlnow.com/tools/erc20-permit-generator) | Build EIP-2612 permit typed data and its EIP-712 digest for gasless approvals |
+| [NFT Metadata Validator](https://buidlnow.com/tools/nft-metadata-validator) | Validate NFT metadata against OpenSea and ERC standards |
+| [Token URI Generator](https://buidlnow.com/tools/token-uri-generator) | Generate token URIs for IPFS, Arweave, and data URIs |
+| [Bytecode Differ](https://buidlnow.com/tools/bytecode-differ) | Compare contract bytecodes to verify implementations |
+| [Access Control Visualizer](https://buidlnow.com/tools/access-control-visualizer) | Visualize contract access control patterns and roles |
+| [Delegatecall Storage Analyzer](https://buidlnow.com/tools/delegatecall-analyzer) | Analyze storage layout compatibility for delegatecall and proxies |
 
-**Formatters (10)** - CSS Formatter/Minifier, SQL Formatter, XML Formatter, SVG Viewer, YAML Validator, JSON Formatter, JavaScript/TypeScript Formatter, HTML Formatter, GraphQL Formatter, Markdown Preview
+### Converters (14)
 
-**Generators (16)** - Color Palette Generator, Hash / Checksum, Nanoid Generator, Password Generator, QR Code Generator, Random String Generator, UUID Generator, Gradient Generator, Cron Expression Generator, .gitignore Generator, README Generator, License Generator, Regex Generator, Box Shadow Generator, Border Radius Generator, Favicon Generator
+| Tool | What it does |
+| --- | --- |
+| [Color Converter](https://buidlnow.com/tools/color-converter) | Convert colors between HEX, RGB, HSL, and HSV formats |
+| [Image Color Picker](https://buidlnow.com/tools/image-color-picker) | Pick colors from images and extract dominant color palettes |
+| [Epoch Timestamp Converter](https://buidlnow.com/tools/epoch-converter) | Convert between Unix timestamps and human-readable dates |
+| [JSON to Table/CSV](https://buidlnow.com/tools/json-to-table) | Convert JSON arrays to tables or CSV format |
+| [JSON to YAML](https://buidlnow.com/tools/json-yaml) | Convert between JSON and YAML formats |
+| [XML to JSON](https://buidlnow.com/tools/xml-json) | Convert between XML and JSON formats |
+| [CSV to JSON](https://buidlnow.com/tools/csv-json) | Convert between CSV and JSON formats |
+| [JSON to TOON](https://buidlnow.com/tools/json-toon) | Convert between JSON and TOON (Token-Oriented Object Notation) for efficient LLM communication |
+| [Number Base Converter](https://buidlnow.com/tools/number-base) | Convert numbers between different bases |
+| [Image to Base64](https://buidlnow.com/tools/image-base64) | Convert images to Base64 data URLs for embedding in HTML/CSS |
+| [Markdown to HTML](https://buidlnow.com/tools/markdown-html) | Convert between Markdown and HTML formats |
+| [TOML to JSON](https://buidlnow.com/tools/toml-json) | Convert between TOML and JSON formats |
+| [Cron Expression Parser](https://buidlnow.com/tools/cron-parser) | Parse cron expressions and show next execution times |
+| [Protobuf to JSON](https://buidlnow.com/tools/protobuf-json) | Convert Protobuf schema definitions to JSON Schema |
 
-**Utilities (9)** - JSON Path Finder, Diff Viewer, Chmod Calculator, HTTP Status Code Reference, ASCII Table Reference, IP Address Calculator, CIDR Calculator, User Agent Parser, Crontab Guru
+### Text (15)
+
+| Tool | What it does |
+| --- | --- |
+| [Case Converter](https://buidlnow.com/tools/case-converter) | Convert text between different case formats (camelCase, snake_case, kebab-case, etc.) |
+| [Escape / Unescape](https://buidlnow.com/tools/escape-unescape) | Escape or unescape special characters in text |
+| [Line Sorter](https://buidlnow.com/tools/line-sorter) | Sort lines of text alphabetically with options for case sensitivity, duplicate removal, and empty line handling |
+| [List Comparer](https://buidlnow.com/tools/list-comparer) | Compare two lists and find differences |
+| [Lorem Ipsum Generator](https://buidlnow.com/tools/lorem-ipsum) | Generate Lorem Ipsum placeholder text |
+| [Text Comparer](https://buidlnow.com/tools/text-comparer) | Compare two texts and highlight differences |
+| [Text Analyzer](https://buidlnow.com/tools/text-analyzer) | Comprehensive text analysis with word count, character count, reading time, and advanced statistics |
+| [Regular Expression Tester](https://buidlnow.com/tools/regex-tester) | Test and debug regular expressions with live matching |
+| [Reverse String](https://buidlnow.com/tools/reverse-string) | Reverse text character by character |
+| [Remove Duplicates](https://buidlnow.com/tools/remove-duplicates) | Remove duplicate lines from text while preserving the first occurrence |
+| [Whitespace Remover](https://buidlnow.com/tools/whitespace-remover) | Remove or normalize whitespace in text with multiple options |
+| [Slug Generator](https://buidlnow.com/tools/slug-generator) | Generate URL-friendly slugs from text |
+| [String Truncator](https://buidlnow.com/tools/string-truncator) | Truncate strings with various options for ellipsis position and word boundaries |
+| [Word Frequency Counter](https://buidlnow.com/tools/word-frequency) | Count word frequencies in text with filtering options |
+| [Text to ASCII Art](https://buidlnow.com/tools/ascii-art) | Convert text to ASCII art with multiple font styles |
+
+### Encoders / Decoders (10)
+
+| Tool | What it does |
+| --- | --- |
+| [Base64 Text](https://buidlnow.com/tools/base64-text) | Encode and decode Base64 text |
+| [Binary Encoder/Decoder](https://buidlnow.com/tools/binary-text) | Encode text to binary or decode binary back to text |
+| [HTML Encoder/Decoder](https://buidlnow.com/tools/html-encoder) | Encode and decode HTML entities |
+| [ROT13 Cipher](https://buidlnow.com/tools/rot13) | Encode and decode text using the ROT13 Caesar cipher |
+| [URL Encoder/Decoder](https://buidlnow.com/tools/url-encoder) | Encode and decode URL components |
+| [Hex Encoder/Decoder](https://buidlnow.com/tools/hex-text) | Convert text to hexadecimal and vice versa |
+| [JWT Decoder](https://buidlnow.com/tools/jwt-decoder) | Decode and inspect JSON Web Tokens (JWT) to view header, payload, and signature |
+| [Punycode Encoder/Decoder](https://buidlnow.com/tools/punycode) | Encode and decode Punycode for internationalized domain names |
+| [Unicode Escape Encoder](https://buidlnow.com/tools/unicode-escape) | Convert text to and from Unicode escape sequences |
+| [Morse Code Translator](https://buidlnow.com/tools/morse-code) | Translate text to and from Morse code with audio playback |
+
+### Formatters (10)
+
+| Tool | What it does |
+| --- | --- |
+| [CSS Formatter/Minifier](https://buidlnow.com/tools/css-formatter) | Format or minify CSS stylesheets |
+| [SQL Formatter](https://buidlnow.com/tools/sql-formatter) | Format and beautify SQL queries with proper indentation |
+| [XML Formatter](https://buidlnow.com/tools/xml-formatter) | Format XML with 2-space indentation and check that it is well-formed |
+| [SVG Viewer](https://buidlnow.com/tools/svg-viewer) | View and preview SVG code with syntax highlighting |
+| [YAML Validator](https://buidlnow.com/tools/yaml-validator) | Validate YAML syntax and view parsed result as JSON |
+| [JSON Formatter](https://buidlnow.com/tools/json-formatter) | Format, minify, and validate JSON data |
+| [JavaScript/TypeScript Formatter](https://buidlnow.com/tools/js-formatter) | Format and beautify JavaScript and TypeScript code |
+| [HTML Formatter](https://buidlnow.com/tools/html-formatter) | Format and beautify HTML code with proper indentation |
+| [GraphQL Formatter](https://buidlnow.com/tools/graphql-formatter) | Format and beautify GraphQL queries and schemas |
+| [Markdown Preview](https://buidlnow.com/tools/markdown-preview) | Live preview of Markdown content with GitHub Flavored Markdown support |
+
+### Generators (16)
+
+| Tool | What it does |
+| --- | --- |
+| [Color Palette Generator](https://buidlnow.com/tools/color-palette-generator) | Generate beautiful color palettes with various schemes |
+| [Hash / Checksum](https://buidlnow.com/tools/hash-generator) | Generate various hash checksums |
+| [Nanoid Generator](https://buidlnow.com/tools/nanoid-generator) | Generate compact, URL-safe unique IDs |
+| [Password Generator](https://buidlnow.com/tools/password-generator) | Generate secure random passwords |
+| [QR Code Generator](https://buidlnow.com/tools/qr-code-generator) | Generate QR codes from text or URLs |
+| [Random String Generator](https://buidlnow.com/tools/random-string-generator) | Generate random strings with various character types |
+| [UUID Generator](https://buidlnow.com/tools/uuid-generator) | Generate UUIDs (v4) |
+| [Gradient Generator](https://buidlnow.com/tools/gradient-generator) | Create beautiful CSS gradients with multiple color stops |
+| [Cron Expression Generator](https://buidlnow.com/tools/cron-generator) | Visual cron expression builder with presets and human-readable descriptions |
+| [.gitignore Generator](https://buidlnow.com/tools/gitignore-generator) | Generate .gitignore files for various languages and frameworks |
+| [README Generator](https://buidlnow.com/tools/readme-generator) | Generate README.md templates with customizable sections |
+| [License Generator](https://buidlnow.com/tools/license-generator) | Generate common open source license files |
+| [Regex Generator](https://buidlnow.com/tools/regex-generator) | Generate regular expressions from common patterns with explanations |
+| [Box Shadow Generator](https://buidlnow.com/tools/box-shadow-generator) | Visual CSS box-shadow generator with multiple shadows support |
+| [Border Radius Generator](https://buidlnow.com/tools/border-radius-generator) | Visual CSS border-radius generator with individual corner control |
+| [Favicon Generator](https://buidlnow.com/tools/favicon-generator) | Generate simple text or emoji favicons with customizable colors |
+
+### Utilities (9)
+
+| Tool | What it does |
+| --- | --- |
+| [JSON Path Finder](https://buidlnow.com/tools/json-path) | Find and extract values from JSON using JSONPath expressions |
+| [Diff Viewer](https://buidlnow.com/tools/diff-viewer) | Compare two texts line by line with line numbers, or word by word |
+| [Chmod Calculator](https://buidlnow.com/tools/chmod-calculator) | Convert between numeric and symbolic Unix file permissions |
+| [HTTP Status Code Reference](https://buidlnow.com/tools/http-status) | Searchable reference for HTTP status codes with descriptions |
+| [ASCII Table Reference](https://buidlnow.com/tools/ascii-table) | Searchable ASCII character table with decimal, hex, and binary values |
+| [IP Address Calculator](https://buidlnow.com/tools/ip-calculator) | Calculate subnet information from IP/CIDR notation |
+| [CIDR Calculator](https://buidlnow.com/tools/cidr-calculator) | Convert between CIDR notation and IP ranges, split subnets |
+| [User Agent Parser](https://buidlnow.com/tools/user-agent-parser) | Parse User-Agent strings to extract browser, OS, and device information |
+| [Crontab Guru](https://buidlnow.com/tools/crontab-guru) | Explain cron expressions in human-readable form with next execution times |
 
 ## Getting Started
 
@@ -42,12 +171,12 @@ Open [http://localhost:3100](http://localhost:3100) to see the application.
 
 ## Tech Stack
 
-- **Framework:** Next.js 16.1.0
-- **React:** 19.2.0
-- **Styling:** Tailwind CSS 4.1.16
-- **TypeScript:** 5.9.3
-- **Web3:** Viem 2.38.5, Wagmi 2.19.0
-- **Testing:** Vitest
+- **Framework:** Next.js 16
+- **React:** 19
+- **Styling:** Tailwind CSS 4
+- **TypeScript:** 5
+- **Web3:** Viem 2, Wagmi 2
+- **Testing:** Vitest 3
 
 ## Project Structure
 
