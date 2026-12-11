@@ -1940,12 +1940,6 @@ export function HomePageClient({
                 >
                   {t("footerTagline")}
                 </p>
-                <p
-                  className="mt-2 max-w-[560px] text-[13px] leading-5 text-brand-ink/55"
-                  style={sansStyle}
-                >
-                  {footerPrivacy}
-                </p>
                 <p className="mt-2 text-[13px] text-brand-ink/55" style={monoStyle}>
                   &copy; {copyrightYear}{" "}
                   <a
@@ -1970,6 +1964,15 @@ export function HomePageClient({
                 ))}
               </div>
             </motion.div>
+
+            {/* The privacy note runs the full width under the footer grid. */}
+            <motion.p
+              className="mt-10 border-t border-brand-ink/15 pt-6 text-[13px] leading-5 text-brand-ink/55"
+              style={sansStyle}
+              variants={shouldReduceMotion ? undefined : fadeUpVariants}
+            >
+              {footerPrivacy}
+            </motion.p>
           </RevealSection>
         </footer>
       </div>
