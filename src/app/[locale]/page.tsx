@@ -1163,15 +1163,13 @@ export function HomePageClient({
       return;
     }
 
-    if (routeMode === "tool") {
-      router.replace(`/tools/${encodeURIComponent(toolId)}#tools`, {
-        scroll: false,
-      });
-    } else {
-      const url = new URL(window.location.href);
-      url.searchParams.set("tool", toolId);
-      window.history.replaceState({}, "", `${url.pathname}${url.search}#tools`);
-    }
+    // Picking a tool moves to its own page, also from home: that page carries the
+    // tool's guide and FAQ (rendered on the server), and its URL is the one to share.
+    // The tool is already on screen, so the route update only brings that copy in.
+    router[routeMode === "tool" ? "replace" : "push"](
+      `/tools/${encodeURIComponent(toolId)}#tools`,
+      { scroll: false },
+    );
 
     // Land on the tool itself, not the finder: below xl the finder sits above the tool, so
     // scrolling to the section would leave the newly picked tool out of view.
