@@ -5,15 +5,13 @@ import { tools } from "@/lib/tools-list";
 
 // One tool's client strings (UI namespace + story rows) for one locale. Pages
 // ship the strings of the tool they render; the page fetches these when the
-// visitor opens another tool in place. Every combination is generated at build
-// time, so this serves static JSON.
+// visitor opens another tool in place. The default locale's are generated at
+// build time; any other locale's are generated on their first request and then
+// served as the same static JSON. Unknown locales and ids answer 404 below.
 export const dynamic = "force-static";
-export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return routing.locales.flatMap((locale) =>
-    tools.map((tool) => ({ locale, id: tool.id })),
-  );
+  return tools.map((tool) => ({ locale: routing.defaultLocale, id: tool.id }));
 }
 
 export async function GET(

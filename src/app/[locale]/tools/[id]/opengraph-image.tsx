@@ -5,10 +5,9 @@ export const alt = "Buidl Now! developer tool";
 export const size = ogImageSize;
 export const contentType = ogContentType;
 
+// Rendered on first request and then cached, like the tool pages (see layout.tsx).
 export async function generateStaticParams() {
-  return tools.map((tool) => ({
-    id: tool.id,
-  }));
+  return [];
 }
 
 export default async function OpenGraphImage({

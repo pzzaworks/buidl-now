@@ -119,10 +119,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// Tool pages are rendered on their first request, in every locale, and then cached
+// and served as static HTML until the next deploy. Building all 13 x 109 of them
+// ahead made the image about a gigabyte and the deploy close to twenty minutes.
+// (Next cannot build one locale's pages and leave the others to the first request:
+// params missing for some parents drop the prerendering for all of them.) An empty
+// list keeps the route static; an id that is not a tool is turned away in proxy.ts.
 export async function generateStaticParams() {
-  return tools.map((tool) => ({
-    id: tool.id,
-  }));
+  return [];
 }
 
 export default function ToolLayout({ children }: Props) {
