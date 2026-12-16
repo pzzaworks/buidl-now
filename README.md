@@ -2,17 +2,44 @@
   <img src="public/buidlnow.svg" alt="Buidl Now!" width="80" />
 </p>
 
-# Buidl Now! 109 free developer tools, 35 for Ethereum, in your browser
+<h1 align="center">Buidl Now!</h1>
 
-Free developer and Web3 tools that run in your browser. 109 tools, no signup.
+<p align="center">
+  Free developer and Web3 tools that run in your browser. 109 tools, 35 of them for Ethereum, no signup.
+</p>
 
-**[Open buidlnow.com](https://buidlnow.com)**
+<p align="center">
+  <a href="https://buidlnow.com"><img src="https://img.shields.io/badge/site-buidlnow.com-black" alt="Website: buidlnow.com" /></a>
+  <a href="https://github.com/pzzaworks/buidl-now/releases/latest"><img src="https://img.shields.io/github/v/release/pzzaworks/buidl-now" alt="Latest release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/pzzaworks/buidl-now/discussions"><img src="https://img.shields.io/github/discussions/pzzaworks/buidl-now" alt="GitHub Discussions" /></a>
+</p>
+
+<p align="center">
+  <strong><a href="https://buidlnow.com">Open buidlnow.com</a></strong>
+</p>
 
 [![Buidl Now! demo](.github/demo.gif)](https://youtu.be/qeRswYV_3mM)
 
 [Watch the full 44-second demo on YouTube](https://youtu.be/qeRswYV_3mM)
 
-**Privacy:** every tool runs in your browser. The [ENS Name Resolver](https://buidlnow.com/tools/ens-resolver) resolves names through a Buidl Now! server route (`/api/ens`) unless you set your own RPC. The [Proxy Implementation Checker](https://buidlnow.com/tools/proxy-implementation-checker), [Revert Reason Decoder](https://buidlnow.com/tools/revert-reason-decoder) (transaction mode), [Transaction Trace Visualizer](https://buidlnow.com/tools/trace-visualizer), [Bytecode Differ](https://buidlnow.com/tools/bytecode-differ) (address mode) and [Access Control Visualizer](https://buidlnow.com/tools/access-control-visualizer) (address mode) send read-only JSON-RPC requests from your browser to the RPC URL set in the tool, and the [NFT Metadata Validator](https://buidlnow.com/tools/nft-metadata-validator) (URI mode) fetches the metadata URL you give it. The site also loads an analytics script.
+## What it is
+
+Buidl Now! is a Next.js site that collects everyday developer utilities (converters, encoders, formatters, generators, text and network helpers) and a set of Ethereum tools (ABI encoding, selectors, signatures, storage slots, proxies, traces and more) in one place.
+
+- **109 tools in 7 categories**, each on its own page at `buidlnow.com/tools/<id>`.
+- **Runs in the browser.** Inputs are processed client-side; see [Privacy](#privacy) for the few tools that make network requests.
+- **13 languages:** English, Spanish, Portuguese (Brazil), French, German, Italian, Japanese, Korean, Chinese (Simplified), Chinese (Traditional), Vietnamese, Slovak and Turkish.
+- **A written guide and FAQ for every tool** in every language, shown below the tool on its page.
+- **No account, no signup.**
+
+<p align="center">
+  <img src=".github/screenshots/home.jpg" alt="Buidl Now! home page" width="800" />
+</p>
+
+## Privacy
+
+Every tool runs in your browser. The [ENS Name Resolver](https://buidlnow.com/tools/ens-resolver) resolves names through a Buidl Now! server route (`/api/ens`) unless you set your own RPC. The [Proxy Implementation Checker](https://buidlnow.com/tools/proxy-implementation-checker), [Revert Reason Decoder](https://buidlnow.com/tools/revert-reason-decoder) (transaction mode), [Transaction Trace Visualizer](https://buidlnow.com/tools/trace-visualizer), [Bytecode Differ](https://buidlnow.com/tools/bytecode-differ) (address mode) and [Access Control Visualizer](https://buidlnow.com/tools/access-control-visualizer) (address mode) send read-only JSON-RPC requests from your browser to the RPC URL set in the tool, and the [NFT Metadata Validator](https://buidlnow.com/tools/nft-metadata-validator) (URI mode) fetches the metadata URL you give it. The site also loads an analytics script.
 
 ## Tools
 
@@ -162,99 +189,88 @@ Free developer and Web3 tools that run in your browser. 109 tools, no signup.
 | [User Agent Parser](https://buidlnow.com/tools/user-agent-parser) | Parse User-Agent strings to extract browser, OS, and device information |
 | [Crontab Guru](https://buidlnow.com/tools/crontab-guru) | Explain cron expressions in human-readable form with next execution times |
 
-## Getting Started
+## Getting started
+
+Requirements: Node.js 20.9 or newer (the Docker image uses Node 22) and npm.
 
 ```bash
-npm install
+git clone https://github.com/pzzaworks/buidl-now.git
+cd buidl-now
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3100](http://localhost:3100) to see the application.
+Open [http://localhost:3100](http://localhost:3100). No environment variables are needed for local development.
 
-## Tech Stack
+## Scripts
 
-- **Framework:** Next.js 16
-- **React:** 19
-- **Styling:** Tailwind CSS 4
-- **TypeScript:** 5
-- **Web3:** Viem 2, Wagmi 2
-- **Testing:** Vitest 3
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server on port 3100 |
+| `npm run build` | Production build (runs `prebuild` first, which regenerates `src/guides/registry.ts` and the sitemap last-modified manifest) |
+| `npm start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run type-check` | Run the TypeScript compiler without emitting |
+| `npm test` | Run Vitest in watch mode |
+| `npm run test:run` | Run the test suite once |
+| `npm run test:coverage` | Run the test suite with coverage |
 
-## Project Structure
+## Self-hosting
+
+The Next.js build uses `output: "standalone"`, and the repository ships a multi-stage `Dockerfile` that serves it on port 3000:
+
+```bash
+docker build -t buidl-now .
+docker run --rm -p 3000:3000 buidl-now
+```
+
+Without Docker, run `npm run build` and then `npm start`.
+
+Production builds load the analytics script through the same-origin route `/api/rybbit`, which forwards to the host set by `RYBBIT_ORIGIN_HOST`, `RYBBIT_PROXY_HOST` and `RYBBIT_PROXY_PORT`. The script is not loaded in development.
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) 16 (App Router) and React 19
+- TypeScript 5
+- Tailwind CSS 4
+- [next-intl](https://next-intl.dev) for localized routes and messages
+- [viem](https://viem.sh) 2 and [wagmi](https://wagmi.sh) 2 for the Ethereum tools
+- [Vitest](https://vitest.dev) 3 and Testing Library for tests
+
+## Project structure
 
 ```
 src/
-├── app/                    # Next.js app directory
-│   ├── api/ens/route.ts   # ENS resolution API
-│   ├── tools/[id]/        # Dynamic tool pages
-│   ├── tools/page.tsx     # Tools index redirect
-│   └── page.tsx           # Home page
-├── components/            # React components
-│   ├── ui/               # UI components
-│   ├── header.tsx
-│   ├── footer.tsx
-│   └── layout-shell.tsx
-├── tools/                # Tool implementations
-│   ├── function-selector.tsx
-│   ├── base64-text.tsx
-│   ├── hash-generator.tsx
-│   ├── keccak-hash.tsx
-│   ├── __tests__/        # Tool tests
-│   └── index.ts
-├── lib/                  # Utilities and tool metadata
-│   └── tools-list.ts
-└── types/                # TypeScript types
+├── app/
+│   ├── [locale]/            # Localized pages: home, tools/[id], 404
+│   ├── api/                 # ens, rybbit (analytics proxy), tool-messages
+│   ├── llms.txt/            # /llms.txt route
+│   └── sitemaps/, sitemap.xml/, robots.ts, manifest.ts
+├── components/              # Layout, header, footer, tool guide, UI primitives
+├── guides/<locale>/<id>.tsx # Long-form guide and FAQ for each tool, per locale
+├── i18n/                    # Locale registry, routing and message catalogs
+├── lib/                     # Tool list, tool loaders, SEO, shared logic and tests
+├── tools/<id>.tsx           # Tool implementations (component + config) and tests
+├── types/                   # Shared TypeScript types
+└── proxy.ts                 # Locale routing and unknown-tool handling
 ```
 
-## Adding a New Tool
+## Adding a tool
 
-1. Create a new file in `src/tools/your-tool.tsx`:
+1. Create `src/tools/<id>.tsx` with the tool component and an exported `ToolConfig` (see any existing tool, for example `src/tools/reverse-string.tsx`).
+2. Add the tool to `src/lib/tools-list.ts` (name, description, category, path, icon), to `src/lib/tool-ids.ts` and to the loaders in `src/lib/tool-loaders.ts`. Tests check that these three stay in sync.
+3. Add the tool's `toolMeta.<id>` and `toolUI.<id>` strings to every catalog in `src/i18n/messages/`. `node scripts/add-messages.mjs <file.json>` merges a `{ "<locale>": { "<dotted.key>": "..." } }` file into all catalogs and fails if any locale is missing a key.
+4. Optionally add search keywords in `src/lib/tool-seo.ts` and a guide at `src/guides/<locale>/<id>.tsx`; the guide registry is regenerated on every build.
+5. Add tests under `src/tools/__tests__/` or `src/lib/__tests__/`, then run `npm run lint`, `npm run type-check` and `npm run test:run`.
 
-```typescript
-"use client";
+## Community
 
-import { ToolConfig } from "@/types/tool";
+Questions, ideas and tool requests are welcome in [GitHub Discussions](https://github.com/pzzaworks/buidl-now/discussions). Bug reports go to [Issues](https://github.com/pzzaworks/buidl-now/issues).
 
-export function YourTool() {
-  return <div>Your tool UI here</div>;
-}
+## Contributing
 
-export const yourToolConfig: ToolConfig = {
-  id: "your-tool",
-  name: "Your Tool Name",
-  description: "Tool description",
-  category: "converters",
-  component: YourTool,
-  examples: [],
-  references: [],
-};
-```
+Contributions are welcome. Fork the repository, create a branch, make your change with tests where it makes sense, check that lint, type-check and tests pass, and open a pull request. For a new tool or a larger change, starting a discussion first helps agree on the scope.
 
-2. Register it in `src/tools/index.ts`:
+## License
 
-```typescript
-import { yourToolConfig } from "./your-tool";
-
-export const toolRegistry = {
-  // ... other tools
-  "your-tool": yourToolConfig,
-};
-```
-
-3. Add to the tools list in `src/lib/tools-list.ts`
-
-4. Optionally add a test in `src/tools/__tests__/`
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 📬 Contact
-
-Buidl Team - [https://buidlnow.com](https://buidlnow.com)
-
-Project Link: [https://github.com/pzzaworks/buidl-now](https://github.com/pzzaworks/buidl-now)
+[MIT](LICENSE)
