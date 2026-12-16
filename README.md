@@ -265,11 +265,11 @@ src/
 
 ## Community
 
-Questions, ideas and tool requests are welcome in [GitHub Discussions](https://github.com/pzzaworks/buidl-now/discussions). Bug reports go to [Issues](https://github.com/pzzaworks/buidl-now/issues).
+Questions, ideas and tool requests are welcome in [GitHub Discussions](https://github.com/pzzaworks/buidl-now/discussions). Bug reports go to [Issues](https://github.com/pzzaworks/buidl-now/issues). Report security vulnerabilities privately through [GitHub's vulnerability reporting](https://github.com/pzzaworks/buidl-now/security/advisories/new), never in public issues.
 
 ## Contributing
 
-Contributions are welcome. Fork the repository, create a branch, make your change with tests where it makes sense, check that lint, type-check and tests pass, and open a pull request. For a new tool or a larger change, starting a discussion first helps agree on the scope.
+Contributions are welcome. Read the [contributing guide](https://github.com/pzzaworks/.github/blob/main/CONTRIBUTING.md), then fork the repository, create a branch, make your change with tests where it makes sense, check that lint, type-check and tests pass, and open a pull request. For a new tool or a larger change, starting a discussion first helps agree on the scope.
 
 ## License
 
