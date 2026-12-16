@@ -1463,10 +1463,6 @@
     "modified": "2026-12-11T21:07:19.695Z",
     "sha256": "e20e339ccba27496d5a2b736169bc032bfacde76fca8fc1a6c18d3edb8617808"
   },
-  "src/tools/index.ts": {
-    "modified": "2026-01-25T20:02:21.000Z",
-    "sha256": "670977f78e4383d2b88f77c1a611ac39d301169168f640a1285ca84803000aa3"
-  },
   "src/tools/ip-calculator.tsx": {
     "modified": "2026-12-11T21:10:49.512Z",
     "sha256": "53932e90548d6ba162f9fed7c641d592b4a562df18a39730f20de2c722ab5209"
