@@ -1,7 +1,7 @@
 import { tools } from "@/lib/tools-list";
 import { toolCategories, type ToolCategory } from "@/types/tools";
 
-const baseUrl = "https://buidlnow.com";
+const baseUrl = "https://buidl.pzza.works";
 
 // llms.txt route handler. Serves a structured, markdown-flavored map of the
 // site so AI answer engines can discover the full tool catalog and surface

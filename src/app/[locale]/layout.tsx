@@ -63,7 +63,7 @@ export async function generateMetadata({
   const description = t("description", { count: tools.length });
 
   return {
-    metadataBase: new URL("https://buidlnow.com"),
+    metadataBase: new URL("https://buidl.pzza.works"),
     // iOS ignores SVG touch icons, so the apple icon is a 180x180 PNG, served
     // at the root path iOS also probes on its own.
     icons: {

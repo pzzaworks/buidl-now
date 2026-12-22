@@ -50,6 +50,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The site moved from buidlnow.com to buidl.pzza.works; old links keep their path.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(?:www\\.)?buidlnow\\.com" }],
+        destination: "https://buidl.pzza.works/:path*",
+        permanent: true,
+      },
       // The English-only Web3 hub page was retired; its tools are the home
       // page's Web3 category.
       {

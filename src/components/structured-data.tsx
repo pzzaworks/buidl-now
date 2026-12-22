@@ -129,7 +129,7 @@ export function WebsiteStructuredData({
     "@id": `${localeUrl(locale)}/#website`,
     name: "Buidl Now!",
     // The brand is spelled "Buidl"; people also type it without the "!" or as one word.
-    alternateName: ["Buidl Now", "BuidlNow", "buidlnow.com"],
+    alternateName: ["Buidl Now", "BuidlNow", "buidl.pzza.works"],
     description,
     url: localeUrl(locale),
     inLanguage: locale,

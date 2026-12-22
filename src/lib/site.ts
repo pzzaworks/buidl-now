@@ -1,6 +1,6 @@
 import { defaultLocale, locales } from "@/i18n/locales";
 
-export const baseUrl = "https://buidlnow.com";
+export const baseUrl = "https://buidl.pzza.works";
 
 // Absolute URL for a path in a given locale. Default-locale URLs stay
 // unprefixed (localePrefix: "as-needed"), every other locale is prefixed.

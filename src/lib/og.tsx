@@ -67,7 +67,7 @@ export function createOgImage({ title }: OgImageOptions): ImageResponse {
         </div>
 
         <div style={{ display: "flex", fontSize: 27, fontWeight: 500 }}>
-          buidlnow.com
+          buidl.pzza.works
         </div>
       </div>
     ),

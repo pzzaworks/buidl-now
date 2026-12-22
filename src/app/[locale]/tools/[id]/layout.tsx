@@ -88,7 +88,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
       images: [
         {
-          url: "https://buidlnow.com/og-image.png",
+          url: "https://buidl.pzza.works/og-image.png",
           width: 1200,
           height: 630,
           alt: `${tool.name} - Developer Tool`,
@@ -99,7 +99,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: ["https://buidlnow.com/og-image.png"],
+      images: ["https://buidl.pzza.works/og-image.png"],
     },
     alternates: {
       canonical: url,
