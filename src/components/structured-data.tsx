@@ -130,6 +130,8 @@ export function WebsiteStructuredData({
     name: "Buidl Now!",
     // The brand is spelled "Buidl"; people also type it without the "!" or as one word.
     alternateName: ["Buidl Now", "BuidlNow", "buidl.pzza.works"],
+    disambiguatingDescription:
+      "Free browser tools for developers. Not related to the BUIDL fund or its token.",
     description,
     url: localeUrl(locale),
     inLanguage: locale,

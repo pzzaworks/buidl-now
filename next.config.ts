@@ -66,6 +66,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      // The proxy skips paths with a dot, so a file that does not exist
+      // ("/nope.txt") would reach [locale] as if it were a language and fail with
+      // a 500. By this point real files have been served; the rest goes to the
+      // [...rest] catch-all, which answers with the site's own 404.
+      afterFiles: [{ source: "/:file([^/]+\\.[^/]+)", destination: "/en/unknown-file" }],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {
